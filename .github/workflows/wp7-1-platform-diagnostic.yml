@@ -1,0 +1,145 @@
+# WP7.1 diagnostic (manual only): measure, on the hosted runners, the five commit-tier values that differ
+# from the committed records (S1 T_G5(a), S2 L_G6 x3, DMC finite-difference STM). Analysis only; no gate.
+# Owner decision 2026-11-27: kept, workflow_dispatch only. Use it to check a runner against the reference
+# platform of tests/reference_platform.py (docs/assurance/test-levels.md).
+name: WP7.1 platform diagnostic
+
+on:
+  workflow_dispatch:
+    inputs:
+      measure:
+        description: which measurement to run
+        type: choice
+        options: [identity, gate-values, both]
+        default: identity
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    if: inputs.measure != 'identity'
+    name: gate values / ${{ matrix.os }} / ${{ matrix.variant }} / ${{ matrix.rep }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022]
+        variant: [baseline, numba_generic]
+        rep: [1, 2, 3]
+        include:
+          - os: ubuntu-24.04
+            variant: baseline
+            rep: 1
+    steps:
+      - run: git config --global core.autocrlf true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.13.2'
+          cache: pip
+          cache-dependency-path: requirements/windows.txt
+      - run: python -m pip install -r requirements/windows.txt
+        if: runner.os == 'Windows'
+      - run: python -m pip install -r requirements.txt pytest
+        if: runner.os != 'Windows'
+      - run: python -m pip install -e .
+      - name: CPU
+        shell: python
+        run: |
+          import platform, subprocess
+          print(platform.platform(), platform.processor())
+          if platform.system() == "Windows":
+              print(subprocess.run(["powershell", "-NoProfile", "-c",
+                                    "(Get-CimInstance Win32_Processor).Name"], capture_output=True, text=True).stdout)
+          else:
+              print(open("/proc/cpuinfo").read().split("\n\n")[0])
+      - name: Gate values
+        shell: bash
+        env:
+          LUNAR_OD_KERNEL_DIR: ${{ github.workspace }}/outputs/no-kernels
+          LUNAR_OD_RECORD_TESTS: '0'
+        run: |
+          mkdir -p outputs
+          if [ "${{ matrix.variant }}" = "numba_generic" ]; then export NUMBA_CPU_NAME=generic; fi
+          python studies/phase17/scripts/wp7_1_platform_gate_values.py --out outputs/gate-values.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: wp7-1-gate-values-${{ matrix.os }}-${{ matrix.variant }}-${{ matrix.rep }}
+          path: outputs/gate-values.json
+
+  # PR-tier bit-exact identity and convergence-path tests (WP7.1, run 46058025452): pass/fail per runner,
+  # next to the runner's reference-platform facts (tests/reference_platform.py).
+  identity:
+    if: inputs.measure != 'gate-values'
+    name: identity / ${{ matrix.rep }}
+    runs-on: windows-2022
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3, 4, 5, 6]
+    steps:
+      - run: git config --global core.autocrlf true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.13.2'
+          cache: pip
+          cache-dependency-path: requirements/windows.txt
+      - run: python -m pip install -r requirements/windows.txt
+      - run: python -m pip install -e .
+      - name: Restore verified SPICE kernels
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: outputs/kernels
+          key: spice-kernels-${{ hashFiles('src/lunar_od/kernel_manifest.py', 'src/lunar_od/spice_loader.py', 'tools/fetch_kernels.py') }}
+      - name: Verify or fetch SPICE kernels
+        env:
+          LUNAR_OD_KERNEL_ARCHIVE_URL: ${{ secrets.LUNAR_OD_KERNEL_ARCHIVE_URL }}
+          LUNAR_OD_KERNEL_ARCHIVE_TOKEN: ${{ secrets.LUNAR_OD_KERNEL_ARCHIVE_TOKEN }}
+        run: python tools/fetch_kernels.py --dest outputs/kernels
+      - name: Platform facts
+        shell: python
+        run: |
+          import os, sys; sys.path.insert(0, os.getcwd())
+          import platform, subprocess, llvmlite.binding as llvm
+          from tests.reference_platform import reference_platform_problem
+          from numpy._core._multiarray_umath import __cpu_features__ as f
+          name = subprocess.run(["powershell", "-NoProfile", "-c", "(Get-CimInstance Win32_Processor).Name"],
+                                capture_output=True, text=True).stdout.strip()
+          print("CPU", name, "|", platform.processor())
+          print("numpy AVX512F", f.get("AVX512F"), "AVX512_SKX", f.get("AVX512_SKX"), "| llvm", llvm.get_host_cpu_name())
+          print("REFERENCE_PLATFORM_PROBLEM", reference_platform_problem())
+      - name: WP2.7 G3 stage hashes
+        continue-on-error: true
+        env:
+          LUNAR_OD_KERNEL_DIR: ${{ github.workspace }}/outputs/kernels
+        run: python studies/phase17/scripts/wp7_1_visibility_arc_hashes.py
+      - name: Identity tests
+        continue-on-error: true
+        env:
+          LUNAR_OD_KERNEL_DIR: ${{ github.workspace }}/outputs/kernels
+          LUNAR_OD_CAMPAIGN_ROOT: ${{ github.workspace }}/outputs/no-campaign
+          LUNAR_OD_GRAVITY_ROOT: ${{ github.workspace }}/outputs/no-gravity
+          LUNAR_OD_RECORD_TESTS: '0'
+        run: >-
+          python -m pytest -p no:cacheprovider -q -rA --junitxml outputs/identity.xml
+          tests/test_wp2_6_delta_dor_ssb.py::test_g11_legacy_delta_dor_is_unchanged
+          tests/test_wp2_6_landmark_conventions.py::test_g2_external_attitude_jacobian_is_unchanged
+          tests/test_wp2_6_landmark_conventions.py::test_g3_body_frames
+          tests/test_wp2_6_landmark_conventions.py::test_g5_pixel_origin
+          tests/test_wp2_7_visibility.py::test_g2_azimuth_contract
+          tests/test_wp2_7_visibility.py::test_g3_realistic_elevation_change
+          tests/test_wp4_2r_bls_loosened_exhaustion.py::test_g4_a_fit_that_converged_before_moves_by_a_negligible_fraction_of_sigma
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: wp7-1-identity-${{ matrix.rep }}
+          path: outputs/identity.xml

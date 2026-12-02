@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="7" time="20.278" timestamp="2026-12-02T16:44:40.488438+00:00" hostname="runnervmmklod"><testcase classname="tests.test_wp2_6_delta_dor_ssb" name="test_g11_legacy_delta_dor_is_unchanged" time="3.174"><failure message="AssertionError: assert ['0x1.1b9fed1...68a3ef88p-10'] == ['0x1.1b9fed1...68a3ef98p-10']&#10;  &#10;  At index 1 diff: '0x1.b1e186f9c883cp-9' != '0x1.b1e186f9c8834p-9'&#10;  &#10;  Full diff:&#10;    [&#10;        '0x1.1b9fed1f74000p-8',&#10;  -     '0x1.b1e186f9c8834p-9',&#10;  ?                      ^&#10;  +     '0x1.b1e186f9c883cp-9',&#10;  ?                      ^&#10;  -     '0x1.0abca68a3ef98p-10',&#10;  ?                     ^&#10;  +     '0x1.0abca68a3ef88p-10',&#10;  ?                     ^&#10;    ]">arc = {'spice': &lt;module 'spiceypy' from 'C:\\hostedtoolcache\\windows\\Python\\3.13.2\\x64\\Lib\\site-packages\\spiceypy\\__... 2760., 2820., 2880., 2940., 3000., 3060., 3120., 3180.,
+       3240., 3300., 3360., 3420., 3480., 3540., 3600.]), ...}
+
+    def test_g11_legacy_delta_dor_is_unchanged(arc):
+        from lunar_od.delta_dor import (DELTA_DOR_MODEL_STATUS, QuasarDirection, delta_dor_observable_s,
+                                        quasar_differential_delay_s, solve_common_transmit_event)
+    
+        assert DELTA_DOR_MODEL_STATUS == "legacy_synthetic"
+        sc, fa, fb = arc["sc"], arc["station"](GOLDSTONE), arc["station"](CANBERRA)
+        for row in LEGACY["rows"]:
+            t_obs = row["t_obs"]
+            ev = solve_common_transmit_event(t_obs, fa(t_obs)[:3], lambda t: fb(t)[:3], lambda t: sc.state(t)[:3])
+            dq = quasar_differential_delay_s(fa(t_obs)[:3], fb(t_obs)[:3],
+                                             QuasarDirection.from_unit_vector(_quasar(arc, t_obs)))
+&gt;           assert [float(ev.spacecraft_differential_delay_s).hex(), float(dq).hex(),
+                    float(delta_dor_observable_s(ev, dq)).hex()] == row["hex"]
+E           AssertionError: assert ['0x1.1b9fed1...68a3ef88p-10'] == ['0x1.1b9fed1...68a3ef98p-10']
+E             
+E             At index 1 diff: '0x1.b1e186f9c883cp-9' != '0x1.b1e186f9c8834p-9'
+E             
+E             Full diff:
+E               [
+E                   '0x1.1b9fed1f74000p-8',
+E             -     '0x1.b1e186f9c8834p-9',
+E             ?                      ^
+E             +     '0x1.b1e186f9c883cp-9',
+E             ?                      ^
+E             -     '0x1.0abca68a3ef98p-10',
+E             ?                     ^
+E             +     '0x1.0abca68a3ef88p-10',
+E             ?                     ^
+E               ]
+
+tests\test_wp2_6_delta_dor_ssb.py:182: AssertionError</failure></testcase><testcase classname="tests.test_wp2_6_landmark_conventions" name="test_g2_external_attitude_jacobian_is_unchanged" time="0.027"><failure message="AssertionError: assert ['-0x1.8496ff...0f03988f8p-5'] == ['-0x1.8496ff...0f03988f8p-5']&#10;  &#10;  At index 0 diff: '-0x1.8496ffce997fap-6' != '-0x1.8496ffce997fbp-6'&#10;  &#10;  Full diff:&#10;    [&#10;  -     '-0x1.8496ffce997fbp-6',&#10;  ?                       ^&#10;  +     '-0x1.8496ffce997fap-6',&#10;  ?                       ^&#10;  -     '0x1.e4c887ce79ec1p-5',&#10;  ?                      ^&#10;  +     '0x1.e4c887ce79ec0p-5',&#10;  ?                      ^&#10;  -     '-0x1.bfc927b4bc7c0p-10',&#10;  ?                      ^^&#10;  +     '-0x1.bfc927b4bc7bdp-10',&#10;  ?                      ^^&#10;        '0x1.64bc52c896519p-6',&#10;        '0x1.559a825fe0039p-7',&#10;        '0x1.e22d0f03988f8p-5',&#10;    ]">spice_loaded = None
+
+    def test_g2_external_attitude_jacobian_is_unchanged(spice_loaded):
+        for row in BEFORE["rows"]:
+            r_sc, r_lm = _vec(row["r_sc"]), _vec(row["r_lm_pa"])
+            c = nadir_pointing_camera_frame(r_sc)
+&gt;           assert _hex(pinhole_position_jacobian(r_sc, r_lm, c)) == row["jacobian"]
+E           AssertionError: assert ['-0x1.8496ff...0f03988f8p-5'] == ['-0x1.8496ff...0f03988f8p-5']
+E             
+E             At index 0 diff: '-0x1.8496ffce997fap-6' != '-0x1.8496ffce997fbp-6'
+E             
+E             Full diff:
+E               [
+E             -     '-0x1.8496ffce997fbp-6',
+E             ?                       ^
+E             +     '-0x1.8496ffce997fap-6',
+E             ?                       ^
+E             -     '0x1.e4c887ce79ec1p-5',
+E             ?                      ^
+E             +     '0x1.e4c887ce79ec0p-5',
+E             ?                      ^
+E             -     '-0x1.bfc927b4bc7c0p-10',
+E             ?                      ^^
+E             +     '-0x1.bfc927b4bc7bdp-10',
+E             ?                      ^^
+E                   '0x1.64bc52c896519p-6',
+E                   '0x1.559a825fe0039p-7',
+E                   '0x1.e22d0f03988f8p-5',
+E               ]
+
+tests\test_wp2_6_landmark_conventions.py:82: AssertionError</failure></testcase><testcase classname="tests.test_wp2_6_landmark_conventions" name="test_g3_body_frames" time="0.001"><failure message="AssertionError: assert ['0x1.fe92990...8ab498045p-5'] == ['0x1.fe92990...8ab498045p-5']&#10;  &#10;  At index 0 diff: '0x1.fe929906bc0d8p-1' != '0x1.fe929906bc0d9p-1'&#10;  &#10;  Full diff:&#10;    [&#10;  -     '0x1.fe929906bc0d9p-1',&#10;  ?                      ^&#10;  +     '0x1.fe929906bc0d8p-1',&#10;  ?                      ^&#10;        '-0x1.715d334c95355p-5',&#10;        '-0x1.e70d8ab498045p-5',&#10;    ]">spice_loaded = None
+
+    def test_g3_body_frames(spice_loaded):
+        import spiceypy as spice
+    
+        et = BEFORE["et"]
+        for row in BEFORE["rows"]:
+            lat, lon = row["lat"], row["lon"]
+            pa = landmark_inertial_position_m(lat, lon, R_MOON, et, body_frame="MOON_PA_DE440")
+            assert _hex(pa) == row["r_lm_pa"]
+&gt;           assert _hex(landmark_surface_outward_normal_j2000(lat, lon, et, body_frame="MOON_PA_DE440")) == row["n_pa"]
+E           AssertionError: assert ['0x1.fe92990...8ab498045p-5'] == ['0x1.fe92990...8ab498045p-5']
+E             
+E             At index 0 diff: '0x1.fe929906bc0d8p-1' != '0x1.fe929906bc0d9p-1'
+E             
+E             Full diff:
+E               [
+E             -     '0x1.fe929906bc0d9p-1',
+E             ?                      ^
+E             +     '0x1.fe929906bc0d8p-1',
+E             ?                      ^
+E                   '-0x1.715d334c95355p-5',
+E                   '-0x1.e70d8ab498045p-5',
+E               ]
+
+tests\test_wp2_6_landmark_conventions.py:95: AssertionError</failure></testcase><testcase classname="tests.test_wp2_6_landmark_conventions" name="test_g5_pixel_origin" time="0.001"><failure message="AssertionError: assert (['0x1.708a265...b7d013f61p+9'] == ['0x1.708a265...b7d013f5dp+9']&#10;  &#10;  At index 1 diff: '0x1.ff9fb7d013f61p+9' != '0x1.ff9fb7d013f5dp+9'&#10;  &#10;  Full diff:&#10;    [&#10;        '0x1.708a265fa8c56p+10',&#10;  -     '0x1.ff9fb7d013f5dp+9',&#10;  ?                     ^^&#10;  +     '0x1.ff9fb7d013f61p+9',&#10;  ?                     ^^&#10;    ])">spice_loaded = None
+
+    def test_g5_pixel_origin(spice_loaded):
+        centre = CameraIntrinsics(pixel_origin="center")
+        assert centre.principal_point_px == ((2048 - 1) / 2.0, (2048 - 1) / 2.0)
+        with pytest.raises(ValueError):
+            CameraIntrinsics(pixel_origin="middle")
+        for row in BEFORE["rows"]:
+            r_sc, r_lm = _vec(row["r_sc"]), _vec(row["r_lm_pa"])
+            c = nadir_pointing_camera_frame(r_sc)
+            corner = pinhole_project(r_sc, r_lm, c, CameraIntrinsics(pixel_origin="corner"))
+&gt;           assert _hex([corner.u_px, corner.v_px]) == row["uv"] and corner.within_fov == row["within_fov"]
+E           AssertionError: assert (['0x1.708a265...b7d013f61p+9'] == ['0x1.708a265...b7d013f5dp+9']
+E             
+E             At index 1 diff: '0x1.ff9fb7d013f61p+9' != '0x1.ff9fb7d013f5dp+9'
+E             
+E             Full diff:
+E               [
+E                   '0x1.708a265fa8c56p+10',
+E             -     '0x1.ff9fb7d013f5dp+9',
+E             ?                     ^^
+E             +     '0x1.ff9fb7d013f61p+9',
+E             ?                     ^^
+E               ])
+
+tests\test_wp2_6_landmark_conventions.py:121: AssertionError</failure></testcase><testcase classname="tests.test_wp2_7_visibility" name="test_g2_azimuth_contract" time="0.029"><failure message="AssertionError: python&#10;assert '38ac02397abc...7e0756f3e9405' == 'c300266bc95f...76f0aaaf5e995'&#10;  &#10;  - c300266bc95ffe566a4300a88bc95ba307a875e02aca882ef8a76f0aaaf5e995&#10;  + 38ac02397abc0a1d034da0d8db46095bed7a5b2177cf922af9d7e0756f3e9405">before = {'recorded_on': 'f754ab2 (pre-change tree)', 'g1_directions': {'python': {'az': 'c300266bc95ffe566a4300a88bc95ba307a87...d97c7f3321d2p+2'], 'numba': ['0x0.0p+0', '0x1.921fb54442d18p+0', '0x1.921fb54442d18p+1', '0x1.2d97c7f3321d2p+2']}, ...}
+
+    def test_g2_azimuth_contract(before):
+        vectors = [sez_to_ecef_at_origin(*r) for seed in (7, 8) for r in g1_directions(seed)]
+        for name, fn in (("python", azel_python), ("numba", azel_numba)):
+            out = fn(vectors)
+            assert np.all((out[:, 0] &gt;= 0.0) &amp; (out[:, 0] &lt; TWO_PI)), name
+&gt;           assert sha(out[:, 0]) == before["g1_directions"][name]["az"], name
+E           AssertionError: python
+E           assert '38ac02397abc...7e0756f3e9405' == 'c300266bc95f...76f0aaaf5e995'
+E             
+E             - c300266bc95ffe566a4300a88bc95ba307a875e02aca882ef8a76f0aaaf5e995
+E             + 38ac02397abc0a1d034da0d8db46095bed7a5b2177cf922af9d7e0756f3e9405
+
+tests\test_wp2_7_visibility.py:210: AssertionError</failure></testcase><testcase classname="tests.test_wp2_7_visibility" name="test_g3_realistic_elevation_change" time="1.986"><failure message="AssertionError: reimplementation is not the old body&#10;assert 'eaab4262b5c8...aaf4912c78682' == 'da8a34ebf3e9...e4b48ef5a232a'&#10;  &#10;  - da8a34ebf3e93669a5a8ebbfcc96939de88bc4d82d07fd16086e4b48ef5a232a&#10;  + eaab4262b5c8b074163942994ffb713cb133d276ac8e6a8a6d0aaf4912c78682">arc = {'spice': &lt;module 'spiceypy' from 'C:\\hostedtoolcache\\windows\\Python\\3.13.2\\x64\\Lib\\site-packages\\spiceypy\\__...4903463e+05,  1.78733455e+06,
+        -1.61347531e+03,  4.49282523e+01,  2.51063878e+02]],
+      shape=(8641, 6)), ...}
+before = {'recorded_on': 'f754ab2 (pre-change tree)', 'g1_directions': {'python': {'az': 'c300266bc95ffe566a4300a88bc95ba307a87...d97c7f3321d2p+2'], 'numba': ['0x0.0p+0', '0x1.921fb54442d18p+0', '0x1.921fb54442d18p+1', '0x1.2d97c7f3321d2p+2']}, ...}
+
+    def test_g3_realistic_elevation_change(arc, before):
+        rho = visible_rho_ecef(arc, arc["mask"])
+        for st in arc["stations"]:
+            vectors = rho[st.name]
+            old = np.array([old_python_azel(v, st.lat_rad, st.lon_rad) for v in vectors])
+&gt;           assert sha(old[:, 1]) == before["realistic"][st.name]["python"]["el"], "reimplementation is not the old body"
+E           AssertionError: reimplementation is not the old body
+E           assert 'eaab4262b5c8...aaf4912c78682' == 'da8a34ebf3e9...e4b48ef5a232a'
+E             
+E             - da8a34ebf3e93669a5a8ebbfcc96939de88bc4d82d07fd16086e4b48ef5a232a
+E             + eaab4262b5c8b074163942994ffb713cb133d276ac8e6a8a6d0aaf4912c78682
+
+tests\test_wp2_7_visibility.py:228: AssertionError</failure></testcase><testcase classname="tests.test_wp4_2r_bls_loosened_exhaustion" name="test_g4_a_fit_that_converged_before_moves_by_a_negligible_fraction_of_sigma" time="14.628"><failure message="AssertionError: assert ('Converged', 37) == ('J-Stab', 14)&#10;  &#10;  At index 0 diff: 'Converged' != 'J-Stab'&#10;  &#10;  Full diff:&#10;    (&#10;  -     'J-Stab',&#10;  -     14,&#10;  +     'Converged',&#10;  +     37,&#10;    )">def test_g4_a_fit_that_converged_before_moves_by_a_negligible_fraction_of_sigma():
+        """The WP2.5 1 h arc, seed 1004: J-Stab at iteration 14 before the fix; estimate recorded before the code change.
+    
+        Amended after the result (amendment log, exploratory): the owner chose (B), no loosening, which changes every
+        BLS-LM fit, so the bitwise clause cannot hold. Measured: same status and iteration count, 4.6 mm, 1.7e-6 sigma.
+        """
+        import sys
+        from pathlib import Path
+    
+        sys.path.insert(0, str(Path(__file__).parent))
+        import inspect
+    
+        import test_wp2_5_measurement_defaults as wp25
+        import lunar_od.estimators as est
+        from lunar_od.measurements import generate_position_measurements
+    
+        pytest.importorskip("spiceypy")
+        try:
+            one_hour = inspect.unwrap(wp25.arc)()
+        except FileNotFoundError:
+            pytest.skip("SPICE kernels not available")
+        eph, t = one_hour["eph"], one_hour["t"]
+        obs, geo = generate_position_measurements(t, one_hour["aug"][:, :6], wp25.STATIONS, one_hour["vis"],
+                                                  eph.earth_position, eph.earth_velocity, one_hour["et0"], noise=True,
+                                                  rng=np.random.default_rng(1004), arc_id=1,
+                                                  measurement_model_profile="one_way_light_time")[:2]
+        x_hat, status, stats = est.estimate_position_bls_lm(t, obs, one_hour["x0"] + OFFSET, geo, *one_hour["gm"],
+                                                            eph.earth_position, eph.sun_position, rtol=1e-12, atol=1e-13,
+                                                            return_posterior=True)
+        before = ["0x1.c095ec6f39ee4p+20", "0x1.d3689f89c5625p+14", "-0x1.35e07541b13a4p+14",
+                  "-0x1.ddb057b58d05bp+3", "0x1.98603593aba7fp+10", "0x1.fffd5a7dd5d6dp+1"]
+&gt;       assert (status, stats.iterations) == ("J-Stab", 14)
+E       AssertionError: assert ('Converged', 37) == ('J-Stab', 14)
+E         
+E         At index 0 diff: 'Converged' != 'J-Stab'
+E         
+E         Full diff:
+E           (
+E         -     'J-Stab',
+E         -     14,
+E         +     'Converged',
+E         +     37,
+E           )
+
+tests\test_wp4_2r_bls_loosened_exhaustion.py:139: AssertionError</failure></testcase></testsuite></testsuites>

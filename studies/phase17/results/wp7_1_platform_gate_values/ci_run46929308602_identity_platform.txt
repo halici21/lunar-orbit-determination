@@ -1,0 +1,27 @@
+identity / 1 CPU AMD EPYC 7763 64-Core Processor | AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD
+identity / 1 REFERENCE_PLATFORM_PROBLEM numpy does not dispatch AVX512F, AVX512_SKX; Numba host CPU 'znver3' has no avx512f
+identity / 1 asin_input 53ad5352175ba3af math.asin eaab4262b5c8b074 np.arcsin eaab4262b5c8b074
+identity / 1 numpy AVX512F False AVX512_SKX False | llvm znver3
+identity / 1 os Windows-2022Server-10.0.20348-SP0 ucrtbase 10.0.20348.5756 (WinBuild.160101.0800)
+identity / 2 CPU AMD EPYC 9V74 80-Core Processor | AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD
+identity / 2 asin_input 23bbab301ccf6dd2 math.asin 7cd831ab665cb7c1 np.arcsin 7cd831ab665cb7c1
+identity / 2 numpy AVX512F True AVX512_SKX True | llvm znver4
+identity / 2 os Windows-2022Server-10.0.20348-SP0 ucrtbase 10.0.20348.5756 (WinBuild.160101.0800)
+identity / 3 CPU AMD EPYC 9V74 80-Core Processor | AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD
+identity / 3 REFERENCE_PLATFORM_PROBLEM numpy does not dispatch AVX512F, AVX512_SKX; Numba host CPU 'znver4' has no avx512f
+identity / 3 asin_input 53ad5352175ba3af math.asin eaab4262b5c8b074 np.arcsin eaab4262b5c8b074
+identity / 3 numpy AVX512F False AVX512_SKX False | llvm znver4
+identity / 3 os Windows-2022Server-10.0.20348-SP0 ucrtbase 10.0.20348.5756 (WinBuild.160101.0800)
+identity / 4 CPU AMD EPYC 9V74 80-Core Processor | AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD
+identity / 4 asin_input 23bbab301ccf6dd2 math.asin 7cd831ab665cb7c1 np.arcsin 7cd831ab665cb7c1
+identity / 4 numpy AVX512F True AVX512_SKX True | llvm znver4
+identity / 4 os Windows-2022Server-10.0.20348-SP0 ucrtbase 10.0.20348.5756 (WinBuild.160101.0800)
+identity / 5 CPU AMD EPYC 9V74 80-Core Processor | AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD
+identity / 5 asin_input 23bbab301ccf6dd2 math.asin 7cd831ab665cb7c1 np.arcsin 7cd831ab665cb7c1
+identity / 5 numpy AVX512F True AVX512_SKX True | llvm znver4
+identity / 5 os Windows-2022Server-10.0.20348-SP0 ucrtbase 10.0.20348.5756 (WinBuild.160101.0800)
+identity / 6 CPU AMD EPYC 7763 64-Core Processor | AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD
+identity / 6 REFERENCE_PLATFORM_PROBLEM numpy does not dispatch AVX512F, AVX512_SKX; Numba host CPU 'znver3' has no avx512f
+identity / 6 asin_input 53ad5352175ba3af math.asin eaab4262b5c8b074 np.arcsin eaab4262b5c8b074
+identity / 6 numpy AVX512F False AVX512_SKX False | llvm znver3
+identity / 6 os Windows-2022Server-10.0.20348-SP0 ucrtbase 10.0.20348.5756 (WinBuild.160101.0800)

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="7" time="10.397" timestamp="2026-12-02T16:45:00.797332+00:00" hostname="runnervmmklod"><testcase classname="tests.test_wp2_6_delta_dor_ssb" name="test_g11_legacy_delta_dor_is_unchanged" time="3.079" /><testcase classname="tests.test_wp2_6_landmark_conventions" name="test_g2_external_attitude_jacobian_is_unchanged" time="0.044" /><testcase classname="tests.test_wp2_6_landmark_conventions" name="test_g3_body_frames" time="0.002" /><testcase classname="tests.test_wp2_6_landmark_conventions" name="test_g5_pixel_origin" time="0.002" /><testcase classname="tests.test_wp2_7_visibility" name="test_g2_azimuth_contract" time="0.172" /><testcase classname="tests.test_wp2_7_visibility" name="test_g3_realistic_elevation_change" time="1.877"><failure message="AssertionError: reimplementation is not the old body&#10;assert '7cd831ab665c...d079970546174' == 'da8a34ebf3e9...e4b48ef5a232a'&#10;  &#10;  - da8a34ebf3e93669a5a8ebbfcc96939de88bc4d82d07fd16086e4b48ef5a232a&#10;  + 7cd831ab665cb7c15ab89eb524cd1239acaa504ccb810abc0aed079970546174">arc = {'spice': &lt;module 'spiceypy' from 'C:\\hostedtoolcache\\windows\\Python\\3.13.2\\x64\\Lib\\site-packages\\spiceypy\\__...4903464e+05,  1.78733455e+06,
+        -1.61347531e+03,  4.49282511e+01,  2.51063871e+02]],
+      shape=(8641, 6)), ...}
+before = {'recorded_on': 'f754ab2 (pre-change tree)', 'g1_directions': {'python': {'az': 'c300266bc95ffe566a4300a88bc95ba307a87...d97c7f3321d2p+2'], 'numba': ['0x0.0p+0', '0x1.921fb54442d18p+0', '0x1.921fb54442d18p+1', '0x1.2d97c7f3321d2p+2']}, ...}
+
+    def test_g3_realistic_elevation_change(arc, before):
+        rho = visible_rho_ecef(arc, arc["mask"])
+        for st in arc["stations"]:
+            vectors = rho[st.name]
+            old = np.array([old_python_azel(v, st.lat_rad, st.lon_rad) for v in vectors])
+&gt;           assert sha(old[:, 1]) == before["realistic"][st.name]["python"]["el"], "reimplementation is not the old body"
+E           AssertionError: reimplementation is not the old body
+E           assert '7cd831ab665c...d079970546174' == 'da8a34ebf3e9...e4b48ef5a232a'
+E             
+E             - da8a34ebf3e93669a5a8ebbfcc96939de88bc4d82d07fd16086e4b48ef5a232a
+E             + 7cd831ab665cb7c15ab89eb524cd1239acaa504ccb810abc0aed079970546174
+
+tests\test_wp2_7_visibility.py:228: AssertionError</failure></testcase><testcase classname="tests.test_wp4_2r_bls_loosened_exhaustion" name="test_g4_a_fit_that_converged_before_moves_by_a_negligible_fraction_of_sigma" time="4.872" /></testsuite></testsuites>
