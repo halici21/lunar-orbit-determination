@@ -1,0 +1,4 @@
+local (Ryzen 7 7840HS, Zen 4) numpy AVX512F True AVX512_SKX True | llvm znver4
+local os Windows-11-10.0.26300-SP0 ucrtbase 10.0.26100.9711
+local asin_input 23bbab301ccf6dd2 math.asin da8a34ebf3e93669 np.arcsin da8a34ebf3e93669
+local identity tests (7 of PR run 46058025452): all PASS; with NUMBA_CPU_NAME=generic: G11 and WP2.7 G3 FAIL

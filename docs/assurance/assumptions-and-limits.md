@@ -245,10 +245,14 @@ ve çözülen (x0, K_SRP) için geçerlidir. Daha uzun yay ya da farklı çözü
     (eşik 1e-7) ve D5 G1 1.18e-6 (eşik 1e-6) ölçülür, L_G6 dört durumda geçer. Ölçüm:
     `studies/phase17/results/wp7_1_platform_gate_values/`.
     - **Referans platform:** numpy `AVX512F` ve `AVX512_SKX` dağıtır; Numba `avx512f` olan bir host CPU için derler;
-      `NUMBA_CPU_NAME`, `NUMBA_CPU_FEATURES` ve `NUMBA_DISABLE_JIT` ayarlı değildir. Kayıtlı S1, S2 ve D5 kararları bu
+      `NUMBA_CPU_NAME`, `NUMBA_CPU_FEATURES` ve `NUMBA_DISABLE_JIT` ayarlı değildir; Windows C çalışma zamanı
+      ucrtbase derleme 26100'dür (Windows Server 2022'nin 10.0.20348 sürümü aynı girdide `asin`'in son bitini
+      farklı verir; WP2.7 G3).
+    - Aynı kural PR kademesindeki 7 kayda da uygulanır: WP2.6 Δ-DOR G11, WP2.6 landmark G2/G3/G5, WP2.7 G2/G3 (bit
+      bit kayıt) ve WP4.2r G4 (yakınsama yolu `J-Stab`, 14 iterasyon; AVX2'de `Converged`, 37). Kayıtlı S1, S2 ve D5 kararları bu
       platformda üretildi (Ryzen 7 7840HS, Zen 4; aynı değerler AVX-512'li GitHub koşucularında bit bit tekrarlandı).
     - **Kanıt:** `tests/reference_platform.py::reference_platform_problem()` numpy'nin `__cpu_features__` değerini ve
-      llvmlite'ın host CPU özelliklerini okur. `python tools/run_tier.py reference` bu kontrolü her testten önce yapar;
+      llvmlite'ın host CPU özelliklerini ve ucrtbase.dll sürümünü okur. `python tools/run_tier.py reference` bu kontrolü her testten önce yapar;
       platform dışında test KALIR. Diğer koşularda bu testler gerekçesiyle atlanır; platform dışı GEÇER kanıt değildir.
     - Eşik, oracle ve xfail katılığı değişmedi. Referans platformdaki KALIR, KALIR olarak durur. Ayrıntı:
       [test seviyeleri](test-levels.md#reference-platform-for-simd-sensitive-gates).

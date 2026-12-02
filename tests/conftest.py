@@ -292,7 +292,20 @@ def pytest_collection_finish(session):
     session.config._lunar_od_level_counts = counts
 
 
+def _gravity_problem():
+    from lunar_od.project_paths import gravity_data_root
+
+    path = gravity_data_root() / "gl1800f" / "jggrx_1800f_sha.tab"
+    return None if path.is_file() else f"missing {path}"
+
+
+@pytest.hookimpl(tryfirst=True)
 def pytest_runtest_setup(item):
+    if item.get_closest_marker("gravity") is not None:
+        problem = _gravity_problem()
+        if problem is not None:
+            pytest.fail("REQ-SW-003: this gravity-field test must not skip; the GL1800F file is missing "
+                        "(set LUNAR_OD_GRAVITY_ROOT). " + problem, pytrace=False)
     if item.get_closest_marker(_reference_platform.MARKER) is not None:
         problem = _reference_platform.reference_platform_problem()
         if problem is not None:

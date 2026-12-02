@@ -106,7 +106,10 @@ def test_tier_expressions_use_registered_markers_and_commit_tier_is_kernel_free(
     # WP7.1 reference platform: SIMD-sensitive gate replays leave the hosted commit tier
     # and run, fail-closed, only in the reference tier.
     assert "not reference_platform" in commit
-    assert run_tier.TIERS["reference"][0] == "reference_platform"
+    assert "not reference_platform" in run_tier.TIERS["pr"][0]
+    # Hosted runners have no gravity-field file: gravity tests leave the hosted tiers (and fail when selected).
+    assert "not gravity" in commit and "not gravity" in run_tier.TIERS["pr"][0]
+    assert run_tier.TIERS["reference"][0].startswith("reference_platform") and run_tier.TIERS["reference"][1]
     assert "--reference-platform" in run_tier.command_for("reference")
     assert "--reference-platform" not in run_tier.command_for("commit")
 

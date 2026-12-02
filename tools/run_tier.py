@@ -27,18 +27,18 @@ ROOT = Path(__file__).resolve().parents[1]
 TIERS: dict[str, tuple[str, bool, bool, str]] = {
     "commit": (
         "(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow"
-        " and not reference_platform",
+        " and not reference_platform and not gravity",
         False, False,
         "every push: L0 + L1 + L7 that need no kernels, campaign data or desktop"),
     "pr": (
         "(external_oracle or ((analytic or derivative or contract_negative) and spice)) "
-        "and not campaign and not qt and not slow",
+        "and not campaign and not qt and not slow and not gravity and not reference_platform",
         True, False,
         "every pull request: L2 plus the kernel-dependent L0/L1/L7, on verified kernels"),
     "reference": (
         "reference_platform",
-        False, False,
-        "on the reference platform only: SIMD-sensitive gate replays (fail off-platform)"),
+        True, False,
+        "on the reference platform only: SIMD-sensitive gate replays and bit-exact records (fail off-platform)"),
     "nightly": (
         "",
         True, True,

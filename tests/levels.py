@@ -21,7 +21,8 @@ Resource markers: ``spice`` (needs SPICE kernels), ``campaign`` (reads the exter
 campaign data), ``qt`` (PyQt5 desktop), ``numba`` (exercises the Numba twins) and
 ``slow`` (set automatically from ``tests/slow.py``; may also be listed here) and
 ``reference_platform`` (a SIMD-sensitive gate replay whose recorded verdict holds only
-on the reference platform of ``tests/reference_platform.py``).
+on the reference platform of ``tests/reference_platform.py``) and ``gravity`` (needs the
+GL1800F lunar gravity-field file; FAILS, never skips, when it is missing).
 
 How a test is classified, first match wins:
 
@@ -45,7 +46,7 @@ LEVELS: dict[str, str] = {
     "golden": "L6",
     "contract_negative": "L7",
 }
-RESOURCES: tuple[str, ...] = ("spice", "campaign", "qt", "numba", "slow", "reference_platform")
+RESOURCES: tuple[str, ...] = ("spice", "campaign", "qt", "numba", "slow", "reference_platform", "gravity")
 
 #: REQ-SW-003: a ``spice`` test at one of these levels FAILS when the kernels are missing.
 KERNEL_FAIL_CLOSED_LEVELS: frozenset[str] = frozenset(
@@ -82,7 +83,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_desktop_tutorial.py": (_C, "qt"),
     "test_desktop_workflow.py": (_C, "qt"),
     "test_diagnostics.py": (_A, ""),
-    "test_direct_spice_rhs.py": (_X, "spice"),
+    "test_direct_spice_rhs.py": (_X, "spice gravity"),
     "test_dmc.py": (_A, ""),
     "test_dmc_batch_range_rate_wp4_8e.py": (_A, ""),
     "test_dmc_batch_wp4_8d.py": (_A, ""),
@@ -188,7 +189,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_phase_c6_lunar_radiation.py": (_A, ""),
     "test_phase_c7_dynamics_candidates.py": (_D, ""),
     "test_phase_f3_core.py": (_A, ""),
-    "test_pines_gradient_numba_parity.py": (_A, "spice numba"),
+    "test_pines_gradient_numba_parity.py": (_A, "spice numba gravity"),
     "test_profile_desktop_transport.py": (_C, "qt"),
     "test_propagation.py": (_X, ""),
     "test_propagation_profile_wp1_8.py": (_C, "numba"),
@@ -290,6 +291,16 @@ NODE_LEVELS: dict[str, tuple[str, str]] = {
     "tests/test_wp3_2_lunar_tide.py::test_tide_stm_matches_repropagation_and_omitting_its_gradient_does_not": (_A, "reference_platform"),
     "tests/test_wp3_2_lunar_radiation.py::test_six_42_and_48_state_paths_carry_the_same_lrp": (_A, "reference_platform"),
     "tests/test_dmc.py::test_dmc_stm_matches_central_finite_differences": (_A, "reference_platform"),
+    # Bit-exact records and a convergence path that differ on AVX2 runners, G3 also on the Windows C runtime
+    # (PR tier run 46058025452;
+    # per-runner measurement: diagnostic runs 46927948546 and 46929308602).
+    "tests/test_wp2_6_delta_dor_ssb.py::test_g11_legacy_delta_dor_is_unchanged": (_X, "spice reference_platform"),
+    "tests/test_wp2_6_landmark_conventions.py::test_g2_external_attitude_jacobian_is_unchanged": (_D, "spice reference_platform"),
+    "tests/test_wp2_6_landmark_conventions.py::test_g3_body_frames": (_D, "spice reference_platform"),
+    "tests/test_wp2_6_landmark_conventions.py::test_g5_pixel_origin": (_D, "spice reference_platform"),
+    "tests/test_wp2_7_visibility.py::test_g2_azimuth_contract": (_X, "spice numba reference_platform"),
+    "tests/test_wp2_7_visibility.py::test_g3_realistic_elevation_change": (_X, "spice numba reference_platform"),
+    "tests/test_wp4_2r_bls_loosened_exhaustion.py::test_g4_a_fit_that_converged_before_moves_by_a_negligible_fraction_of_sigma": (_C, "spice reference_platform"),
     # The bounded qualification slice propagates on SPICE; one test is also gated by its
     # own LUNAR_OD_RUN_SLOW_TESTS check rather than tests/slow.py.
     "tests/test_r1_r4_long_arc_qualification.py::BoundedQualificationSlice": (_C, "spice"),
