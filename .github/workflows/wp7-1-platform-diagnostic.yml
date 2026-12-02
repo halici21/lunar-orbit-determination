@@ -108,6 +108,7 @@ jobs:
       - name: Platform facts
         shell: python
         run: |
+          import os, sys; sys.path.insert(0, os.getcwd())
           import platform, subprocess, llvmlite.binding as llvm
           from tests.reference_platform import reference_platform_problem
           from numpy._core._multiarray_umath import __cpu_features__ as f
