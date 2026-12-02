@@ -37,6 +37,23 @@ def main() -> None:
     for st in a["stations"]:
         old = np.array([V.old_python_azel(v, st.lat_rad, st.lon_rad) for v in rho[st.name]])
         print(st.name, "rho", sha(rho[st.name]), "el", V.sha(old[:, 1])[:16])
+    # Same elevation through the C runtime's asin: equal to numpy's on Windows if numpy calls the CRT.
+    import math
+    from lunar_od.geometry import ecef2sez_dcm
+    st = a["stations"][0]
+    z = []
+    for v in rho[st.name]:
+        r = ecef2sez_dcm(st.lat_rad, st.lon_rad) @ np.asarray(v, dtype=float)
+        z.append(float(np.clip(r[2] / float(np.linalg.norm(r)), -1.0, 1.0)))
+    print("asin_input", sha(z), "math.asin", V.sha(np.array([math.asin(x) for x in z]))[:16],
+          "np.arcsin", V.sha(np.arcsin(np.array(z)))[:16])
+    if sys.platform == "win32":
+        import platform
+        import subprocess
+        version = subprocess.run(["powershell", "-NoProfile", "-c",
+                                  r"(Get-Item $env:WINDIR/System32/ucrtbase.dll).VersionInfo.FileVersion"],
+                                 capture_output=True, text=True).stdout.strip()
+        print("os", platform.platform(), "ucrtbase", version)
 
 
 if __name__ == "__main__":
