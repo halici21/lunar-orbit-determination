@@ -117,6 +117,11 @@ jobs:
           print("CPU", name, "|", platform.processor())
           print("numpy AVX512F", f.get("AVX512F"), "AVX512_SKX", f.get("AVX512_SKX"), "| llvm", llvm.get_host_cpu_name())
           print("REFERENCE_PLATFORM_PROBLEM", reference_platform_problem())
+      - name: WP2.7 G3 stage hashes
+        continue-on-error: true
+        env:
+          LUNAR_OD_KERNEL_DIR: ${{ github.workspace }}/outputs/kernels
+        run: python studies/phase17/scripts/wp7_1_visibility_arc_hashes.py
       - name: Identity tests
         continue-on-error: true
         env:
