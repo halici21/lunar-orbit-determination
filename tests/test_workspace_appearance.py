@@ -34,6 +34,9 @@ def test_collapsed_scenario_preserves_actions_and_draft_recovery(tmp_path):
         assert page.origin_label.isVisible() and page.restore_draft_button.isVisible()
         page.restore_draft_button.click()
         assert asdict(page._widgets_to_model()) == before
+        page.estimatorCombo.setCurrentIndex((page.estimatorCombo.currentIndex() + 1) % page.estimatorCombo.count())
+        assert page._summary_values["estimator"].text() == page.estimatorCombo.currentText()
+        assert page._summary_values["estimator"].isVisible()
     finally:
         page.close()
 
@@ -54,6 +57,9 @@ def test_result_tabs_and_optional_panels_keep_selection_and_filtered_rows(tmp_pa
         page.view_tabs.setCurrentIndex(1)
         assert page.table.isVisible()
         assert page.selected_index == 1
+        page.metric_combo.setCurrentIndex(1)
+        assert page.chart_stack.currentWidget() is page.charts[1]
+        assert all(chart.selected_index == 1 for chart in page.charts)
         page.accepted_check.setChecked(True)
         page.apply_filters()
         rows = page.visible_indices

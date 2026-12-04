@@ -8,7 +8,7 @@ recorded runs in a native desktop workspace.
 [Try the desktop tutorial](../tutorials/desktop.md) ·
 [Check supported combinations](../validation/support-matrix.md)
 
-![Native desktop mission workspace](../images/desktop-mission.png)
+![Lunar OD desktop workspace with a focused analysis chart](../images/desktop-recorded-analysis.png)
 
 ## Two ways to use the project
 

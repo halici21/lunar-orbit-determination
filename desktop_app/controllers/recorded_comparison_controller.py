@@ -108,6 +108,7 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         self.comparison = None
         self._task = "load"
         self._pair_lookup = ({}, {})
+        self._analysis_selection: tuple[str, int, tuple[float, float]] | None = None
         self.setObjectName("artifactWorkspace")
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setStyleSheet(ARTIFACT_STYLE)
@@ -267,6 +268,7 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         pass
 
     def _inputs_changed(self, *args):
+        self._analysis_selection = None
         self.load_button.setEnabled(all(p.text().strip() for p in self.paths))
         if self.comparison:
             self.status_label.setText("Seçim değişti. Ekranda son yüklenen A/B kaynakları duruyor; güncellemek için Karşılaştır'a basın.")
@@ -276,9 +278,11 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         if path:
             self.paths[side].setText(path)
 
-    def set_files(self, left, right, auto_load=True):
+    def set_files(self, left: Path | str, right: Path | str, auto_load: bool = True, *,
+                  selection: tuple[str, int, tuple[float, float]] | None = None) -> None:
         self.paths[0].setText(str(left))
         self.paths[1].setText(str(right))
+        self._analysis_selection = selection
         if auto_load:
             self.load()
 
@@ -302,6 +306,7 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         self.load_button.setEnabled(all(p.text().strip() for p in self.paths))
 
     def cancel_load(self):
+        self._analysis_selection = None
         self.cancel_jobs()
         self._busy(False)
         self.status_label.setText("İşlem iptal edildi. " + ("Son yüklenen karşılaştırma korunuyor. " if self.comparison else "") + "Yüklemeyi yinelemek için Karşılaştır veya Kayıtlı karşılaştırma aç düğmesini kullanın.")
@@ -323,12 +328,16 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
             self.restore_view(view)
             self.status_label.setText(f"Karşılaştırma geri açıldı; kaynak hash'leri doğrulandı ve değerler yeniden hesaplandı: {path.name}")
         else:
+            selection, self._analysis_selection = self._analysis_selection, None
             self.accept_comparison(result)
+            if selection is not None:
+                self._restore_analysis_selection(*selection)
             self.status_label.setText("Kaynaklar salt okunur yüklendi. Ayarlar ve kaynaklar ile Yorum sınırları sekmelerini inceleyin.")
         self._busy(False)
 
     def _job_failed(self, generation, message):
         if not self._closing and generation == self._generation:
+            self._analysis_selection = None
             self._busy(False)
             self.status_label.setText("İşlem başarısız: " + message + "\n" + ("Son karşılaştırma korunuyor. " if self.comparison else "") + "Kaynak dosyaları ve hedef klasörü kontrol edip ilgili yükleme/aktarma düğmesiyle yeniden deneyin.")
 
@@ -405,15 +414,33 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
             if chart.shared_axis():
                 chart.set_range(lo, lo + span)
 
+    def _restore_analysis_selection(self, digest: str, record_id: int,
+                                    time_range: tuple[float, float]) -> None:
+        self.tabs.setCurrentIndex(0)
+        if self.comparison.left.sources[0]["sha256"] == digest:
+            self.set_range(*time_range)
+            index = next((i for i, row in enumerate(self.comparison.left.updates)
+                          if row["update_id"] == record_id), None)
+            if index is not None:
+                self._chart_selected(0, index)
+                return
+        self._clear_pair_selection()
+        self.selection_label.setText("Analizdeki kaynak değişti. Epoku doğrulamak için koşuyu yeniden açın.")
+
+    def _clear_pair_selection(self) -> None:
+        self.pair_table.clearSelection()
+        self.pair_table.setCurrentIndex(QModelIndex())
+        for chart in self.charts:
+            chart.selected_pair = None
+            chart.update()
+
     def _chart_selected(self, side, index):
         n = self._pair_lookup[side].get(index)
         if n is None:
             source = (self.comparison.left, self.comparison.right)[side]
             row = source.updates[index]
             self.selection_label.setText(f"{'AB'[side]} kayıt {row['update_id']} · T+{row['t_s']:.6g} s · bu kaydın tam eşleşmesi yok")
-            for chart in self.charts:
-                chart.selected_pair = None
-                chart.update()
+            self._clear_pair_selection()
         else:
             self.pair_table.setCurrentIndex(self.pair_model.index(n, 0))
             self._pair_selected(self.pair_model.index(n, 0))
@@ -424,7 +451,8 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         n = index.row()
         i, j = self.comparison.pairs[n]
         a, b = self.comparison.left.updates[i], self.comparison.right.updates[j]
-        self.selection_label.setText(f"T+{a['t_s']:.6g} s · Yay {a['arc_id']} · A kayıt {a['update_id']} / B kayıt {b['update_id']}"
+        station = a.get("observed_station_ids") or a["station_id"]
+        self.selection_label.setText(f"T+{a['t_s']:.6g} s · Yay {a['arc_id']} · İstasyon {station} · A kayıt {a['update_id']} / B kayıt {b['update_id']}"
             f" · Δ konum {b['position_error_m'] - a['position_error_m']:.6g} m · Δ hız {b['velocity_error_mps'] - a['velocity_error_mps']:.6g} m/s")
         for chart in self.charts:
             chart.selected_pair = n
@@ -484,10 +512,6 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
                     self._pair_selected(self.pair_model.index(n, 0))
                     break
         else:
-            self.pair_table.clearSelection()
-            self.pair_table.setCurrentIndex(QModelIndex())
-            for chart in self.charts:
-                chart.selected_pair = None
-                chart.update()
+            self._clear_pair_selection()
             self.selection_label.setText("Eşleşme seçilmedi · Δ = B−A, kaydedilmiş hata normlarının farkı")
         self.tabs.setCurrentIndex(TABS.index(view_tab(view)))
