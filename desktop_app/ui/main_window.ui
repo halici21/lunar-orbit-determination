@@ -2,135 +2,86 @@
 <ui version="4.0">
  <class>MainWindow</class>
  <widget class="QMainWindow" name="MainWindow">
-  <property name="windowTitle"><string>Lunar OD — Mission Analysis Cockpit</string></property>
-  <property name="minimumWidth"><number>1200</number></property>
-  <property name="minimumHeight"><number>740</number></property>
+  <property name="windowTitle"><string>Lunar OD</string></property>
   <widget class="QWidget" name="centralWidget">
-   <layout class="QHBoxLayout" name="rootLayout">
+   <layout class="QVBoxLayout" name="workspaceLayout">
     <property name="spacing"><number>0</number></property>
     <property name="leftMargin"><number>0</number></property>
     <property name="topMargin"><number>0</number></property>
     <property name="rightMargin"><number>0</number></property>
     <property name="bottomMargin"><number>0</number></property>
-    <!-- ── Sidebar ─────────────────────────────────────────────── -->
     <item>
-     <widget class="QFrame" name="sidebarFrame">
-      <property name="minimumWidth"><number>228</number></property>
-      <property name="maximumWidth"><number>228</number></property>
-      <layout class="QVBoxLayout" name="sidebarLayout">
-       <property name="spacing"><number>0</number></property>
-       <property name="leftMargin"><number>0</number></property>
-       <property name="topMargin"><number>0</number></property>
-       <property name="rightMargin"><number>0</number></property>
-       <property name="bottomMargin"><number>0</number></property>
-       <!-- Brand -->
-       <item>
-        <widget class="QFrame" name="brandFrame">
-         <property name="minimumHeight"><number>72</number></property>
-         <property name="maximumHeight"><number>72</number></property>
-         <layout class="QVBoxLayout" name="brandLayout">
-          <property name="spacing"><number>2</number></property>
-          <property name="leftMargin"><number>20</number></property>
-          <property name="topMargin"><number>14</number></property>
-          <property name="rightMargin"><number>16</number></property>
-          <property name="bottomMargin"><number>10</number></property>
-          <item>
-           <widget class="QLabel" name="brandTitleLabel">
-            <property name="text"><string>Lunar OD</string></property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="brandSubLabel">
-            <property name="text"><string>Research Dashboard</string></property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <!-- Nav scroll area — buttons injected at runtime -->
-       <item>
-        <widget class="QScrollArea" name="navScrollArea">
-         <property name="widgetResizable"><bool>true</bool></property>
-         <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
-         <property name="verticalScrollBarPolicy"><enum>Qt::ScrollBarAsNeeded</enum></property>
-         <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
-         <widget class="QWidget" name="navWidget">
-          <layout class="QVBoxLayout" name="navLayout">
-           <property name="spacing"><number>2</number></property>
-           <property name="leftMargin"><number>0</number></property>
-           <property name="topMargin"><number>10</number></property>
-           <property name="rightMargin"><number>0</number></property>
-           <property name="bottomMargin"><number>10</number></property>
-          </layout>
-         </widget>
-        </widget>
-       </item>
-       <!-- Footer -->
-       <item>
-        <widget class="QFrame" name="footerFrame">
-         <property name="minimumHeight"><number>58</number></property>
-         <property name="maximumHeight"><number>58</number></property>
-         <layout class="QVBoxLayout" name="footerLayout">
-          <property name="spacing"><number>2</number></property>
-          <property name="leftMargin"><number>20</number></property>
-          <property name="topMargin"><number>10</number></property>
-          <property name="rightMargin"><number>16</number></property>
-          <property name="bottomMargin"><number>10</number></property>
-          <item>
-           <widget class="QLabel" name="footerNativeLabel">
-            <property name="text"><string>Yerel çalışma alanı</string></property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="footerVerLabel">
-            <property name="text"><string>v1.0 · PyQt5</string></property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
+     <widget class="QFrame" name="workspaceBar">
+      <layout class="QHBoxLayout" name="workspaceBarLayout">
+       <property name="leftMargin"><number>16</number></property>
+       <property name="topMargin"><number>8</number></property>
+       <property name="rightMargin"><number>16</number></property>
+       <property name="bottomMargin"><number>8</number></property>
+       <property name="spacing"><number>8</number></property>
+       <item><widget class="QLabel" name="workspaceMark"><property name="text"><string>◐</string></property></widget></item>
+       <item><widget class="QLabel" name="brandTitleLabel"><property name="text"><string>Lunar OD</string></property></widget></item>
+       <item><spacer name="workspaceBarSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>12</width><height>1</height></size></property></spacer></item>
+       <item><widget class="QPushButton" name="examplesButton"><property name="text"><string>Örnek</string></property></widget></item>
+       <item><widget class="QPushButton" name="environment_button"><property name="text"><string>Ortam · kontrol bekleniyor</string></property></widget></item>
       </layout>
      </widget>
     </item>
-    <!-- ── Content area ───────────────────────────────────────── -->
     <item>
-     <widget class="QFrame" name="contentFrame">
-      <layout class="QVBoxLayout" name="contentLayout">
-       <property name="spacing"><number>0</number></property>
-       <property name="leftMargin"><number>0</number></property>
-       <property name="topMargin"><number>0</number></property>
-       <property name="rightMargin"><number>0</number></property>
-       <property name="bottomMargin"><number>0</number></property>
-       <!-- Page header -->
-       <item>
-        <widget class="QFrame" name="pageHeaderFrame">
-         <property name="minimumHeight"><number>60</number></property>
-         <property name="maximumHeight"><number>60</number></property>
-         <layout class="QVBoxLayout" name="pageHeaderLayout">
-          <property name="spacing"><number>2</number></property>
-          <property name="leftMargin"><number>28</number></property>
-          <property name="topMargin"><number>10</number></property>
-          <property name="rightMargin"><number>28</number></property>
-          <property name="bottomMargin"><number>6</number></property>
-          <item>
-           <widget class="QLabel" name="pageTitleLabel">
-            <property name="text"><string></string></property>
+     <layout class="QHBoxLayout" name="rootLayout">
+      <property name="spacing"><number>0</number></property>
+      <item>
+       <widget class="QFrame" name="sidebarFrame">
+        <layout class="QVBoxLayout" name="sidebarLayout">
+         <property name="spacing"><number>0</number></property>
+         <property name="leftMargin"><number>0</number></property>
+         <property name="topMargin"><number>0</number></property>
+         <property name="rightMargin"><number>0</number></property>
+         <property name="bottomMargin"><number>0</number></property>
+         <item>
+          <widget class="QScrollArea" name="navScrollArea">
+           <property name="widgetResizable"><bool>true</bool></property>
+           <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+           <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+           <widget class="QWidget" name="navWidget">
+            <layout class="QVBoxLayout" name="navLayout">
+             <property name="spacing"><number>4</number></property>
+             <property name="leftMargin"><number>8</number></property>
+             <property name="topMargin"><number>10</number></property>
+             <property name="rightMargin"><number>8</number></property>
+             <property name="bottomMargin"><number>10</number></property>
+            </layout>
            </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="pageSubLabel">
-            <property name="text"><string></string></property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <!-- Page stack — pages injected at runtime -->
-       <item>
-        <widget class="QStackedWidget" name="pageStack"/>
-       </item>
-      </layout>
-     </widget>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="contentFrame">
+        <layout class="QVBoxLayout" name="contentLayout">
+         <property name="spacing"><number>0</number></property>
+         <property name="leftMargin"><number>0</number></property>
+         <property name="topMargin"><number>0</number></property>
+         <property name="rightMargin"><number>0</number></property>
+         <property name="bottomMargin"><number>0</number></property>
+         <item>
+          <widget class="QFrame" name="pageHeaderFrame">
+           <layout class="QVBoxLayout" name="pageHeaderLayout">
+            <property name="spacing"><number>3</number></property>
+            <property name="leftMargin"><number>24</number></property>
+            <property name="topMargin"><number>16</number></property>
+            <property name="rightMargin"><number>24</number></property>
+            <property name="bottomMargin"><number>12</number></property>
+            <item><widget class="QLabel" name="pageTitleLabel"/></item>
+            <item><widget class="QLabel" name="pageSubLabel"/></item>
+           </layout>
+          </widget>
+         </item>
+         <item><widget class="QStackedWidget" name="pageStack"/></item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
     </item>
    </layout>
   </widget>

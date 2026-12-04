@@ -7,7 +7,7 @@ from decimal import Decimal
 
 from PyQt5.QtWidgets import (
     QWidget, QFileDialog, QMessageBox, QApplication, QLabel, QPushButton, QDoubleSpinBox,
-    QCheckBox, QComboBox, QGroupBox, QFormLayout, QVBoxLayout, QHBoxLayout, QBoxLayout, QSizePolicy,
+    QCheckBox, QComboBox, QGroupBox, QFormLayout, QVBoxLayout, QHBoxLayout, QBoxLayout, QSizePolicy, QFrame,
 )
 from PyQt5.QtCore import Qt
 from PyQt5 import uic
@@ -66,6 +66,7 @@ class ScenarioBuilderController(QWidget):
         self._updating_from_model = False
         self._archive_origin = None
         self._draft_before_archive = None
+        self._summary_values: dict[str, QLabel] = {}
         self._setup()
         self._simplify_layout()
 
@@ -163,6 +164,12 @@ class ScenarioBuilderController(QWidget):
             meas_form.takeRow(field)
             observation_form.addRow(label, field)
         form_layout.insertWidget(form_layout.indexOf(self.estimatorGroup), self.observationGroup)
+        primary_groups = (self.estimatorGroup, self.observationGroup, self.timeGroup)
+        for group in primary_groups:
+            form_layout.removeWidget(group)
+        first_group = form_layout.indexOf(self.presetsGroup) + 1
+        for index, group in enumerate(primary_groups, start=first_group):
+            form_layout.insertWidget(index, group)
         for group in (self.presetsGroup, self.identityGroup, self.timeGroup, self.observationGroup, self.estimatorGroup):
             group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
 
@@ -205,6 +212,7 @@ class ScenarioBuilderController(QWidget):
         self.layout().insertWidget(0, self.restore_draft_button)
         self.layout().insertWidget(0, self.origin_label)
         self.layout().setStretchFactor(self.splitter, 1)
+        self._add_run_summary()
         self.previewPanel.hide()
         self.preview_toggle.toggled.connect(self.previewPanel.setVisible)
         for button in (self.exportJsonBtn, self.importJsonBtn, self.runScenarioBtn, self.preview_toggle):
@@ -212,7 +220,52 @@ class ScenarioBuilderController(QWidget):
         self._align_form_labels()
         self.exportJsonBtn.setToolTip("Bu formun ayarlarını JSON dosyasına kaydet")
         self.importJsonBtn.setToolTip("Daha önce kaydedilmiş ayarları forma yükle")
-        self.splitter.setSizes([650, 400])
+        self.splitter.setStretchFactor(0, 3)
+        self.splitter.setStretchFactor(1, 1)
+        self.splitter.setSizes([670, 300])
+
+    def _add_run_summary(self) -> None:
+        sidebar = QWidget()
+        layout = QVBoxLayout(sidebar)
+        layout.setContentsMargins(0, 0, 0, 0)
+        panel = QFrame()
+        panel.setObjectName("workspaceScenarioSummary")
+        fields = QVBoxLayout(panel)
+        fields.setContentsMargins(14, 12, 14, 12)
+        title = QLabel("Koşu özeti")
+        title.setObjectName("workspaceSummaryTitle")
+        fields.addWidget(title)
+        for key, label in (("estimator", "Kestirici"), ("measurement", "Ölçüm"),
+                           ("duration", "Süre"), ("network", "İstasyon ağı")):
+            caption = QLabel(label)
+            set_role(caption, "caption")
+            value = QLabel()
+            value.setTextFormat(Qt.PlainText)
+            value.setWordWrap(True)
+            fields.addWidget(caption)
+            fields.addWidget(value)
+            self._summary_values[key] = value
+        layout.addWidget(panel)
+        layout.addWidget(self.previewPanel, 1)
+        layout.addStretch()
+        self.splitter.addWidget(sidebar)
+        self._update_run_summary()
+
+    def _update_run_summary(self) -> None:
+        labels = {
+            "estimator": self.estimatorCombo.currentText(),
+            "measurement": self.measTypeCombo.currentText(),
+            "duration": self.durationSpin.locale().toString(self.durationSpin.value(), "g", 6) + " gün",
+            "network": self.networkCombo.currentText(),
+        }
+        for key, label in self._summary_values.items():
+            label.setText(labels[key])
+
+    def resizeEvent(self, event) -> None:
+        orientation = Qt.Horizontal if self.width() >= 840 else Qt.Vertical
+        if self.splitter.orientation() != orientation:
+            self.splitter.setOrientation(orientation)
+        super().resizeEvent(event)
 
     def _align_form_labels(self):
         """One label column for every group, so all fields start on the same edge."""
@@ -347,6 +400,7 @@ class ScenarioBuilderController(QWidget):
         self._current_model = model
         self.jsonPreview.setPlainText(model.to_json())
         self._update_arc_count()
+        self._update_run_summary()
 
     # ------------------------------------------------------------------
     def _copy_json(self) -> None:

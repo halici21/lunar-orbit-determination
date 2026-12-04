@@ -36,7 +36,9 @@ def window(app, tmp_path):
 
 def test_navigation_keeps_lazy_pages_and_selected_group(window, app):
     assert set(window._pages) == {"scenario"}
-    assert [v[0] for v in _PRIMARY_NAV] == ["scenario", "run_monitor", "console", "archive", "stations", "visibility"]
+    assert [v[0] for v in _PRIMARY_NAV] == [
+        "scenario", "run_monitor", "archive", "console", "stations", "visibility", "ground_track", "orbit_designer",
+    ]
     window.navigate("settings")
     assert window._nav_btns["settings"].isChecked()
     assert not window._nav_btns["console"].isChecked()
@@ -50,6 +52,15 @@ def test_navigation_keeps_lazy_pages_and_selected_group(window, app):
     assert sum(b.isChecked() for b in window._nav_btns.values()) == 1
     assert set(window._page_factories).isdisjoint({"dashboard", "results", "analysis", "dynamics",
         "measurements", "estimators", "summary_comparison"})
+    window._nav_btns["orbit_designer"].click()
+    tools = window._pages["visibility"]
+    assert tools.tabs.currentIndex() == 2
+    assert window._nav_btns["orbit_designer"].isChecked()
+    tools.tabs.setCurrentIndex(1)
+    assert window._nav_btns["ground_track"].isChecked()
+    assert window.pageTitleLabel.text() == "Ay yüzey izi"
+    window._nav_btns["visibility"].click()
+    assert tools.tabs.currentIndex() == 0
 
 
 def test_error_page_retry_replaces_failed_widget(window, app):

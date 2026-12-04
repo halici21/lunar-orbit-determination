@@ -1,120 +1,50 @@
-"""Main window — loads main_window.ui, wires sidebar nav and page stack."""
+"""Lunar OD desktop workspace and page navigation."""
 from __future__ import annotations
 import sys
 import importlib
 from pathlib import Path
 
 from PyQt5.QtWidgets import (
-    QMainWindow, QWidget, QLabel, QPushButton, QFrame, QHBoxLayout,
+    QMainWindow, QWidget, QLabel, QPushButton, QFrame,
     QSizePolicy, QProgressBar, QVBoxLayout, QButtonGroup, QShortcut, QScrollArea, QStackedWidget,
 )
 from PyQt5.QtCore import Qt, QSettings, QSize, QTimer
 from PyQt5 import uic
 from PyQt5.QtGui import QKeySequence
 
-from styles.theme import C, FONT
+from styles.theme import C
 
 DESKTOP_DIR = Path(__file__).resolve().parent
 UI_PATH = DESKTOP_DIR / "ui" / "main_window.ui"
 
-# (page_id, sidebar_label, hint_text) — the workflow order, one page per task.
-_PRIMARY_NAV = [
-    ("scenario", "Senaryo", "Koşu ayarlarını hazırla ve başlat"),
-    ("run_monitor", "Çalıştır", "Çalışan koşuyu ve günlüğünü izle"),
-    ("console", "Sonuçlar", "Açık koşunun yörüngesi, grafikleri ve kayıtları"),
-    ("archive", "Arşiv", "Kaydedilmiş koşuları bul, aç ve karşılaştır"),
-    ("stations", "İstasyonlar", "Yer istasyonu kataloğu ve ağlar"),
-    ("visibility", "Görünürlük", "Temas planı, Ay yüzey izi ve yörünge tasarımı"),
+# (page ID, visible name, description)
+_WORKSPACE_NAV = [
+    ("scenario", "Senaryo", "Ölçüm, kestirici ve çalışma süresi"),
+    ("run_monitor", "Canlı koşu", "Çalışan koşu ve işlem günlüğü"),
+    ("archive", "Arşiv", "Koşular, raporlar ve test geçmişi"),
+    ("console", "Analiz", "Yörünge, hata grafikleri ve ölçüm kayıtları"),
 ]
-_SETTINGS_NAV = ("settings", "Ayarlar", "Python ortamı, SPICE dosyaları ve görünüm")
-
-_NAV = _PRIMARY_NAV + [_SETTINGS_NAV]
-
-# Pages without a sidebar entry live inside a sidebar page; they highlight it.
+_TOOL_NAV = [
+    ("stations", "İstasyonlar", "Yer istasyonları ve ağ kataloğu"),
+    ("visibility", "Temas planı", "İstasyonların temas aralıkları"),
+    ("ground_track", "Ay yüzey izi", "Yörüngenin Ay yüzeyindeki izi"),
+    ("orbit_designer", "Yörünge tasarımı", "Yörünge geometrisi ve tasarım girdileri"),
+    ("settings", "Ayarlar", "Python ortamı, SPICE verileri ve görünüm"),
+]
+_PRIMARY_NAV = _WORKSPACE_NAV + _TOOL_NAV[:-1]
+_NAV = _WORKSPACE_NAV + _TOOL_NAV
 _NAV_PARENT = {"comparison": "archive"}
+_VISIBILITY_ROUTES = ("visibility", "ground_track", "orbit_designer")
+_SHORTCUT_ORDER = ("scenario", "run_monitor", "console", "archive", "stations",
+                   *_VISIBILITY_ROUTES)
 
 _TITLES: dict[str, tuple[str, str]] = {
-    "scenario": ("Senaryo", "Ölçüm türünü, istasyon ağını, süreyi ve kestiriciyi seçip koşuyu başlatın."),
-    "run_monitor": ("Çalıştır", "Çalışan koşunun durumu ve günlüğü."),
-    "console": ("Sonuçlar", "Açık koşunun yörüngesi, hata grafikleri ve kayıtları."),
-
-    "archive": ("Arşiv", "Kaydedilmiş koşular. İki koşu seçerek karşılaştırabilirsiniz."),
-    "comparison": ("Arşiv · Karşılaştırma", "İki koşunun ortak epoklardaki farkları ve ayar farkları."),
-    "stations": ("İstasyonlar", "Yer istasyonu kataloğu: konumlar ve ölçüm doğrulukları. Özel istasyon ekleyip düzenleyebilirsiniz."),
-    "visibility": ("Görünürlük", "Örnek yörünge için istasyon temas planı, Ay yüzey izi ve yörünge tasarımı."),
-
-    "settings": ("Ayarlar", "Python ortamı, SPICE dosyaları, sonuç klasörü ve renk paleti."),
+    page_id: (label, description) for page_id, label, description in _NAV
 }
+_TITLES["console"] = ("Yay analizi", "Kayıtlı zaman, yörünge ve kestirim tanılaması")
+_TITLES["comparison"] = ("Koşu karşılaştırması", "Ortak epoklar, farklar ve kaynak ayarları")
 
 
-# ---------------------------------------------------------------------------
-class _NavButton(QPushButton):
-    """Sidebar item drawn like the sunumatik category list.
-
-    The workflow step number sits in a muted mono column (it is also the Alt+N
-    shortcut); the active item gets the accent bar and full-strength text.
-    """
-
-    def __init__(self, label: str, hint: str, number: int | None = None, parent=None) -> None:
-        super().__init__(label, parent)
-        self._label = label
-        self._number = number
-        self.setCheckable(True)
-        self.setFlat(True)
-        self.setAutoExclusive(True)
-        self.setMinimumHeight(36)
-        self.setCursor(Qt.PointingHandCursor)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.setToolTip(hint + (f" · Alt+{number}" if number else ""))
-        self.setAccessibleName(label)
-        self.setStyleSheet("QPushButton { border:0; background:transparent; }")
-
-    def _refresh_style(self) -> None:
-        self.update()
-
-    def paintEvent(self, event) -> None:
-        from PyQt5.QtGui import QPainter, QColor, QFont
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        r = self.rect()
-        checked, hover = self.isChecked(), self.underMouse()
-        if checked or hover:
-            p.fillRect(r.adjusted(8, 2, -8, -2), QColor(C.BG_ACTIVE if checked else C.BG_HOVER))
-        if checked:
-            p.fillRect(r.x(), r.y() + 8, 2, r.height() - 16, QColor(C.NAV_ACTIVE))
-        if self.hasFocus() and not checked:
-            p.setPen(QColor(C.NAV_ACTIVE))
-            p.drawRect(r.adjusted(8, 2, -9, -3))
-        x = 22
-        if self._number is not None:
-            mono = QFont("Cascadia Mono")
-            mono.setStyleHint(QFont.Monospace)
-            mono.setPixelSize(11)
-            p.setFont(mono)
-            p.setPen(QColor(C.NAV_ACTIVE if checked else C.TEXT_MUTED))
-            p.drawText(r.adjusted(x, 0, 0, 0), Qt.AlignVCenter | Qt.AlignLeft, f"{self._number:02d}")
-            x += 26
-        font = QFont("Segoe UI Variable Text")
-        font.setPixelSize(13)
-        font.setWeight(QFont.DemiBold if checked else QFont.Normal)
-        p.setFont(font)
-        p.setPen(QColor(C.TEXT_PRIMARY if checked or hover else C.TEXT_SECONDARY))
-        p.drawText(r.adjusted(x, 0, -12, 0), Qt.AlignVCenter | Qt.AlignLeft, self._label)
-
-    def enterEvent(self, event) -> None:
-        self.update()
-        super().enterEvent(event)
-
-    def leaveEvent(self, event) -> None:
-        self.update()
-        super().leaveEvent(event)
-
-    def setChecked(self, checked: bool) -> None:
-        super().setChecked(checked)
-        self.update()
-
-
-# ---------------------------------------------------------------------------
 class _VisiblePageStack(QStackedWidget):
     """A tall hidden page must not stretch every other page in the viewport."""
     def sizeHint(self):
@@ -167,11 +97,9 @@ class MainWindow(QMainWindow):
         self._restored_pages = set()
         self._active_page = "scenario"
         self._latest_result = None
-        self._nav_btns: dict[str, _NavButton] = {}
+        self._nav_btns: dict[str, QPushButton] = {}
         self._pages: dict[str, QWidget] = {}
 
-        self.brandSubLabel.setText("Yörünge belirleme çalışma alanı")
-        self.footerNativeLabel.setText("Yerel çalışma alanı")
         self._apply_styles()
         self._build_nav()
         self._build_status_bar()
@@ -183,6 +111,8 @@ class MainWindow(QMainWindow):
         if tutorial_record.is_file():
             recorded_action = tutorial_menu.addAction("Kayıtlı sentetik eğitimi aç")
             recorded_action.triggered.connect(lambda: self.open_recorded_tutorial(tutorial_record))
+        self.examplesButton.setMenu(tutorial_menu)
+        self.menuBar().hide()
         self._restore_geometry()
         active = self._workspace_session.get("active", "scenario")
         self.navigate(active if active in ("console", "comparison", "archive") else "scenario")
@@ -198,79 +128,42 @@ class MainWindow(QMainWindow):
         from styles.workspace_light import workspace_stylesheet
         self.setStyleSheet(workspace_stylesheet())
         self.setWindowTitle("Lunar OD · Çalışma alanı")
-        self.sidebarFrame.setFixedWidth(208)
-        self.sidebarFrame.setStyleSheet(
-            f"QFrame#sidebarFrame {{background:{C.BG_SIDEBAR}; border-right:1px solid {C.BORDER_MAIN};}}")
-        for widget in (self.brandFrame, self.navWidget, self.footerFrame):
-            widget.setStyleSheet(f"background:{C.BG_SIDEBAR};")
-        self.navScrollArea.setStyleSheet(f"QScrollArea {{background:{C.BG_SIDEBAR}; border:0;}}")
-        # Brand: a small accent monogram beside the name, as on sunumatik.
-        self.brandFrame.setMinimumHeight(76)
-        self.brandFrame.setMaximumHeight(76)
-        brand = self.brandFrame.layout()
-        brand.setContentsMargins(20, 18, 16, 12)
-        brand.removeWidget(self.brandTitleLabel)
-        brand_row = QHBoxLayout()
-        brand_row.setSpacing(10)
-        monogram = QLabel("OD")
-        monogram.setObjectName("brandMonogram")
-        monogram.setFixedSize(28, 28)
-        monogram.setAlignment(Qt.AlignCenter)
-        monogram.setStyleSheet(f"background:{C.NAV_ACTIVE}; color:{C.ON_ACCENT}; border-radius:7px;"
-                               " font-size:11px; font-weight:800; letter-spacing:0.5px;")
-        brand_row.addWidget(monogram)
-        text_col = QVBoxLayout()
-        text_col.setSpacing(0)
-        text_col.addWidget(self.brandTitleLabel)
-        brand.removeWidget(self.brandSubLabel)
-        text_col.addWidget(self.brandSubLabel)
-        brand_row.addLayout(text_col, 1)
-        brand.insertLayout(0, brand_row)
-        self.brandTitleLabel.setText("Lunar OD")
-        self.brandTitleLabel.setStyleSheet(f"color:{C.TEXT_PRIMARY}; font-size:15px; font-weight:600;")
-        self.brandSubLabel.setText("Yörünge belirleme")
-        self.brandSubLabel.setStyleSheet(f"color:{C.TEXT_MUTED}; font-size:11px;")
-        self.footerNativeLabel.setText("Yerel çalışma alanı")
-        self.footerNativeLabel.setStyleSheet(f"color:{C.TEXT_MUTED}; font-size:11px;")
-        self.footerVerLabel.hide()
-        self.pageHeaderFrame.setStyleSheet(
-            f"QFrame#pageHeaderFrame {{background:{C.BG_DEEP}; border-bottom:1px solid {C.BORDER_MAIN};}}")
-        header = self.pageHeaderFrame.layout()
-        header.setContentsMargins(32, 20, 32, 16)
-        header.setSpacing(4)
-        self.pageTitleLabel.setStyleSheet(
-            f"color:{C.TEXT_PRIMARY}; font-family:'Segoe UI Variable Display','Segoe UI'; font-size:21px;"
-            " font-weight:600; letter-spacing:-0.2px;")
-        self.pageHeaderFrame.setMaximumHeight(16777215)
-        self.pageHeaderFrame.setMinimumHeight(84)
+        self.sidebarFrame.setFixedWidth(166)
         self.pageHeaderFrame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
         self.pageSubLabel.setTextFormat(Qt.PlainText)
         self.pageSubLabel.setWordWrap(True)
-        self.pageSubLabel.setStyleSheet(f"color:{C.TEXT_MUTED}; font-size:13px;")
-        self.pageSubLabel.show()
+        self.navScrollArea.setAccessibleName("Ana gezinme")
 
     def _build_nav(self) -> None:
-        layout = self.navLayout
         self._nav_group = QButtonGroup(self)
         self._nav_group.setExclusive(True)
-        def add_button(item, target, number=None):
-            page_id, label, hint = item
-            btn = _NavButton(label, hint, number)
-            btn.setAutoExclusive(False)
-            self._nav_group.addButton(btn)
-            btn.clicked.connect(lambda _checked, pid=page_id: self.navigate(pid))
-            target.addWidget(btn)
-            self._nav_btns[page_id] = btn
-        label = QLabel("İŞ AKIŞI")
-        label.setStyleSheet(f"color:{C.TEXT_MUTED}; padding:16px 22px 8px; font-size:11px;"
-                            " font-weight:600; letter-spacing:1px;")
-        layout.addWidget(label)
-        for number, item in enumerate(_PRIMARY_NAV, 1):
-            add_button(item, layout, number)
-            shortcut = QShortcut(QKeySequence(f"Alt+{number}"), self)
-            shortcut.activated.connect(lambda pid=item[0]: self.navigate(pid))
-        layout.addStretch()
-        add_button(_SETTINGS_NAV, layout)
+        shortcuts = {page: number for number, page in enumerate(_SHORTCUT_ORDER, 1)}
+        for category, entries in (("ÇALIŞMA ALANI", _WORKSPACE_NAV), ("ARAÇLAR", _TOOL_NAV)):
+            label = QLabel(category, self.navWidget)
+            label.setProperty("role", "navSection")
+            self.navLayout.addWidget(label)
+            for page_id, label, hint in entries:
+                button = QPushButton(label, self.navWidget)
+                button.setObjectName("workspaceNavButton")
+                button.setCheckable(True)
+                button.setCursor(Qt.PointingHandCursor)
+                button.setAccessibleName(label)
+                number = shortcuts.get(page_id)
+                button.setToolTip(f"{hint} · Alt+{number}" if number else hint)
+                button.clicked.connect(lambda _checked, page=page_id: self._navigate_from_shell(page))
+                self._nav_group.addButton(button)
+                self.navLayout.addWidget(button)
+                self._nav_btns[page_id] = button
+                if number:
+                    shortcut = QShortcut(QKeySequence(f"Alt+{number}"), self)
+                    shortcut.activated.connect(lambda page=page_id: self._navigate_from_shell(page))
+        self.navLayout.addStretch()
+
+    def _navigate_from_shell(self, page_id: str) -> None:
+        self.navigate(page_id)
+        page = self._pages.get("console")
+        if page_id == "console" and hasattr(page, "show_charts"):
+            page.show_charts()
 
     def _build_status_bar(self) -> None:
         sb = self.statusBar
@@ -279,16 +172,8 @@ class MainWindow(QMainWindow):
         self._status_lbl = QLabel("Hazır")
         self._status_lbl.setStyleSheet(f"color:{C.TEXT_MUTED}; padding:0 8px;")
         sb.addWidget(self._status_lbl)
-        self.environment_button = QPushButton("Ortam · kontrol bekleniyor")
-        self.environment_button.setFlat(True)
-        self.environment_button.setFixedHeight(22)
-        self.environment_button.setStyleSheet(
-            f"QPushButton {{padding:0 10px; min-height:18px; font-size:11px; font-weight:normal; border:none;"
-            f" color:{C.TEXT_MUTED}; background:transparent;}}"
-            f"QPushButton:hover {{color:{C.TEXT_PRIMARY};}}")
         self.environment_button.setToolTip("Ortam ve SPICE kernel raporunu aç")
         self.environment_button.clicked.connect(lambda: self.navigate("settings"))
-        sb.addPermanentWidget(self.environment_button)
         self.environment.changed.connect(self._update_environment_status)
         self._progress = QProgressBar()
         self._progress.setFixedSize(180, 12)
@@ -347,6 +232,8 @@ class MainWindow(QMainWindow):
                 widget.set_overview(MissionController(widget))
             except Exception as exc:
                 widget.set_overview(self._error_page("console", exc))
+        if page_id == "visibility" and hasattr(widget, "tabs"):
+            widget.tabs.currentChanged.connect(self._visibility_location_changed)
         from styles.workspace_light import polish_page
         polish_page(widget)
         widget._workspace_size_policy = widget.sizePolicy()
@@ -387,12 +274,9 @@ class MainWindow(QMainWindow):
             if hasattr(console, "show_overview"):
                 console.show_overview()
             return
-        if page_id == "ground_track":  # Ay yüzey izi is the second tab of Görünürlük.
-            self.navigate("visibility")
-            workspace = self._pages.get("visibility")
-            if hasattr(workspace, "show_tab"):
-                workspace.show_tab(1)
-            return
+        location = page_id
+        if location in _VISIBILITY_ROUTES:
+            page_id = "visibility"
         page = self._ensure_page(page_id)
         if page is None:
             return
@@ -409,23 +293,25 @@ class MainWindow(QMainWindow):
         self.pageStack.updateGeometry()
         self.pageScroll.verticalScrollBar().setValue(0)
         self.pageScroll.horizontalScrollBar().setValue(0)
-        self._fade_in(page)
-
-        title, sub = _TITLES.get(page_id, (page_id, ""))
-        self.pageTitleLabel.setText(title)
-        self.pageSubLabel.setText(sub)
-
-        highlighted = _NAV_PARENT.get(page_id, page_id)
-        for pid, btn in self._nav_btns.items():
-            btn.setChecked(pid == highlighted)
-
+        if location in _VISIBILITY_ROUTES and hasattr(page, "show_tab"):
+            page.show_tab(_VISIBILITY_ROUTES.index(location))
+        self._show_location(location)
         if hasattr(page, "on_shown"):
             page.on_shown()
         from services.workspace_session import restore_page
         restore_page(self, page_id, page)
 
-    def _fade_in(self, page: QWidget) -> None:
-        pass  # page switch via QStackedWidget is instant; no animation needed
+    def _visibility_location_changed(self, index: int) -> None:
+        if self._active_page == "visibility" and 0 <= index < len(_VISIBILITY_ROUTES):
+            self._show_location(_VISIBILITY_ROUTES[index])
+
+    def _show_location(self, location: str) -> None:
+        title, description = _TITLES.get(location, (location, ""))
+        self.pageTitleLabel.setText(title)
+        self.pageSubLabel.setText(description)
+        highlighted = _NAV_PARENT.get(location, location)
+        for page_id, button in self._nav_btns.items():
+            button.setChecked(page_id == highlighted)
 
     def open_in_result_console(self, path: "Path") -> None:
         self.navigate("console")

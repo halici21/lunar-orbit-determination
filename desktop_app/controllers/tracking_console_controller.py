@@ -10,7 +10,7 @@ from pathlib import Path
 from PyQt5.QtCore import Qt, QAbstractTableModel, QModelIndex, QSize, QThread, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QSplitter, QLabel,
     QPushButton, QComboBox, QDoubleSpinBox, QCheckBox, QSlider, QTableView,
-    QFileDialog, QPlainTextEdit, QTabWidget, QHeaderView, QScrollArea, QBoxLayout,
+    QFileDialog, QPlainTextEdit, QTabWidget, QHeaderView, QScrollArea, QStackedWidget,
     QStyle, QStyleOptionTabWidgetFrame)
 
 from services.tracking_results import (discover_tracking_runs, load_tracking_results,
@@ -140,14 +140,6 @@ class TrackingConsoleController(QWidget):
         self.overview = None
         self._build_ui()
 
-    def resizeEvent(self, event):
-        # Three side-by-side charts would force the whole tab stack (and the
-        # overview tab with it) wider than a laptop window; stack them instead.
-        direction = QBoxLayout.TopToBottom if self.width() < 980 else QBoxLayout.LeftToRight
-        if self._chart_layout.direction() != direction:
-            self._chart_layout.setDirection(direction)
-        super().resizeEvent(event)
-
     def set_overview(self, widget):
         """Insert the orbit/station/Gantt overview as the first results tab."""
         self.overview = widget
@@ -274,19 +266,27 @@ class TrackingConsoleController(QWidget):
         self.graph_page = QWidget()
         graph_layout = QVBoxLayout(self.graph_page)
         graph_layout.setContentsMargins(0, 12, 0, 0)
-        charts = QWidget()
-        chart_layout = QHBoxLayout(charts)
-        chart_layout.setContentsMargins(0, 0, 0, 0)
-        self._chart_layout = chart_layout
+        metric_row = QHBoxLayout()
+        metric_label = QLabel("Gösterge")
+        self.metric_combo = QComboBox()
+        self.metric_combo.setAccessibleName("Analiz göstergesi")
+        self.metric_combo.addItems(("Konum hatası", "Hız hatası", "Normalize NIS"))
+        metric_label.setBuddy(self.metric_combo)
+        metric_row.addWidget(metric_label)
+        metric_row.addWidget(self.metric_combo)
+        metric_row.addStretch()
+        graph_layout.addLayout(metric_row)
+        self.chart_stack = QStackedWidget()
         self.charts = [TrackingChart("position_error_m", "Konum farkı", "m", "arc_end_position_error_m"),
             TrackingChart("velocity_error_mps", "Hız farkı", "m/s", "arc_end_velocity_error_mps"),
             TrackingChart("normalized_nis", "Normalize NIS", "boyutsuz")]
         for chart in self.charts:
-            chart.selected.connect(self.select_index)
+            chart.selected.connect(self._select_graph_record)
             chart.zoomRequested.connect(self.set_time_range)
             chart.stepRequested.connect(self.step_selection)
-            chart_layout.addWidget(chart)
-        graph_layout.addWidget(charts, 1)
+            self.chart_stack.addWidget(chart)
+        self.metric_combo.currentIndexChanged.connect(self.chart_stack.setCurrentIndex)
+        graph_layout.addWidget(self.chart_stack, 1)
         self.timeline_panel = QWidget()
         timeline = QHBoxLayout(self.timeline_panel)
         timeline.setContentsMargins(0, 0, 0, 0)
@@ -536,6 +536,7 @@ class TrackingConsoleController(QWidget):
             ("observed_station_ids", "İstasyonlar / 0 bazlı"), ("position_error_m", "Konum / m"),
             ("velocity_error_mps", "Hız / m/s"), ("normalized_nis", "Yay ort. NIS"), ("operational_success", "Op. başarı")) if batch else TrackingTableModel.COLUMNS
         self.charts[2].title = "Yay ort. normalize NIS" if batch else "Normalize NIS"
+        self.metric_combo.setItemText(2, self.charts[2].title)
         self.apply_filters()
         self.resultLoaded.emit(result)
 
@@ -638,6 +639,11 @@ class TrackingConsoleController(QWidget):
             self.play_button.setChecked(False)
             return
         self.time_slider.setValue(self.time_slider.value() + 1)
+
+    def _select_graph_record(self, index: int) -> None:
+        self.select_index(index)
+        self.details_toggle.setChecked(True)
+        self.inspector_tabs.setCurrentWidget(self.selected_page)
 
     def _compare_selected(self) -> None:
         if self.result is None or self.selected_index is None or self._busy:
