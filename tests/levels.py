@@ -155,6 +155,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_large_workspace.py": (_C, "qt"),
     "test_legacy_layout.py": (_C, ""),
     "test_levels.py": (_C, ""),
+    "test_fetch_gravity.py": (_C, ""),
     "test_lm_damping_wp4_2b.py": (_A, ""),
     "test_lro_data_partition.py": (_C, ""),
     "test_lunar_frames.py": (_X, "spice"),
