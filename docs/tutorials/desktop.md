@@ -34,9 +34,31 @@ process noise, seeds and input/output identities are saved with the artifacts.
 It is a Level-0 educational example. The environment page may correctly report
 missing kernels while this independent tutorial remains runnable.
 
-## Recorded workflow
+## Explore a stored run
 
-[Watch the complete 60-second desktop recording](../media/desktop/desktop-walkthrough.mp4).
+In a source checkout, open **Örnek → Kayıtlı sentetik eğitimi aç** to load the
+committed seed 41000 result. The **Grafikler** tab uses PyQtGraph. Click a
+plot or use the arrow keys to select a recorded update. The time slider,
+record table and orbit marker follow the selection. **Oynat** steps through
+the visible source records. The orbit marker identifies the closest stored
+state and labels it when its epoch differs from the selected update.
+
+![Linked diagnostics and the selected record in the synthetic tutorial](../images/desktop-recorded-analysis.png)
+
+Use **Bu epoku karşılaştır…** and choose `tutorial_seed_41001_ukf_updates.csv`
+to carry the selected record and time window to the comparison page. The
+existing exact epoch, arc and station matching rules apply. The differences
+shown are B − A for the recorded quantities.
+
+Open the **Yörünge** tab for the recorded orbit. For optional interactive 3D, install
+VisPy into the desktop environment with `python -m pip install vispy`. Select
+**3B · VisPy** to rotate the recorded orbit, zoom, and toggle the path and
+sample points independently. The native Qt projection remains available when
+the installation or graphics driver cannot provide an OpenGL context.
+
+## Earlier desktop walkthrough
+
+The video shows the earlier desktop layout. [Watch the 60-second desktop recording](../media/desktop/desktop-walkthrough.mp4).
 
 ![Actual tutorial result screen](../media/desktop/preview.png)
 

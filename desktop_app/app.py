@@ -179,6 +179,10 @@ class MainWindow(QMainWindow):
         tutorial_menu = self.menuBar().addMenu("Örnek")
         tutorial_action = tutorial_menu.addAction("Verisiz sentetik eğitimi başlat")
         tutorial_action.triggered.connect(self.start_tutorial)
+        tutorial_record = DESKTOP_DIR.parent / "docs/media/desktop/data/tutorial_seed_41000_ukf_updates.csv"
+        if tutorial_record.is_file():
+            recorded_action = tutorial_menu.addAction("Kayıtlı sentetik eğitimi aç")
+            recorded_action.triggered.connect(lambda: self.open_recorded_tutorial(tutorial_record))
         self._restore_geometry()
         active = self._workspace_session.get("active", "scenario")
         self.navigate(active if active in ("console", "comparison", "archive") else "scenario")
@@ -337,6 +341,7 @@ class MainWindow(QMainWindow):
         if page_id == "console" and hasattr(widget, "resultLoaded"):
             widget.resultLoaded.connect(self._on_result_loaded)
             widget.loadFailed.connect(self._on_overview_load_failed)
+            widget.comparisonRequested.connect(self.compare_runs)
             try:
                 from controllers.mission_controller import MissionController
                 widget.set_overview(MissionController(widget))
@@ -464,6 +469,15 @@ class MainWindow(QMainWindow):
         if hasattr(console, "open_result"):
             console.open_result(path)
 
+    def open_recorded_tutorial(self, path: Path) -> None:
+        self.navigate("console")
+        page = self._pages.get("console")
+        if hasattr(page, "show_charts"):
+            page.show_charts()
+            page.details_toggle.setChecked(True)
+            page.inspector_tabs.setCurrentWidget(page.selected_page)
+            page.open_result(path)
+
     def start_tutorial(self) -> None:
         """Start a data-free educational run through the normal process monitor."""
         import uuid
@@ -487,11 +501,12 @@ class MainWindow(QMainWindow):
             page.preset_script(str(DESKTOP_DIR / "scenario_job.py"), extra_args=[str(job_path)], auto_start=True,
                 job_context={"folder": str(folder), "run_id": run_id})
 
-    def compare_runs(self, left: "Path", right: "Path") -> None:
+    def compare_runs(self, left: Path, right: Path,
+                     selection: tuple[str, int, tuple[float, float]] | None = None) -> None:
         self.navigate("comparison")
         page = self._pages.get("comparison")
         if page and hasattr(page, "set_files"):
-            page.set_files(left, right)
+            page.set_files(left, right, selection=selection)
 
     def edit_archived_scenario(self, archived) -> None:
         page = self._ensure_page("scenario")

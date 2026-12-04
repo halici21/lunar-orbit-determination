@@ -24,9 +24,11 @@ kurulum paketi değildir. Başlatıcı yeni klonda veya ZIP'ten çıkarılmış 
 - **İstasyonlar / Temas planı / Yüzey izi:** katalog, ayrı görünürlük hesabı ve Ay yüzeyindeki izdüşüm.
 - **Senaryo:** ayarları düzenleyin; yeni UUID ile ayrı bir koşu oluşturulur.
 - **Çalıştır:** işlem günlüğünü izleyin. Hesaplama ayrı süreçte çalışır.
-- **Sonuçlar:** kayıtlı sonuçları, birimleri, epoku ve kaynak bilgilerini inceleyin.
+- **Sonuçlar** ekranında PyQtGraph ile konum hatasını, hız hatasını ve normalize NIS’i inceleyin. Grafikler, kayıt tablosu ve yörünge aynı epok seçimini izler.
 - **Arşiv:** önceki sonuç klasörünüzü seçin. Dosyalar yerinde okunur; taşınmaz.
-- **Karşılaştırma:** arşivde Ctrl ile iki koşu seçin; raporu dışa aktarabilir ve yeniden açabilirsiniz.
+- **Karşılaştırma** için arşivde Ctrl ile iki koşu seçin veya Sonuçlar ekranında **Bu epoku karşılaştır…** düğmesini kullanın. Karşılaştırma seçili zaman aralığını açar ve epok, yay, istasyon tam eşleştiğinde farkı gösterir. Raporu dışa aktarabilir ve yeniden açabilirsiniz.
+
+Kaynak kopyasında **Örnek → Kayıtlı sentetik eğitimi aç** ile SPICE olmadan hazır koşuyu inceleyin. İsteğe bağlı 3B görünüm için aynı ortamda `.\.venv\Scripts\python.exe -m pip install vispy==0.17.0` komutunu çalıştırın ve **Yörünge → 3B · VisPy** seçin. OpenGL açılamadığında Qt yörünge görünümü açılır. [Masaüstü eğitimi](tutorials/desktop.md#explore-a-stored-run)
 
 İlk kurulumda sonuç klasörü bulunmayabilir; arşiv boş görünür.
 Geliştiricinin sekiz deneme koşusu pakete dahil değildir.
