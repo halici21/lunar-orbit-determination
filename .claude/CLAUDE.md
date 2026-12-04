@@ -20,6 +20,12 @@ Optional dependency profiles now live in `requirements/`; the root
 entry points and web assets live under `legacy/`. Windows setup/launch commands
 are unchanged; see the profile and legacy README files for current manual paths.
 
+## Engineering rules
+
+Coding, units, test, citation and workflow rules are in
+[rules/engineering-rules.md](rules/engineering-rules.md). Claude Code loads that
+file automatically from `.claude/rules/`.
+
 ## Mandatory Skill Discovery and Routing
 
 Before analyzing, editing, or validating project code, evaluate all available
