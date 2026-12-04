@@ -31,7 +31,8 @@ def propagate(pb, x0, k, emp, rtol, atol, cuts=None):
     t = pb.grid
     srp = SRPOptions(k_srp_m2_per_kg=k)
     rhs, get_sun = dyn._build_state_rhs(t, pb.mu_m, pb.mu_e, pb.mu_s, pb.eph.earth_position, pb.eph.sun_position,
-                                        0.0, 0.0, "indirect", pb.model, None, pb.setup.et0, srp)
+                                        0.0, 0.0, "indirect", pb.model, None, pb.setup.et0, srp,
+                                        *dyn.lunar_j2_orientation(0.0))
 
     def rhs_e(tt, y):
         out = np.array(rhs(tt, y), dtype=float, copy=True)

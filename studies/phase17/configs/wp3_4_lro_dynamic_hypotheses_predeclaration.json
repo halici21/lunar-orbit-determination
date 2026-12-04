@@ -1,0 +1,84 @@
+{
+ "phase": "F3 WP3.4 - LRO dynamic hypotheses: which share of the F2r post-fit growth does each open hypothesis explain",
+ "written": "2026-12-04, before any WP3.4 number (no WP3.4 fit, propagation score, linear solve or injection has been computed)",
+ "work_package": "docs/assurance/vv-program.md F3 WP3.4 (RD-03, RD-07, RD-10; risk R-07)",
+ "known_beforehand": [
+  "F2r (studies/phase17/results/phase_f2r_postfit_growth.json): G_T(E0) = 3.97 m (F2p tracking fit, along-track growth RMS over P against LOLA); G_T(E2) = 2.05 m (our dynamics fitted to LOLA positions over F); E2 fit-arc RMS N 8.44 m; E3 (DE421) 1.98 m; E4 (GRGM1200L N=300) 4.40 m; classification E_DYNAMICS_HYPOTHESES_NOT_SUFFICIENT",
+  "F2s-1: no arc structure found in LOLA's acceleration residual (h = 1 s, envelope median 1.83e-6 m/s^2, threshold 5.48e-6); per-24 h-window N misfit 4.11 -> 0.47 m; H_REF_SUPPORTED",
+  "F2t: 12 h windows on 09-17/18 misfit N by 1.3-2.0 m, on 09-19/20 by <= 0.5 m (SPREAD); a free C_N/S_N with prior 1e-8 absorbs about 60 % with C_N 1.8-2.7e-7 m/s^2 (EMP_ABSORBS on the 1 m floor)",
+  "F2u: FDF definitive orbit cannot resolve the 09-17/18 question (floor 1.8 m)",
+  "C7 (linear, F3 frame): lunar k2/k3 tide is 13x SRP, explains 0.641 of the F2p-to-sigma* 263 chi^2 gap, K 0.0745 -> 0.0395; C7-I nonlinear refit was never run (gates only)",
+  "F1: a common -3.2 ms time-tag signature on 2009-260; F1b attributed it to an orbit along-track error (RD-07: closed early)",
+  "F2b bias priors 489.16 / 476.89 / 474.51 m (sigma 3 m) are F1's mean range residuals against LOLA (RD-03: circular with the scoring reference); F2p estimates 485.09 / 474.20 / 471.04 m",
+  "the F2 study driver (phase_f2_lro_od.py) and three sibling scripts call dynamics._build_state_rhs with 13 positional arguments; main's signature needs j2_rotation_at and j2_radius_m (WP1.3). They raise TypeError on main. WP3.4 passes lunar_j2_orientation(0.0), the legacy rotation that a zero lunar J2 never uses; gate G_REPRO_A checks that F2r's numbers are reproduced",
+  "timing on this machine: one N=300 propagation of F2p over 6 h 97 s, N=600 292 s (single core)",
+  "GRGM900C coefficients are not on disk (gravity root holds gl1800f, grgm1200l, grgm660prim; _archive holds GRGM1200A only); no panel/box-wing SRP model exists in src/lunar_od"
+ ],
+ "data": {
+  "partition": "studies/phase17/configs/lro_data_partition.json",
+  "fit_days": ["2009260", "2009261", "2009262"],
+  "scoring_day": "2009263 (validation; the F2r prediction span P)",
+  "not_used": "2009285; the sealed hold-out days are not read",
+  "reference": "LOLA SPK (lro_data/spk) as in F2r; F2t's warning that LOLA on 09-17/18 is reference-limited at ~2 m N is carried as a reading caveat, the metric stays F2r's"
+ },
+ "metric": {
+  "primary": "G_T = RMS over P of the along-track growth g_T = Delta_T - mean_F(Delta_T), Delta = estimate - LOLA in LOLA's R/T/N; F2r's metrics() unchanged, 60 s grid",
+  "share_track": "S_track = (G_T(ref) - G_T(H)) / G_T(ref); ref = E2 (2.05 m) in track A, B-E0 in track B",
+  "share_F2r": "S_E0 = (G_T(ref) - G_T(H)) / G_T(E0), G_T(E0) = 3.97 m: the share of the F2r residual, as in F2r's candidate table",
+  "secondary_descriptive": ["fit-arc RMS R/T/N against LOLA (track A; 8.44 m N in E2)", "fit-arc RMS N over day 2009262 only (the F2t-clean part of F)", "Doppler-projected G", "263 range / Doppler residual RMS and chi^2 (track B)", "estimated K, empirical terms, biases, time tag"]
+ },
+ "tracks": {
+  "A": "E2 frame: our dynamics fitted to LOLA positions over F (F2r main_e2 recipe: 60 s samples, 1 m weight, parameters x0, K, C_T, S_T, C_N, S_N, F2H priors unless the hypothesis changes them, LM, STATIONARY when the GN decrement < 1e-3 chi^2, at most 10 iterations), then propagated over P. Start = E2's solution. GL1800F N=300, DE440, MOON_PA_DE440, rtol/atol 1e-12/1e-13",
+  "B": "E0 frame: F2p's tracking problem linearised about F2p with F3's cached partials (phase_f3_lro_dmc_smoother reference cache, rebuilt by its own --reference step; gate D.g0 must PASS) and C6/C7's solve (F3 priors). Each hypothesis changes columns, priors or the residual; the linear solution is scored (1) linearly (reference trajectory + Phi dx0 + S dpar + forced column) and (2) by one nonlinear propagation of p + dp with the hypothesis' dynamics. The nonlinear score is primary",
+  "C": "F2s-1 detector power: synthetic arc-switch signals injected into LOLA's own h = 1 s acceleration residual, detector unchanged"
+ },
+ "hypotheses": {
+  "H1_GRGM900C_600_own_frame": {"run": false, "reason": "coefficient file not on disk; downloading needs the owner's OK"},
+  "H2_GL1800F_600": {"A": "E2 with the field truncated at N=600 instead of 300 (wall budget 24 h; at the budget the last iterate is scored and labelled NOT_CONVERGED)", "B": "forced column of a_600(r) - a_300(r) along F2p's trajectory (C6 forced-column method, n_sub 10, C6's N=300 gradients), residual corrected, F3 solve; nonlinear score with a N=600 propagation"},
+  "H3_lunar_tide": {"A": "E2 with the production opt-in lunar tide (lunar_od.lunar_tide.LunarTideOptions(static_field_convention='TIDE_FREE'), k2 0.024223, k3 0.0163, Earth and Sun) in the propagation", "B": "C7's linear tide column (same forcing), residual corrected, F3 solve; nonlinear score with the production tide on"},
+  "H4_panel_SRP": {"run": false, "reason": "no panel/box-wing SRP model in src/lunar_od (WP3.2 did not implement it)"},
+  "H5_free_CN_SN": {"A": "E2 with C_N, S_N priors (0, 1e-6 m/s^2) instead of F2H's (0, 1e-11)", "B": "F3 solve with the same prior change"},
+  "H6_time_tag_bias": {"B": "one common time-tag bias delta on every range and Doppler row (all stations), prior (0, 1 s); column = central difference of the computed observables at F2p with every receive epoch t3 and every Doppler mid-time shifted by +/- 1 ms (residual obs - comp: column = -d comp / d delta)"},
+  "H7_LOLA_independent_bias_priors": {"B": "range-bias priors (0 m, 1000 m) instead of F2b's LOLA-derived (489/477/475 m, 3 m); K, empirical and Doppler-bias priors unchanged"},
+  "H67_joint": {"B": "H6 and H7 together"},
+  "H8_F2s_detection_power": {"C": "see detection_power"}
+ },
+ "run_order_expected_payoff": ["B-H3", "A-H3", "B-H5", "A-H5", "B-H7", "B-H6", "B-H67", "B-H2", "H8", "A-H2"],
+ "gates": {
+  "G_REPRO_A": "after the _build_state_rhs call-site fix, propagating F2p's vector and E2's solution with F2r's code reproduces G_T(E0) = 3.97 m and G_T(E2) = 2.05 m to 0.01 m (values in phase_f2r_postfit_growth.json)",
+  "G_REF_B": "F3's reference cache passes its own g0 check (F2p fit/263 residual RMS and RIC to F3's tolerances)",
+  "G_BASE_B": "the B-E0 solve (F3 priors, no change) has G_T (nonlinear) within 0.1 m of 3.97 m",
+  "G_TT_COL": "time-tag column: the forward and backward one-sided differences agree to 1 % RMS",
+  "G_TIDE_SIZE": "A and B tide propagations: the tide-on minus tide-off position difference from F2p's vector over days 260-263 has a maximum within 5 % of C7's G_LIN nonlinear maximum (47.59 m)",
+  "G_DET": "track C: the recomputed LOLA residual reproduces F2s-1's envelope median 1.826e-6 m/s^2 to 1 % and ARC_STRUCTURE NOT_FOUND with no injection",
+  "fail_rule": "a failed gate makes the hypotheses that depend on it INCONCLUSIVE; the shares are still reported as computed"
+ },
+ "labels_per_hypothesis": {
+  "MATERIAL": "S_track >= 0.25",
+  "MINOR": "0.05 <= S_track < 0.25",
+  "IMMATERIAL": "|S_track| < 0.05",
+  "ADVERSE": "S_track <= -0.05",
+  "qualifiers": {
+   "NOT_CONVERGED": "track A fit not STATIONARY",
+   "LINEARISATION_LIMITED": "track B: |G_T(linear) - G_T(nonlinear)| > 0.2 m"
+  }
+ },
+ "decision_overall": {
+  "WP34_INCONCLUSIVE": "G_REPRO_A or G_REF_B fails",
+  "WP34_EXPLAINED": "some hypothesis has S_E0 >= 0.75, label MATERIAL and no qualifier",
+  "WP34_PARTIALLY_EXPLAINED": "otherwise, some hypothesis has S_E0 >= 0.25",
+  "WP34_NOT_EXPLAINED": "otherwise",
+  "note": "shares are not additive; no combination beyond H67 is predeclared"
+ },
+ "detection_power": {
+  "signal": "an arc switch: the trajectory moves by A * w(t) * m(t), w a cosine taper 0 -> 1 over length L centred at t_c, m a free Clohessy-Wiltshire mode with the LOLA mean motion n = 2 pi / 6787.16 s; mode N: z = cos(n (t - t_c)); mode INPLANE: x (R) = 0.5 cos, y (T) = -sin (along-track peak A). Injected acceleration residual (exact for the CW operator): a_x = w'' dx + 2 w' dx' - 2 n w' dy, a_y = w'' dy + 2 w' dy' + 2 n w' dx, a_z = w'' dz + 2 w' dz'",
+  "grid": {"A_m": [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500], "L_h": [8, 12], "modes": ["N", "INPLANE"], "t_c": "every 6 h, taper fully inside the F2s-1 a_res span"},
+  "detector": "F2s-1's unchanged: per-rev running-mean envelope, threshold 3 x median, runs merged across < 2 h, tapers >= 3 h, FOUND if every taper is 4-16 h and spacings 1.3-2.7 d",
+  "detected": "FOUND and some taper overlaps [t_c - L/2 - 2 h, t_c + L/2 + 2 h]",
+  "A_det": "smallest A whose detection fraction over t_c is >= 0.9",
+  "decision_on_N_12h": {"F2S_POWER_SUFFICIENT": "A_det <= 2.11 m (F2s's H_REF_CORE_MAX)", "F2S_POWER_PARTIAL": "2.11 < A_det <= 8.44 m (E2 fit N RMS)", "F2S_POWER_INSUFFICIENT": "A_det > 8.44 m or never reached"},
+  "share": "not applicable (power study); it weighs F2s-1's NOT_FOUND evidence"
+ },
+ "changes_after_results": "go to docs/assurance/amendment-log.md and are exploratory",
+ "scope": "analysis only: no production code change; study-script call-site fix of _build_state_rhs (four scripts) as stated above"
+}
