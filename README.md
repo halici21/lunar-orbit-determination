@@ -14,10 +14,9 @@ SRP sensitivity propagation, station visibility, range/angles/range-rate and
 qualified two-way observables, BLS-LM, SRIF, and SR-UKF. Optional gravity and
 measurement extensions have individual qualification limits.
 
-![PyQtGraph diagnostics and selected epoch in the desktop result workspace](docs/images/desktop-recorded-analysis.png)
+![The Lunar OD desktop workspace with a focused diagnostic chart and linked epoch inspector](docs/images/desktop-recorded-analysis.png)
 
-The screenshot shows the [recorded synthetic UKF tutorial](docs/tutorials/desktop.md#explore-a-stored-run).
-An [earlier desktop walkthrough](docs/media/desktop/desktop-walkthrough.mp4) shows the calculation and archive workflow.
+The screenshot shows the [recorded synthetic UKF tutorial](docs/tutorials/desktop.md#explore-a-stored-run) in the current desktop workspace.
 
 | Build experiments | Fit orbital states | Inspect the evidence |
 |---|---|---|
@@ -37,7 +36,9 @@ diagnostics and complete raw inputs under a predeclared design.
 
 ## Desktop workspace
 
-- **Recorded analysis.** Inspect position and velocity errors and normalized NIS in PyQtGraph. The charts, time slider, record table and orbit marker share one selection.
+- **Workspace navigation.** Senaryo, Canlı koşu, Arşiv and Analiz share the main workspace. Station catalogue, contact plan, lunar ground track and orbit designer open directly from the sidebar.
+- **Scenario setup.** A live summary shows the estimator, measurement, duration and station network alongside the form.
+- **Recorded analysis.** Use the full-width PyQtGraph plot to inspect position error, velocity error or normalized NIS. The plot, timeline, record table and orbit marker share one selection.
 - **Orbit inspection.** Play saved epochs and toggle the orbit trace and sample points in the optional VisPy 3D view. The Qt projection is available when OpenGL cannot start.
 - **Run comparison.** Carry the selected record and time window into the A/B view. Differences require an exact epoch, arc and station match.
 
