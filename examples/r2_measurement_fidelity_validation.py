@@ -1066,9 +1066,9 @@ F3_WP3_2_S4_REFROZEN_CURRENT_TREE_SHA256 = {
         "96d7cab7a0406230f928575a52ef357ccc99cccb334aa543e0800f00d6351966",
 }
 
-# Media link-frequency fix (2026-12-04): the scenario two-way range media model is
-# built with MediaModel.for_link from the range-rate physics link frequencies
-# instead of the X-band class defaults, so an S-band or Ka-band scenario gets its
+# Media link-frequency fix (2026-12-04, owner-authorized 2026-12-05, PR #137):
+# the scenario two-way range media model is built with MediaModel.for_link
+# from the range-rate physics link frequencies instead of the X-band class defaults, so an S-band or Ka-band scenario gets its
 # own ionospheric delay.  Runs without media are unchanged.
 #
 #   lunar_od/scenarios.py   585303e0... -> 0197f50b...
