@@ -68,6 +68,8 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_assessment_evidence.py": (_X, "spice"),
     "test_batch_whitening_wp4_5b.py": (_S, ""),
     "test_bounded_least_squares.py": (_A, ""),
+    "test_ccsds_desktop_export.py": (_C, "qt"),
+    "test_ccsds_ocm_wp6_2.py": (_C, ""),
     "test_ccsds_odm_wp6_2.py": (_C, ""),
     "test_ccsds_tdm_wp6_1.py": (_C, "spice"),
     "test_compact_recovery.py": (_C, "qt"),
