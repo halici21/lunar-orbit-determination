@@ -61,8 +61,11 @@ the difference matters for selection.
   deselection then shows in the pytest summary. The commit tier uses `not spice`.
 - A `gravity` test needs the GL1800F lunar gravity-field file
   (`$LUNAR_OD_GRAVITY_ROOT/gl1800f/jggrx_1800f_sha.tab`, 198 MB). It **fails** at
-  setup when the file is missing. Hosted runners have no gravity file, so the commit
-  and PR tiers deselect it (`not gravity`); it runs in the local full regression.
+  setup when the file is missing. The commit tier deselects it (`not gravity`). The PR
+  and nightly tiers run it: [`tools/fetch_gravity.py`](../../tools/fetch_gravity.py)
+  places the file from the CI cache or the `ci-gravity-2026-12-04` pre-release asset
+  (a byte-identical copy of NASA PDS product JGGRX_1800F_SHA) and exits 1 unless its
+  SHA-256 is the pinned value, so a missing or altered file fails the job.
 
 ## Reference platform for SIMD-sensitive gates
 
@@ -116,8 +119,8 @@ still skip there. They run in the local kernel-backed full regression.
 
 | Tier | When | Selection (`-m`) | Kernels | Tests | Workflow |
 |---|---|---|---|---|---|
-| commit | every push and PR | `(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow and not reference_platform and not gravity` | none | 1351 | [Scientific tiers](../../.github/workflows/scientific-tiers.yml) |
-| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not gravity and not reference_platform` | required | 1063 | Scientific tiers |
+| commit | every push and PR | `(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow and not reference_platform and not gravity` | none | 1354 | [Scientific tiers](../../.github/workflows/scientific-tiers.yml) |
+| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform` | required, plus GL1800F | 1077 | Scientific tiers |
 | reference | manual, on the reference platform (recording machine) | `reference_platform` | required | 13 | none (hosted runners are not guaranteed to be the reference platform) |
 | nightly | 01:17 UTC daily, manual | all tests, slow tests on (L3 + L4 + full regression) | required | 2835 | [Scientific nightly](../../.github/workflows/scientific-nightly.yml) |
 | release | `v*` tags, manual | `real_data` | required | 7 | Scientific nightly |
