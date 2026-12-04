@@ -69,3 +69,69 @@ def test_cancelled_tutorial_cannot_publish_success(monkeypatch, tmp_path):
     finally:
         window.close()
         qt.processEvents()
+
+
+def test_recorded_tutorial_preserves_epoch_window_and_projection_fallback(monkeypatch, tmp_path):
+    import app as desktop
+    from PyQt5.QtCore import QPointF, Qt
+    from PyQt5.QtTest import QTest
+    from PyQt5.QtWidgets import QFileDialog
+    from widgets import recorded_orbit
+
+    _isolate_session(monkeypatch, desktop, tmp_path)
+    qt = QApplication.instance() or QApplication([])
+    window = desktop.MainWindow()
+    window.resize(1440, 900)
+    window.show()
+    try:
+        action = window.menuBar().actions()[-1].menu().actions()[1]
+        action.trigger()
+        console = window._pages["console"]
+        wait(qt, lambda: console.result is not None)
+        assert console.view_tabs.currentWidget() is console.graph_page
+        plots = console.splitter.widget(0)
+        assert plots.verticalScrollBar().maximum() == 0
+        assert plots.viewport().rect().contains(console.timeline_panel.mapTo(plots.viewport(),
+                                                       console.timeline_panel.rect().bottomRight()))
+        console.set_time_range(500., 720.)
+        console.station_combo.setCurrentIndex(console.station_combo.findData(2))
+        console.apply_filters()
+        qt.processEvents()
+        index = next(i for i in console.visible_indices if
+                     console.result.updates[i]["t_s"] == 600 and console.result.updates[i]["station_id"] == 2)
+        chart = console.charts[0]
+        scene_point = chart.axes.getViewBox().mapViewToScene(QPointF(600, 1))
+        point = chart.plot.mapFromScene(scene_point)
+        point.setY(chart.height() // 2)
+        QTest.mouseClick(chart, Qt.LeftButton, pos=point)
+        assert console.selected_index == index
+        assert console.orbit.selected_t == chart.cursor.value() == 600
+
+        console.view_tabs.setCurrentWidget(console.orbit)
+        monkeypatch.setattr(recorded_orbit, "_has_opengl", lambda: False)
+        console.orbit.use_3d.click()
+        assert not console.orbit.use_3d.isChecked()
+        assert console.orbit._projection.isVisible()
+        assert "OpenGL" in console.orbit.caption.text()
+        assert console.orbit.selected_t == 600
+
+        console.play_button.click()
+        wait(qt, lambda: console.selected_index != index, timeout=5)
+        console.play_button.click()
+        assert not console._play_timer.isActive()
+        console.select_index(index)
+
+        right = Path(console.result.sources[0]["path"]).with_name("tutorial_seed_41001_ukf_updates.csv")
+        monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: (str(right), ""))
+        console.compare_button.click()
+        compare = window._pages["comparison"]
+        wait(qt, lambda: compare.comparison is not None)
+        assert len(compare.comparison.pairs) == 124
+        assert compare.charts[0].time_range == console.charts[0].time_range
+        left_index, right_index = compare.comparison.pairs[compare.charts[0].selected_pair]
+        for result, i in ((compare.comparison.left, left_index), (compare.comparison.right, right_index)):
+            row = result.updates[i]
+            assert (row["t_s"], row["arc_id"], row["station_id"]) == (600, 1, 2)
+    finally:
+        window.close()
+        qt.processEvents()

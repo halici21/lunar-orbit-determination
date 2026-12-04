@@ -11,7 +11,7 @@ from PyQt5.QtWidgets import QApplication, QPushButton
 from app import MainWindow, _PRIMARY_NAV
 from services.run_details import load_run_with_details, inspect_run
 from services.tracking_results import ResultLoadError
-from widgets.tracking_plots import TrackingChart
+from widgets.recorded_plot import TrackingChart
 from tests.test_run_workspace_resume import native_run, rewrite_job
 from tests.test_tracking_console import make_run, wait_until
 from services.tracking_results import load_tracking_results
@@ -126,7 +126,7 @@ def pixels(widget):
 
 
 @pytest.mark.parametrize("linear", [False, True])
-def test_cached_chart_matches_fresh_render_after_selection_filter_and_resize(app, tmp_path, linear):
+def test_chart_keeps_series_when_only_the_cursor_moves(app, tmp_path, linear):
     result = load_tracking_results(make_run(tmp_path))
     chart = TrackingChart("position_error_m", "Konum", "m")
     chart.resize(600, 220)
@@ -134,17 +134,17 @@ def test_cached_chart_matches_fresh_render_after_selection_filter_and_resize(app
     all_rows = tuple(range(3))
     chart.set_data(result, all_rows, (0, 50), 0)
     pixels(chart)
-    with patch.object(chart, "_draw_base", wraps=chart._draw_base) as draw:
+    with patch.object(chart, "_refresh_series", wraps=chart._refresh_series) as draw:
         chart.set_data(result, all_rows, (0, 50), 1)
+        assert chart.cursor.value() == 20
         cached = pixels(chart)
         assert draw.call_count == 0
-        chart._base_key = None
-        assert pixels(chart) == cached  # pixel equality including selected overlay
+        chart._refresh_series()
+        assert pixels(chart) == cached  # Redrawing identical data does not move the overlay.
         assert draw.call_count == 1
         chart.set_data(result, (0, 2), (0, 45), 2)
         chart.resize(510, 260)
-        changed = pixels(chart)
+        assert chart.cursor.value() == 40
+        assert chart.curve.getOriginalDataset()[0].tolist() == [10, 40]
         assert draw.call_count == 2
-        chart._base_key = None
-        assert pixels(chart) == changed
     chart.close()
