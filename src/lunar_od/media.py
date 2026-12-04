@@ -193,6 +193,20 @@ class MediaModel:
     def from_metadata(cls, d: dict) -> "MediaModel":
         return cls(**d)
 
+    @classmethod
+    def for_link(cls, uplink_hz: float, turnaround_ratio: float, **kwargs) -> "MediaModel":
+        """Media model whose ionosphere is scaled to a coherent link: uplink ``uplink_hz`` [Hz], downlink
+        ``uplink_hz * turnaround_ratio`` [Hz]. The class defaults (X-band, 7.2 GHz) are only a fallback; a
+        production route must build its model from the link configuration, because the ionospheric delay
+        scales as 1/f^2 (S-band 2.09 GHz is (7.2/2.09)^2 ~ 11.9 times the X-band delay)."""
+        uplink_hz = float(uplink_hz)
+        turnaround_ratio = float(turnaround_ratio)
+        if not (math.isfinite(uplink_hz) and uplink_hz > 0.0):
+            raise ValueError(f"uplink_hz must be finite and positive; got {uplink_hz!r}.")
+        if not (math.isfinite(turnaround_ratio) and turnaround_ratio > 0.0):
+            raise ValueError(f"turnaround_ratio must be finite and positive; got {turnaround_ratio!r}.")
+        return cls(uplink_hz=uplink_hz, downlink_hz=uplink_hz * turnaround_ratio, **kwargs)
+
     def leg_delays(self, site: MediaSite, et: float, los_j2000, uplink: bool) -> tuple[float, float, float]:
         """(group [m], phase [m], elevation [rad]) of one leg at its ground event epoch ``et`` (TDB s past J2000),
         ``los_j2000`` from the station towards the spacecraft."""
