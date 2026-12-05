@@ -8,6 +8,7 @@ exact mean by 3e-5 m; and every Cholesky added an ABSOLUTE 1e-12 to the diagonal
 EST-10 (Cholesky downdate failure) was not reproduced: none of 1200 random strongly
 quadratic transforms nor range/az/el transforms up to sigma = 3000 km raised, and an
 indefinite covariance raising LinAlgError is the honest outcome, so it is unchanged.
+(WP4.4 later replaced the raise with a logged re-factorization: test_ukf_robustness_wp4_4.py.)
 """
 from __future__ import annotations
 
