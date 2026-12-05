@@ -1,4 +1,4 @@
-# F4 faz kapısı — ön-kayıt (TASLAK, sahip onayı bekliyor)
+# F4 faz kapısı — ön-kayıt (sahip onaylı 2026-12-06)
 
 Makine okunur kayıt: [`f4_phase_gate_predeclaration.json`](f4_phase_gate_predeclaration.json).
 Konu: `origin/main` `0d6d223` (WP4.1–WP4.8 birleşik). Hiçbir kapı hesabı yapılmadı.
@@ -36,8 +36,8 @@ REQ varsa PARTIAL. Beklenen açık satırlar: REQ-EST-002, -007, -008, -009 AC-2
 **Belge düzeltmesi:** `docs/assurance/assumptions-and-limits.md` madde 2 X-14'ü hâlâ açık fark
 olarak sayar; değerlendirme tablosu X-14'ü WP4.3 ile kapalı gösterir. Kapı PR'ı bu metni düzeltir.
 
-**Sahip kararı gereken nokta:** G3 için hangi aralık geçerli: önerilen %99 istatistik başına
-(amendment-log 2026-11-02) mi, plan metnindeki band mı?
+**Sahip kararları (2026-12-06, hesaptan önce):** kapı tanımı onaylandı; G3 için istatistik başına %99
+aralığı (seçenek A) geçerli, diğer iki aralık yalnız raporlanır; WP4.7 AC-2 kapsam dışı kalır ve ayrı iş paketi WP4.9 olur.
 
 Sonuç görüldükten sonra yapılan her ölçüt değişikliği `docs/assurance/amendment-log.md`'ye yazılır
 ve o kapı keşifsel sayılır.
