@@ -1066,6 +1066,20 @@ F3_WP3_2_S4_REFROZEN_CURRENT_TREE_SHA256 = {
         "96d7cab7a0406230f928575a52ef357ccc99cccb334aa543e0800f00d6351966",
 }
 
+# F4 WP4.4 (V&V programme, EST-10; re-freeze for the work package the owner ordered):
+# a failed SR-UKF negative-weight Cholesky downdate is re-factored from the explicit
+# weighted covariance with the relative eigenvalue floor and a logged warning instead
+# of raising LinAlgError; the measurement-update fallback now logs too; the default
+# alpha's justification is in UnscentedTransformConfig.  No result whose downdate
+# succeeded changes (the new code runs only where LinAlgError was raised before).
+#
+#   lunar_od/filters.py   3e79c72e... -> cb70043b...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/filters.py":
+        "cb70043b02bdfe456698e2d9715ac63ca487c93931a030da2cce75e5c7b40f4d",
+}
+
 
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
@@ -1090,6 +1104,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256:
+        return F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in F3_WP3_2_S4_REFROZEN_CURRENT_TREE_SHA256:
         return F3_WP3_2_S4_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in F3_WP3_2_S3_REFROZEN_CURRENT_TREE_SHA256:

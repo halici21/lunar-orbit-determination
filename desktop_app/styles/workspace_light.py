@@ -1,10 +1,7 @@
 """Shared controls for the shell and every workspace page.
 
-The look follows sunumatik.vercel.app: a quiet ground, hairline borders, one
-accent used only for the primary action, the active item and focus, and small
-upper-case section labels instead of boxed group frames.
-
-Pages give a widget a look through a ``role`` property (``set_role``) rather
+The workspace uses restrained surfaces, a single accent, and readable plots
+and forms. Pages give a widget a look through a ``role`` property (``set_role``) rather
 than their own stylesheet, so every page draws captions, logs and danger
 buttons the same way and the palette lives in one place.
 """
@@ -65,6 +62,26 @@ def workspace_stylesheet():
 QWidget {{ background:{C.BG_DEEP}; color:{C.TEXT_PRIMARY}; font-family:{UI_FONT}; font-size:13px; }}
 QWidget#actionBar {{ border-top:1px solid {C.BORDER_MAIN}; }}
 QLabel {{ background:transparent; }}
+QFrame#workspaceBar {{background:{C.BG_PANEL}; border-bottom:1px solid {C.BORDER_MAIN};}}
+QFrame#sidebarFrame {{background:{C.BG_SIDEBAR}; border-right:1px solid {C.BORDER_MAIN};}}
+QWidget#navWidget, QScrollArea#navScrollArea {{background:{C.BG_SIDEBAR};}}
+QFrame#pageHeaderFrame {{background:{C.BG_DEEP}; border-bottom:1px solid {C.BORDER_MAIN};}}
+QFrame#workspaceScenarioSummary {{background:{C.BG_PANEL}; border:1px solid {C.BORDER_MAIN}; border-radius:8px;}}
+QLabel#workspaceSummaryTitle {{color:{C.TEXT_PRIMARY}; font-weight:600; font-size:15px;}}
+QLabel#workspaceMark {{color:{C.NAV_ACTIVE}; font-size:19px; font-weight:700;}}
+QLabel#brandTitleLabel {{color:{C.TEXT_PRIMARY}; font-size:17px; font-weight:650;}}
+QLabel#pageTitleLabel {{color:{C.TEXT_PRIMARY}; font-family:{DISPLAY_FONT}; font-size:26px; font-weight:650;}}
+QLabel#pageSubLabel {{color:{C.TEXT_MUTED}; font-size:12px;}}
+QLabel[role="navSection"] {{color:{C.TEXT_MUTED}; font-family:{MONO_FONT}; font-size:10px; padding:9px 8px 4px;}}
+QPushButton#workspaceNavButton {{
+    text-align:left; padding:5px 8px; min-height:23px; border:1px solid transparent;
+    border-radius:6px; color:{C.TEXT_SECONDARY}; background:transparent;
+}}
+QPushButton#workspaceNavButton:hover {{background:{C.BG_HOVER}; color:{C.TEXT_PRIMARY};}}
+QPushButton#workspaceNavButton:checked {{
+    background:{C.BG_ACTIVE}; color:{C.NAV_ACTIVE_FG}; border-color:{C.BORDER_MAIN}; font-weight:600;
+}}
+QPushButton#workspaceNavButton:focus {{border-color:{C.NAV_ACTIVE};}}
 QLabel#workspaceTitle, QLabel#consoleTitle {{ font-family:{DISPLAY_FONT}; font-size:20px; font-weight:600; }}
 QLabel#detailHeading {{ font-size:14px; font-weight:600; }}
 QLabel#selectionValue {{ font-size:26px; font-family:{MONO_FONT}; }}

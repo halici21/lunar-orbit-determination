@@ -251,6 +251,8 @@ ve çözülen (x0, K_SRP) için geçerlidir. Daha uzun yay ya da farklı çözü
     - Aynı kural PR kademesindeki 7 kayda da uygulanır: WP2.6 Δ-DOR G11, WP2.6 landmark G2/G3/G5, WP2.7 G2/G3 (bit
       bit kayıt) ve WP4.2r G4 (yakınsama yolu `J-Stab`, 14 iterasyon; AVX2'de `Converged`, 37). Kayıtlı S1, S2 ve D5 kararları bu
       platformda üretildi (Ryzen 7 7840HS, Zen 4; aynı değerler AVX-512'li GitHub koşucularında bit bit tekrarlandı).
+    - 2026-12-04'te iki K_SRP kestirici testi eklendi: HARDEN-BLS1 (referansta 1 negatif-K adım reddi; AVX-512'li
+      koşucuda 0) ve HARDEN-D29 (referansta 2.06e-3 sigma; AVX-512'li koşucuda 1.22e-2, eşik 1e-2). Tanı koşusu 47413478863.
     - **Kanıt:** `tests/reference_platform.py::reference_platform_problem()` numpy'nin `__cpu_features__` değerini ve
       llvmlite'ın host CPU özelliklerini ve ucrtbase.dll sürümünü okur. `python tools/run_tier.py reference` bu kontrolü her testten önce yapar;
       platform dışında test KALIR. Diğer koşularda bu testler gerekçesiyle atlanır; platform dışı GEÇER kanıt değildir.

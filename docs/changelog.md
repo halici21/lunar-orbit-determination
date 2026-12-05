@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Desktop workspace groups run and analysis pages separately from station and orbit tools. The scenario form gains a live summary, and recorded analysis gives the selected diagnostic the full chart area.
+
+- Desktop recorded analysis links PyQtGraph diagnostics, the record table and orbit
+  playback. The VisPy view adds optional OpenGL orbit controls. The selected
+  record and time window can be carried into exact-match A/B comparison.
+
 - CCSDS Orbit Data Messages (502.0-B-3, KVN): `lunar_od.ccsds_odm` writes OEM
   (ephemeris plus covariance blocks) and OPM (state plus covariance) for estimated
   trajectories, as Moon-centred EME2000 in TDB, with a minimal round-trip reader and
