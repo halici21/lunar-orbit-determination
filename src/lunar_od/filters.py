@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from math import erf, sqrt
@@ -16,6 +17,7 @@ from .dynamics import PropagationProfile, dynamics_jacobian_a_matrix, f3body_moo
 from .propagation_contract import resolve_profile, numerical_metadata
 
 _IDENTITY_6_COL: np.ndarray = np.eye(6).reshape(-1, order="F")
+_LOGGER = logging.getLogger(__name__)
 from .geometry import ecef2razel_sez, wrap_to_pi
 from .history_domain import normalize_supported_epoch, require_supported_epoch
 from .measurements import PassGeometry, _range_rate_companion_observable, normalize_companion_geometry
@@ -31,7 +33,22 @@ from .radiometrics import (
 
 @dataclass(frozen=True)
 class UnscentedTransformConfig:
-    """Tuning parameters for sigma-point generation."""
+    """Tuning parameters for sigma-point generation (scaled unscented transform).
+
+    ``alpha`` sets the sigma-point spread sqrt(n + lambda) = alpha sqrt(n + kappa);
+    ``beta = 2`` is optimal for a Gaussian prior; ``kappa = 0`` (Julier 2002; Wan &
+    van der Merwe 2000, sec. 3, which recommend 1e-4 <= alpha <= 1).
+
+    WP4.4 justification of the default ``alpha = 1e-3``: it keeps the sigma points
+    local (spread 2.4e-3 sigma for n = 6), so the transform samples the dynamics where
+    the linearisation the covariance describes is valid, and it is the value every
+    frozen UKF result was produced with.  Its cost is numerical: with Wm0 = Wc0 ~ -1e6
+    the mean is formed in deviation form (WP4.4a) and a stored sigma point x + spread
+    keeps only ulp(|x|) / spread of relative precision in its deviation, about 1e-11 for
+    100 m on 30 km against 4e-14 at the scenario value alpha = 0.35
+    (``tests/test_ukf_robustness_wp4_4.py``).  An identity process still preserves P to
+    1e-9 at both values.
+    """
 
     alpha: float = 1e-3
     beta: float = 2.0
@@ -678,6 +695,8 @@ def square_root_ukf_update(
         for col in range(update_root.shape[1]):
             sqrt_upd = _cholupdate_lower(sqrt_upd, update_root[:, col], sign=-1)
     except np.linalg.LinAlgError:
+        _LOGGER.warning("SR-UKF measurement-update downdate failed; covariance re-factored "
+                        "from P - K S K^T with the relative eigenvalue floor.")
         p_upd = predicted_state.p - gain_active @ s_active @ gain_active.T
         sqrt_upd = _cholesky_psd(_ensure_psd(p_upd, cfg.jitter), cfg.jitter)
     diagnostics = UKFUpdateDiagnostics(
@@ -1440,8 +1459,12 @@ def _unscented_sqrt_covariance(
         sqrt_covariance = sqrt_covariance @ np.diag(signs)
     else:
         sqrt_covariance = np.sqrt(jitter) * np.eye(mean.size)
-    for column, sign in signed_columns:
-        sqrt_covariance = _cholupdate_lower(sqrt_covariance, column, sign=sign)
+    qr_root = sqrt_covariance
+    try:
+        for column, sign in signed_columns:
+            sqrt_covariance = _cholupdate_lower(sqrt_covariance, column, sign=sign)
+    except np.linalg.LinAlgError:
+        sqrt_covariance = _refactorize_signed_covariance(qr_root, signed_columns, jitter=jitter)
     return sqrt_covariance
 
 
@@ -1471,6 +1494,36 @@ def _cholupdate_lower(lower: np.ndarray, vector: ArrayLike, *, sign: int) -> np.
             result[idx + 1 :, idx] = (column + sign * s * x[idx + 1 :]) / c
             x[idx + 1 :] = c * x[idx + 1 :] - s * result[idx + 1 :, idx]
     return result
+
+
+def _refactorize_signed_covariance(
+    qr_root: np.ndarray,
+    signed_columns: Sequence[tuple[np.ndarray, int]],
+    *,
+    jitter: float,
+) -> np.ndarray:
+    """Re-factor ``R R^T + sum(sign c c^T)`` after a failed rank-one downdate.
+
+    WP4.4 (EST-10): the SR-UKF negative-weight (Wc0 < 0) downdate of the QR factor
+    ``R`` (van der Merwe & Wan 2001, eq. 21-23) can fail in floating point even when the
+    weighted sigma-point covariance is positive semidefinite.  The covariance is formed
+    explicitly and factored again with the relative (Jacobi-equilibrated) eigenvalue
+    floor of ``_ensure_psd``; a warning reports the explicit matrix's smallest
+    equilibrated eigenvalue, so a genuinely indefinite covariance is visible, not hidden.
+    """
+    covariance = qr_root @ qr_root.T
+    for column, sign in signed_columns:
+        covariance = covariance + float(sign) * np.outer(column, column)
+    covariance = _symmetrize(covariance)
+    d = _jacobi_scale(covariance)
+    min_eig = float(np.min(np.linalg.eigvalsh(covariance / d[:, None] / d[None, :])))
+    _LOGGER.warning(
+        "SR-UKF Cholesky downdate failed; covariance re-factored from its explicit form "
+        "(smallest equilibrated eigenvalue %.3e, floor %.1e).",
+        min_eig,
+        jitter,
+    )
+    return _cholesky_psd(_ensure_psd(covariance, jitter), jitter)
 
 
 def _jacobi_scale(matrix: np.ndarray) -> np.ndarray:
