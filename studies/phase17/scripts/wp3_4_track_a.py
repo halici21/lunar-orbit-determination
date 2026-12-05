@@ -137,13 +137,29 @@ def _res_jac(pb, sel, ref, pri, qq, partials=True):
     return np.concatenate([r, rp]), np.vstack([J.reshape(-1, 11) / R.SIGMA_POS_M, Jp])
 
 
-def _lm(pb, sel, ref, pri, q, budget_s, t0):
-    """F2r main_e2's Levenberg-Marquardt loop, unchanged apart from the wall budget."""
+def _checkpoint_path(hyp: str):
+    from lunar_od.project_paths import project_root
+    path = project_root() / "lro_data" / "wp3_4_cache"
+    path.mkdir(parents=True, exist_ok=True)
+    return path / f"A_{hyp}_checkpoint.json"
+
+
+def _lm(pb, sel, ref, pri, q, budget_s, t0, hyp):
+    """F2r main_e2's Levenberg-Marquardt loop, unchanged apart from the wall budget and a resumable checkpoint.
+
+    After each accepted step the iterate, the damping and the log are written (outside git); a restarted run
+    continues from there, so a lost process repeats at most one iteration. The arithmetic is unchanged."""
     scale = np.array([1e3] * 3 + [1.0] * 3 + [1e-3] + [M.EMP_SCALE] * 4)
-    lam, log, status = 1e-3, [], "MaxIter"
+    lam, log, status, it0, wall0 = 1e-3, [], "MaxIter", 1, 0.0
+    ck = _checkpoint_path(hyp)
+    if ck.exists():
+        c = json.loads(ck.read_text(encoding="utf-8"))
+        q, lam, log, it0, wall0 = np.array(c["q"]), c["lam"], c["log"], c["next_iteration"], c["wall_s"]
+        print("resumed", ck, "at iteration", it0, flush=True)
+    t0 -= wall0                      # the wall budget counts the earlier runs' time too
     r, J = _res_jac(pb, sel, ref, pri, q)
     cost = float(r @ r)
-    for it in range(1, MAX_FIT_ITER + 1):
+    for it in range(it0, MAX_FIT_ITER + 1):
         Js = J * scale
         A, g = Js.T @ Js, Js.T @ r
         dec = float(g @ np.linalg.solve(A, g))
@@ -166,6 +182,8 @@ def _lm(pb, sel, ref, pri, q, budget_s, t0):
             lam *= 10.0
             if lam > 1e10:
                 return q, "DampingLimit", log
+        ck.write_text(json.dumps(dict(q=q.tolist(), lam=lam, log=log, next_iteration=it + 1,
+                                      wall_s=time.time() - t0)), encoding="utf-8")
         r, J = _res_jac(pb, sel, ref, pri, q)
         cost = float(r @ r)
     return q, status, log
@@ -181,7 +199,7 @@ def main_fit(hyp: str, workers: int) -> None:
     ref = R.lola(pb.setup.et0, pb.grid[sel])[:, :3]
     x0, k, emp = W.e2_solution()
     q0 = np.concatenate([x0, [k], emp])
-    q, status, log = _lm(pb, sel, ref, _priors(hyp), q0, WALL_BUDGET_S.get(hyp, np.inf), t0)
+    q, status, log = _lm(pb, sel, ref, _priors(hyp), q0, WALL_BUDGET_S.get(hyp, np.inf), t0, hyp)
     pb.close_pool()
     out = dict(hypothesis=hyp, variant=W.VARIANT, nmax=nmax, status=status, iterations=log, x0=q[:6].tolist(),
                k_srp=float(q[6]), empirical_mps2=dict(zip(M.EMP_NAMES, q[7:].tolist())), n_samples=int(sel.size),

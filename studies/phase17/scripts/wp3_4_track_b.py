@@ -25,13 +25,20 @@ import phase_c6_forced_columns as FC  # noqa: E402
 import phase_c6_lunar_radiation_survey as S6  # noqa: E402
 import phase_c7_dynamics_candidates as T  # noqa: E402
 
-COLS = W.PARTS / "B_columns.npz"
 TT_STEP_S = 1e-3                 # time-tag central-difference step (predeclared)
 TT_PRIOR_S = 1.0                 # H6 prior sigma
 TT_SCALE_S = 1e-3                # column scale for the solve
 BIAS_FREE = (0.0, 1000.0)        # H7 range-bias prior (m)
 CN_SN_FREE_SIGMA = 1e-6          # H5 (m/s^2)
 HYPS = ("E0", "H2", "H3", "H5", "H6", "H7", "H67")
+
+
+def _cols_path():
+    """Column cache outside git (<workspace>/lro_data/wp3_4_cache/B_columns.npz, 1.8 MB)."""
+    from lunar_od.project_paths import project_root
+    path = project_root() / "lro_data" / "wp3_4_cache"
+    path.mkdir(parents=True, exist_ok=True)
+    return path / "B_columns.npz"
 
 
 def main_g0() -> None:
@@ -126,7 +133,7 @@ def main_columns() -> None:
         _, s_r = D.C.Reference(z["grid"], f["ref"].phi, xcols[:, :, j:j + 1]).at(z["t_row"])
         hcols[name] = np.einsum("ni,ni->n", f["hx"], s_r[:, :, 0])
     tt, g_tt = time_tag_column(z)
-    np.savez_compressed(COLS, x_tide=xcols[:, :, 0], x_n600=xcols[:, :, 1], h_tide=hcols["H3"],
+    np.savez_compressed(_cols_path(), x_tide=xcols[:, :, 0], x_n600=xcols[:, :, 1], h_tide=hcols["H3"],
                         h_n600=hcols["H2"], h_tt=tt)
     info = dict(G_TT_COL=g_tt, tide_column_max_position_m=float(np.max(np.linalg.norm(xcols[:, :3, 0], axis=1))),
                 n600_column_max_position_m=float(np.max(np.linalg.norm(xcols[:, :3, 1], axis=1))),
@@ -200,7 +207,7 @@ def main_solve() -> None:
     t0 = time.time()
     z = _cache()
     f = D.prepare(z)
-    cols = dict(np.load(COLS))
+    cols = dict(np.load(_cols_path()))
     pb, spans = scoring_problem()
     assert abs(pb.t_epoch - float(z["t_epoch"])) < 1e-6, "scoring epoch differs from F3's cache"
     t = np.arange(spans["F"][0], spans["P"][1], R.DT_S)
