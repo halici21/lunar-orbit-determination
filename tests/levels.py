@@ -253,6 +253,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_ukf_dmc_wp4_8c.py": (_A, ""),
     "test_ukf_force_consistency.py": (_C, ""),
     "test_ukf_numerics_wp4_4a.py": (_A, ""),
+    "test_ukf_robustness_wp4_4.py": (_A, ""),
     "test_utdf.py": (_C, ""),
     "test_visibility.py": (_A, ""),
     "test_visibility_workflow.py": (_C, "qt"),
