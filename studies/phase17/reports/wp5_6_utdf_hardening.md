@@ -34,6 +34,19 @@
 | U_G8(c) impact (information) | see §3 |
 | U_G9 regression | see §5 |
 
+## Owner decision (2026-12-06)
+
+The owner answered "yes" to both open questions of this report:
+
+1. **A1 is accepted.** The exploratory discontinuity detector A1 (cubic fitted to interval means, predicting the
+   interval's own mean; threshold 20 mm/s, window ±4, at least 6 neighbours, all unchanged) is the detector of
+   record. It stays exploratory evidence until a hold-out run under a predeclaration that freezes it.
+2. **Binding for WP5.4.** The WP5.4 hold-out predeclaration MUST take its Doppler intervals from
+   `check_doppler_counts` with the A1 detector and use only `usable` intervals.
+
+Recorded in `docs/assurance/amendment-log.md` (2026-12-06, WP5.6 A1 owner decision) and in the WP5.4 row of
+`docs/assurance/vv-program.md`.
+
 ## 1. What changed in the reader
 
 All changes are additive. `decode_record` and `read_utdf` return the same values in every existing field
@@ -165,8 +178,8 @@ No study script calls the new checks, so nothing was re-frozen.
   F2o's job (residual editing).
 - **Sample rate.** Bytes 53–54 read a 1 s sample rate on PADs 103–129, while records are 5 s apart. The field is
   decoded but not checked.
-- **For WP5.4.** The frozen pipeline should take its Doppler intervals from `check_doppler_counts` and use only
-  `usable` ones (A1 detector). Its predeclaration should say so.
+- **For WP5.4.** The frozen pipeline must take its Doppler intervals from `check_doppler_counts` and use only
+  `usable` ones (A1 detector). Its predeclaration must say so (owner decision 2026-12-06, above).
 
 ## 5. Regression
 
