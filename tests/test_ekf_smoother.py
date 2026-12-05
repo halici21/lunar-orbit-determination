@@ -330,3 +330,33 @@ def test_iterated_smoother_rejects_options_it_controls():
     with pytest.raises(ValueError):
         run_lunar_iterated_smoother(t_pass, obs, x_true0, np.eye(6), pass_geo, MU_MOON, 0.0, 0.0, _earth, _sun,
                                     linearization=np.zeros((obs.shape[0], 6)))
+
+
+def _map_cost_with_failing_propagation(monkeypatch, error):
+    """MAP cost function of an empty arc whose propagation raises ``error``."""
+    from types import SimpleNamespace
+
+    import lunar_od.ekf as ekf_module
+
+    def failing_propagate_state(*_args, **_kwargs):
+        raise error
+
+    monkeypatch.setattr(ekf_module, "propagate_state", failing_propagate_state)
+    pass_geo = SimpleNamespace(measurement_type="position", stations=())
+    return ekf_module._map_cost_function(np.zeros((0, 6)), [], np.zeros(6), np.eye(6), pass_geo,
+                                         MU_MOON, 0.0, 0.0, None, None, {})
+
+
+def test_map_cost_treats_integrator_failure_as_non_descent(monkeypatch):
+    """propagate_state reports integrator failure as RuntimeError; the line search scores it as infinite cost."""
+    cost_of = _map_cost_with_failing_propagation(monkeypatch, RuntimeError("State propagation failed: test"))
+    cost, trajectory = cost_of(np.zeros(6))
+    assert cost == np.inf
+    assert trajectory is None
+
+
+def test_map_cost_propagates_defects_instead_of_scoring_them(monkeypatch):
+    """Any other error is a defect: it must reach the caller, not become an infinite cost."""
+    cost_of = _map_cost_with_failing_propagation(monkeypatch, ValueError("bad propagation input"))
+    with pytest.raises(ValueError, match="bad propagation input"):
+        cost_of(np.zeros(6))

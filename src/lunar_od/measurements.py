@@ -1653,6 +1653,11 @@ def generate_position_measurements(
     ObsData follows MATLAB's convention:
     `[t, range, az, el, station_id_1based, time_index_1based, optional_arc_id]`.
     """
+    if noise and rng is None:
+        raise ValueError(
+            "noise=True needs an explicit numpy Generator in rng; an unseeded "
+            "default would make the measurement noise irreproducible."
+        )
     import spiceypy as spice
 
     t_pass_s = np.asarray(t_pass_s, dtype=float).reshape(-1)
@@ -1699,7 +1704,6 @@ def generate_position_measurements(
     total_measurements = int(np.sum(vis_mask_raw))
     obs_data = np.zeros((total_measurements, num_cols), dtype=float)
     clean_obs_data = np.zeros((total_measurements, num_cols), dtype=float)
-    rng = rng or np.random.default_rng()
 
     obs_counter = 0
     candidate_counter = 0
@@ -1993,6 +1997,11 @@ def generate_range_rate_measurements(
     noise_seed: int | None = None,
 ) -> tuple[np.ndarray, PassGeometry]:
     """Generate range/range-rate/azimuth/elevation measurements."""
+    if noise and rng is None:
+        raise ValueError(
+            "noise=True needs an explicit numpy Generator in rng; an unseeded "
+            "default would make the measurement noise irreproducible."
+        )
     import spiceypy as spice
 
     t_pass_s = np.asarray(t_pass_s, dtype=float).reshape(-1)
@@ -2036,7 +2045,6 @@ def generate_range_rate_measurements(
     num_cols = 8 if include_arc_id else 7
     total_measurements = int(np.sum(vis_mask_raw))
     obs_data = np.zeros((total_measurements, num_cols), dtype=float)
-    rng = rng or np.random.default_rng()
 
     obs_counter = 0
     candidate_counter = 0
