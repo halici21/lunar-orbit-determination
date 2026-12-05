@@ -92,12 +92,23 @@ its `asin` input is bit-identical on the recording machine and on AVX-512 runner
 but `asin` (numpy's float64 arcsin is the CRT `asin` on Windows) returns a different
 last bit under ucrtbase 10.0.20348 (Windows Server 2022) than under 10.0.26100.
 
+Two K_SRP estimator tests followed on 2026-12-04 (PR tier runs 47379706170,
+47381552935 and 47385364840; diagnostic run 47413478863, summary
+`ci_run47413478863_identity_platform.txt`). On the reference platform HARDEN-BLS1
+`test_bound_active_step_lets_the_orbit_converge_when_k_sits_at_zero` rejects 1
+negative-K step (37 iterations) and HARDEN-D29
+`test_a_strengthened_step_regularizer_still_does_not_pull_the_estimate` measures
+2.06e-3 sigma (threshold 1e-2). On the four hosted runners where numpy dispatched
+AVX-512 (ucrtbase 10.0.20348; EPYC 9V74 ×2, EPYC 9V45, Xeon 8370C) both fail with
+identical values: 0 rejections (31 iterations) and 1.22e-2 sigma. On the two
+hosted runners without AVX-512 dispatch both pass.
+
 **Rule.** The verdict of such a gate is the verdict on the **reference platform**:
 numpy dispatches `AVX512F` and `AVX512_SKX`; Numba compiles for a host CPU with
 `avx512f` and no `NUMBA_CPU_NAME`, `NUMBA_CPU_FEATURES` or `NUMBA_DISABLE_JIT`
 override; and the Windows C runtime is ucrtbase build 26100
 ([`tests/reference_platform.py`](../../tests/reference_platform.py)). All recorded
-verdicts of these 13 tests were produced there. Windows Server 2022 runners
+verdicts of these 15 tests were produced there. Windows Server 2022 runners
 (ucrtbase 10.0.20348) are therefore never the reference platform. No threshold changed. A FAIL
 on the reference platform stays a FAIL, and an off-platform PASS is not evidence.
 
@@ -120,8 +131,8 @@ still skip there. They run in the local kernel-backed full regression.
 | Tier | When | Selection (`-m`) | Kernels | Tests | Workflow |
 |---|---|---|---|---|---|
 | commit | every push and PR | `(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow and not reference_platform and not gravity` | none | 1354 | [Scientific tiers](../../.github/workflows/scientific-tiers.yml) |
-| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform` | required, plus GL1800F | 1077 | Scientific tiers |
-| reference | manual, on the reference platform (recording machine) | `reference_platform` | required | 13 | none (hosted runners are not guaranteed to be the reference platform) |
+| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform` | required, plus GL1800F | 1075 | Scientific tiers |
+| reference | manual, on the reference platform (recording machine) | `reference_platform` | required | 15 | none (hosted runners are not guaranteed to be the reference platform) |
 | nightly | 01:17 UTC daily, manual | all tests, slow tests on (L3 + L4 + full regression) | required | 2835 | [Scientific nightly](../../.github/workflows/scientific-nightly.yml) |
 | release | `v*` tags, manual | `real_data` | required | 7 | Scientific nightly |
 
