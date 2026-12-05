@@ -7,14 +7,17 @@ import math
 import time
 from pathlib import Path
 
-from PyQt5.QtCore import Qt, QAbstractTableModel, QModelIndex, QThread, QTimer, pyqtSignal
+from PyQt5.QtCore import Qt, QAbstractTableModel, QModelIndex, QSize, QThread, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QSplitter, QLabel,
     QPushButton, QComboBox, QDoubleSpinBox, QCheckBox, QSlider, QTableView,
-    QFileDialog, QPlainTextEdit, QTabWidget, QHeaderView, QScrollArea, QBoxLayout, QMenu)
+    QFileDialog, QPlainTextEdit, QTabWidget, QHeaderView, QScrollArea, QStackedWidget,
+    QStyle, QStyleOptionTabWidgetFrame, QMenu)
 
 from services.tracking_results import (discover_tracking_runs, load_tracking_results,
     result_selection, LoadCancelled, COVARIANCE_COLUMNS)
-from widgets.tracking_plots import TrackingChart, StoredOrbit, elapsed
+from widgets.recorded_orbit import RecordedOrbitView
+from widgets.recorded_plot import TrackingChart
+from widgets.tracking_plots import elapsed
 from widgets.run_details_panel import RunDetailsPanel
 from services.run_details import inspect_run
 from services.result_summary import result_summary
@@ -23,6 +26,25 @@ from styles.artifact_workspace import ARTIFACT_STYLE
 
 
 CONSOLE_STYLE = ARTIFACT_STYLE
+
+
+class _ResultTabs(QTabWidget):
+    """Reserve the height of the visible page in the results scroll area."""
+
+    def minimumSizeHint(self) -> QSize:
+        active = self.currentWidget()
+        if active is None:
+            return super().minimumSizeHint()
+        page = active.minimumSizeHint().expandedTo(active.minimumSize())
+        bar = self.tabBar().minimumSizeHint()
+        contents = QSize(max(page.width(), bar.width()), page.height() + bar.height())
+        frame = QStyleOptionTabWidgetFrame()
+        self.initStyleOption(frame)
+        return self.style().sizeFromContents(QStyle.CT_TabWidget, frame, contents, self)
+
+    def heightForWidth(self, width: int) -> int:
+        # Each results page reflows on resize and publishes its own minimum height.
+        return self.minimumSizeHint().height()
 
 
 class _ResultWorker(QThread):
@@ -107,6 +129,7 @@ class TrackingConsoleController(QWidget):
     """First production workflow: folder -> run -> linked analysis."""
     resultLoaded = pyqtSignal(object)
     loadFailed = pyqtSignal(str)
+    comparisonRequested = pyqtSignal(object, object, object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -128,14 +151,6 @@ class TrackingConsoleController(QWidget):
         self.overview = None
         self._build_ui()
 
-    def resizeEvent(self, event):
-        # Three side-by-side charts would force the whole tab stack (and the
-        # overview tab with it) wider than a laptop window; stack them instead.
-        direction = QBoxLayout.TopToBottom if self.width() < 980 else QBoxLayout.LeftToRight
-        if self._chart_layout.direction() != direction:
-            self._chart_layout.setDirection(direction)
-        super().resizeEvent(event)
-
     def set_overview(self, widget):
         """Insert the orbit/station/Gantt overview as the first results tab."""
         self.overview = widget
@@ -148,9 +163,12 @@ class TrackingConsoleController(QWidget):
             self.view_tabs.setCurrentWidget(self.overview)
 
     def _sync_chart_tools(self, *_):
+        self.view_tabs.updateGeometry()
         on_overview = self.overview is not None and self.view_tabs.currentWidget() is self.overview
         self.chart_tools.setVisible(not on_overview)
+        self.timeline_panel.setVisible(not on_overview)
         if on_overview:
+            self.play_button.setChecked(False)
             self.filters_toggle.setChecked(False)
 
     def _build_ui(self):
@@ -179,6 +197,18 @@ class TrackingConsoleController(QWidget):
         self.details_toggle.setCheckable(True)
         self.details_toggle.setToolTip("Koşu bilgisi, seçili kayıt ve teknik kaynaklar")
         header.addWidget(self.details_toggle)
+        # WP6.2: CCSDS OEM/OPM/OCM of the recorded arc solutions (with covariance).
+        # A run-level action, so it sits in the header and stays visible on every
+        # tab, including the overview where the chart tools are hidden.
+        self.ccsds_button = QPushButton("CCSDS dışa aktar")
+        self.ccsds_menu = QMenu(self.ccsds_button)
+        self.ccsds_actions = {}
+        for kind, (_, label) in CCSDS_KINDS.items():
+            action = self.ccsds_menu.addAction(label)
+            action.triggered.connect(lambda _=False, k=kind: self._export_ccsds_dialog(k))
+            self.ccsds_actions[kind] = action
+        self.ccsds_button.setMenu(self.ccsds_menu)
+        header.addWidget(self.ccsds_button)
         root.addLayout(header)
         self.path_label = QLabel("")  # the overview tab already says how to open a run
         self.path_label.setWordWrap(True)
@@ -213,16 +243,6 @@ class TrackingConsoleController(QWidget):
         self.export_button = QPushButton("Görünümü CSV aktar")
         self.export_button.clicked.connect(self._export)
         bar.addWidget(self.export_button)
-        # WP6.2: CCSDS OEM/OPM/OCM of the recorded arc solutions (with covariance).
-        self.ccsds_button = QPushButton("CCSDS dışa aktar")
-        self.ccsds_menu = QMenu(self.ccsds_button)
-        self.ccsds_actions = {}
-        for kind, (_, label) in CCSDS_KINDS.items():
-            action = self.ccsds_menu.addAction(label)
-            action.triggered.connect(lambda _=False, k=kind: self._export_ccsds_dialog(k))
-            self.ccsds_actions[kind] = action
-        self.ccsds_button.setMenu(self.ccsds_menu)
-        bar.addWidget(self.ccsds_button)
         root.addWidget(self.chart_tools)
         self.filter_panel = QWidget()
         filter_container = QVBoxLayout(self.filter_panel)
@@ -264,37 +284,58 @@ class TrackingConsoleController(QWidget):
         left = QWidget()
         left_layout = QVBoxLayout(left)
         left_layout.setContentsMargins(0, 0, 0, 0)
-        self.orbit = StoredOrbit()
-        self.view_tabs = QTabWidget()
-        graph_page = QWidget()
-        graph_layout = QVBoxLayout(graph_page)
+        self.orbit = RecordedOrbitView()
+        self.view_tabs = _ResultTabs()
+        self.graph_page = QWidget()
+        graph_layout = QVBoxLayout(self.graph_page)
         graph_layout.setContentsMargins(0, 12, 0, 0)
-        graph_layout.addWidget(self.orbit, 2)
-        charts = QWidget()
-        chart_layout = QHBoxLayout(charts)
-        chart_layout.setContentsMargins(0, 0, 0, 0)
-        self._chart_layout = chart_layout
+        metric_row = QHBoxLayout()
+        metric_label = QLabel("Gösterge")
+        self.metric_combo = QComboBox()
+        self.metric_combo.setAccessibleName("Analiz göstergesi")
+        self.metric_combo.addItems(("Konum hatası", "Hız hatası", "Normalize NIS"))
+        metric_label.setBuddy(self.metric_combo)
+        metric_row.addWidget(metric_label)
+        metric_row.addWidget(self.metric_combo)
+        metric_row.addStretch()
+        graph_layout.addLayout(metric_row)
+        self.chart_stack = QStackedWidget()
         self.charts = [TrackingChart("position_error_m", "Konum farkı", "m", "arc_end_position_error_m"),
             TrackingChart("velocity_error_mps", "Hız farkı", "m/s", "arc_end_velocity_error_mps"),
             TrackingChart("normalized_nis", "Normalize NIS", "boyutsuz")]
         for chart in self.charts:
-            chart.selected.connect(self.select_index)
+            chart.selected.connect(self._select_graph_record)
             chart.zoomRequested.connect(self.set_time_range)
             chart.stepRequested.connect(self.step_selection)
-            chart_layout.addWidget(chart)
-        graph_layout.addWidget(charts, 1)
-        timeline = QHBoxLayout()
+            self.chart_stack.addWidget(chart)
+        self.metric_combo.currentIndexChanged.connect(self.chart_stack.setCurrentIndex)
+        graph_layout.addWidget(self.chart_stack, 1)
+        self.timeline_panel = QWidget()
+        timeline = QHBoxLayout(self.timeline_panel)
+        timeline.setContentsMargins(0, 0, 0, 0)
+        self._play_timer = QTimer(self)
+        self._play_timer.setInterval(220)
+        self._play_timer.timeout.connect(self._advance_playback)
+        self.play_button = QPushButton("Oynat")
+        self.play_button.setCheckable(True)
+        self.play_button.setToolTip("Filtredeki kayıtları sırayla göster")
+        self.play_button.toggled.connect(self._toggle_playback)
+        timeline.addWidget(self.play_button)
         for label, delta in (("‹", -1), ("›", 1)):
             btn = QPushButton(label)
             btn.setAccessibleName("Önceki kayıt" if delta < 0 else "Sonraki kayıt")
             btn.clicked.connect(lambda checked=False, d=delta: self.step_selection(d))
             timeline.addWidget(btn)
         self.time_slider = QSlider(Qt.Horizontal)
+        self.time_slider.setAccessibleName("Kayıt epoku")
         self.time_slider.valueChanged.connect(self._slider_selection)
         timeline.addWidget(self.time_slider, 1)
         self.time_label = QLabel("Seçim yok")
         timeline.addWidget(self.time_label)
-        graph_layout.addLayout(timeline)
+        self.compare_button = QPushButton("Bu epoku karşılaştır…")
+        self.compare_button.clicked.connect(self._compare_selected)
+        timeline.addWidget(self.compare_button)
+        self.compare_button.setVisible(hasattr(self.window(), "compare_runs"))
         self.table = QTableView()
         self.table_model = TrackingTableModel(self)
         self.table.setModel(self.table_model)
@@ -304,10 +345,12 @@ class TrackingConsoleController(QWidget):
         self.table.verticalHeader().hide()
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.selectionModel().currentRowChanged.connect(self._table_selection)
-        self.view_tabs.addTab(graph_page, "Grafikler")
+        self.view_tabs.addTab(self.graph_page, "Grafikler")
         self.view_tabs.addTab(self.table, "Kayıtlar")
+        self.view_tabs.addTab(self.orbit, "Yörünge")
         self.view_tabs.currentChanged.connect(self._sync_chart_tools)
-        left_layout.addWidget(self.view_tabs)
+        left_layout.addWidget(self.view_tabs, 1)
+        left_layout.addWidget(self.timeline_panel)
         plot_scroll = QScrollArea()
         plot_scroll.setWidgetResizable(True)
         plot_scroll.setMinimumWidth(360)
@@ -347,6 +390,7 @@ class TrackingConsoleController(QWidget):
         self._filter_timer.setSingleShot(True)
         self._filter_timer.setInterval(100)
         self._filter_timer.timeout.connect(self.apply_filters)
+        self._sync_chart_tools()
         self._set_busy(False)
 
     def _choose_folder(self):
@@ -415,6 +459,10 @@ class TrackingConsoleController(QWidget):
                         self.station_combo, self.arc_combo, self.start_hours, self.end_hours, self.accepted_check):
             control.setEnabled(self.result is not None and not busy)
         self.time_slider.setEnabled(bool(self.visible_indices) and not busy)
+        self.play_button.setEnabled(len(self.visible_indices) > 1 and not busy)
+        self.compare_button.setEnabled(self.selected_index is not None and not busy)
+        if busy:
+            self.play_button.setChecked(False)
         if self.result and self.result.metadata.get("record_kind") == "arc_solution":
             self.accepted_check.setEnabled(False)
             self.station_combo.setEnabled(False)
@@ -490,8 +538,6 @@ class TrackingConsoleController(QWidget):
         self.run_combo.blockSignals(False)
         self.selected_index = 0
         self.orbit.set_result(result)
-        self.orbit.setMinimumHeight(230 if result.states else 135)
-        self.orbit.setMaximumHeight(16777215 if result.states else 135)
         for combo, key in ((self.station_combo, "station_id"), (self.arc_combo, "arc_id")):
             combo.blockSignals(True)
             combo.clear()
@@ -517,6 +563,7 @@ class TrackingConsoleController(QWidget):
             ("observed_station_ids", "İstasyonlar / 0 bazlı"), ("position_error_m", "Konum / m"),
             ("velocity_error_mps", "Hız / m/s"), ("normalized_nis", "Yay ort. NIS"), ("operational_success", "Op. başarı")) if batch else TrackingTableModel.COLUMNS
         self.charts[2].title = "Yay ort. normalize NIS" if batch else "Normalize NIS"
+        self.metric_combo.setItemText(2, self.charts[2].title)
         self.apply_filters()
         self.resultLoaded.emit(result)
 
@@ -525,6 +572,7 @@ class TrackingConsoleController(QWidget):
             self._filter_timer.start()
 
     def apply_filters(self):
+        self._filter_timer.stop()
         if not self.result:
             return
         started = time.perf_counter()
@@ -543,6 +591,10 @@ class TrackingConsoleController(QWidget):
         self.time_slider.setRange(0, max(0, len(self.visible_indices) - 1))
         self.time_slider.blockSignals(False)
         self.time_slider.setEnabled(bool(self.visible_indices) and not self._busy)
+        can_play = len(self.visible_indices) > 1 and not self._busy
+        self.play_button.setEnabled(can_play)
+        if not can_play:
+            self.play_button.setChecked(False)
         self.select_index(self.selected_index)
         self.view_ms = (time.perf_counter() - started) * 1000
         states = f"{len(self.result.states)} durum" if self.result.states else "Durum vektörleri yok"
@@ -573,8 +625,8 @@ class TrackingConsoleController(QWidget):
             self.selection_detail.setText(detail)
         else:
             self.selection_detail.setText("Bu filtre ve zaman aralığında kayıt yok. Filtreleri değiştirin veya Tüm zaman düğmesini kullanın.")
-        self.orbit.selected_t = row["t_s"] if row else None
-        self.orbit.update()
+        self.orbit.set_selected_time(row["t_s"] if row else None)
+        self.compare_button.setEnabled(row is not None and not self._busy)
         lo, hi = self.start_hours.value() * 3600, self.end_hours.value() * 3600
         for chart in self.charts:
             chart.set_data(self.result, self.visible_indices, (lo, max(lo + 1, hi)), index)
@@ -599,6 +651,41 @@ class TrackingConsoleController(QWidget):
         if self.visible_indices:
             position = self._row_positions.get(self.selected_index, 0)
             self.select_index(self.visible_indices[max(0, min(len(self.visible_indices) - 1, position + delta))])
+
+    def _toggle_playback(self, enabled: bool) -> None:
+        self.play_button.setText("Duraklat" if enabled else "Oynat")
+        if enabled:
+            if self.time_slider.value() == self.time_slider.maximum():
+                self.time_slider.setValue(0)
+            self._play_timer.start()
+        else:
+            self._play_timer.stop()
+
+    def _advance_playback(self) -> None:
+        if not self.play_button.isVisible() or self.time_slider.value() >= self.time_slider.maximum():
+            self.play_button.setChecked(False)
+            return
+        self.time_slider.setValue(self.time_slider.value() + 1)
+
+    def _select_graph_record(self, index: int) -> None:
+        self.select_index(index)
+        self.details_toggle.setChecked(True)
+        self.inspector_tabs.setCurrentWidget(self.selected_page)
+
+    def _compare_selected(self) -> None:
+        if self.result is None or self.selected_index is None or self._busy:
+            return
+        source = self.result.sources[0]
+        left = Path(source["path"])
+        row = self.result.updates[self.selected_index]
+        selection = (source["sha256"], row["update_id"], self.charts[0].time_range)
+        right, _ = QFileDialog.getOpenFileName(self, "Karşılaştırılacak B koşusu", str(left.parent),
+                                               "Kaydedilmiş sonuçlar (*.csv)")
+        if right:
+            self.comparisonRequested.emit(left, Path(right), selection)
+
+    def show_charts(self) -> None:
+        self.view_tabs.setCurrentWidget(self.graph_page)
 
     def set_time_range(self, lo, hi):
         if not self.result or not all(isinstance(n, (int, float)) and math.isfinite(n) for n in (lo, hi)):
@@ -627,7 +714,7 @@ class TrackingConsoleController(QWidget):
         self.scale_button.setText("Ölçek: doğrusal" if linear else "Ölçek: otomatik")
         for chart in self.charts:
             chart.linear = linear
-            chart.update()
+            chart.set_data(chart.result, chart.indices, chart.time_range, chart.selected_index)
 
     def _export(self):
         if not self.result:
@@ -679,6 +766,7 @@ class TrackingConsoleController(QWidget):
     def shutdown(self):
         self._closing = True
         self._filter_timer.stop()
+        self._play_timer.stop()
         for worker in list(self._workers):
             worker.requestInterruption()
         for worker in list(self._workers):

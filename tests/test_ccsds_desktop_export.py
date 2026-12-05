@@ -117,6 +117,10 @@ def test_page_exports_oem_opm_ocm_with_recorded_states(app, tmp_path):
         console.open_result(path)
         wait_until(app, lambda: console.result is not None)
         assert console.ccsds_button.isEnabled()
+        # Visible on the overview tab too, where the chart tools are hidden.
+        console.show_overview()
+        app.processEvents()
+        assert console.ccsds_button.isVisible()
         assert set(console.ccsds_actions) == {"oem", "opm", "ocm"}
         out = tmp_path / "out"
         out.mkdir()

@@ -367,14 +367,12 @@ Archive, comparison, scenario, run monitor and result inspector share the
 neutral workspace control styles. The log keeps severity text markers. Empty
 logs provide a next action; inputs have visible focus and usable text height.
 
-TrackingChart caches one background pixmap per chart. The selected-record
-overlay remains live. The cache is invalidated by result/filter tuple identity,
-time range, scale, title, size or device pixel ratio. Input references are retained
-to prevent identity reuse. Source arrays, extrema selection and numerical values
-are unchanged. Cache-vs-fresh pixel parity tests cover selection, filters, scale
-and resize. Independent arc/trajectory paths bound rasterization cost; edge antialiasing
-may differ at path boundaries. Local timing is observational and is not a broad startup or solver
-speed claim. See tests/test_workflow_polish.py for focused behavioral regressions.
+TrackingChart keeps a PyQtGraph series per diagnostic and updates the cursor
+independently. Source or filter changes, the time window, scale and title refresh
+the plotted data. Dense traces preserve bucket extrema and endpoints. Arc
+boundaries and missing values interrupt continuous lines, and batch solutions
+remain discrete. The run selection and export use the original rows. See
+`tests/test_tracking_render_semantics.py` and `tests/test_workflow_polish.py`.
 
 ## Modern / Orchid appearance
 
