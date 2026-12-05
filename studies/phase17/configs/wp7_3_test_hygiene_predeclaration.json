@@ -1,0 +1,84 @@
+{
+ "study": "F7 WP7.3: test hygiene (independent assessment TST-03, TST-04, TST-05, TST-07; REQ-SW-004)",
+ "date": "2026-12-06",
+ "written": "2026-12-06, before any WP7.3 change to a test, fixture, marker or tier and before any new tolerance was evaluated. Read before writing: docs/assurance/vv-program.md (WP7.3 row), docs/validation/independent-assessment-2026-10-31.md section 2.6, tests/conftest.py, tests/levels.py, tools/run_tier.py, docs/assurance/test-levels.md, the kclear call sites, tests/test_pytest_numba_benchmarks.py, tests/test_harden_mutants.py, studies/phase17/scripts/phase17_r1m_core.py, the campaign module source (od_covariance_campaign/06_scripts/od_gravity_covariance_campaign.py, read only), and the TST-03/TST-04 test regions named below. No new tolerance had been evaluated on any test when this file was written.",
+ "base": "branch f7/wp7-3-test-hygiene from main 0d6d223 (merge of PR #131)",
+ "requirement": "REQ-SW-004: tests are order independent (three random-order runs green)",
+ "rules": [
+  "No tolerance is loosened and no test is deleted to get green. Rewritten tests keep or tighten their oracle.",
+  "A tightened tolerance that fails is a finding and is reported as computed. It becomes xfail(strict=True) with an amendment-log entry only where the owner must decide (for example a production change outside WP7.3).",
+  "No production code under R2/R3 protection changes. WP7.3 changes tests, test infrastructure, tier selection, markers, documentation and the dev dependency list only.",
+  "Failing tests first: the contract tests of tests/test_wp7_3_test_hygiene.py are committed and shown failing before the change they check."
+ ],
+ "changes": {
+  "T1_spice_pool": {
+   "finding": "TST-05: kclear() in test bodies; module-scoped fixtures change the shared pool",
+   "change": "New helper tests/spice_pool.py: snapshot() of the furnished top-level kernels (ktotal/kdata, meta-kernel children excluded), restore(snapshot), and furnish_only(kernel_dir, names) for tests that need a selective pool. conftest gets an autouse function-scoped and an autouse module-scoped pool guard that restore the pool when a test or module leaves it changed, and a spice_pool fixture. kclear() is removed from every test body: test_de440_kernel_contract.py (2), test_ephemeris.py (1), test_estimators.py (2), test_measurements.py (3), test_spice_snapshots.py (1), test_stellar_aberration_vv.py (2), test_wp2_4_earth_orientation.py (3). Stubbed or monkeypatched kclear (test_environment_readiness, test_kernel_manifest, desktop stubs) are not SPICE calls and stay.",
+   "contract_tests": ["no test_*.py calls spiceypy kclear directly (AST scan; stubs, lambdas and monkeypatch targets excluded)", "spice_pool snapshot/restore round trip and furnish_only restore the exact prior pool (kernel-backed)"]
+  },
+  "T2_de421_switch": {
+   "finding": "TST-05: conftest switches to DE421 at import time",
+   "change": "The import-time block becomes an explicit session step: a function in conftest that imports the campaign module on DE421 through the guarded loader and then sets the documented session baseline pool (default kernels when present), called from pytest_sessionstart. A pytest fixture cannot run before collection, and test modules import phase17_r1m_core (which imports the campaign) at collection, so a fixture alone would sample the campaign Earth table on DE440 and change C4-I golden values. This is a declared deviation from the literal WP7.3 wording. A session fixture campaign_module returns the module for tests that need it. The existing de421_ephemeris fixture stays.",
+   "contract_tests": ["conftest module body makes no SPICE call, no environment change and no campaign import at import time (AST scan of top-level statements)"]
+  },
+  "T3_benchmark": {
+   "finding": "TST-05: timed speed test",
+   "change": "New resource marker benchmark (pyproject markers, tests/levels.py RESOURCES). test_pytest_numba_benchmarks.py splits each of its two tests into a parity test (same numbers and tolerance atol 2e-7, no timing, L0 numba) and a speed test (benchmark). Commit and PR tiers add 'not benchmark'. Nightly keeps every test. The random-order acceptance runs exclude benchmark.",
+   "contract_tests": ["the two speed tests classify with benchmark, the two parity tests without it", "commit and pr tier expressions contain 'not benchmark'"]
+  },
+  "T4_golden": {
+   "finding": "TST-05 / WP7.3: tests that depend on study result JSON are marked golden (L6)",
+   "change": "NODE_LEVELS rows (golden) for tests that read a frozen studies/phase17/results/*.json record: test_harden_boundaries.py::test_range_jacobian_root_cause_evidence_is_consistent, test_harden_boundaries.py::test_cross_measurement_geometry_and_derivatives_are_consistent, test_harden_d23_counted_doppler_earth.py::test_committed_population_qualification_is_reported_strictly, test_kp1_alternative_k.py::test_committed_campaign_gates_and_decision_are_consistent, test_kp2_m3_recovery.py::test_committed_campaign_evidence_is_internally_consistent (test_r1o_cd1_closure.py is golden already). Predeclaration configs (thresholds) and external-oracle records (Orekit/ERFA .npz) are not golden records of the project's own outputs and keep their level.",
+   "contract_tests": ["every test function that reads a studies/phase17/results/*.json path (literal or through a module-level constant) classifies as golden (source scan)"],
+   "tier_effect": "These tests leave the commit tier (golden is not in it) and run nightly."
+  },
+  "T5_harden_mutants": {
+   "finding": "TST-07: test_harden_mutants depends on the campaign and is skipped in CI",
+   "change": "A campaign-independent stand-in fixture inside test_harden_mutants.py: the campaign epoch and orbit period pinned in tests/fixtures/wp7_3_harden_mutants_campaign.json (phase7_et0 857806356.99998 s, orbit period 7067.459765661043 s, legacy table ET0 = phase7_et0 - 504000 s, DSN3 station names, range sigma 5 m), and a stand-in module object built the way the campaign script builds it (position_only_stations, SPICE Earth table on the T_OBS grid with np.interp). The fixture always uses the stand-in, so the file runs the same with and without the campaign. The module-level campaign skip goes. tests/levels.py row becomes (contract_negative, 'spice'), so the PR tier runs it. One equivalence test (campaign marker) checks the stand-in against the real campaign module when it is present.",
+   "equivalence_tolerances": {"epoch_and_period": "exact (float equality)", "stations": "same names, lat/lon/alt exact, sigma_range_m exact", "T_OBS": "exact", "earth_table_m": "<= 100 m: the real table was sampled on DE421, the stand-in on the session ephemeris (DE440); the mutant oracles it feeds use thresholds >= 1e5 m"}
+  },
+  "T6_known_wrong_pins": {
+   "finding": "TST-03",
+   "items": {
+    "test_filters.py:50-80": "already rewritten by WP1.1 (Hermite Earth, rotation transforms); no change",
+    "test_frame_spice_validation.py SxformInterpolationDiagnostics": "the loose sanity bounds (ortho 1e-4, station 100 m, range 100 m) accept the known element-wise linear interpolation of the 6x6 sxform in radiometrics._interp_matrix. Rewrite: gate the CORRECT behaviour on the same grids (10/30/60 s; midpoint and quarter point): orthonormality <= 1e-12, |det-1| <= 1e-12, station position error <= 1e-3 m, station velocity error <= 1e-6 m/s. Expected result for production _interp_matrix: FAIL (assessment MEAS-04 scale ~15 m at a 60 s midpoint) -> xfail(strict=True) with an amendment-log entry; the production fix (radiometrics, legacy interpolated station method) is the owner's decision. Power check: the rotation interpolator filters._interp_pass_transforms meets the same gate.",
+    "test_harden_boundaries.py:310": "the cross-measurement record pins the pre-D23 linear-Earth counted-Doppler difference as consistent. Rewrite: the record check stays as a historical (golden) assertion named as such, and the test asserts that production counted Doppler no longer uses the linear Earth policy (COUNTED_DOPPLER_EARTH_EPHEMERIS_METHOD == cubic_hermite_grid_interpolation).",
+    "test_two_way_counted_doppler_four_event.py": "module header still says the four-event model uses R3's linear-Earth provider; test_p17_metadata_reports_linear_earth_interpolation asserts Hermite under a linear name. Rewrite the header and rename the test to test_p17_metadata_reports_the_repaired_earth_interpolation. Assertions unchanged.",
+    "test_doppler_model_review.py p06/p07": "p06: see T7 Richardson. p07 legacy cadence dependence is a power check for the exact-mode gate (it must show a defect so the exact gate cannot pass vacuously), not a pin of a wrong value as correct; no change."
+   }
+  },
+  "T7_tolerances": {
+   "finding": "TST-04",
+   "noise_free_recovery": {
+    "tests": ["test_estimators.py::EstimatorTests::test_position_srif_noise_free_recovery_synthetic_arc (10 m -> 1e-3 m)", "::test_range_rate_srif_noise_free_recovery_synthetic_arc (10 m)", "::test_position_bls_lm_noise_free_recovery_synthetic_arc (15 m)", "::test_position_srif_global_bias_recovery_synthetic_arc (20 m)", "::test_position_srif_station_angle_bias_recovery_synthetic_arc (20 m)", "::test_position_srif_station_full_bias_recovery_synthetic_arc (25 m)", "::test_range_rate_srif_global_bias_recovery_synthetic_arc (20 m)", "::test_range_rate_srif_station_angle_bias_recovery_synthetic_arc (25 m)", "::test_range_rate_srif_station_full_bias_recovery_synthetic_arc (30 m)"],
+    "new_tolerance": "position error < 1e-3 m and velocity error < 1e-6 m/s for all nine",
+    "justification": "noise-free same-model data: truth and estimator use the same propagator (rtol 1e-12, atol 1e-13) and measurement model, so the exact solution has zero residual; the remaining error is integrator and solver round-off. WP4.1 measured <= 0.11 mm on its noise-free SRIF probe. Velocity: 1 mm times the mean motion of the 100 km orbit (~1e-3 rad/s) = 1e-6 m/s. Stop-reason and iteration assertions stay as they are.",
+    "out_of_scope": "SR-UKF noise-free tests in test_filters.py (a filter with a prior and process noise does not reach the batch exact solution on one pass); unchanged."
+   },
+   "moon_rotation_rate": {
+    "test": "test_lunar_frames.py::MoonPaSamplingTests::test_time_variation_over_one_day",
+    "old": "|angle - expected| / expected < 1.0",
+    "new": "< 0.005 (0.5 %)",
+    "justification": "MOON_PA rotation over one day differs from the uniform sidereal angle only by physical libration and pole precession, both well below 0.5 % of 13.2 deg/day"
+   },
+   "richardson_fd": {
+    "tests": ["test_doppler_model_review.py R3-P06 (R3FiniteDifferenceJacobian)", "test_doppler_model_review.py R4-P12 (R4FourEventDerivativeQualification.test_p12)"],
+    "change": "Add a Richardson-extrapolated central-difference gate next to the accepted best-over-step-sweep metric (which stays as the frozen R2/R3 metric definition): per column R(h) = (4 D(h/2) - D(h)) / 3 at ONE predeclared step, no selection. Steps: R3-P06 position 1e3 m, velocity 1 m/s; R4-P12 position 1e3 m, velocity 1 m/s. Gate: max column |R - analytic| / |analytic| <= 1e-6 (the inherited R3-P06 threshold) and every column resolvable (analytic > 1e-300).",
+    "justification": "Richardson removes the O(h^2) truncation term, so a large step clears the round-off floor without choosing the best step after the fact."
+   }
+  }
+ },
+ "random_order_acceptance": {
+  "plugin": "pytest-randomly (dev dependency; off by default through addopts -p no:randomly; enabled with -p randomly --randomly-seed=N; it shuffles modules, classes and functions and resets random/numpy global seeds per test)",
+  "seeds": [20261206, 20261207, 20261208],
+  "test_set": "the local full regression on the owner's machine: all tests (every level, kernels and campaign present, slow tests off as in the default full regression), -m 'not benchmark', --strict-levels --require-kernels, pytest-xdist -n 4",
+  "pass_rule": "each of the three runs: 0 failed and 0 errors; xfail and skip allowed only where they are also present in the deterministic-order full regression of the same commit",
+  "deterministic_full_regression": "one run in collection order, same selection, same commit, before the random runs"
+ },
+ "tiers": {
+  "commit": "adds 'and not benchmark'; golden tests named in T4 leave it",
+  "pr": "adds 'and not benchmark'; test_harden_mutants enters it (contract_negative and spice, not campaign)",
+  "nightly": "unchanged (every test)",
+  "random": "new manual tier in tools/run_tier.py running the random-order selection with a given seed"
+ }
+}
