@@ -77,6 +77,9 @@ Orekit noktaları yeniden üretilir, farklar ön-kayıttaki aralıkta; hata büt
 | WP4.6 | Tanılar: ANEES/ANIS iki taraflı χ² aralıkları, ham/düzeltilmiş NIS ayrı, artık otokorelasyonu kanal ve zaman bazında, Ljung–Box, reddedilenler hariç ortalama NIS; batch ayıklama a posteriori σ ve iteratif (EST-16/17) | `test_anees_bounds_match_chi2` | — |
 | WP4.7 | Monte Carlo: `SeedSequence([base, trial])` + ortak rastgele sayılar; 100+ deneme; model-uyumsuzluk kampanyası (truth 100×100, filtre 20×20 + consider) (EST-20) | `test_ukf_bls_mc100_nees_nis_chi2_bounds` (NEES ort. [5.37, 6.69]); `test_truth_100x100_filter_20x20_consider_nees` (%99) | — |
 | WP4.8 | DMC'yi SR-UKF ve batch'e; RTN eksenli, ayrı along/cross σ, τ ~ yörünge periyodu, σ NIS ile seçilir (EST-21, RD-12) | `test_dmc_rtn_vs_inertial_equivalence` | — |
+| WP4.9 | Model-uyumsuzluk consider kampanyası (WP4.7 AC-2, sahip kararı 2026-12-06): consider kovaryans yolu (bilinmeyen gravite katsayılarının etkisi), truth 100×100 / filtre 20×20 + consider (EST-20, RD-06) | `test_truth_100x100_filter_20x20_consider_nees` | NEES %99 aralığında |
+
+**F4 faz kapısı** (plan metni vermiyordu; sahip onayı 2026-12-06): [`f4_phase_gate_predeclaration.json`](../../studies/phase17/configs/f4_phase_gate_predeclaration.json). G1 eşli benchmark (SRIF sonlanma ≥ 0.95), G2 SR-UKF'de yakalanmamış istisna yok, G3 MC100 ANEES/ANIS istatistik başına %99 χ² aralığında, G4 X-14 kapalı, G5 tam regresyon, G6 REQ-EST izlenebilirliği. Açık REQ satırı varsa PARTIAL.
 
 ### F5 — Bağımsız doğrulama (IV&V) ve gerçek veri
 
