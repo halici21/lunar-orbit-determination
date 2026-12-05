@@ -1,0 +1,15 @@
+WP7.1 diagnostic run 47413478863 (2026-12-04, branch f7/wp7-1-reference-bls1-d29, windows-2022, ucrtbase 10.0.20348 on every runner)
+Tests: HARDEN-BLS1 test_bound_active_step_lets_the_orbit_converge_when_k_sits_at_zero (k_srp_negative_step_rejections >= 1)
+       HARDEN-D29 test_a_strengthened_step_regularizer_still_does_not_pull_the_estimate (max |d|/sigma <= 1e-2)
+
+identity / 6 | AMD EPYC 7763 64-Core Processor | numpy AVX512F False AVX512_SKX False | llvm znver3 | harden FAILED: 0 | BLS1 rejections: >=1 PASS | D29 ratio: <=1e-2 PASS
+identity / 5 | AMD EPYC 9V45 96-Core Processor | numpy AVX512F True AVX512_SKX True | llvm znver5 | harden FAILED: 2 | BLS1 rejections: 0 (iterations 31) | D29 ratio: 0.012218848384620843
+identity / 2 | AMD EPYC 9V74 80-Core Processor | numpy AVX512F False AVX512_SKX False | llvm znver4 | harden FAILED: 0 | BLS1 rejections: >=1 PASS | D29 ratio: <=1e-2 PASS
+identity / 3 | Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz | numpy AVX512F True AVX512_SKX True | llvm icelake-server | harden FAILED: 2 | BLS1 rejections: 0 (iterations 31) | D29 ratio: 0.012218848384620843
+identity / 4 | AMD EPYC 9V74 80-Core Processor | numpy AVX512F True AVX512_SKX True | llvm znver4 | harden FAILED: 2 | BLS1 rejections: 0 (iterations 31) | D29 ratio: 0.012218848384620843
+identity / 1 | AMD EPYC 9V74 80-Core Processor | numpy AVX512F True AVX512_SKX True | llvm znver4 | harden FAILED: 2 | BLS1 rejections: 0 (iterations 31) | D29 ratio: 0.012218848384620843
+
+Reference machine (local, AVX-512 Zen 4, ucrtbase 10.0.26100, 2026-12-04, origin/main 5e98fc0):
+  BLS1 rejections 1, bound-active steps 1, K 2.934546893051157e-08, iterations 37, |dr| 2.191717228232673e-05 m: PASS
+  D29 ratio 0.002056274487135009: PASS
+  Both also PASS locally with NUMBA_CPU_NAME=generic and with OPENBLAS_CORETYPE=Haswell/SkylakeX/Zen.

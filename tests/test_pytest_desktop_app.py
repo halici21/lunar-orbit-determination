@@ -28,10 +28,11 @@ def _app():
     return _APP
 
 
-def test_desktop_navigation_is_the_six_page_workflow_plus_settings():
+def test_desktop_navigation_exposes_the_workspace_and_its_tools():
     _app()
     nav_ids = [page_id for page_id, _label, _hint in _NAV]
-    assert nav_ids == ["scenario", "run_monitor", "console", "archive", "stations", "visibility", "settings"]
+    assert nav_ids == ["scenario", "run_monitor", "archive", "console", "stations", "visibility",
+                       "ground_track", "orbit_designer", "settings"]
     assert set(nav_ids).issubset(set(_TITLES))
 
 

@@ -303,6 +303,10 @@ NODE_LEVELS: dict[str, tuple[str, str]] = {
     "tests/test_wp2_7_visibility.py::test_g2_azimuth_contract": (_X, "spice numba reference_platform"),
     "tests/test_wp2_7_visibility.py::test_g3_realistic_elevation_change": (_X, "spice numba reference_platform"),
     "tests/test_wp4_2r_bls_loosened_exhaustion.py::test_g4_a_fit_that_converged_before_moves_by_a_negligible_fraction_of_sigma": (_C, "spice reference_platform"),
+    # HARDEN-BLS1 and HARDEN-D29 K_SRP estimator paths: hosted AVX-512 runners (ucrtbase 10.0.20348) take a
+    # different LM path (PR tier runs 47379706170, 47381552935, 47385364840; diagnostic run 47413478863).
+    "tests/test_harden_bls1_k_srp_recovery.py::test_bound_active_step_lets_the_orbit_converge_when_k_sits_at_zero": (_A, "spice reference_platform"),
+    "tests/test_harden_d29_srif_k_prior_contract.py::test_a_strengthened_step_regularizer_still_does_not_pull_the_estimate": (_C, "spice reference_platform"),
     # The bounded qualification slice propagates on SPICE; one test is also gated by its
     # own LUNAR_OD_RUN_SLOW_TESTS check rather than tests/slow.py.
     "tests/test_r1_r4_long_arc_qualification.py::BoundedQualificationSlice": (_C, "spice"),
