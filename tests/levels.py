@@ -267,6 +267,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_wp2_6_landmark_conventions.py": (_D, "spice"),
     "test_wp2_7_visibility.py": (_X, "spice numba"),
     "test_wp3_1_force_terms.py": (_A, "spice"),
+    "test_wp3_1_materiality_survey_driver.py": (_C, ""),
     "test_wp3_2_earth_shadow.py": (_A, "spice"),
     "test_wp3_2_earth_shadow_transport.py": (_C, "spice"),
     "test_wp3_2_lunar_radiation.py": (_A, ""),
