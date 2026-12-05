@@ -3,7 +3,7 @@
 Import this module anywhere you need palette values:
     from styles.theme import C, FONT, MPL_DARK, NET_COLORS
 
-The values below are the Modern light palette. ``styles.appearance`` swaps
+The class values are fallback tokens. ``styles.appearance`` swaps
 in the palette chosen in Ayarlar before any page is built; widget looks are
 defined once in ``styles.workspace_light``.
 """

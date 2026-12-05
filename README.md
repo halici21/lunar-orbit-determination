@@ -4,7 +4,7 @@
 [![Documentation](https://github.com/halici21/lunar-orbit-determination/actions/workflows/documentation.yml/badge.svg)](https://halici21.github.io/lunar-orbit-determination/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**[Quickstart](docs/tutorials/quickstart.md) · [Results](docs/research/results-gallery.md) · [Documentation](https://halici21.github.io/lunar-orbit-determination/) · [Download](https://github.com/halici21/lunar-orbit-determination/releases)**
+**[Quickstart](docs/tutorials/quickstart.md) · [Desktop](#desktop-workspace) · [Results](docs/research/results-gallery.md) · [Documentation](https://halici21.github.io/lunar-orbit-determination/) · [Download](https://github.com/halici21/lunar-orbit-determination/releases)**
 
 Reproduce lunar orbit determination experiments and inspect recorded tracking
 results through a Python library and native Windows desktop workspace.
@@ -14,10 +14,9 @@ SRP sensitivity propagation, station visibility, range/angles/range-rate and
 qualified two-way observables, BLS-LM, SRIF, and SR-UKF. Optional gravity and
 measurement extensions have individual qualification limits.
 
-![Desktop mission view](docs/images/desktop-mission.png)
+![The Lunar OD desktop workspace with a focused diagnostic chart and linked epoch inspector](docs/images/desktop-recorded-analysis.png)
 
-[Watch the 60-second desktop walkthrough](docs/media/desktop/desktop-walkthrough.mp4)
-or [run the data-free desktop tutorial](docs/tutorials/desktop.md).
+The screenshot shows the [recorded synthetic UKF tutorial](docs/tutorials/desktop.md#explore-a-stored-run) in the current desktop workspace.
 
 | Build experiments | Fit orbital states | Inspect the evidence |
 |---|---|---|
@@ -35,13 +34,21 @@ The [three-estimator comparison](docs/research/paired-benchmark.md) reports
 64 paired synthetic trials, error distributions, solver stops, covariance
 diagnostics and complete raw inputs under a predeclared design.
 
+## Desktop workspace
+
+- **Workspace navigation.** Senaryo, Canlı koşu, Arşiv and Analiz share the main workspace. Station catalogue, contact plan, lunar ground track and orbit designer open directly from the sidebar.
+- **Scenario setup.** A live summary shows the estimator, measurement, duration and station network alongside the form.
+- **Recorded analysis.** Use the full-width PyQtGraph plot to inspect position error, velocity error or normalized NIS. The plot, timeline, record table and orbit marker share one selection.
+- **Orbit inspection.** Play saved epochs and toggle the orbit trace and sample points in the optional VisPy 3D view. The Qt projection is available when OpenGL cannot start.
+- **Run comparison.** Carry the selected record and time window into the A/B view. Differences require an exact epoch, arc and station match.
+
+From a source checkout, open **Örnek → Kayıtlı sentetik eğitimi aç** to explore the committed UKF example without SPICE kernels. The [desktop tutorial](docs/tutorials/desktop.md#explore-a-stored-run) shows how to compare the two saved seeds.
+
 ## Install
 
-**Windows without a Python installation:** download the named
-`windows-x64-portable.zip` asset from [Releases](https://github.com/halici21/lunar-orbit-determination/releases),
-extract it completely to a writable directory, and open `LunarOD.cmd`.
-See the [desktop guide](docs/tutorials/desktop.md) for the built-in tutorial and
-external scientific data setup.
+For a published Windows portable build, download the `*-windows-x64-portable.zip` asset from an [application release](https://github.com/halici21/lunar-orbit-determination/releases),
+extract the full archive to a writable directory, and open `LunarOD.cmd`.
+Use the source setup below for the latest desktop changes and the committed recording.
 
 The reference environment is Windows x86_64 and Python 3.13.2. Core package
 metadata permits Python 3.10+, but other versions/platforms are not covered by
@@ -62,8 +69,14 @@ regressions are checked on Windows and Linux with Python 3.10–3.13.
 This platform matrix is separate from desktop and kernel-backed qualification.
 
 On Windows, `setup_windows.cmd` installs the pinned environment and editable
-package; `launch_lunar_od.cmd` starts the desktop app. See the
-[Windows guide (Türkçe)](docs/windows-quickstart.md).
+package. From the source checkout, use `launch_lunar_od.cmd` to start the desktop app. See the
+[Windows guide (Türkçe)](docs/windows-quickstart.md) for external scientific data setup.
+
+For optional VisPy 3D in the source desktop environment, install VisPy and use **3B · VisPy** in the **Yörünge** tab.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install vispy==0.17.0
+```
 
 ## First orbit determination fit
 

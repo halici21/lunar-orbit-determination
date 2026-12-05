@@ -56,11 +56,20 @@ jobs:
           LUNAR_OD_KERNEL_ARCHIVE_URL: ${{ secrets.LUNAR_OD_KERNEL_ARCHIVE_URL }}
           LUNAR_OD_KERNEL_ARCHIVE_TOKEN: ${{ secrets.LUNAR_OD_KERNEL_ARCHIVE_TOKEN }}
         run: python tools/fetch_kernels.py --dest outputs/kernels
+      # GL1800F (NASA PDS JGGRX_1800F_SHA) for the gravity tests: cache, else the pinned
+      # pre-release asset; tools/fetch_gravity.py exits 1 unless the SHA-256 matches (REQ-SW-003).
+      - name: Restore verified gravity field
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: outputs/gravity
+          key: gravity-gl1800f-${{ hashFiles('tools/fetch_gravity.py') }}
+      - name: Verify or fetch gravity field
+        run: python tools/fetch_gravity.py --dest outputs/gravity
       - name: Run tier
         env:
           LUNAR_OD_KERNEL_DIR: ${{ github.workspace }}/outputs/kernels
           LUNAR_OD_CAMPAIGN_ROOT: ${{ github.workspace }}/outputs/no-campaign
-          LUNAR_OD_GRAVITY_ROOT: ${{ github.workspace }}/outputs/no-gravity
+          LUNAR_OD_GRAVITY_ROOT: ${{ github.workspace }}/outputs/gravity
           LUNAR_OD_RECORD_TESTS: '0'
         run: python tools/run_tier.py $env:TIER --junitxml "outputs/tier-$env:TIER.xml"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
