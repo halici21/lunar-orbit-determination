@@ -18,43 +18,55 @@ for _path in (_ROOT / "studies" / "phase17" / "scripts", _ROOT / "desktop_app", 
         sys.path.remove(_entry)
     sys.path.insert(0, _entry)
 
-# HARDEN-D12: import the external campaign module through the guarded loader
-# (it prepends a sibling checkout to sys.path before importing lunar_od).
-# The module lives in <campaign>/06_scripts and itself imports
-# phase6_scenario_comparison from this worktree's examples/, so both are made
-# importable first, APPENDED so neither can shadow this worktree.  Without this
-# the guard ran only when the caller exported PYTHONPATH; otherwise it failed
-# with a swallowed ModuleNotFoundError and a later direct import left the stale
-# sibling entries on sys.path.  A missing campaign is the only quiet skip.
+# HARDEN-D12 / Phase C4-I / WP7.3: the external campaign module is imported through
+# the guarded loader (it prepends a sibling checkout to sys.path before importing
+# lunar_od), on DE421 (it samples its Earth table at import time and is a DE421-era
+# record generator).  WP7.3 (TST-05) moved this out of conftest import time into
+# _start_session_state(), called from pytest_sessionstart: it runs once per session
+# (and per xdist worker) before collection, which imports phase17_r1m_core and
+# through it the campaign.  A fixture cannot run before collection.  A missing
+# campaign is the only quiet skip.
 from lunar_od.project_paths import campaign_root as _campaign_root  # noqa: E402
 from lunar_od.project_paths import import_campaign_module as _import_campaign  # noqa: E402
 
 _CAMPAIGN_SCRIPTS = _campaign_root() / "06_scripts"
-if (_CAMPAIGN_SCRIPTS / "od_gravity_covariance_campaign.py").is_file():
-    for _path in (_CAMPAIGN_SCRIPTS, _ROOT / "examples"):
-        if str(_path) not in sys.path:
-            sys.path.append(str(_path))
-    # Phase C4-I: the campaign module samples its Earth table at import time and
-    # is a DE421-era record generator, so it is imported on DE421 and the
-    # default ephemeris is restored afterwards.
+
+
+def _import_campaign_on_de421():
+    """Import the campaign module on DE421 and put the environment back as it was."""
     import os as _os
 
     from lunar_od.spice_loader import PLANETARY_EPHEMERIS_ENV as _EPH_ENV
-    from lunar_od.spice_loader import load_spice_kernels as _load_kernels
 
+    if not (_CAMPAIGN_SCRIPTS / "od_gravity_covariance_campaign.py").is_file():
+        return None
+    for _path in (_CAMPAIGN_SCRIPTS, _ROOT / "examples"):
+        if str(_path) not in sys.path:
+            sys.path.append(str(_path))
     _eph_old = _os.environ.get(_EPH_ENV)
     _os.environ[_EPH_ENV] = "DE421"
     try:
-        _import_campaign()
+        return _import_campaign()
     finally:
         if _eph_old is None:
             _os.environ.pop(_EPH_ENV, None)
         else:
             _os.environ[_EPH_ENV] = _eph_old
-        try:
-            _load_kernels()
-        except FileNotFoundError:
-            pass
+
+
+def _start_session_state():
+    """The documented session baseline: campaign imported on DE421, default kernel pool loaded.
+
+    Tests may rely on the default pool being furnished; the pool guards below restore
+    it after any test or module that changes it (tests/spice_pool.py).
+    """
+    from lunar_od.spice_loader import load_spice_kernels
+
+    _import_campaign_on_de421()
+    try:
+        load_spice_kernels()
+    except FileNotFoundError:
+        pass
 
 
 import os  # noqa: E402
@@ -92,6 +104,51 @@ def de421_ephemeris():
         pass
 
 
+# --- WP7.3 (REQ-SW-004, TST-05): the SPICE kernel pool is shared state --------
+# Every test and every module gets the pool it started with back, so a test that
+# furnishes a selective set (tests/spice_pool.furnish_only) cannot leak it into a
+# later test in any order.
+def _pool_snapshot():
+    try:
+        from tests import spice_pool
+        return spice_pool, spice_pool.snapshot()
+    except ImportError:  # spiceypy missing: nothing to guard
+        return None, None
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _spice_pool_module_guard():
+    module, saved = _pool_snapshot()
+    yield
+    if module is not None:
+        module.restore(saved)
+
+
+@pytest.fixture(autouse=True)
+def _spice_pool_test_guard():
+    module, saved = _pool_snapshot()
+    yield
+    if module is not None:
+        module.restore(saved)
+
+
+@pytest.fixture
+def spice_pool():
+    """tests/spice_pool.py for tests that need a selective pool (``spice_pool.furnish_only``)."""
+    from tests import spice_pool as module
+
+    return module
+
+
+@pytest.fixture(scope="session")
+def campaign_module():
+    """The external campaign module, imported on DE421 at session start; skips when absent."""
+    module = sys.modules.get("od_gravity_covariance_campaign")
+    if module is None:
+        pytest.skip("external od_covariance_campaign scripts not present")
+    return module
+
+
 # --- Test-run record for the desktop Arşiv › Test koşuları tab ---------------
 # One small JSON per pytest session in results/test_runs/ (gitignored). It never
 # affects the run: any failure here is swallowed. LUNAR_OD_RECORD_TESTS=0 skips it.
@@ -102,6 +159,7 @@ _SESSION_STARTED = [None]
 
 def pytest_sessionstart(session):
     _SESSION_STARTED[0] = (_time.time(), _time.perf_counter())
+    _start_session_state()
 
 
 def pytest_sessionfinish(session, exitstatus):
