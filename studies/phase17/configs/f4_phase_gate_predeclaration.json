@@ -1,0 +1,80 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "F4_PHASE_GATE",
+  "declared": "2026-12-06",
+  "declared_before_any_gate_computation": true,
+  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "subject": "origin/main 0d6d223 (F4 WP4.1-WP4.8 merged; last: WP4.4 PR #131)",
+  "programme_reference": "docs/assurance/vv-program.md, F4 table. The programme gives NO F4 phase-gate text; this gate is derived from the WP4.x acceptance columns, the REQ-EST rows of docs/assurance/verification-matrix.csv and the F1 gate pattern (17a07b5 / 26ad8b4). It is valid only after owner approval.",
+  "data": {
+    "kind": "synthetic only (Level-0 truth); no LRO data is read",
+    "lro_holdout": "not touched; no gate reads LRO data of any day",
+    "seeds": {
+      "G1_paired_benchmark": "examples/configs/benchmark.json as committed (seeds 41000-41031, noise scales 1 and 3)",
+      "G3_monte_carlo": "new base seed 20261206, trials 0..99, per-trial streams SeedSequence([20261206, trial]).spawn(2) (noise, cold start); the bases already seen (20261102, 7) are not reused"
+    }
+  },
+  "gates": {
+    "G1_paired_benchmark": {
+      "work_packages": ["WP4.1", "WP4.2", "WP4.3"],
+      "question": "Does the paired Level-0 benchmark still meet the WP4.1 acceptance after all F4 changes, and did F4 move the batch estimators?",
+      "method": "examples/benchmark_estimators.py with examples/configs/benchmark.json on the gate checkout (single process), output to outputs/f4_gate/benchmark. Compare group by group with docs/figures/benchmark/summary.json (curated at 47ba179 from 4d8819a, PR #105).",
+      "pass": [
+        "every group success_fraction == 1.0 and exceptions == []",
+        "SRIF solver_termination_fraction >= 0.95 in both noise groups (WP4.1 acceptance)",
+        "BLS-LM and SRIF median position error each within 1 % of the curated value (F4 changes are expected at mm level: WP4.2-R measured 4.6 mm, 1.7e-6 sigma)"
+      ],
+      "report_only": ["SR-UKF error and NEES per group", "NEES means of all groups against mean_nees_95_interval", "paired BLS-LM vs SRIF position difference per seed"],
+      "fail_reporting": "a failed sub-criterion is reported as computed with its value and limit; no re-run with a changed plan"
+    },
+    "G2_srukf_no_uncaught_exception": {
+      "work_packages": ["WP4.4"],
+      "question": "WP4.4 acceptance: no uncaught exception in the SR-UKF.",
+      "method": "Count over every SR-UKF run of G1 (64 runs) and G3 (100 trials at alpha 0.35 + 100 trials at the default alpha 1e-3): uncaught exceptions, non-finite final state or covariance, and EST-10 downdate-fallback warnings (logger records).",
+      "pass": "0 uncaught exceptions and 0 non-finite final state/covariance over all 264 runs",
+      "report_only": "number of EST-10 fallback warnings (allowed, logged by design since PR #131)",
+      "fail_reporting": "each exception reported with trial/seed, alpha and traceback head"
+    },
+    "G3_monte_carlo_consistency": {
+      "work_packages": ["WP4.7 (AC-1)", "WP4.6"],
+      "question": "Are BLS-LM and SR-UKF chi-square consistent over 100 fresh common-random-number trials?",
+      "method": "Script studies/phase17/scripts/f4_phase_gate.py replicating tests/test_mc_consistency_wp4_7b.py exactly (3601 s position arc from tests.test_ekf_smoother._arc, P0 diag(200 m, 0.2 m/s)^2, rtol 1e-12 / atol 1e-13, UKF alpha 0.35) with base seed 20261206. Statistics: BLS posterior ANEES (6 dof/trial), UKF final-epoch ANEES (6 dof/trial), UKF ANIS per measurement component. Intervals from lunar_od consistency diagnostics (WP4.6) and checked against scipy.stats.chi2.",
+      "pass": [
+        "every trial: BLS status in {Converged, J-Stab}; all UKF updates accepted",
+        "BLS ANEES, UKF ANEES and ANIS each inside the two-sided 99 % per-statistic chi-square interval (rule of amendment-log 2026-11-02; ANEES interval [5.1453, 6.9298])"
+      ],
+      "report_only": [
+        "the same three statistics against the exact two-sided 95 % interval [5.3402, 6.6977] and against the vv-program text [5.37, 6.69] (the text's lower bound is not the exact 95 % chi-square(600)/100 quantile)",
+        "variant G3b: same trials, UKF at the default alpha 1e-3 (UKF ANEES, ANIS); gated only through G2"
+      ],
+      "owner_decision_requested": "which interval governs G3: the amended 99 % per statistic (proposed) or the literal plan band",
+      "fail_reporting": "statistic, interval and per-trial NEES list written to outputs/f4_gate/mc.json; FAIL is reported as computed"
+    },
+    "G4_x14_closed": {
+      "work_packages": ["WP4.3"],
+      "question": "WP4.3 acceptance: is X-14 (BLS vs SRIF singularity threshold) closed?",
+      "method": "(a) tests/test_covariance_conditioning_wp4_3.py and tests/test_observability_scaling_wp4_3b.py pass on the gate checkout; (b) source inspection: BLS-LM and SRIF use one shared column-equilibrated condition number and one limit constant (file:line cited).",
+      "pass": "(a) and (b) both hold",
+      "note": "docs/assurance/assumptions-and-limits.md item 2 still lists X-14 as an open BLS/SRIF difference although the assessment table marks it closed (WP4.3); the gate PR corrects that text (documentation, no result change)."
+    },
+    "G5_regression": {
+      "method": "Targeted: all tests/test_*wp4_*.py files plus tests/test_srif_acceptance_wp4_1.py and tests/test_assessment_evidence.py; then the full regression with SPICE kernels on the gate checkout (JUnit XML kept).",
+      "pass": "0 failed, 0 errors in both; xfail(strict) entries listed with their amendment-log rows"
+    },
+    "G6_requirement_traceability": {
+      "question": "Status of REQ-EST-001..010 and of every test the F4 table names",
+      "method": "Table from docs/assurance/verification-matrix.csv plus a name search for each plan-named test; a plan name with no test is listed with the test that covers it, or 'missing'.",
+      "pass": "reported as computed; PASS only if every F4 REQ row is 'passed', otherwise PARTIAL with the open items named",
+      "partial_requirements_treatment": {
+        "REQ-EST-002 (WP4.2)": "documented limit, not a numeric gate (the plan acceptance column is empty). Open: two-way BLS-LM still on the fixed damping schedule (Nielsen opt-in only); SRIF loosens to rtol 1e-8 in early iterations and can declare convergence there (assumptions-and-limits item 3, not scanned). Exercised indirectly by G1 SRIF termination.",
+        "REQ-EST-007 (WP4.6)": "documented limit. The diagnostics are used by G3; open items (wiring into filter/scenario reports, adaptive-R NIS bias, truth-free tuning, iterative a-posteriori batch editing) are not gate items.",
+        "REQ-EST-008 (WP4.5)": "documented limit. Whitening exists in position/range-rate BLS-LM and the DMC batch; SRIF, two-way BLS-LM, SR-UKF and the consider-covariance report are open. Not computed by the gate.",
+        "REQ-EST-009 (WP4.7)": "AC-1 is gate item G3. AC-2 (truth 100x100 / filter 20x20 + consider, NEES 99 %) is OUT OF GATE SCOPE: it needs a consider-covariance path that does not exist yet (REQ-EST-008 open) and is implementation work, not a gate computation. Recorded as open; it blocks a full F4 PASS.",
+        "REQ-EST-010 (WP4.8)": "documented limit. RTN DMC in EKF, SR-UKF and position/range-rate batch is done; counted-Doppler / two-way batch DMC and SR-UKF light-time/two-way DMC are open. Not computed by the gate."
+      }
+    }
+  },
+  "verdict_rule": "F4 gate = FAIL if any of G1-G5 fails as computed; PARTIAL if G1-G5 pass but G6 has open REQ rows (expected: REQ-EST-002, -007, -008, -009 AC-2, -010); PASS only if all six pass.",
+  "compute_budget": "single process for G1 and G3 (CPU shared with WP3.4 fits and the F2 gate C3 refit); measured earlier: benchmark ~81 s, MC100 ~170 s per alpha; full regression ~11 min (not measured on this machine load).",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory."
+}
