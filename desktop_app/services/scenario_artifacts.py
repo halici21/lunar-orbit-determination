@@ -29,7 +29,24 @@ def _optional(value):
     return float(value) if value is not None and math.isfinite(float(value)) else ""
 
 
-def write_console_bundle(result, arcs, times, truth, epoch, *, config, job_path, options, project_root):
+def _covariance_columns(solved):
+    """Lower triangle of the leading 6x6 posterior block (SI), or empty cells when absent.
+
+    The covariance belongs to the same epoch as ``estimated_state``.
+    """
+    from .tracking_results import COVARIANCE_COLUMNS
+    cov = getattr(solved, "posterior_covariance", None)
+    terms = None
+    if cov is not None and len(cov) >= 6:
+        terms = [float(cov[i][j]) for i in range(6) for j in range(i + 1)]
+        if not all(math.isfinite(v) for v in terms):
+            terms = None
+    return dict(zip(COVARIANCE_COLUMNS, terms or [""] * len(COVARIANCE_COLUMNS)))
+
+
+def write_console_bundle(result, arcs, times, truth, epoch, *, config, job_path, options, project_root,
+                         epoch_et_s=None):
+    """Write the result-console bundle; ``epoch_et_s`` is the SPICE ET (TDB s) of t_s = 0."""
     folder = Path(config.output_dir).resolve()
     stem = config.name
     by_id = {arc.arc_id: arc for arc in arcs}
@@ -49,7 +66,8 @@ def write_console_bundle(result, arcs, times, truth, epoch, *, config, job_path,
             "operational_success": solved.operational_success, "stop_reason": solved.stop_reason,
             "observed_station_ids": ",".join(map(str, solved.observed_station_ids)),
             "start_s": float(arc.t_pass_s[0]), "end_s": float(arc.t_pass_s[-1]),
-            **dict(zip(("x_m", "y_m", "z_m", "vx_mps", "vy_mps", "vz_mps"), state))})
+            **dict(zip(("x_m", "y_m", "z_m", "vx_mps", "vy_mps", "vz_mps"), state)),
+            **_covariance_columns(solved)})
     if not rows:
         raise ValueError("Görüntülenecek yay çözümü yok.")
     csv_path = folder / f"{stem}_arc_solutions.csv"
@@ -102,9 +120,23 @@ def write_console_bundle(result, arcs, times, truth, epoch, *, config, job_path,
         "station_id_convention": "backend zero-based observed_station_ids",
         "force_model_manifest_file": f"{stem}_force_model_manifest.json",
         "nis_scope": "arc_mean", "state_points": len(times),
+        **_epoch_fields(epoch_et_s),
         **mission_fields,
     })
     return csv_path
+
+
+def _epoch_fields(epoch_et_s):
+    if epoch_et_s is None:
+        return {}
+    value = float(epoch_et_s)
+    if not math.isfinite(value):
+        raise ValueError("epoch_et_s sonlu olmalı.")
+    return {"epoch_et_s": value,
+            "epoch_et_s_definition": "SPICE ET (TDB seconds past J2000) of t_s = 0",
+            "covariance_columns": "cov_<row>_<col>: lower triangle of the 6x6 position/velocity "
+                                  "posterior at the arc-solution epoch; m^2, m^2/s, m^2/s^2; "
+                                  "empty when the estimator returned no finite covariance"}
 
 
 def publish_completion(folder, run_id, result_path, artifacts):
