@@ -18,6 +18,16 @@
   or OCM. New runs record `epoch_et_s` in the result manifest and each arc's 6×6
   posterior covariance as `cov_<row>_<col>` columns of `<name>_arc_solutions.csv`;
   older runs load unchanged but cannot be exported.
+- **Breaking:** `generate_position_measurements`, `generate_range_rate_measurements`
+  and `relativistic_light_time.generate_two_way_range_measurements_ssb` raise
+  `ValueError` when `noise=True` and `rng` is `None`. They no longer draw noise from
+  an unseeded generator. Pass a seeded `numpy.random.Generator`. Every caller in the
+  repository already did. `two_way_range.generate_two_way_range_measurements` keeps
+  the old default: that module is hash-pinned and needs an owner re-freeze.
+- The iterated-smoother MAP line search (`lunar_od.ekf`) scores only a propagation
+  `RuntimeError` as an infinite cost. Other errors now reach the caller.
+- Desktop: station-list, station-map, orbit-preview and output-folder failures are
+  logged instead of silently ignored. A failing preview rotation switches itself off.
 
 ## 0.1.0-alpha.5 — 2026-10-25
 
