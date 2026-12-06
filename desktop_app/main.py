@@ -38,8 +38,8 @@ def _warm_plotting() -> None:
     try:
         import matplotlib.backends.backend_qt5agg  # noqa: F401
         import matplotlib.figure  # noqa: F401
-    except Exception:
-        pass  # pages report plotting problems themselves when opened
+    except ImportError:
+        pass  # warm-up only; pages log plotting problems when they draw
 
 
 def main() -> None:
