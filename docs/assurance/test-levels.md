@@ -18,7 +18,7 @@ marker, so each cadence runs a stated set rather than a hand-kept file list.
 | L6 | `golden` | frozen record of the project's own outputs (snapshots, approved bytes) | 298 |
 | L7 | `contract_negative` | interface, schema, provenance, UI-workflow and fail-closed contracts | 1012 |
 
-Resource markers: `spice` (916 tests), `campaign` (313), `qt` (322), `numba` (181) and
+Resource markers: `benchmark` (wall-clock speed assertions, WP7.3), `spice` (916 tests), `campaign` (313), `qt` (322), `numba` (181) and
 `slow` (21). The derived marker `requires_kernels` (431) marks every `spice` test at L2
 or above.
 
@@ -130,11 +130,12 @@ still skip there. They run in the local kernel-backed full regression.
 
 | Tier | When | Selection (`-m`) | Kernels | Tests | Workflow |
 |---|---|---|---|---|---|
-| commit | every push and PR | `(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow and not reference_platform and not gravity` | none | 1354 | [Scientific tiers](../../.github/workflows/scientific-tiers.yml) |
-| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform` | required, plus GL1800F | 1075 | Scientific tiers |
+| commit | every push and PR | `(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow and not reference_platform and not gravity and not benchmark` | none | 1354 | [Scientific tiers](../../.github/workflows/scientific-tiers.yml) |
+| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform and not benchmark` | required, plus GL1800F | 1075 | Scientific tiers |
 | reference | manual, on the reference platform (recording machine) | `reference_platform` | required | 15 | none (hosted runners are not guaranteed to be the reference platform) |
 | nightly | 01:17 UTC daily, manual | all tests, slow tests on (L3 + L4 + full regression) | required | 2835 | [Scientific nightly](../../.github/workflows/scientific-nightly.yml) |
 | release | `v*` tags, manual | `real_data` | required | 7 | Scientific nightly |
+| random | manual (WP7.3, REQ-SW-004) | `not benchmark`, shuffled by pytest-randomly with `--randomly-seed=N` | required | full regression | none |
 
 Desktop (`qt`) tests stay in the required **Public checks** workflow. The four
 required checks (Windows public checks, Documentation build, Library qualification,
@@ -146,7 +147,25 @@ python tools/run_tier.py commit
 python tools/run_tier.py pr
 python tools/run_tier.py reference
 python tools/run_tier.py nightly
+python tools/run_tier.py random -- --randomly-seed=20261206
 ```
+
+## Order independence (WP7.3, REQ-SW-004)
+
+- The SPICE kernel pool is process-global. No test calls `kclear()`; a test that needs a
+  selective pool uses [`tests/spice_pool.py`](../../tests/spice_pool.py) (`furnish_only`,
+  `restore`). Autouse guards in `tests/conftest.py` restore the pool after every test and
+  every module that changes it. Pool variables written with `pdpool` are not covered; the
+  one test that writes them restores them itself.
+- The session baseline is set once in `pytest_sessionstart`: the campaign module (when
+  present) is imported on DE421, then the default kernel pool is loaded. Importing
+  `conftest.py` changes no SPICE, environment or import state.
+- `benchmark` marks wall-clock speed assertions. The commit, PR and random-order runs
+  leave them out; nightly runs them.
+- Tests that assert on a frozen `studies/phase17/results/*.json` record are `golden` (L6).
+- `pytest-randomly` (dev extra) is off by default (`-p no:randomly` in `addopts`).
+  `tools/run_tier.py random` enables it; pass the seed after `--`.
+- [`tests/test_wp7_3_test_hygiene.py`](../../tests/test_wp7_3_test_hygiene.py) checks these rules.
 
 ## Kernels in CI
 
