@@ -142,7 +142,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_harden_d29_srif_k_prior_contract.py": (_C, "spice"),
     "test_harden_d30_acceptance_rescore.py": (_C, "spice"),
     "test_harden_import_isolation.py": (_C, "campaign"),
-    "test_harden_mutants.py": (_C, "spice campaign"),
+    "test_harden_mutants.py": (_C, "spice"),  # WP7.3: campaign-independent stand-in
     "test_harmonics_dynamics_splice.py": (_A, "numba"),
     "test_history_domain.py": (_C, ""),
     "test_history_kinematic_consistency.py": (_A, ""),
@@ -294,6 +294,8 @@ NODE_LEVELS: dict[str, tuple[str, str]] = {
     "tests/test_harden_d23_counted_doppler_earth.py::test_committed_population_qualification_is_reported_strictly": (_G, ""),
     "tests/test_kp1_alternative_k.py::test_committed_campaign_gates_and_decision_are_consistent": (_G, ""),
     "tests/test_kp2_m3_recovery.py::test_committed_campaign_evidence_is_internally_consistent": (_G, ""),
+    # WP7.3 (TST-07): the one test_harden_mutants test that compares the stand-in with the real campaign.
+    "tests/test_harden_mutants.py::test_campaign_stand_in_matches_the_real_campaign_module": (_C, "spice campaign"),
     # WP7.3 (TST-05): wall-clock speed checks; their parity twins stay plain L0 numba tests.
     "tests/test_pytest_numba_benchmarks.py::test_numba_position_observables_speed_up": (_A, "numba benchmark"),
     "tests/test_pytest_numba_benchmarks.py::test_numba_geometric_range_rate_observables_speed_up": (_A, "numba benchmark"),
