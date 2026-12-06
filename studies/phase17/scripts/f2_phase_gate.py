@@ -16,6 +16,7 @@ Only the development fit days 2009-260..262 are built here; the prediction day i
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
@@ -45,7 +46,9 @@ THRESHOLD_DOPPLER_MMPS = 0.020      # 1 % of F2p's fit-day Doppler RMS (2.035 mm
 PASS_FLAG_RANGE_M = 0.05            # per-pass report-only flags
 PASS_FLAG_DOPPLER_MMPS = 0.10
 EXPECTED_FIT_DAY_EDITS = 19
-CONTROL_REL_TOL = 1e-9              # C0 must reproduce the recorded RMS to this relative accuracy
+G2_RANGE_RMS_M = 2.0                # predeclared G2 (F2p's own G3 limits)
+G2_DOPPLER_RMS_MMPS = 5.0
+CONTROL_REL_TOL = 1e-9             # C0 must reproduce the recorded RMS to this relative accuracy
 WORKERS = 8
 
 
@@ -215,8 +218,37 @@ def pass_flags(base: dict, new: dict) -> dict:
 def _c3_from_refit() -> dict | None:
     if not C3_PATH.exists():
         return None
-    run = json.loads(C3_PATH.read_text(encoding="utf-8"))
+    raw = C3_PATH.read_bytes()
+    run = json.loads(raw.decode("utf-8"))
+    for r in run["runs"].values():
+        r.pop("final_linearization", None)   # 3.6 MB whitened Jacobian; the full file is identified by its hash
+    run["source"] = dict(path=str(C3_PATH.relative_to(REPO)).replace("\\", "/"), sha256=hashlib.sha256(raw).hexdigest(),
+                         omitted_fields=["runs.S1.final_linearization"])
     return run
+
+
+def _parameter_changes(f2p: dict, c3: dict) -> dict:
+    """Report only: change of each estimated parameter, in F2p's formal sigma; epoch state in m and m/s."""
+    out = dict(k_srp=(c3["k_srp"] - f2p["k_srp"]) / f2p["k_srp_sigma"],
+               doppler_bias=(c3["doppler_bias_mmps"] - f2p["doppler_bias_mmps"]) / f2p["doppler_bias_sigma_mmps"])
+    for pad, s in f2p["bias_sigma_m"].items():
+        out[f"range_bias_{pad}"] = (c3["biases_m"][pad] - f2p["biases_m"][pad]) / s
+    for name, s in f2p["empirical_sigma_mps2"].items():
+        out[f"emp_{name}"] = (c3["empirical_mps2"][name] - f2p["empirical_mps2"][name]) / s
+    dx = np.array(c3["x0"]) - np.array(f2p["x0"])
+    return dict(in_f2p_sigma=out, epoch_position_change_m=float(np.linalg.norm(dx[:3])),
+                epoch_velocity_change_mps=float(np.linalg.norm(dx[3:])), epoch_state_delta=dx.tolist())
+
+
+def _gates(p0: dict | None, c3: dict, headline: dict) -> dict:
+    """Predeclared gates P0, G1 (certified STATIONARY), G2 (post-fit RMS limits), G3 (no gated metric degraded)."""
+    g1 = (c3.get("solver") == "trf" and c3.get("status") == "STATIONARY"
+          and bool((c3.get("numerical_diagnostics") or {}).get("stationary")))
+    g2 = c3["postfit_rms_m"] <= G2_RANGE_RMS_M and c3["doppler_postfit_rms_mmps"] <= G2_DOPPLER_RMS_MMPS
+    degraded = sorted(k for k, v in headline.items() if v["label"] == "degraded")
+    gates = dict(P0=bool(p0 and p0["passed"]), G1=g1, G2=g2, G3=not degraded, G3_degraded_metrics=degraded)
+    gates["verdict"] = "PASS" if all(gates[k] for k in ("P0", "G1", "G2", "G3")) else "FAIL"
+    return gates
 
 
 def merge() -> None:
@@ -251,6 +283,8 @@ def merge() -> None:
             out["attribution"]["C3_vs_C2"] = compare(parts["C2"], c3m)
             out["headline_C3_vs_F2p"] = compare(base, c3m)
             out["pass_flags"]["C3_vs_C0"] = pass_flags(c0 or {}, c3m)
+            out["C3_parameters_vs_F2p"] = _parameter_changes(rec, c3["runs"]["S1"])
+            out["gates"] = _gates(parts.get("P0"), c3["runs"]["S1"], out["headline_C3_vs_F2p"])
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"written {OUT}")
 
