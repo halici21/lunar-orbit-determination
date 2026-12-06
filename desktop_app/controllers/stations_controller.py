@@ -4,6 +4,7 @@ import copy
 import csv as _csv
 from html import escape
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,8 @@ from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
 from services.world_map import draw_land
 from styles.theme import C, FONT, MPL_DARK, NET_COLORS
 from styles.workspace_light import set_role
+
+_LOG = logging.getLogger(__name__)
 
 UI_PATH = DESKTOP_APP_DIR / "ui" / "pages" / "stations_page.ui"
 STATION_CFG = PYTHON_PORT / "fixtures" / "station_config.json"
@@ -48,7 +51,8 @@ def _load_stations() -> list[dict]:
     """Return deduplicated station list from station_config.json."""
     try:
         data = json.loads(STATION_CFG.read_text(encoding="utf-8"))
-    except Exception:
+    except (OSError, ValueError):
+        _LOG.exception("Station configuration %s could not be read.", STATION_CFG)
         return []
     seen: dict[str, dict] = {}
     for section in data.values():
@@ -429,7 +433,7 @@ class StationsController(QWidget):
             self._canvas = canvas
             self._update_map_legend()
         except Exception:
-            pass
+            _LOG.exception("Station map could not be drawn.")
 
     def _on_map_pick(self, event) -> None:
         try:

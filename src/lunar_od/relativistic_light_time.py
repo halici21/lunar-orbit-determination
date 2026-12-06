@@ -1147,6 +1147,11 @@ def generate_two_way_range_measurements_ssb(t_pass_s, state_history_mci, station
     routes the two-way range estimators here. ``station_clock_offsets_s`` (one per station, Phase C2-I) is
     stored in the metadata and applied to generation and to every later prediction of the pass.
     """
+    if noise and rng is None:
+        raise ValueError(
+            "noise=True needs an explicit numpy Generator in rng; an unseeded "
+            "default would make the measurement noise irreproducible."
+        )
     from dataclasses import replace
 
     from .two_way_range import generate_two_way_range_measurements
@@ -1167,7 +1172,6 @@ def generate_two_way_range_measurements_ssb(t_pass_s, state_history_mci, station
     _, station_states, eph = _pass_context(pass_geo)
     kw = pass_station_kwargs(pass_geo)
     sc = SpacecraftHistory(pass_geo.t_s, np.asarray(state_history_mci, dtype=float)[:, :6])
-    rng = rng or np.random.default_rng()
     obs = np.array(obs, dtype=float, copy=True)
     for i in range(obs.shape[0]):
         sid = int(obs[i, 2]) - 1
