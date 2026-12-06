@@ -130,6 +130,26 @@ def _source(path, cancel):
     return {"path": str(path), "sha256": digest.hexdigest(), "bytes": before[0]}
 
 
+#: Optional arc-solution covariance columns: lower triangle of the 6x6
+#: position/velocity block, row by row (m^2, m^2/s, m^2/s^2).
+COVARIANCE_AXES = ("x", "y", "z", "vx", "vy", "vz")
+COVARIANCE_COLUMNS = tuple(f"cov_{COVARIANCE_AXES[i]}_{COVARIANCE_AXES[j]}"
+                           for i in range(6) for j in range(i + 1))
+
+
+def _covariance_terms(row, path, line):
+    """All 21 covariance terms, or ``None`` when the run recorded none; partial is an error."""
+    present = [bool(str(row.get(k) or "").strip()) for k in COVARIANCE_COLUMNS]
+    if not any(present):
+        return None
+    if not all(present):
+        raise ResultLoadError(f"{path.name}, satır {line}: kovaryans sütunları eksik.")
+    terms = tuple(_number(row, k, path, line) for k in COVARIANCE_COLUMNS)
+    if any(terms[k] < 0 for k in (0, 2, 5, 9, 14, 20)):
+        raise ResultLoadError(f"{path.name}, satır {line}: negatif varyans.")
+    return terms
+
+
 def load_tracking_results(updates_path: Path, cancel=lambda: False) -> TrackingResults:
     started = time.perf_counter()
     path = Path(updates_path).resolve()
@@ -160,6 +180,7 @@ def load_tracking_results(updates_path: Path, cancel=lambda: False) -> TrackingR
             item["observed_station_ids"] = row.get("observed_station_ids", "")
             for key in ("start_s", "end_s", "x_m", "y_m", "z_m", "vx_mps", "vy_mps", "vz_mps"):
                 item[key] = _number(row, key, path, line)
+            item["covariance_lt"] = _covariance_terms(row, path, line)
             if not 0 <= item["start_s"] <= item["t_s"] <= item["end_s"]:
                 raise ResultLoadError("Yay çözüm epoku yay aralığı dışında.")
         rows.append(item)
@@ -219,6 +240,11 @@ def load_tracking_results(updates_path: Path, cancel=lambda: False) -> TrackingR
                 metadata[key] = info[key]
         if batch and metadata.get("estimator_type") not in {"bls_lm", "srif", "ukf"}:
             raise ResultLoadError("Yay çözümü için desteklenen estimator_type gerekli.")
+        if "epoch_et_s" in info:
+            et0 = info["epoch_et_s"]
+            if isinstance(et0, bool) or not isinstance(et0, (int, float)) or not math.isfinite(et0):
+                raise ResultLoadError("Manifestte epoch_et_s sonlu bir sayı olmalı.")
+            metadata["epoch_et_s"] = float(et0)
         metadata["working_tree_dirty"] = info.get("working_tree_dirty")
         metadata["code_hashes"] = info.get("code_hashes", {})
         for key in ("config_file", "job_file", "force_model_manifest_file"):
