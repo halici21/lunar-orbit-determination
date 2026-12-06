@@ -74,13 +74,16 @@ def _context(cfg, station, t_grid_s, state_history_mci, earth_pos_mci_m, earth_v
 
 
 def _media_kwargs(cfg, station) -> dict:
-    """F2 WP2.2: the default-climatology media phase delay of both legs for 'barycentric_dsn_media'."""
+    """F2 WP2.2: the default-climatology media phase delay of both legs for 'barycentric_dsn_media', with the
+    ionosphere scaled to the configured link (uplink ``cfg.uplink_frequency_hz``, downlink times
+    ``cfg.turnaround_ratio``). The observable and its Jacobian both build their model here."""
     from .media import MediaModel, MediaSite
     from .radiometrics import BARYCENTRIC_DSN_MEDIA_COUNTED_DOPPLER_MODEL
 
     if cfg.counted_doppler_model != BARYCENTRIC_DSN_MEDIA_COUNTED_DOPPLER_MODEL:
         return {}
-    return {"media": MediaModel(), "media_site": MediaSite.from_station(station)}
+    media = MediaModel.for_link(cfg.uplink_frequency_hz, cfg.turnaround_ratio)
+    return {"media": media, "media_site": MediaSite.from_station(station)}
 
 
 def _delay_kwargs(cfg) -> dict:
