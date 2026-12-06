@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import csv
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,8 @@ from PyQt5 import uic
 from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
 from styles.theme import C, FONT, MPL_DARK, NET_COLORS
 from styles.workspace_light import set_role
+
+_LOG = logging.getLogger(__name__)
 
 UI_PATH  = DESKTOP_APP_DIR / "ui" / "pages" / "ground_track_page.ui"
 FIXTURE  = PYTHON_PORT / "fixtures" / "spice_snapshots.json"
@@ -667,10 +670,7 @@ def _configure_orbit_axis(ax, limit_km: float) -> None:
     ax.set_xlim(-limit_km, limit_km)
     ax.set_ylim(-limit_km, limit_km)
     ax.set_zlim(-limit_km, limit_km)
-    try:
-        ax.set_box_aspect((1, 1, 1))
-    except Exception:
-        pass
+    ax.set_box_aspect((1, 1, 1))
     ax.view_init(elev=23, azim=38)
     ax.set_xlabel("X km", fontsize=8, color=C.TEXT_MUTED, labelpad=-3)
     ax.set_ylabel("Y km", fontsize=8, color=C.TEXT_MUTED, labelpad=-3)
@@ -682,7 +682,9 @@ def _configure_orbit_axis(ax, limit_km: float) -> None:
             axis.pane.set_edgecolor(C.BORDER_MAIN)
             axis._axinfo["grid"]["color"] = C.BORDER_MAIN
             axis._axinfo["grid"]["linewidth"] = 0.4
-        except Exception:
+        except (AttributeError, KeyError):
+            # Pane and grid colours use matplotlib's private 3-D axis state; if a
+            # release renames it, keep the default look instead of failing the page.
             pass
 
 
@@ -990,7 +992,7 @@ class _OrbitDesigner(QWidget):
                 self._ax = self._fig.axes[0] if self._fig.axes else None
                 self._canvas.draw_idle()
         except Exception:
-            pass
+            _LOG.exception("Orbit preview could not be drawn.")
 
     def _set_preview_target(self) -> None:
         self._target_elems = self._get_elements()
@@ -1010,7 +1012,8 @@ class _OrbitDesigner(QWidget):
                                roll=self._ax.roll)
             self._canvas.draw_idle()
         except Exception:
-            pass
+            _LOG.exception("Orbit preview rotation failed; rotation is switched off.")
+            self._rotation_toggle.setChecked(False)
 
     def _set_preview_rotation(self, enabled: bool) -> None:
         if enabled and self.isVisible():
@@ -1339,6 +1342,7 @@ class GroundTrackController(QWidget):
             from services.mission_data import range_rate_station_names
             stations = [SimpleNamespace(name=name) for name in range_rate_station_names()]
         except Exception:
+            _LOG.exception("Station list could not be loaded; station filters stay empty.")
             return
 
         layout = self.stationCheckLayout

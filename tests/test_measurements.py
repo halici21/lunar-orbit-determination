@@ -2071,6 +2071,31 @@ class HistoryDomainOneWayTests(unittest.TestCase):
         )
         self.assertEqual(counted_obs.shape[0], 4)
 
+    def test_noisy_generation_without_rng_fails_closed(self):
+        """Noise needs an explicit Generator: an unseeded default is not
+        reproducible, so both generators refuse rng=None with noise=True and
+        still accept it with noise=False."""
+        t_grid = np.linspace(0.0, 4.0, 5)
+        states = np.zeros((5, 6))
+        states[:, 0] = 0.25 * C_LIGHT_MPS
+        with self.assertRaisesRegex(ValueError, "explicit numpy Generator"):
+            self._generate_position(t_grid, states, noise=True, rng=None)
+        with self.assertRaisesRegex(ValueError, "explicit numpy Generator"):
+            self._generate_range_rate(t_grid, states, noise=True, rng=None)
+        obs, _pass_geo, _clean = self._generate_position(t_grid, states, noise=False, rng=None)
+        self.assertEqual(obs.shape[0], 4)
+        obs, _pass_geo = self._generate_range_rate(t_grid, states, noise=False, rng=None)
+        self.assertEqual(obs.shape[0], 4)
+
+        from lunar_od.relativistic_light_time import generate_two_way_range_measurements_ssb
+
+        # The check runs before any geometry work, so placeholder inputs suffice.
+        with self.assertRaisesRegex(ValueError, "explicit numpy Generator"):
+            generate_two_way_range_measurements_ssb(
+                t_grid, states, (), np.zeros((t_grid.size, 0), dtype=bool), None, None, 0.0,
+                noise=True, rng=None,
+            )
+
     def test_metadata_structured_drop_record_order_is_deterministic(self):
         """T028 (P0B-2B portion): drop records follow candidate order and are
         identical across identical runs (multiple stations, multiple drops)."""
