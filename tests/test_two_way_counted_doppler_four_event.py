@@ -7,8 +7,10 @@ existing R3 derivative gates.
 Fixtures are deliberately SPICE-free: the station state is an analytic
 Earth-rotation model injected through the accepted R3
 ``CountedDopplerStationStateProvider``, which is exactly the composition the R4
-architecture requires (R3's linear-Earth provider, never M3's cubic-Hermite
-provider factory).
+architecture requires (R3's station-state provider, never M3's provider factory).
+The provider's Earth policy was linear under R3-P22; Phase 17-HARDEN-D23 replaced
+it with cubic Hermite grid interpolation (WP7.3, TST-03: this header used to state
+the superseded linear policy).
 """
 
 import math
@@ -589,7 +591,7 @@ class ProvenanceTruthfulness(unittest.TestCase):
         self.assertEqual(_config(60.0, 0.0, four_event=False).event_model, "single_bounce")
         self.assertEqual(_config(60.0, 1e-3).event_model, "four_event")
 
-    def test_p17_metadata_reports_linear_earth_interpolation(self):
+    def test_p17_metadata_reports_the_repaired_earth_interpolation(self):
         adapter = FourEventStationStateAdapter(_provider(), T_GRID)
         metadata = four_event_counted_doppler_measurement_metadata(
             _config(60.0, 1e-3), adapter

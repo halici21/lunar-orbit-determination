@@ -288,6 +288,12 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
 
 #: node-id prefix -> (level, resource markers); refines a file row for single tests or classes.
 NODE_LEVELS: dict[str, tuple[str, str]] = {
+    # WP7.3: tests that assert on a frozen studies/phase17/results/*.json record (L6 golden).
+    "tests/test_harden_boundaries.py::test_range_jacobian_root_cause_evidence_is_consistent": (_G, "spice campaign"),
+    "tests/test_harden_boundaries.py::test_historical_cross_measurement_record_and_its_superseded_linear_earth": (_G, "spice campaign"),
+    "tests/test_harden_d23_counted_doppler_earth.py::test_committed_population_qualification_is_reported_strictly": (_G, ""),
+    "tests/test_kp1_alternative_k.py::test_committed_campaign_gates_and_decision_are_consistent": (_G, ""),
+    "tests/test_kp2_m3_recovery.py::test_committed_campaign_evidence_is_internally_consistent": (_G, ""),
     # WP7.3 (TST-05): wall-clock speed checks; their parity twins stay plain L0 numba tests.
     "tests/test_pytest_numba_benchmarks.py::test_numba_position_observables_speed_up": (_A, "numba benchmark"),
     "tests/test_pytest_numba_benchmarks.py::test_numba_geometric_range_rate_observables_speed_up": (_A, "numba benchmark"),
