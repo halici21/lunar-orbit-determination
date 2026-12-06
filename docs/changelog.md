@@ -18,6 +18,16 @@
   or OCM. New runs record `epoch_et_s` in the result manifest and each arc's 6×6
   posterior covariance as `cov_<row>_<col>` columns of `<name>_arc_solutions.csv`;
   older runs load unchanged but cannot be exported.
+- **Fix: media ionosphere now uses the configured link frequencies.** The
+  `barycentric_dsn_media` counted Doppler and the scenario `media_model=
+  "default_climatology"` two-way range built `MediaModel()` with its X-band class
+  defaults (7.2 GHz), whatever `uplink_frequency_hz` / `turnaround_ratio` said.
+  An S-band link (2.07 GHz) therefore got an ionospheric delay about 12 times too
+  small, a Ka-band link one about 20 times too large. Both routes now build
+  `MediaModel.for_link(uplink_frequency_hz, turnaround_ratio)`. X-band runs change
+  only by float64 round-off (the downlink frequency differs in the last bit). The
+  LRO study scripts (F1, F1c, F2) already passed the S-band frequencies and are not
+  affected.
 - **Breaking:** `generate_position_measurements`, `generate_range_rate_measurements`
   and `relativistic_light_time.generate_two_way_range_measurements_ssb` raise
   `ValueError` when `noise=True` and `rng` is `None`. They no longer draw noise from
