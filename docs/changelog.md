@@ -11,8 +11,13 @@
 - CCSDS Orbit Data Messages (502.0-B-3, KVN): `lunar_od.ccsds_odm` writes OEM
   (ephemeris plus covariance blocks) and OPM (state plus covariance) for estimated
   trajectories, as Moon-centred EME2000 in TDB, with a minimal round-trip reader and
-  `examples/export_ccsds_odm.py` (WP6.2, REQ-IO-002). Desktop export and the OCM are
-  not included yet.
+  `examples/export_ccsds_odm.py` (WP6.2, REQ-IO-002).
+- CCSDS OCM (502.0-B-3 Section 6, KVN): `lunar_od.ccsds_ocm` writes one trajectory
+  and one covariance time history, read back identically by Orekit 13.1.9 (WP6.2).
+- Desktop: Sonuçlar › **CCSDS dışa aktar** writes the loaded arc solutions as OEM, OPM
+  or OCM. New runs record `epoch_et_s` in the result manifest and each arc's 6×6
+  posterior covariance as `cov_<row>_<col>` columns of `<name>_arc_solutions.csv`;
+  older runs load unchanged but cannot be exported.
 - **Breaking:** `generate_position_measurements`, `generate_range_rate_measurements`
   and `relativistic_light_time.generate_two_way_range_measurements_ssb` raise
   `ValueError` when `noise=True` and `rng` is `None`. They no longer draw noise from

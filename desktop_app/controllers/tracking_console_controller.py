@@ -11,16 +11,17 @@ from PyQt5.QtCore import Qt, QAbstractTableModel, QModelIndex, QSize, QThread, Q
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QSplitter, QLabel,
     QPushButton, QComboBox, QDoubleSpinBox, QCheckBox, QSlider, QTableView,
     QFileDialog, QPlainTextEdit, QTabWidget, QHeaderView, QScrollArea, QStackedWidget,
-    QStyle, QStyleOptionTabWidgetFrame)
+    QStyle, QStyleOptionTabWidgetFrame, QMenu)
 
 from services.tracking_results import (discover_tracking_runs, load_tracking_results,
-    result_selection, LoadCancelled)
+    result_selection, LoadCancelled, COVARIANCE_COLUMNS)
 from widgets.recorded_orbit import RecordedOrbitView
 from widgets.recorded_plot import TrackingChart
 from widgets.tracking_plots import elapsed
 from widgets.run_details_panel import RunDetailsPanel
 from services.run_details import inspect_run
 from services.result_summary import result_summary
+from services.ccsds_export import CCSDS_KINDS, CcsdsExportError, ccsds_export_problem, export_ccsds
 from styles.artifact_workspace import ARTIFACT_STYLE
 
 
@@ -66,6 +67,16 @@ class _ResultWorker(QThread):
             pass
         except Exception as exc:
             self.failed.emit(self.generation, str(exc))
+
+
+def _source_row(row):
+    """A loaded row in its source-column form: covariance terms back to cov_<row>_<col>."""
+    if "covariance_lt" not in row:
+        return row
+    out = {k: v for k, v in row.items() if k != "covariance_lt"}
+    terms = row["covariance_lt"] or ("",) * len(COVARIANCE_COLUMNS)
+    out.update(zip(COVARIANCE_COLUMNS, terms))
+    return out
 
 
 class TrackingTableModel(QAbstractTableModel):
@@ -186,6 +197,18 @@ class TrackingConsoleController(QWidget):
         self.details_toggle.setCheckable(True)
         self.details_toggle.setToolTip("Koşu bilgisi, seçili kayıt ve teknik kaynaklar")
         header.addWidget(self.details_toggle)
+        # WP6.2: CCSDS OEM/OPM/OCM of the recorded arc solutions (with covariance).
+        # A run-level action, so it sits in the header and stays visible on every
+        # tab, including the overview where the chart tools are hidden.
+        self.ccsds_button = QPushButton("CCSDS dışa aktar")
+        self.ccsds_menu = QMenu(self.ccsds_button)
+        self.ccsds_actions = {}
+        for kind, (_, label) in CCSDS_KINDS.items():
+            action = self.ccsds_menu.addAction(label)
+            action.triggered.connect(lambda _=False, k=kind: self._export_ccsds_dialog(k))
+            self.ccsds_actions[kind] = action
+        self.ccsds_button.setMenu(self.ccsds_menu)
+        header.addWidget(self.ccsds_button)
         root.addLayout(header)
         self.path_label = QLabel("")  # the overview tab already says how to open a run
         self.path_label.setWordWrap(True)
@@ -443,6 +466,10 @@ class TrackingConsoleController(QWidget):
         if self.result and self.result.metadata.get("record_kind") == "arc_solution":
             self.accepted_check.setEnabled(False)
             self.station_combo.setEnabled(False)
+        problem = ccsds_export_problem(self.result)
+        self.ccsds_button.setEnabled(problem is None and not busy)
+        self.ccsds_button.setToolTip(problem or "Yay çözümlerini CCSDS 502.0-B-3 KVN olarak kaydeder "
+                                     "(Ay merkezli EME2000, TDB, km; kovaryans varsa eklenir).")
 
     def cancel_load(self):
         self._generation += 1
@@ -705,16 +732,36 @@ class TrackingConsoleController(QWidget):
         sidecar = path.with_suffix(".source.json")
         if any(path == Path(s["path"]).resolve() or sidecar == Path(s["path"]).resolve() for s in self.result.sources):
             raise OSError("Kaynak arşiv dosyasının üzerine dışa aktarılamaz.")
+        rows = [_source_row(self.result.updates[i]) for i in self.visible_indices]
         with path.open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(self.result.updates[0]))
+            writer = csv.DictWriter(handle, fieldnames=list(_source_row(self.result.updates[0])))
             writer.writeheader()
-            writer.writerows(self.result.updates[i] for i in self.visible_indices)
+            writer.writerows(rows)
         info = {"schema": "lunar-od-view-export-v1", "source_metadata": self.result.metadata,
             "sources": self.result.sources, "count": len(self.visible_indices),
             "filters": {"station_id": self.station_combo.currentData(), "arc_id": self.arc_combo.currentData(),
                 "start_s": self.start_hours.value() * 3600, "end_s": self.end_hours.value() * 3600,
                 "accepted_only": self.accepted_check.isChecked()}, "notes": self.result.notes}
         sidecar.write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def _export_ccsds_dialog(self, kind):
+        if ccsds_export_problem(self.result):
+            return
+        suffix = CCSDS_KINDS[kind][0]
+        name, _ = QFileDialog.getSaveFileName(self, "CCSDS " + kind.upper() + " olarak kaydet",
+            self.result.name + suffix, f"CCSDS {kind.upper()} (*{suffix})")
+        if name:
+            self.export_ccsds(kind, Path(name))
+
+    def export_ccsds(self, kind, path):
+        """Write the loaded arc solutions as CCSDS ``kind``; the OPM takes the selected row."""
+        try:
+            out = export_ccsds(self.result, kind, path, selected_index=self.selected_index)
+        except (CcsdsExportError, OSError) as exc:
+            self.status_label.setText("CCSDS dışa aktarma başarısız: " + str(exc))
+            return None
+        self.status_label.setText(f"CCSDS {kind.upper()} kaydedildi: {out.name}")
+        return out
 
     def shutdown(self):
         self._closing = True

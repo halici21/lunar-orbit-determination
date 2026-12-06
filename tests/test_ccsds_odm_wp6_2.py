@@ -351,7 +351,8 @@ def _orekit_parser_builder(tmp_path):
         def loadCelestialBody(self, name):
             return StubBody(name)
 
-    for body in ("Moon", "Earth"):
+    # "solar system barycenter": the OCM parser builds a default ICRF frame.
+    for body in ("Moon", "Earth", "solar system barycenter"):
         context.getCelestialBodies().addCelestialBodyLoader(body, StubLoader())
     return ParserBuilder(context), context
 
