@@ -22,7 +22,9 @@ campaign data), ``qt`` (PyQt5 desktop), ``numba`` (exercises the Numba twins) an
 ``slow`` (set automatically from ``tests/slow.py``; may also be listed here) and
 ``reference_platform`` (a SIMD-sensitive gate replay whose recorded verdict holds only
 on the reference platform of ``tests/reference_platform.py``) and ``gravity`` (needs the
-GL1800F lunar gravity-field file; FAILS, never skips, when it is missing).
+GL1800F lunar gravity-field file; FAILS, never skips, when it is missing) and
+``benchmark`` (asserts on wall-clock timing; WP7.3 keeps it out of the commit, PR and
+random-order runs because its verdict depends on machine load).
 
 How a test is classified, first match wins:
 
@@ -46,7 +48,8 @@ LEVELS: dict[str, str] = {
     "golden": "L6",
     "contract_negative": "L7",
 }
-RESOURCES: tuple[str, ...] = ("spice", "campaign", "qt", "numba", "slow", "reference_platform", "gravity")
+RESOURCES: tuple[str, ...] = ("spice", "campaign", "qt", "numba", "slow", "reference_platform", "gravity",
+                               "benchmark")
 
 #: REQ-SW-003: a ``spice`` test at one of these levels FAILS when the kernels are missing.
 KERNEL_FAIL_CLOSED_LEVELS: frozenset[str] = frozenset(
@@ -285,6 +288,9 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
 
 #: node-id prefix -> (level, resource markers); refines a file row for single tests or classes.
 NODE_LEVELS: dict[str, tuple[str, str]] = {
+    # WP7.3 (TST-05): wall-clock speed checks; their parity twins stay plain L0 numba tests.
+    "tests/test_pytest_numba_benchmarks.py::test_numba_position_observables_speed_up": (_A, "numba benchmark"),
+    "tests/test_pytest_numba_benchmarks.py::test_numba_geometric_range_rate_observables_speed_up": (_A, "numba benchmark"),
     # The four external-SPICE integration cases tools/run_library_checks.py lists by name.
     "tests/test_estimators.py::EstimatorTests::test_position_srif_reduces_cost_on_spice_fixture_arc": (_X, "spice"),
     "tests/test_estimators.py::EstimatorTests::test_range_rate_srif_reduces_cost_on_spice_fixture_arc": (_X, "spice"),
