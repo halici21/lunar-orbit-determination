@@ -22,7 +22,7 @@ campaign data), ``qt`` (PyQt5 desktop), ``numba`` (exercises the Numba twins) an
 ``slow`` (set automatically from ``tests/slow.py``; may also be listed here) and
 ``reference_platform`` (a SIMD-sensitive gate replay whose recorded verdict holds only
 on the reference platform of ``tests/reference_platform.py``) and ``gravity`` (needs the
-GL1800F lunar gravity-field file; FAILS, never skips, when it is missing).
+GL1800F and GRGM1200A lunar gravity-field files; FAILS, never skips, when one is missing).
 
 How a test is classified, first match wins:
 
@@ -310,6 +310,11 @@ NODE_LEVELS: dict[str, tuple[str, str]] = {
     # different LM path (PR tier runs 47379706170, 47381552935, 47385364840; diagnostic run 47413478863).
     "tests/test_harden_bls1_k_srp_recovery.py::test_bound_active_step_lets_the_orbit_converge_when_k_sits_at_zero": (_A, "spice reference_platform"),
     "tests/test_harden_d29_srif_k_prior_contract.py::test_a_strengthened_step_regularizer_still_does_not_pull_the_estimate": (_C, "spice reference_platform"),
+    # GRGM1200A (owner decision 2026-12-06): these read the coefficient file below
+    # LUNAR_OD_GRAVITY_ROOT and fail, not skip, without it (REQ-SW-003).
+    "tests/test_moon_orientation_wp1_3.py::test_dyn04_grail_pair_is_read_from_the_coefficient_file": (_X, "gravity"),
+    "tests/test_moon_orientation_wp1_3.py::test_dyn04_default_j2_pair_is_grail_c20": (_X, "gravity"),
+    "tests/test_moon_orientation_wp1_3.py::test_default_j2_propagation_matches_the_degree_two_grail_harmonic_path": (_X, "spice gravity"),
     # The bounded qualification slice propagates on SPICE; one test is also gated by its
     # own LUNAR_OD_RUN_SLOW_TESTS check rather than tests/slow.py.
     "tests/test_r1_r4_long_arc_qualification.py::BoundedQualificationSlice": (_C, "spice"),

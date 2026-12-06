@@ -31,9 +31,14 @@ from lunar_od.lunar_frames import interpolated_rotation_at_time, nearest_rotatio
 
 ET0 = 820497669.18392
 MOON_RATE_RAD_S = 2.6617e-6
-GRGM1200A_TAB = (
-    Path(__file__).resolve().parents[2] / "_archive" / "data" / "gggrx_1200a_sha.tab"
-)
+
+
+def _grgm1200a_tab() -> Path:
+    """GRGM1200A below LUNAR_OD_GRAVITY_ROOT; the ``gravity`` marker (tests/levels.py) fails a run
+    without it (REQ-SW-003), so the tests that read it never skip."""
+    from lunar_od.project_paths import gravity_field_path
+
+    return gravity_field_path("GRGM1200A")
 
 
 def _rot_z(angle: float) -> np.ndarray:
@@ -165,9 +170,7 @@ def test_dyn03_iau_mean_pole_is_1p5_degrees_from_the_de440_figure_axis(spice):
 
 
 def _grail_c20_pair():
-    if not GRGM1200A_TAB.is_file():
-        pytest.skip("GRGM1200A coefficient file not available")
-    with GRGM1200A_TAB.open(encoding="ascii") as handle:
+    with _grgm1200a_tab().open(encoding="ascii") as handle:
         r_ref_km = float(handle.readline().split(",")[0])
         for line in handle:
             fields = [f.strip() for f in line.split(",")]
@@ -219,9 +222,7 @@ def test_default_j2_propagation_matches_the_degree_two_grail_harmonic_path(spice
     from lunar_od.gravity_model_loader import load_lunar_gravity_model
     from lunar_od.gravity_harmonics import SphericalHarmonicGravityModel
 
-    if not GRGM1200A_TAB.is_file():
-        pytest.skip("GRGM1200A coefficient file not available")
-    full = load_lunar_gravity_model(str(GRGM1200A_TAB), nmax=2, mmax=2, frame="MOON_PA_DE440")
+    full = load_lunar_gravity_model(str(_grgm1200a_tab()), nmax=2, mmax=2, frame="MOON_PA_DE440")
     cbar = np.zeros_like(full.cbar)
     cbar[2, 0] = full.cbar[2, 0]
     c20 = SphericalHarmonicGravityModel(mu_m3_s2=MU_MOON, r_ref_m=full.r_ref_m, cbar=cbar,
