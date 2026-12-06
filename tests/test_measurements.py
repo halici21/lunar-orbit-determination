@@ -306,20 +306,17 @@ class MeasurementTests(unittest.TestCase):
         import spiceypy as spice
 
         load_spice_kernels()
-        try:
-            _, pass_geo, clean_obs = generate_position_measurements(
-                meas["t_pass_s"],
-                truth["state_history_mci_m_mps"],
-                stations,
-                meas["vis_mask_raw"],
-                ephemeris.earth_position,
-                ephemeris.earth_velocity,
-                fixture["et"],
-                noise=False,
-                arc_id=7,
-            )
-        finally:
-            spice.kclear()
+        _, pass_geo, clean_obs = generate_position_measurements(
+            meas["t_pass_s"],
+            truth["state_history_mci_m_mps"],
+            stations,
+            meas["vis_mask_raw"],
+            ephemeris.earth_position,
+            ephemeris.earth_velocity,
+            fixture["et"],
+            noise=False,
+            arc_id=7,
+        )
 
         expected_clean_obs = np.asarray(meas["clean_obs_data"], dtype=float)
         np.testing.assert_allclose(clean_obs, expected_clean_obs, rtol=0.0, atol=2e-6)
@@ -380,16 +377,13 @@ class MeasurementTests(unittest.TestCase):
             extra["stellar_aberration_model"] = stellar_aberration_model
         if measurement_model_profile is not None:
             extra["measurement_model_profile"] = measurement_model_profile
-        try:
-            _, pass_geo, clean_obs = generate_position_measurements(
-                fx["t_pass"], fx["state_history"], fx["stations"], fx["vis_mask"],
-                fx["earth_pos"], fx["earth_vel"], fx["et0"],
-                noise=False, apply_light_time=apply_light_time,
-                apply_stellar_aberration=apply_stellar_aberration,
-                **extra,
-            )
-        finally:
-            spice.kclear()
+        _, pass_geo, clean_obs = generate_position_measurements(
+            fx["t_pass"], fx["state_history"], fx["stations"], fx["vis_mask"],
+            fx["earth_pos"], fx["earth_vel"], fx["et0"],
+            noise=False, apply_light_time=apply_light_time,
+            apply_stellar_aberration=apply_stellar_aberration,
+            **extra,
+        )
         return pass_geo, clean_obs
 
     def test_position_light_time_residual_closure(self):
@@ -1333,20 +1327,17 @@ class MeasurementTests(unittest.TestCase):
         import spiceypy as spice
 
         load_spice_kernels()
-        try:
-            obs_data, pass_geo = generate_range_rate_measurements(
-                meas["t_pass_s"],
-                truth["state_history_mci_m_mps"],
-                stations,
-                meas["vis_mask_raw"],
-                ephemeris.earth_position,
-                ephemeris.earth_velocity,
-                fixture["et"],
-                noise=False,
-                arc_id=7,
-            )
-        finally:
-            spice.kclear()
+        obs_data, pass_geo = generate_range_rate_measurements(
+            meas["t_pass_s"],
+            truth["state_history_mci_m_mps"],
+            stations,
+            meas["vis_mask_raw"],
+            ephemeris.earth_position,
+            ephemeris.earth_velocity,
+            fixture["et"],
+            noise=False,
+            arc_id=7,
+        )
 
         expected_obs = np.asarray(meas["obs_data"], dtype=float)
         np.testing.assert_allclose(obs_data, expected_obs, rtol=0.0, atol=2e-6)

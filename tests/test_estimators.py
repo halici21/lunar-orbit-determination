@@ -1445,20 +1445,17 @@ class EstimatorTests(unittest.TestCase):
         from lunar_od import generate_position_measurements
 
         load_spice_kernels()
-        try:
-            _, pass_geo, clean_obs = generate_position_measurements(
-                meas["t_pass_s"],
-                truth["state_history_mci_m_mps"],
-                stations,
-                meas["vis_mask_raw"],
-                ephemeris.earth_position,
-                ephemeris.earth_velocity,
-                fixture["et"],
-                noise=False,
-                arc_id=7,
-            )
-        finally:
-            spice.kclear()
+        _, pass_geo, clean_obs = generate_position_measurements(
+            meas["t_pass_s"],
+            truth["state_history_mci_m_mps"],
+            stations,
+            meas["vis_mask_raw"],
+            ephemeris.earth_position,
+            ephemeris.earth_velocity,
+            fixture["et"],
+            noise=False,
+            arc_id=7,
+        )
 
         x_true0 = np.asarray(initial["state_mci_j2000_m_mps"], dtype=float)
         x_guess = x_true0 + np.array([50.0, -40.0, 25.0, 0.02, -0.015, 0.01])
@@ -1537,20 +1534,17 @@ class EstimatorTests(unittest.TestCase):
         from lunar_od import generate_range_rate_measurements
 
         load_spice_kernels()
-        try:
-            obs_data, pass_geo = generate_range_rate_measurements(
-                meas["t_pass_s"],
-                truth["state_history_mci_m_mps"],
-                stations,
-                meas["vis_mask_raw"],
-                ephemeris.earth_position,
-                ephemeris.earth_velocity,
-                fixture["et"],
-                noise=False,
-                arc_id=7,
-            )
-        finally:
-            spice.kclear()
+        obs_data, pass_geo = generate_range_rate_measurements(
+            meas["t_pass_s"],
+            truth["state_history_mci_m_mps"],
+            stations,
+            meas["vis_mask_raw"],
+            ephemeris.earth_position,
+            ephemeris.earth_velocity,
+            fixture["et"],
+            noise=False,
+            arc_id=7,
+        )
 
         x_true0 = np.asarray(initial["state_mci_j2000_m_mps"], dtype=float)
         x_guess = x_true0 + np.array([35.0, -30.0, 20.0, 0.01, -0.008, 0.005])

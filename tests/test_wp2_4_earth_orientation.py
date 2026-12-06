@@ -13,6 +13,7 @@ spice = pytest.importorskip("spiceypy")
 
 from lunar_od import spice_loader as SL  # noqa: E402
 from lunar_od import station_frames as SF  # noqa: E402
+from tests import spice_pool  # noqa: E402
 
 try:
     KERNEL_DIR = SL.resolve_kernel_dir()
@@ -28,14 +29,13 @@ FRAME_BASE = ("naif0012.tls.txt", "earth_assoc_itrf93.tf.txt")
 def _kernel_facts(name):
     """(coverage start ET, coverage end ET, last datum ET, last datum UTC string) read from the kernel itself, so
     the gates follow the pinned high-precision release (amendment 2026-11-03: kernel update)."""
-    spice.kclear()
-    spice.furnsh(str(KERNEL_DIR / "naif0012.tls.txt"))
-    path = str(KERNEL_DIR / name)
-    cover = spice.cell_double(2000)
-    spice.pckcov(path, SF.EARTH_ITRF93_PCK_BODY, cover)
-    start, end = spice.wnfetd(cover, 0)[0], spice.wnfetd(cover, spice.wncard(cover) - 1)[1]
-    utc = SF._last_datum_utc(path)
-    return start, end, float(spice.str2et(utc + " UTC")), utc
+    with spice_pool.furnish_only(KERNEL_DIR, ("naif0012.tls.txt",)):   # WP7.3: pool restored after
+        path = str(KERNEL_DIR / name)
+        cover = spice.cell_double(2000)
+        spice.pckcov(path, SF.EARTH_ITRF93_PCK_BODY, cover)
+        start, end = spice.wnfetd(cover, 0)[0], spice.wnfetd(cover, spice.wncard(cover) - 1)[1]
+        utc = SF._last_datum_utc(path)
+        return start, end, float(spice.str2et(utc + " UTC")), utc
 
 
 HP_START, HP_END, HP_LAST, HP_LAST_UTC = _kernel_facts(SL.EARTH_HIGH_PRECISION_PCK)
@@ -50,9 +50,8 @@ def _restore_default_pool():
 
 
 def _furnish(names):
-    spice.kclear()
-    for name in names:
-        spice.furnsh(str(KERNEL_DIR / name))
+    """Make the pool exactly ``names`` (WP7.3: tests/spice_pool.py; the conftest guard restores it)."""
+    spice_pool.restore(tuple(str(KERNEL_DIR / name) for name in names))
 
 
 def _rotations(utc_dates):
@@ -112,8 +111,7 @@ def test_default_profile_gains_measured_pre_2025_orientation():
 
 def test_measured_profile_gives_the_high_precision_kernel_priority():
     """G3: inside the high-precision coverage = that kernel alone; after its end = the predict kernel alone."""
-    spice.kclear()
-    spice.furnsh(str(KERNEL_DIR / "naif0012.tls.txt"))
+    _furnish(("naif0012.tls.txt",))
     iso = lambda et: spice.et2utc(et, "ISOC", 0)  # noqa: E731
     inside = ["2000-01-02T00:00:00", "2010-09-20T00:00:00", "2025-06-01T00:00:00", "2025-10-01T00:00:00",
               iso(HP_LAST), iso(HP_LAST + 30 * DAY), iso(HP_END - DAY)]

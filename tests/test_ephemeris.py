@@ -32,12 +32,9 @@ class EphemerisTests(unittest.TestCase):
         import spiceypy as spice
 
         load_spice_kernels()
-        try:
-            # This frozen MATLAB record predates coherent Hermite ephemerides.
-            sampled = sample_moon_centered_ephemeris(
-                fixture["et"], grid["t_ephem_s"], earth_interpolation="legacy_pchip")
-        finally:
-            spice.kclear()
+        # This frozen MATLAB record predates coherent Hermite ephemerides.
+        sampled = sample_moon_centered_ephemeris(
+            fixture["et"], grid["t_ephem_s"], earth_interpolation="legacy_pchip")
 
         np.testing.assert_allclose(sampled.earth_pos_m, grid["earth_pos_m"], rtol=0.0, atol=1e-5)
         np.testing.assert_allclose(sampled.sun_pos_m, grid["sun_pos_m"], rtol=0.0, atol=1e-2)
