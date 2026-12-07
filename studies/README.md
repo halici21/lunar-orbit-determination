@@ -49,6 +49,7 @@ A materiality survey (no production change) decides what an implementation phase
 | F1c | Real LRO two-way Doppler residuals | H1, H2 not met (constant Doppler bias); H3 met | [F1c](phase17/reports/phase_f1c_lro_doppler.md) |
 | F2 | First LRO orbit determination (12 h, range) | `F2_NOT_QUALIFIED` as computed | [F2](phase17/reports/phase_f2_lro_od.md) |
 | F2r–F2u | Post-fit error growth against LOLA; cross-track misfit on 2009-09-17/18 (window fits, C_N/S_N, FDF reference) | F2r `E_DYNAMICS_HYPOTHESES_NOT_SUFFICIENT`; F2s-1 `H_REF_SUPPORTED`; F2t `SPREAD` + `EMP_ABSORBS` (non-physical C_N); F2u `F2U_UNRESOLVED` | [F2 §17.9–17.12](phase17/reports/phase_f2_lro_od.md) |
+| F2 phase gate | Change of the LRO fit-day residual RMS / mean relative to F2p on current main (rescore C0–C2, refit C3) | **PASS**: C3 refit certified STATIONARY; all 10 gated metrics `unchanged` vs F2p (range RMS −2.5e-5 m, Doppler RMS +2.3e-4 mm/s); C0–C2 likewise | [F2 gate](../docs/validation/f2-phase-gate-2026-12-05.md) |
 
 LRO tracking data and reference orbits are not committed; each F report names its PDS source.
 

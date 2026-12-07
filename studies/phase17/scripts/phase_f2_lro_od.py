@@ -224,7 +224,7 @@ class Problem:
         srp = SRPOptions(k_srp_m2_per_kg=k)
         rhs, get_sun = dyn._build_state_rhs(t, self.mu_m, self.mu_e, self.mu_s, self.eph.earth_position,
                                             self.eph.sun_position, 0.0, 0.0, "indirect", self.model, None,
-                                            self.setup.et0, srp)
+                                            self.setup.et0, srp, *dyn.lunar_j2_orientation(0.0))
         e = np.asarray(emp, float)
 
         def rhs_e(tt, y):
