@@ -12,11 +12,19 @@ repair?  YES").
   D  STM unpacked in C order (Phase 17-R1O); see also test_r1o_stm_layout.py
   E  wrong frame / centre metadata on an Earth provider
   F  wrong units (km) on an Earth provider
+
+WP7.3 (TST-07): the file no longer needs the external campaign tree.  A stand-in
+(``campaign_stand_in``) gives the two campaign numbers from a committed manifest
+copy (tests/fixtures/wp7_3_harden_mutants_campaign/) and rebuilds the campaign
+module's stations and legacy Earth table the way the campaign script builds them.
+Every test uses the stand-in, with or without the real campaign, so the file runs
+in the PR tier; one ``campaign`` test checks the stand-in against the real module.
 """
 from __future__ import annotations
 
 import dataclasses
 import inspect
+import json
 import runpy
 import sys
 import warnings
@@ -33,26 +41,104 @@ if str(EXAMPLES) not in sys.path:
 
 import phase17_r1m_core as M  # noqa: E402
 
-pytestmark = pytest.mark.skipif(
-    not (M.CAMPAIGN_ROOT / "08_manifests").exists(),
-    reason="read-only campaign data not available")
-
 EPOCH_OFFSET_S = -504000.0                 # the FXR defect: phase7 ET0 - 504000 s
 GC_OVERLAP_T = 7200.0 + 600.0 * np.arange(9)   # Goldstone+Canberra both see the Moon
+STAND_IN_ROOT = ROOT / "tests" / "fixtures" / "wp7_3_harden_mutants_campaign"
+CAMPAIGN_MODULE = "od_gravity_covariance_campaign"
+
+
+def _build_campaign_stand_in():
+    """The campaign module's names these tests read, built as the campaign script builds them.
+
+    od_gravity_covariance_campaign.py: ET0 from the MATLAB ephemeris file's first JD
+    (= phase7 ET0 - 504000 s, the FXR offset); T_OBS = arange(0, 4 T_ORBIT + 30, 60);
+    STATIONS = the DSN3 position-only stations with sigma_range 5 m and 0.001 deg;
+    get_earth_pos/vel = np.interp of the SPICE Moon->Earth state on T_OBS.  The real
+    table was sampled on DE421, the stand-in on the session ephemeris.
+    """
+    import math
+    import types
+
+    import spiceypy as sp
+    from lunar_od.config import Station, position_only_stations
+
+    manifest = json.loads((STAND_IN_ROOT / "08_manifests" / "phase7_measurement_geometry_manifest.json")
+                          .read_text(encoding="utf-8"))
+    mod = types.ModuleType(CAMPAIGN_MODULE + "_wp7_3_stand_in")
+    mod.T_ORBIT = float(manifest["orbit_period_s"])
+    mod.ET0 = float(manifest["phase7_et0"]) + float(manifest["legacy_table_et0_offset_s"])
+    mod.T_OBS = np.arange(0.0, 4 * mod.T_ORBIT + 0.5 * 60.0, 60.0)
+    by_name = {s.name: s for s in position_only_stations()}
+    mod.STATIONS = tuple(
+        Station(name=by_name[n].name, lat_deg=by_name[n].lat_deg, lon_deg=by_name[n].lon_deg,
+                alt_m=by_name[n].alt_m, color_rgb=by_name[n].color_rgb,
+                sigma_range_m=float(manifest["sigma_range_m"]),
+                sigma_angle_rad=math.radians(float(manifest["sigma_angle_deg"])))
+        for n in manifest["stations"])
+    table = np.array([np.asarray(sp.spkezr("EARTH", mod.ET0 + t, "J2000", "NONE", "MOON")[0]) * 1e3
+                      for t in mod.T_OBS])
+
+    def _interp(cols, t):
+        tt = np.atleast_1d(np.asarray(t, dtype=float))
+        return np.column_stack([np.interp(tt, mod.T_OBS, table[:, j]) for j in cols])
+
+    mod.get_earth_pos = lambda t: _interp((0, 1, 2), t)
+    mod.get_earth_vel = lambda t: _interp((3, 4, 5), t)
+    return mod
 
 
 @pytest.fixture(scope="module")
-def spice():
+def campaign_stand_in():
+    """Run the module against the stand-in campaign (with or without the real one)."""
     from lunar_od.spice_loader import load_spice_kernels
     load_spice_kernels(None, clear=True)
+    stand_in = _build_campaign_stand_in()
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(M, "CAMPAIGN_ROOT", STAND_IN_ROOT)
+        mp.setitem(sys.modules, CAMPAIGN_MODULE, stand_in)
+        M._campaign_et0.cache_clear()
+        yield stand_in
+    M._campaign_et0.cache_clear()
+
+
+@pytest.fixture(scope="module")
+def spice(campaign_stand_in):
     et0, _ = M.campaign_epoch()
     return et0
 
 
 @pytest.fixture(scope="module")
-def stations():
-    import od_gravity_covariance_campaign as C  # noqa: N811
-    return {s.name: s for s in C.STATIONS}
+def stations(campaign_stand_in):
+    return {s.name: s for s in campaign_stand_in.STATIONS}
+
+
+@pytest.fixture(autouse=True)
+def _every_test_uses_the_stand_in(campaign_stand_in):
+    """Tests without a SPICE fixture (row builders, legacy rule) also see the stand-in."""
+    yield
+
+
+def test_campaign_stand_in_matches_the_real_campaign_module(campaign_module, campaign_stand_in):
+    """Equivalence (campaign marker): exact epochs, grid and stations; Earth table <= 100 m.
+
+    100 m: the real table was sampled on DE421, the stand-in on DE440; the oracles the
+    stand-in feeds use thresholds >= 1e5 m (predeclaration T5)."""
+    real = campaign_module
+    assert real is not campaign_stand_in
+    assert float(real.ET0) == campaign_stand_in.ET0
+    assert float(real.T_ORBIT) == campaign_stand_in.T_ORBIT
+    assert np.array_equal(real.T_OBS, campaign_stand_in.T_OBS)
+    def rows(module):
+        return [(s.name, s.lat_deg, s.lon_deg, s.alt_m, s.sigma_range_m, s.sigma_angle_rad)
+                for s in module.STATIONS]
+    assert rows(real) == rows(campaign_stand_in)
+    t = np.linspace(0.0, float(real.T_OBS[-1]), 37)
+    assert float(np.max(np.linalg.norm(real.get_earth_pos(t) - campaign_stand_in.get_earth_pos(t), axis=1))) <= 100.0
+    from lunar_od.project_paths import campaign_root
+    real_manifest = json.loads((campaign_root() / "08_manifests"
+                                / "phase7_measurement_geometry_manifest.json").read_text())
+    pinned = json.loads((STAND_IN_ROOT / "08_manifests" / "phase7_measurement_geometry_manifest.json").read_text())
+    assert (real_manifest["phase7_et0"], real_manifest["orbit_period_s"]) == (pinned["phase7_et0"], pinned["orbit_period_s"])
 
 
 def _spice_earth(et):

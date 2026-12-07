@@ -22,7 +22,9 @@ campaign data), ``qt`` (PyQt5 desktop), ``numba`` (exercises the Numba twins) an
 ``slow`` (set automatically from ``tests/slow.py``; may also be listed here) and
 ``reference_platform`` (a SIMD-sensitive gate replay whose recorded verdict holds only
 on the reference platform of ``tests/reference_platform.py``) and ``gravity`` (needs the
-GL1800F and GRGM1200A lunar gravity-field files; FAILS, never skips, when one is missing).
+GL1800F and GRGM1200A lunar gravity-field files; FAILS, never skips, when one is missing) and
+``benchmark`` (asserts on wall-clock timing; WP7.3 keeps it out of the commit, PR and
+random-order runs because its verdict depends on machine load).
 
 How a test is classified, first match wins:
 
@@ -46,7 +48,8 @@ LEVELS: dict[str, str] = {
     "golden": "L6",
     "contract_negative": "L7",
 }
-RESOURCES: tuple[str, ...] = ("spice", "campaign", "qt", "numba", "slow", "reference_platform", "gravity")
+RESOURCES: tuple[str, ...] = ("spice", "campaign", "qt", "numba", "slow", "reference_platform", "gravity",
+                               "benchmark")
 
 #: REQ-SW-003: a ``spice`` test at one of these levels FAILS when the kernels are missing.
 KERNEL_FAIL_CLOSED_LEVELS: frozenset[str] = frozenset(
@@ -141,7 +144,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_harden_d29_srif_k_prior_contract.py": (_C, "spice"),
     "test_harden_d30_acceptance_rescore.py": (_C, "spice"),
     "test_harden_import_isolation.py": (_C, "campaign"),
-    "test_harden_mutants.py": (_C, "spice campaign"),
+    "test_harden_mutants.py": (_C, "spice"),  # WP7.3: campaign-independent stand-in
     "test_harmonics_dynamics_splice.py": (_A, "numba"),
     "test_history_domain.py": (_C, ""),
     "test_history_kinematic_consistency.py": (_A, ""),
@@ -283,10 +286,22 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_wp3_3_integrator_certification.py": (_A, ""),
     "test_wp3_4_injection.py": (_D, ""),
     "test_wp4_2r_bls_loosened_exhaustion.py": (_C, "spice"),
+    "test_wp7_3_test_hygiene.py": (_C, ""),
 }
 
 #: node-id prefix -> (level, resource markers); refines a file row for single tests or classes.
 NODE_LEVELS: dict[str, tuple[str, str]] = {
+    # WP7.3: tests that assert on a frozen studies/phase17/results/*.json record (L6 golden).
+    "tests/test_harden_boundaries.py::test_range_jacobian_root_cause_evidence_is_consistent": (_G, "spice campaign"),
+    "tests/test_harden_boundaries.py::test_historical_cross_measurement_record_and_its_superseded_linear_earth": (_G, "spice campaign"),
+    "tests/test_harden_d23_counted_doppler_earth.py::test_committed_population_qualification_is_reported_strictly": (_G, ""),
+    "tests/test_kp1_alternative_k.py::test_committed_campaign_gates_and_decision_are_consistent": (_G, ""),
+    "tests/test_kp2_m3_recovery.py::test_committed_campaign_evidence_is_internally_consistent": (_G, ""),
+    # WP7.3 (TST-07): the one test_harden_mutants test that compares the stand-in with the real campaign.
+    "tests/test_harden_mutants.py::test_campaign_stand_in_matches_the_real_campaign_module": (_C, "spice campaign"),
+    # WP7.3 (TST-05): wall-clock speed checks; their parity twins stay plain L0 numba tests.
+    "tests/test_pytest_numba_benchmarks.py::test_numba_position_observables_speed_up": (_A, "numba benchmark"),
+    "tests/test_pytest_numba_benchmarks.py::test_numba_geometric_range_rate_observables_speed_up": (_A, "numba benchmark"),
     # The four external-SPICE integration cases tools/run_library_checks.py lists by name.
     "tests/test_estimators.py::EstimatorTests::test_position_srif_reduces_cost_on_spice_fixture_arc": (_X, "spice"),
     "tests/test_estimators.py::EstimatorTests::test_range_rate_srif_reduces_cost_on_spice_fixture_arc": (_X, "spice"),

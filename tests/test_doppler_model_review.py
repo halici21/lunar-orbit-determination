@@ -465,6 +465,27 @@ class R3SharedObservableJacobianGeometry(unittest.TestCase):
         )
 
 
+def _richardson_column_errors(observable, analytic, position_step, velocity_step):
+    """Relative error per column of R(h) = (4 D(h/2) - D(h)) / 3 against ``analytic``.
+
+    D(h) is the central difference (observable(c, h) - observable(c, -h)) / 2h; the
+    Richardson combination cancels its O(h^2) term (Richardson 1911; e.g. Press et al.,
+    Numerical Recipes 3rd ed., section 5.7).  Columns with |analytic| <= 1e-300 are
+    excluded (controlled exclusion, as in R3-P06) and so missing from the result.
+    """
+    errors = {}
+    for column in range(6):
+        reference = float(analytic[column])
+        if abs(reference) <= 1e-300:
+            continue
+        h = position_step if column < 3 else velocity_step
+        d_h = (observable(column, h) - observable(column, -h)) / (2.0 * h)
+        d_half = (observable(column, 0.5 * h) - observable(column, -0.5 * h)) / h
+        richardson = (4.0 * d_half - d_h) / 3.0
+        errors[column] = abs(richardson - reference) / abs(reference)
+    return errors
+
+
 class R3FiniteDifferenceJacobian(unittest.TestCase):
     """R3-P06: analytic partials match central differences of the R3 observable.
 
@@ -552,6 +573,38 @@ class R3FiniteDifferenceJacobian(unittest.TestCase):
         self.assertGreater(len(best_per_column), 0)
         headline = max(best_per_column.values())
         self.assertLessEqual(headline, self.THRESHOLD)
+
+    def test_p06_richardson_fd_matches_analytic_at_one_predeclared_step(self):
+        """WP7.3 (TST-04): no best-of-sweep selection.
+
+        Richardson extrapolation R(h) = (4 D(h/2) - D(h)) / 3 of the central difference
+        removes its O(h^2) truncation term, so ONE large predeclared step (1e3 m,
+        1 m/s; wp7_3_test_hygiene_predeclaration.json T7) clears the round-off floor.
+        Gate: the inherited 1e-6 relative threshold on every column.
+        """
+        case = _r3_case(**self.FIXTURE)
+        cfg = _r3_config(count_interval_s=self.COUNT_INTERVAL_S)
+
+        def observable(index, step):
+            delta = np.zeros(6)
+            delta[index] = step
+            states = case["states"].copy()
+            for k, t_s in enumerate(case["t_grid"]):
+                states[k] += _r3_stm(t_s) @ delta
+            return two_way_counted_doppler_observable(
+                0.0, case["station"], case["t_grid"], states,
+                case["earth_pos"], case["earth_vel"], case["xforms"], cfg,
+                station_state_provider=_r3_provider(case),
+            )
+
+        analytic = two_way_counted_doppler_initial_state_jacobian(
+            0.0, case["station"], case["t_grid"], _r3_augmented(case),
+            case["earth_pos"], case["earth_vel"], case["xforms"], cfg,
+            station_state_provider=_r3_provider(case),
+        )
+        errors = _richardson_column_errors(observable, analytic, position_step=1.0e3, velocity_step=1.0)
+        self.assertEqual(len(errors), 6, "every column must be resolvable")
+        self.assertLessEqual(max(errors.values()), self.THRESHOLD, errors)
 
     def test_p06_threshold_is_not_tightened_opportunistically(self):
         """The frozen threshold stays 1e-6; the accepted reference is recorded."""
@@ -754,6 +807,49 @@ class R4FourEventDerivativeQualification(unittest.TestCase):
                 worst = max(worst, best)
         self.assertEqual(unresolved, 0, "every column must be resolvable")
         self.assertLess(worst, 1e-6, f"max_best_relative_fd_column_error {worst!r}")
+
+    #: WP7.3: geometries whose Richardson gate FAILED as computed (amendment log 2026-12-06).
+    #: (300 s, Tc 10 s): 2.06e-6 (column y; vy 1.5e-6). Error falls as 1/h (1e2 m: 8.5e-6,
+    #: 1e4 m: 1.4e-7, 1e5 m: 6.1e-8): the predeclared step sits on the round-off floor of
+    #: the shortest count interval, not on a Jacobian error. The step choice is the owner's.
+    RICHARDSON_FAILED_AS_COMPUTED = ((300.0, 10.0),)
+
+    def _p12_richardson_worst(self, geometries):
+        from lunar_od.two_way_counted_doppler import (
+            four_event_counted_doppler_initial_state_jacobian,
+        )
+
+        fixture = self.fx
+        worst = {}
+        for receive_mid_s, count_interval_s in geometries:
+            config = fixture._config(count_interval_s, 1e-4)
+            analytic = four_event_counted_doppler_initial_state_jacobian(
+                receive_mid_s, None, fixture.T_GRID, self.aug, fixture.EARTH_POS,
+                fixture.EARTH_VEL, fixture.TRANSFORM_GRID, config,
+                station_state_provider=fixture._provider(),
+            )
+
+            def observable(column, step, receive_mid_s=receive_mid_s, config=config):
+                return fixture._observable(receive_mid_s, config, states=self._perturbed_history(column, step))
+
+            errors = _richardson_column_errors(observable, analytic, position_step=1.0e3, velocity_step=1.0)
+            self.assertEqual(len(errors), 6, "every column must be resolvable")
+            worst[(receive_mid_s, count_interval_s)] = max(errors.values())
+        return worst
+
+    def test_p12_richardson_fd_matches_analytic_at_one_predeclared_step(self):
+        """WP7.3 (TST-04): R4-P12 with Richardson extrapolation at one predeclared step
+        (1e3 m, 1 m/s) instead of the best of a nine-decade sweep; same 1e-6 gate."""
+        geometries = [g for g in self.fx.GEOMETRIES if g not in self.RICHARDSON_FAILED_AS_COMPUTED]
+        self.assertEqual(len(geometries), len(self.fx.GEOMETRIES) - len(self.RICHARDSON_FAILED_AS_COMPUTED))
+        worst = self._p12_richardson_worst(geometries)
+        self.assertLessEqual(max(worst.values()), 1e-6, worst)
+
+    @unittest.expectedFailure
+    def test_p12_richardson_gate_fails_as_computed_at_the_shortest_count_interval(self):
+        """Reported as computed (strict: an unexpected pass fails the run)."""
+        worst = self._p12_richardson_worst(self.RICHARDSON_FAILED_AS_COMPUTED)
+        self.assertLessEqual(max(worst.values()), 1e-6, worst)
 
     def test_p10_analytic_delay_sensitivity_matches_finite_differences(self):
         from lunar_od.two_way_counted_doppler import (

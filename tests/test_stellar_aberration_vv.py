@@ -234,14 +234,11 @@ class StellarAberrationFixtureVV(unittest.TestCase):
             load_spice_kernels()
         except FileNotFoundError:
             self.skipTest("SPICE kernels not available.")
-        try:
-            _, pass_geo, clean = generate_position_measurements(
-                self._t_pass, self._state, self._stations, self._vis,
-                self._eph.earth_position, self._eph.earth_velocity, self._et,
-                noise=False, **kw,
-            )
-        finally:
-            spice.kclear()
+        _, pass_geo, clean = generate_position_measurements(
+            self._t_pass, self._state, self._stations, self._vis,
+            self._eph.earth_position, self._eph.earth_velocity, self._et,
+            noise=False, **kw,
+        )
         return pass_geo, clean
 
     def test_s1_regression_disabled_matches_cn_exactly(self):
@@ -303,32 +300,29 @@ class StellarAberrationFixtureVV(unittest.TestCase):
             stellar_aberration_model="spice_ssb",
         )
         load_spice_kernels()
-        try:
-            rows = np.unique(np.linspace(0, loc.shape[0] - 1, 25).astype(int))
-            worst = {"local_mci": 0.0, "spice_ssb": 0.0}
-            for i in rows:
-                t_rx = float(loc[i, 0])
-                station = self._stations[int(loc[i, 4]) - 1]
-                et_rx = float(self._et) + t_rx
-                xform = np.asarray(spice.sxform("J2000", "ITRF93", et_rx), dtype=float)
-                earth_ssb = np.asarray(spice.spkezr("EARTH", et_rx, "J2000", "NONE", "SSB")[0]) * 1e3
-                station_rel = np.linalg.solve(xform, np.r_[station.r_ecef_m, 0.0, 0.0, 0.0])
-                observer_pos = earth_ssb[:3] + station_rel[:3]
-                observer_vel = earth_ssb[3:] + station_rel[3:]
-                tau = 0.0
-                for _ in range(8):
-                    moon_ssb = np.asarray(spice.spkpos("MOON", et_rx - tau, "J2000", "NONE", "SSB")[0]) * 1e3
-                    sc_ssb = moon_ssb + interp_state_history(self._t_pass, self._state, t_rx - tau)[:3]
-                    tau = float(np.linalg.norm(sc_ssb - observer_pos)) / C_LIGHT
-                los = sc_ssb - observer_pos
-                apparent = np.asarray(spice.stelab(los / np.linalg.norm(los), observer_vel / 1000.0))
-                az0, el0, _ = ecef2razel_sez(xform[:3, :3] @ apparent, station.lat_rad, station.lon_rad)
-                oracle = np.array([[0.0, 0.0, az0, el0]])
-                for name, obs in (("local_mci", loc), ("spice_ssb", ssb)):
-                    sep = float(_azel_separation(obs[i:i + 1, :4], oracle)[0])
-                    worst[name] = max(worst[name], sep)
-        finally:
-            spice.kclear()
+        rows = np.unique(np.linspace(0, loc.shape[0] - 1, 25).astype(int))
+        worst = {"local_mci": 0.0, "spice_ssb": 0.0}
+        for i in rows:
+            t_rx = float(loc[i, 0])
+            station = self._stations[int(loc[i, 4]) - 1]
+            et_rx = float(self._et) + t_rx
+            xform = np.asarray(spice.sxform("J2000", "ITRF93", et_rx), dtype=float)
+            earth_ssb = np.asarray(spice.spkezr("EARTH", et_rx, "J2000", "NONE", "SSB")[0]) * 1e3
+            station_rel = np.linalg.solve(xform, np.r_[station.r_ecef_m, 0.0, 0.0, 0.0])
+            observer_pos = earth_ssb[:3] + station_rel[:3]
+            observer_vel = earth_ssb[3:] + station_rel[3:]
+            tau = 0.0
+            for _ in range(8):
+                moon_ssb = np.asarray(spice.spkpos("MOON", et_rx - tau, "J2000", "NONE", "SSB")[0]) * 1e3
+                sc_ssb = moon_ssb + interp_state_history(self._t_pass, self._state, t_rx - tau)[:3]
+                tau = float(np.linalg.norm(sc_ssb - observer_pos)) / C_LIGHT
+            los = sc_ssb - observer_pos
+            apparent = np.asarray(spice.stelab(los / np.linalg.norm(los), observer_vel / 1000.0))
+            az0, el0, _ = ecef2razel_sez(xform[:3, :3] @ apparent, station.lat_rad, station.lon_rad)
+            oracle = np.array([[0.0, 0.0, az0, el0]])
+            for name, obs in (("local_mci", loc), ("spice_ssb", ssb)):
+                sep = float(_azel_separation(obs[i:i + 1, :4], oracle)[0])
+                worst[name] = max(worst[name], sep)
         self.assertLess(worst["local_mci"], 5e-8, worst)
         self.assertLess(worst["spice_ssb"], 5e-8, worst)
 

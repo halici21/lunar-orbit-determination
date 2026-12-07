@@ -354,110 +354,79 @@ class LosChainTests(unittest.TestCase):
 
 @unittest.skipUnless(_SPICE_OK, _SKIP_REASON)
 class SxformInterpolationDiagnostics(unittest.TestCase):
-    """Quantify the two-way path's linear 6x6 sxform interpolation (F item).
+    """Station state from an interpolated 6x6 J2000->ITRF93 sxform vs exact ``spice.sxform``.
 
-    Production behavior is intentionally unchanged; this records the error of
-    ``radiometrics._interp_matrix`` (the helper the two-way chain uses)
-    against exact ``spice.sxform`` so a future tolerance/bug-fix decision can
-    cite measured numbers instead of estimates.
+    WP7.3 (TST-03): this class used to accept the element-wise LINEAR interpolation of
+    ``radiometrics._interp_matrix`` (the helper the legacy interpolated-station path
+    uses) with sanity bounds of 1e-4 orthonormality and 100 m station position, i.e.
+    it pinned a known defect (assessment MEAS-04 scale: ~15 m at a 60 s midpoint) as
+    acceptable.  It now gates the CORRECT behaviour on the same grids (predeclaration
+    studies/phase17/configs/wp7_3_test_hygiene_predeclaration.json, T6):
+
+    * the interpolated rotation is orthonormal and proper: max |C^T C - I| and
+      |det C - 1| <= 1e-12 (float64 round-off of a 3x3 rotation product);
+    * the station state it gives is within 1e-3 m and 1e-6 m/s of the exact sxform
+      (the millimetre level the rest of the measurement chain is qualified to).
+
+    Production ``_interp_matrix`` fails this gate (strict xfail; the production fix is
+    the owner's decision, amendment log 2026-12-06 WP7.3).  The rotation interpolator
+    ``filters._interp_pass_transforms`` (WP1.1) is the power check that the gate is
+    achievable.
     """
 
     GRID_INTERVALS_S = (10.0, 30.0, 60.0)
     EVAL_FRACTIONS = (0.5, 0.25)  # midpoint and off-midpoint
-    COUNT_INTERVAL_S = 60.0
+    ORTHO_TOL = 1e-12             # float64 round-off of a rotation
+    POS_TOL_M = 1e-3
+    VEL_TOL_MPS = 1e-6
 
-    def test_interpolated_sxform_error_against_exact(self):
-        import spiceypy as spice
-
+    def _worst(self, interpolate):
         et0 = _et0()
-        report_lines = []
-        worst = {"pos": 0.0, "vel": 0.0, "ortho": 0.0, "det": 0.0, "rt": 0.0,
-                 "range": 0.0, "rr": 0.0}
-        moon_km, _lt = spice.spkpos("MOON", et0, "J2000", "NONE", "EARTH")
-        r_target_i = np.asarray(moon_km, dtype=float) * 1000.0
-
+        worst = {"pos": 0.0, "vel": 0.0, "ortho": 0.0, "det": 0.0}
+        lines = []
+        fixed_state = np.concatenate([_ITU.r_ecef_m, np.zeros(3)])
         for grid_dt in self.GRID_INTERVALS_S:
-            # Grid wide enough that the count-interval endpoints stay strictly
-            # inside it (production two-way grids include a light-time margin;
-            # extrapolation behavior is deliberately not measured here).
-            span = 2.0 * self.COUNT_INTERVAL_S + 4.0 * grid_dt
-            t_grid = np.arange(0.0, span + 0.5 * grid_dt, grid_dt)
+            t_grid = np.arange(0.0, 8.0 * grid_dt + 0.5 * grid_dt, grid_dt)
             xforms = np.stack([_xform(et0 + t) for t in t_grid])
             mid_idx = t_grid.size // 2
             for frac in self.EVAL_FRACTIONS:
                 t_eval = float(t_grid[mid_idx] + frac * grid_dt)
-                self.assertGreater(t_eval - 0.5 * self.COUNT_INTERVAL_S, t_grid[0])
-                self.assertLess(t_eval + 0.5 * self.COUNT_INTERVAL_S, t_grid[-1])
-                x_lin = _interp_matrix(t_grid, xforms, t_eval)
+                x_int = interpolate(t_grid, xforms, t_eval)
                 x_exact = _xform(et0 + t_eval)
-
-                c_lin = x_lin[:3, :3]
-                ortho = float(np.max(np.abs(c_lin.T @ c_lin - np.eye(3))))
-                det_err = abs(float(np.linalg.det(c_lin)) - 1.0)
-
-                fixed_state = np.concatenate([_ITU.r_ecef_m, np.zeros(3)])
-                st_lin = np.linalg.solve(x_lin, fixed_state)
+                c = x_int[:3, :3]
+                ortho = float(np.max(np.abs(c.T @ c - np.eye(3))))
+                det_err = abs(float(np.linalg.det(c)) - 1.0)
+                st_int = np.linalg.solve(x_int, fixed_state)
                 st_exact = np.linalg.solve(x_exact, fixed_state)
-                pos_err = float(np.linalg.norm(st_lin[:3] - st_exact[:3]))
-                vel_err = float(np.linalg.norm(st_lin[3:] - st_exact[3:]))
-
-                # Round trip through the exact inverse exposes the defect.
-                rt_err = float(
-                    np.linalg.norm(
-                        (np.linalg.solve(x_exact, x_lin @ st_exact) - st_exact)[:3]
-                    )
-                )
-
-                # Observable-level effect: one-way range to the Moon direction
-                # and the equivalent averaged range-rate over a count interval.
-                range_lin = float(np.linalg.norm(r_target_i - st_lin[:3]))
-                range_exact = float(np.linalg.norm(r_target_i - st_exact[:3]))
-                range_err = abs(range_lin - range_exact)
-                # Two-sided count-interval difference (counted-Doppler analog).
-                t_a = t_eval - 0.5 * self.COUNT_INTERVAL_S
-                t_b = t_eval + 0.5 * self.COUNT_INTERVAL_S
-                dr = []
-                for t_ab in (t_a, t_b):
-                    x_l = _interp_matrix(t_grid, xforms, t_ab)
-                    x_e = _xform(et0 + t_ab)
-                    p_l = np.linalg.solve(x_l, fixed_state)[:3]
-                    p_e = np.linalg.solve(x_e, fixed_state)[:3]
-                    dr.append(
-                        float(np.linalg.norm(r_target_i - p_l))
-                        - float(np.linalg.norm(r_target_i - p_e))
-                    )
-                rr_err = abs(dr[1] - dr[0]) / self.COUNT_INTERVAL_S
-
-                worst["pos"] = max(worst["pos"], pos_err)
-                worst["vel"] = max(worst["vel"], vel_err)
-                worst["ortho"] = max(worst["ortho"], ortho)
-                worst["det"] = max(worst["det"], det_err)
-                worst["rt"] = max(worst["rt"], rt_err)
-                worst["range"] = max(worst["range"], range_err)
-                worst["rr"] = max(worst["rr"], rr_err)
-                report_lines.append(
-                    f"  grid {grid_dt:4.0f} s, frac {frac:4.2f}: ortho {ortho:.3e}, "
-                    f"|det-1| {det_err:.3e}, pos {pos_err:.3e} m, vel {vel_err:.3e} m/s, "
-                    f"round-trip {rt_err:.3e} m, range {range_err:.3e} m, "
-                    f"rr({self.COUNT_INTERVAL_S:.0f}s) {rr_err:.3e} m/s"
-                )
-
-        print("\n[sxform linear interpolation vs exact]")
-        for line in report_lines:
+                pos = float(np.linalg.norm(st_int[:3] - st_exact[:3]))
+                vel = float(np.linalg.norm(st_int[3:] - st_exact[3:]))
+                for key, value in (("pos", pos), ("vel", vel), ("ortho", ortho), ("det", det_err)):
+                    worst[key] = max(worst[key], value)
+                lines.append(f"  grid {grid_dt:4.0f} s, frac {frac:4.2f}: ortho {ortho:.3e}, "
+                             f"|det-1| {det_err:.3e}, pos {pos:.3e} m, vel {vel:.3e} m/s")
+        print("\n[" + getattr(interpolate, "__name__", "interpolator") + " vs exact sxform]")
+        for line in lines:
             print(line)
-        print(
-            f"  WORST: pos {worst['pos']:.3e} m, vel {worst['vel']:.3e} m/s, "
-            f"range {worst['range']:.3e} m, rr {worst['rr']:.3e} m/s"
-        )
+        return worst
 
-        # Loose sanity bounds only (documented policy: measure first, decide
-        # tolerances in a follow-up). Analytic scale: defect ~ (omega*dt)^2/8
-        # -> ~15 m station position at a 60 s grid midpoint.
-        self.assertLess(worst["ortho"], 1e-4)
-        self.assertLess(worst["det"], 1e-4)
-        self.assertLess(worst["pos"], 100.0)
-        self.assertLess(worst["vel"], 0.05)
-        self.assertLess(worst["range"], 100.0)
+    def _assert_gate(self, worst):
+        self.assertLessEqual(worst["ortho"], self.ORTHO_TOL, worst)
+        self.assertLessEqual(worst["det"], self.ORTHO_TOL, worst)
+        self.assertLessEqual(worst["pos"], self.POS_TOL_M, worst)
+        self.assertLessEqual(worst["vel"], self.VEL_TOL_MPS, worst)
+
+    @unittest.expectedFailure
+    def test_production_linear_sxform_interpolation_meets_the_station_state_gate(self):
+        """Known defect (TST-03 / MEAS-04 scale), reported as computed; strict: an XPASS fails."""
+        self._assert_gate(self._worst(_interp_matrix))
+
+    def test_rotation_interpolation_meets_the_station_state_gate(self):
+        from lunar_od.filters import _interp_pass_transforms
+
+        def rotation_interpolation(t_grid, xforms, t_eval):
+            return _interp_pass_transforms(t_grid, xforms, np.array([t_eval]))[0]
+
+        self._assert_gate(self._worst(rotation_interpolation))
 
 
 if __name__ == "__main__":

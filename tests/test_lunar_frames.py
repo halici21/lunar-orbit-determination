@@ -91,8 +91,9 @@ class MoonPaSamplingTests(unittest.TestCase):
         expected = 2.0 * math.pi * 86400.0 / SIDEREAL_MONTH_S   # ~0.23 rad (13.2 deg)
         self.assertGreater(angle, math.radians(5.0))
         self.assertLess(angle, math.radians(25.0))
-        # loose physical sanity: within a factor ~2 of the sidereal rate
-        self.assertLess(abs(angle - expected) / expected, 1.0)
+        # WP7.3 (TST-04): was < 1.0 (100 %).  Physical libration and pole precession
+        # change one day's rotation angle by far less than 0.5 % of 13.2 deg.
+        self.assertLess(abs(angle - expected) / expected, 0.005)
 
     # 7 -- convention round-trip ---------------------------------------------
     def test_round_trip_convention(self):

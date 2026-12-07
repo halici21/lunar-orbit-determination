@@ -389,8 +389,9 @@ class EstimatorTests(unittest.TestCase):
         residual_rms = float(np.sqrt(np.mean(residuals**2)))
 
         self.assertIn(stop_reason, {"Converged", "J-Stab", "MaxIter"})
-        self.assertLess(pos_err, 10.0)
-        self.assertLess(vel_err, 0.05)
+        # WP7.3 (TST-04): noise-free same-model data -> exact solution; integrator/solver round-off only
+        self.assertLess(pos_err, 1e-3)  # m
+        self.assertLess(vel_err, 1e-6)  # m/s: 1 mm x mean motion ~1e-3 rad/s
         self.assertLess(residual_rms, 1e-3)
         self.assertLessEqual(stats.iterations, 40)
 
@@ -480,8 +481,9 @@ class EstimatorTests(unittest.TestCase):
         residual_rms = float(np.sqrt(np.mean(residuals_with_bias**2)))
 
         self.assertIn(stop_reason, {"Converged", "J-Stab", "MaxIter"})
-        self.assertLess(pos_err, 20.0)
-        self.assertLess(vel_err, 0.08)
+        # WP7.3 (TST-04): noise-free same-model data -> exact solution; integrator/solver round-off only
+        self.assertLess(pos_err, 1e-3)  # m
+        self.assertLess(vel_err, 1e-6)  # m/s: 1 mm x mean motion ~1e-3 rad/s
         self.assertLess(bias_err[0], 2.0)
         self.assertLess(bias_err[1], 5e-6)
         self.assertLess(bias_err[2], 5e-6)
@@ -576,8 +578,9 @@ class EstimatorTests(unittest.TestCase):
         )
 
         self.assertIn(stop_reason, {"Converged", "J-Stab", "MaxIter"})
-        self.assertLess(pos_err, 20.0)
-        self.assertLess(vel_err, 0.08)
+        # WP7.3 (TST-04): noise-free same-model data -> exact solution; integrator/solver round-off only
+        self.assertLess(pos_err, 1e-3)  # m
+        self.assertLess(vel_err, 1e-6)  # m/s: 1 mm x mean motion ~1e-3 rad/s
         self.assertLess(bias_err, 8e-6)
         self.assertLess(residual_rms, 1e-3)
         self.assertLessEqual(stats.iterations, 50)
@@ -674,8 +677,9 @@ class EstimatorTests(unittest.TestCase):
         )
 
         self.assertIn(stop_reason, {"Converged", "J-Stab", "MaxIter"})
-        self.assertLess(pos_err, 25.0)
-        self.assertLess(vel_err, 0.1)
+        # WP7.3 (TST-04): noise-free same-model data -> exact solution; integrator/solver round-off only
+        self.assertLess(pos_err, 1e-3)  # m
+        self.assertLess(vel_err, 1e-6)  # m/s: 1 mm x mean motion ~1e-3 rad/s
         self.assertLess(np.max(bias_err[0::3]), 4.0)
         self.assertLess(np.max(bias_err[1::3]), 8e-6)
         self.assertLess(np.max(bias_err[2::3]), 8e-6)
@@ -756,8 +760,9 @@ class EstimatorTests(unittest.TestCase):
         residual_rms = float(np.sqrt(np.mean(residuals**2)))
 
         self.assertIn(stop_reason, {"Converged", "J-Stab", "MaxIter"})
-        self.assertLess(pos_err, 10.0)
-        self.assertLess(vel_err, 0.03)
+        # WP7.3 (TST-04): noise-free same-model data -> exact solution; integrator/solver round-off only
+        self.assertLess(pos_err, 1e-3)  # m
+        self.assertLess(vel_err, 1e-6)  # m/s: 1 mm x mean motion ~1e-3 rad/s
         self.assertLess(residual_rms, 1e-3)
         self.assertLessEqual(stats.iterations, 40)
 
@@ -815,8 +820,9 @@ class EstimatorTests(unittest.TestCase):
         )
 
         self.assertIn(stop_reason, {"Converged", "J-Stab", "MaxIter"})
-        self.assertLess(float(np.linalg.norm(x_est[:3] - x_true0[:3])), 15.0)
-        self.assertLess(float(np.linalg.norm(x_est[3:] - x_true0[3:])), 0.06)
+        # WP7.3 (TST-04): noise-free same-model data -> exact solution; integrator/solver round-off only
+        self.assertLess(float(np.linalg.norm(x_est[:3] - x_true0[:3])), 1e-3)  # m
+        self.assertLess(float(np.linalg.norm(x_est[3:] - x_true0[3:])), 1e-6)  # m/s: 1 mm x mean motion ~1e-3 rad/s
         self.assertLessEqual(stats.iterations, 50)
 
     def test_range_rate_bls_lm_two_way_uses_analytic_jacobian(self):
@@ -1213,8 +1219,9 @@ class EstimatorTests(unittest.TestCase):
         )
 
         self.assertIn(stop_reason, {"Converged", "J-Stab", "MaxIter"})
-        self.assertLess(pos_err, 20.0)
-        self.assertLess(vel_err, 0.08)
+        # WP7.3 (TST-04): noise-free same-model data -> exact solution; integrator/solver round-off only
+        self.assertLess(pos_err, 1e-3)  # m
+        self.assertLess(vel_err, 1e-6)  # m/s: 1 mm x mean motion ~1e-3 rad/s
         self.assertLess(bias_err[0], 3.0)
         self.assertLess(bias_err[1], 8e-5)
         self.assertLess(bias_err[2], 6e-6)
@@ -1310,8 +1317,9 @@ class EstimatorTests(unittest.TestCase):
         )
 
         self.assertIn(stop_reason, {"Converged", "J-Stab", "MaxIter"})
-        self.assertLess(pos_err, 25.0)
-        self.assertLess(vel_err, 0.08)
+        # WP7.3 (TST-04): noise-free same-model data -> exact solution; integrator/solver round-off only
+        self.assertLess(pos_err, 1e-3)  # m
+        self.assertLess(vel_err, 1e-6)  # m/s: 1 mm x mean motion ~1e-3 rad/s
         self.assertLess(bias_err, 8e-6)
         self.assertLess(residual_rms, 1e-3)
         self.assertLessEqual(stats.iterations, 50)
@@ -1412,8 +1420,9 @@ class EstimatorTests(unittest.TestCase):
         )
 
         self.assertIn(stop_reason, {"Converged", "J-Stab", "MaxIter"})
-        self.assertLess(pos_err, 30.0)
-        self.assertLess(vel_err, 0.1)
+        # WP7.3 (TST-04): noise-free same-model data -> exact solution; integrator/solver round-off only
+        self.assertLess(pos_err, 1e-3)  # m
+        self.assertLess(vel_err, 1e-6)  # m/s: 1 mm x mean motion ~1e-3 rad/s
         self.assertLess(np.max(bias_err[0::4]), 4.0)
         self.assertLess(np.max(bias_err[1::4]), 8e-5)
         self.assertLess(np.max(bias_err[2::4]), 8e-6)
@@ -1445,20 +1454,17 @@ class EstimatorTests(unittest.TestCase):
         from lunar_od import generate_position_measurements
 
         load_spice_kernels()
-        try:
-            _, pass_geo, clean_obs = generate_position_measurements(
-                meas["t_pass_s"],
-                truth["state_history_mci_m_mps"],
-                stations,
-                meas["vis_mask_raw"],
-                ephemeris.earth_position,
-                ephemeris.earth_velocity,
-                fixture["et"],
-                noise=False,
-                arc_id=7,
-            )
-        finally:
-            spice.kclear()
+        _, pass_geo, clean_obs = generate_position_measurements(
+            meas["t_pass_s"],
+            truth["state_history_mci_m_mps"],
+            stations,
+            meas["vis_mask_raw"],
+            ephemeris.earth_position,
+            ephemeris.earth_velocity,
+            fixture["et"],
+            noise=False,
+            arc_id=7,
+        )
 
         x_true0 = np.asarray(initial["state_mci_j2000_m_mps"], dtype=float)
         x_guess = x_true0 + np.array([50.0, -40.0, 25.0, 0.02, -0.015, 0.01])
@@ -1537,20 +1543,17 @@ class EstimatorTests(unittest.TestCase):
         from lunar_od import generate_range_rate_measurements
 
         load_spice_kernels()
-        try:
-            obs_data, pass_geo = generate_range_rate_measurements(
-                meas["t_pass_s"],
-                truth["state_history_mci_m_mps"],
-                stations,
-                meas["vis_mask_raw"],
-                ephemeris.earth_position,
-                ephemeris.earth_velocity,
-                fixture["et"],
-                noise=False,
-                arc_id=7,
-            )
-        finally:
-            spice.kclear()
+        obs_data, pass_geo = generate_range_rate_measurements(
+            meas["t_pass_s"],
+            truth["state_history_mci_m_mps"],
+            stations,
+            meas["vis_mask_raw"],
+            ephemeris.earth_position,
+            ephemeris.earth_velocity,
+            fixture["et"],
+            noise=False,
+            arc_id=7,
+        )
 
         x_true0 = np.asarray(initial["state_mci_j2000_m_mps"], dtype=float)
         x_guess = x_true0 + np.array([35.0, -30.0, 20.0, 0.01, -0.008, 0.005])
