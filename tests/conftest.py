@@ -54,6 +54,16 @@ def _import_campaign_on_de421():
             _os.environ[_EPH_ENV] = _eph_old
 
 
+# The campaign module imported at session start; campaign_module returns this object,
+# not whatever sys.modules holds later (test_harden_mutants puts a stand-in there).
+_SESSION_CAMPAIGN = [None]
+
+
+def _session_campaign_module():
+    """The campaign module imported by _start_session_state(), or None."""
+    return _SESSION_CAMPAIGN[0]
+
+
 def _start_session_state():
     """The documented session baseline: campaign imported on DE421, default kernel pool loaded.
 
@@ -62,7 +72,7 @@ def _start_session_state():
     """
     from lunar_od.spice_loader import load_spice_kernels
 
-    _import_campaign_on_de421()
+    _SESSION_CAMPAIGN[0] = _import_campaign_on_de421()
     try:
         load_spice_kernels()
     except FileNotFoundError:
@@ -143,10 +153,37 @@ def spice_pool():
 @pytest.fixture(scope="session")
 def campaign_module():
     """The external campaign module, imported on DE421 at session start; skips when absent."""
-    module = sys.modules.get("od_gravity_covariance_campaign")
+    module = _session_campaign_module()
     if module is None:
         pytest.skip("external od_covariance_campaign scripts not present")
     return module
+
+
+def _campaign_state_guard():
+    from tests import campaign_state
+
+    module = _session_campaign_module()
+    saved = None if module is None else campaign_state.snapshot(module)
+    yield
+    if module is not None:
+        campaign_state.restore(module, saved)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _campaign_module_state_module_guard():
+    """Undo rebinding of campaign module globals after every module (tests/campaign_state.py).
+
+    Module-scoped fixtures run campaign worker ``_init()`` functions, which install the
+    legacy Earth guard on the shared module; without this restore, later tests that
+    read the legacy Earth table fail.
+    """
+    yield from _campaign_state_guard()
+
+
+@pytest.fixture(autouse=True)
+def _campaign_module_state_test_guard():
+    """Undo rebinding of campaign module globals after every test (tests/campaign_state.py)."""
+    yield from _campaign_state_guard()
 
 
 # --- Test-run record for the desktop Arşiv › Test koşuları tab ---------------

@@ -160,6 +160,11 @@ python tools/run_tier.py random -- --randomly-seed=20261206
 - The session baseline is set once in `pytest_sessionstart`: the campaign module (when
   present) is imported on DE421, then the default kernel pool is loaded. Importing
   `conftest.py` changes no SPICE, environment or import state.
+- The campaign module is shared too. Study code rebinds its globals (campaign worker
+  `_init()` installs the legacy Earth guard). Autouse guards restore its global bindings
+  after every test and every module ([`tests/campaign_state.py`](../../tests/campaign_state.py)).
+  The `campaign_module` fixture returns the module imported at session start, never a
+  stand-in that a test put in `sys.modules`.
 - `benchmark` marks wall-clock speed assertions. The commit, PR and random-order runs
   leave them out; nightly runs them.
 - Tests that assert on a frozen `studies/phase17/results/*.json` record are `golden` (L6).

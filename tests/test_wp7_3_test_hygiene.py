@@ -248,22 +248,31 @@ def test_campaign_state_restores_rebound_added_and_removed_globals():
     assert campaign_state.restore(module, saved) is False
 
 
-def _autouse_function_fixture_bodies(tree, text):
+def _autouse_fixture_bodies(tree, text):
+    """(scope, source) of every autouse fixture; scope "function" when not given.
+
+    The source includes the module-level helpers the fixture calls (one level).
+    """
+    functions = {n.name: ast.get_source_segment(text, n) or "" for n in tree.body if isinstance(n, ast.FunctionDef)}
     out = []
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
             for deco in node.decorator_list:
                 seg = ast.get_source_segment(text, deco) or ""
-                if "autouse=True" in seg and "scope=" not in seg:
-                    out.append(ast.get_source_segment(text, node) or "")
+                if "autouse=True" in seg:
+                    scope = re.search(r"scope=[\"'](\w+)", seg)
+                    called = {c.func.id for c in ast.walk(node) if isinstance(c, ast.Call) and isinstance(c.func, ast.Name)}
+                    body = "\n".join([functions[node.name]] + [functions[n] for n in sorted(called) if n in functions])
+                    out.append((scope.group(1) if scope else "function", body))
     return out
 
 
-def test_conftest_restores_the_campaign_module_after_every_test():
+@pytest.mark.parametrize("scope", ["function", "module"])
+def test_conftest_restores_the_campaign_module_after_every_test_and_module(scope):
+    """Per test, and per module: module-scoped fixtures run campaign worker _init()."""
     text = (TESTS / "conftest.py").read_text(encoding="utf-8")
-    bodies = _autouse_function_fixture_bodies(ast.parse(text), text)
-    assert any("campaign_state" in body and "restore" in body for body in bodies), \
-        "no autouse per-test fixture restores the campaign module (tests/campaign_state.py)"
+    bodies = [body for s, body in _autouse_fixture_bodies(ast.parse(text), text) if s == scope]
+    assert any("campaign_state" in body and "restore" in body for body in bodies),         f"no autouse {scope}-scope fixture restores the campaign module (tests/campaign_state.py)"
 
 
 def test_campaign_module_fixture_ignores_a_stand_in_in_sys_modules(monkeypatch):
