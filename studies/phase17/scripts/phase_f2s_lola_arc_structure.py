@@ -85,7 +85,8 @@ def model_accel(pb, t, states, k, emp):
     from lunar_od import dynamics as dyn
     from lunar_od.srp import SRPOptions
     rhs, _ = dyn._build_state_rhs(t, pb.mu_m, pb.mu_e, pb.mu_s, pb.eph.earth_position, pb.eph.sun_position,
-                                  0.0, 0.0, "indirect", pb.model, None, pb.setup.et0, SRPOptions(k_srp_m2_per_kg=k))
+                                  0.0, 0.0, "indirect", pb.model, None, pb.setup.et0, SRPOptions(k_srp_m2_per_kg=k),
+                                  *dyn.lunar_j2_orientation(0.0))
     return np.array([np.asarray(rhs(tt, y), float)[3:6] + M.empirical_acceleration(y, emp)
                      for tt, y in zip(t, states)])
 
