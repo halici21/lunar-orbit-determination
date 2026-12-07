@@ -1,4 +1,4 @@
-# F3 faz kapısı — ön-kayıt (taslak, sahip onayı bekleniyor)
+# F3 faz kapısı — ön-kayıt (sahip onaylı 2026-12-07)
 
 Makine okunur kayıt: [`f3_phase_gate_predeclaration.json`](f3_phase_gate_predeclaration.json).
 Konu: `origin/main` `f2fa7f4` (WP3.1–WP3.4 birleşik). Hiçbir kapı hesabı yapılmadı.
@@ -52,6 +52,10 @@ Taslağı yazmak için WP3.x raporlarını okudum. Kayıtlı hükümler bu yüzd
   "model hatası terimleri F2/F3'ten") yönlendirilir. G3 açık kalem olur, kapı en iyi PARTIAL olur.
 - **D2 (kapsam):** G1–G7 ve hüküm kuralı yazıldığı gibi. Yeni kampanya koşusu yok. Kayıtlar
   yeniden puanlanır, testler yeniden koşar.
+
+**Sahip kararları (2026-12-07, hesaptan önce; ana oturum iletti, sahibin sözü "D1 A, approve scope"):**
+G1–G7 ve hüküm kuralı yazıldığı gibi onaylandı. D1 seçenek A geçerli: G3 hesaplandığı gibi
+değerlendirilir, satırlar ayrı bir iş paketi olur. D2 kapsamı onaylandı.
 
 Kapı PR'ı hata bütçesine satır eklemez. Ekleseydi kapı kendi konusunu düzenleyerek geçerdi.
 

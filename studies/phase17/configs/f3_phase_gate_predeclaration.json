@@ -3,7 +3,7 @@
   "id": "F3_PHASE_GATE",
   "declared": "2026-12-07",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "origin/main f2fa7f4 (F3 WP3.1-WP3.4 merged; last: WP3.4 PR #143)",
   "programme_reference": "docs/assurance/vv-program.md, F3 table (WP3.1-WP3.4). The programme gives NO F3 phase-gate text (as for F4). This gate is derived from the F3 table's two columns 'Kehanet / test' (oracle column) and 'Kabul' (acceptance column), the F3 REQ rows of docs/assurance/verification-matrix.csv, the standard WP procedure items 4-6 of vv-program.md, and the F4 gate pattern (fcaed34 / fbcb1dd). It is valid only after owner approval.",
   "name_collision": "The 2026-10-31 amendment-log row 'F3' and REQ-DATA-001 refer to the earlier LRO EKF/DMC study called F3 (branch feature/f3-lro-ekf, WP0.2), not to programme phase F3. They are outside this gate.",
@@ -24,7 +24,10 @@
   "gates": {
     "G1_wp3_1_screening": {
       "work_package": "WP3.1",
-      "programme": {"oracle": "every term: acceleration + 1-day orbit effect, |delta_theta/sigma| in OD", "acceptance": "terms above the threshold go to WP3.2"},
+      "programme": {
+        "oracle": "every term: acceleration + 1-day orbit effect, |delta_theta/sigma| in OD",
+        "acceptance": "terms above the threshold go to WP3.2"
+      },
       "method": "studies/phase17/scripts/f3_phase_gate.py reads results/wp3_1_materiality_survey.json (P0), wp3_1_materiality_survey_a2.json (A2) and wp3_2_s5_replication.json (S5) and tabulates, for each of the eight terms the programme names (lunar k2 tide; albedo/IR; Earth shadow; 1PN; Venus/Jupiter; box-wing/panel SRP; Earth J2 orientation; Sun light-time direction), the max |delta_theta/sigma| in P0, A2 and S5, the class and where the term went.",
       "acceptance_pass": "every term whose A2 or S5 response is >= the predeclared OD_MATERIAL threshold 0.1 has a WP3.2 stage (S1-S4) or is an existing opt-in production term (Earth J2); every term below the threshold is bounded in docs/assurance/assumptions-and-limits.md (items 15-17)",
       "oracle_items": "a programme term without a recorded |delta_theta/sigma| is listed as an open oracle item (expected: box-wing/panel SRP)",
@@ -32,20 +35,27 @@
     },
     "G2_wp3_2_term_oracles": {
       "work_package": "WP3.2 (S1 tide, S2 LRP, S3 Earth shadow, S4 SRP light time)",
-      "programme": {"oracle": "test_<term>_vs_published_amplitude; complex-step STM (rel < 1e-9); Orekit fixture (< 1 mm/day, per term)"},
+      "programme": {
+        "oracle": "test_<term>_vs_published_amplitude; complex-step STM (rel < 1e-9); Orekit fixture (< 1 mm/day, per term)"
+      },
       "method": "Per term, from the committed gate-value JSONs and reports: (a) the predeclared published/analytic-amplitude gate (T_G2, L_G3, E_G3, LT_G3) with value, limit and verdict; (b) a complex-step derivative check with relative error < 1e-9 (recorded value, or 'not tested to the plan criterion' where only finite differences exist); (c) an Orekit fixture for that term < 1 mm/day (search of results/wp5_1_orekit_oracle.json and tests/test_external_oracle.py); (d) the stage's predeclared qualification status.",
       "pass": "per item: met / failed as predeclared / missing. All four terms meeting (a)-(d) is required for G2 PASS; otherwise G2 is listed with its open items (it is an oracle-column gate)"
     },
     "G3_wp3_2_error_budget_rows": {
       "work_package": "WP3.2",
-      "programme": {"acceptance": "Hata bütçesine satır (a row in the error budget)"},
+      "programme": {
+        "acceptance": "Hata bütçesine satır (a row in the error budget)"
+      },
       "method": "Search docs/development/numerical-core/error_budget.csv (and any other committed budget file named in docs/development/numerical-core-reliability.md) for a row per implemented term S1-S4.",
       "acceptance_pass": "one row per term exists",
       "note": "Known beforehand: no such row exists. The gate PR does not add rows (that would be implementation, and would make this gate pass by editing its own subject). Treatment is owner decision D1."
     },
     "G4_wp3_3_integrator": {
       "work_package": "WP3.3",
-      "programme": {"oracle": "test_two_body_10rev_closure (1 mm; energy 1e-11); reference: segmented tight DOP853 + Orekit", "acceptance": "per-profile validity range documented"},
+      "programme": {
+        "oracle": "test_two_body_10rev_closure (1 mm; energy 1e-11); reference: segmented tight DOP853 + Orekit",
+        "acceptance": "per-profile validity range documented"
+      },
       "method": "(a) acceptance: the report's validity table covers all 8 profiles x 2 tolerance tiers, and error_budget.csv holds the 8 x 2 x 3 orbits x 4 lengths = 192 INTEGRATOR_* rows; (b) oracle: run tests/test_wp3_3_integrator_certification.py on the gate checkout and count K_G1 outcomes per profile (strict xfails = recorded FAIL); (c) oracle: the Orekit reference point = WP5.1 O_D (5/5 < 1 mm/day) and O_L (3/5) as recorded.",
       "acceptance_pass": "(a) holds",
       "oracle_items": "K_G1 profiles that fail and the O_L failures are listed as open oracle items",
@@ -53,7 +63,10 @@
     },
     "G5_wp3_4_explained_share": {
       "work_package": "WP3.4",
-      "programme": {"oracle": "each hypothesis predeclared, fit/validation days only", "acceptance": "the explained share of the F2r residual is reported"},
+      "programme": {
+        "oracle": "each hypothesis predeclared, fit/validation days only",
+        "acceptance": "the explained share of the F2r residual is reported"
+      },
       "method": "Read results/wp3_4_lro_dynamic_hypotheses.json: for each predeclared hypothesis H1-H8 and H67 (predeclaration keys), the S_E0 share and label per track, the detection-power verdict for H8, or the recorded NOT RUN reason; check that the record's data scope is fit days 260-262 and scoring day 263 only; confirm WP3.4's G_REPRO_A, G_REF_B, G_BASE_B, G_TT_COL, G_TIDE_SIZE, G_DET as recorded.",
       "acceptance_pass": "every hypothesis that ran has a reported share (or H8 power verdict) and every hypothesis that did not run has a recorded reason; data scope as stated",
       "open_items": "H1 GRGM900C N=600 (coefficients not on disk; download needs the owner's OK) and H4 panel SRP (no panel/box-wing model in src/lunar_od) are listed as open, not as acceptance failures, because each has a recorded reason that needs an owner decision or new implementation"
@@ -86,5 +99,15 @@
   },
   "compute_budget": "G1-G5 read committed JSONs (seconds); G4 K_G1 test file (minutes); G6 nightly tier ~195 min on this machine in the F4 gate (2026-12-06), reference tier minutes. Single process apart from pytest -n 2; start only with >= 4 GB free memory.",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-07",
+    "recorded_before_any_gate_computation": true,
+    "relayed_by": "parent session (lunar_orbit branch consolidation)",
+    "owner_words": "D1 A, approve scope",
+    "decisions": [
+      "gate definition G1-G7 and the verdict rule approved as drafted",
+      "D1 option A: G3 is computed as is; missing error-budget rows give G3 FAIL as computed and the F3 gate FAIL; the rows become a separate work package",
+      "D2: scope approved; no new campaign run; committed records are re-scored and tests re-run"
+    ]
+  }
 }
