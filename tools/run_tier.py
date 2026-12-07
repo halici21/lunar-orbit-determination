@@ -5,6 +5,7 @@
     python tools/run_tier.py reference         # reference platform: SIMD-sensitive gate replays
     python tools/run_tier.py nightly           # L3 + L4 + full regression incl. slow
     python tools/run_tier.py release           # L5 real data
+    python tools/run_tier.py random -- --randomly-seed=20261206   # REQ-SW-004 random order
     python tools/run_tier.py --list            # print every tier's selection
 
 Levels and resource markers come from tests/levels.py (applied by tests/conftest.py).
@@ -27,12 +28,12 @@ ROOT = Path(__file__).resolve().parents[1]
 TIERS: dict[str, tuple[str, bool, bool, str]] = {
     "commit": (
         "(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow"
-        " and not reference_platform and not gravity",
+        " and not reference_platform and not gravity and not benchmark",
         False, False,
         "every push: L0 + L1 + L7 that need no kernels, campaign data or desktop"),
     "pr": (
         "(external_oracle or ((analytic or derivative or contract_negative) and spice)) "
-        "and not campaign and not qt and not slow and not reference_platform",
+        "and not campaign and not qt and not slow and not reference_platform and not benchmark",
         True, False,
         "every pull request: L2 plus the kernel-dependent L0/L1/L7, on verified kernels"),
     "reference": (
@@ -43,6 +44,10 @@ TIERS: dict[str, tuple[str, bool, bool, str]] = {
         "",
         True, True,
         "nightly: L3 + L4 and the full regression (every level, slow tests on)"),
+    "random": (
+        "not benchmark",
+        True, False,
+        "random order (WP7.3, REQ-SW-004): the full regression shuffled by pytest-randomly; pass --randomly-seed=N"),
     "release": (
         "real_data",
         True, True,
@@ -59,6 +64,8 @@ def command_for(tier: str, extra: list[str] | None = None, junitxml: str | None 
         command.append("--require-kernels")
     if tier == "reference":
         command.append("--reference-platform")
+    if tier == "random":
+        command += ["-p", "randomly"]
     if junitxml:
         command.append("--junitxml=" + junitxml)
     return command + list(extra or [])

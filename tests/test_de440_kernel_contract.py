@@ -12,7 +12,8 @@ definition alone also stops generic ``MOON_PA`` from resolving. These tests
 pin that contract so the pair cannot drift apart.
 
 SPICE's kernel pool is global process state, so every selective-kernel test
-restores the standard pool in ``finally``.
+restores the standard pool in ``finally`` (and the WP7.3 pool guards in
+``tests/conftest.py`` restore it after every test in any case).
 """
 
 from __future__ import annotations
@@ -20,6 +21,8 @@ from __future__ import annotations
 import unittest
 
 import spiceypy as spice
+
+from tests import spice_pool
 
 from lunar_od.spice_loader import (
     MOON_PA_DE421_FRAME,
@@ -36,8 +39,7 @@ ET = 820497669.18392
 
 
 def _restore_standard_pool() -> None:
-    spice.kclear()
-    load_spice_kernels(None, clear=False)
+    load_spice_kernels(None, clear=True)
 
 
 class DE440KernelContract(unittest.TestCase):
@@ -53,10 +55,8 @@ class DE440KernelContract(unittest.TestCase):
         _restore_standard_pool()
 
     def _furnish_only(self, names):
-        """Clear the pool and furnish exactly ``names``."""
-        spice.kclear()
-        for name in names:
-            spice.furnsh(str(self.kernel_dir / name))
+        """Make the pool exactly ``names`` (WP7.3: through tests/spice_pool.py)."""
+        spice_pool.restore(tuple(str(self.kernel_dir / name) for name in names))
 
     # -- the atomic-pair matrix ------------------------------------------
     def test_case1_no_de440_files_fails_closed(self):

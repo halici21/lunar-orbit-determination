@@ -1,0 +1,69 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "F2_PHASE_GATE",
+  "declared": "2026-12-05",
+  "declared_before_any_gate_computation": true,
+  "subject": "origin/main c57d174 (all F2 work packages WP2.1-WP2.7 merged) plus the one-line driver repair below, branch f2/phase-gate",
+  "programme_reference": "docs/assurance/vv-program.md, F2 phase gate: on real LRO fit days, report the change of residual RMS/bias relative to F2p, without touching the hold-out",
+  "baseline_F2p": {
+    "record": "studies/phase17/results/phase_f2p_lro_three_day_arc_edited.json (runs.S1)",
+    "predeclaration": "studies/phase17/configs/phase_f2p_edited_refit_predeclaration.json (ed71bfa)",
+    "code": "3693519 (phase_f2_lro_od.py --f2p), legacy LM, rtol/atol 1e-12/1e-13, 20 s grid, quantised station epochs",
+    "data": "development days 2009-260, 2009-261, 2009-262 fit; 2009-263 prediction; ranges unedited; the 23 F2o-edited counted-Doppler intervals (results/phase_f2o_doppler_editing.json, orbits.F2k.edited) excluded, 19 of them on the fit days",
+    "model": "F2h: GL1800F N = 300 in MOON_PA_DE440, K_SRP, along-track once-per-rev C_T/S_T, cross-track C_N/S_N pinned by 1e-11 m/s^2 priors, range bias per PAD 103/105/126, one Doppler bias, F2H_PRIORS",
+    "recorded_fit_day_values": "range RMS 1.0303703 m, Doppler RMS 2.0353858 mm/s, 6832 Doppler intervals, status STATIONARY"
+  },
+  "data_partition": {
+    "file": "studies/phase17/configs/lro_data_partition.json",
+    "fit_days_scored": ["2009260", "2009261", "2009262"],
+    "prediction_day_report_only": "2009263 (development; scored only as F2p's own prediction day, never used for tuning here)",
+    "not_used": "2009285 (development, not part of F2p); every sealed hold-out day and the excluded manoeuvre day are not read, loaded or named by this gate"
+  },
+  "prerequisite_driver_repair": {
+    "defect": "phase_f2_lro_od.Problem._propagate_empirical calls dynamics._build_state_rhs without the j2_rotation_at / j2_radius_m arguments added by WP1.3; on main every empirical-term propagation (hence --f2p) raises TypeError",
+    "repair": "pass *dynamics.lunar_j2_orientation(0.0), the same one-line change as WP3.4 commit 96b1412 (not yet on main). The study passes j2_moon = 0, so the rotation is never used",
+    "check_before_use": "with emp = 0 the repaired propagation equals production propagate_state(method='DOP853', shadow_events=True) bit for bit on a short arc (F2g gate G0 semantics); otherwise stop"
+  },
+  "configurations": {
+    "C0_control": "F2p's recorded final parameter vector rescored (residuals only, no fit) with the F2p code exported from 3693519 and the historical numerics. Purpose: the full metric set for F2p (per station, per pass, Doppler per pass, whiteness), which the record does not store. Valid only if it reproduces the recorded range RMS and Doppler RMS to a relative 1e-9; if not, C0 is reported and the comparison falls back to the recorded headline values only",
+    "C1_rescore_historical_numerics": "same parameter vector, current main + repair, use_historical_numerics() and set_tolerance(1e-12, 1e-13): legacy 20 s grid, quantised station epochs. C1 - C0 = library and driver changes merged since 3693519 at fixed parameters and numerics, library defaults only",
+    "C2_rescore_current_numerics": "same parameter vector, current main + repair, default numerics (QUALIFIED: 10 s grid, rtol/atol 1e-12/1e-13, exact-epoch station states). C2 - C1 = numerical profile change (G4e-R / TRF merge)",
+    "C3_refit": "phase_f2_lro_od.py --f2p unchanged on current main + repair, default solver (bounded TRF, certified stationarity), 8 workers: same data, edits, priors, weights, start (F2h S1 state, K0 = 0.01, empirical terms 0) and prediction day as F2p. C3 - C2 = what the refit absorbs. C3 - C0 is the gate's headline change"
+  },
+  "measurement_model": "the production default profile as the F2 driver calls it on main: relativistic_light_time.solve_two_way / counted_doppler with DSN_C2_LIGHT_TIME_MODEL (SSB light time + Shapiro), MediaModel at the F2p link frequencies, solid-tide station displacement, library defaults for every other argument. Opt-in F2 features are NOT switched on: ramped uplink (WP2.3), transponder delay (WP2.3), receive time-tag bias (WP2.3), alternative Earth-orientation profiles / EOP (WP2.4), radio refraction for angle observables (WP2.2, no angles here), delta-DOR / optical (WP2.6), visibility (WP2.7, observed passes are used as recorded)",
+  "metrics": {
+    "per_configuration": [
+      "range (m, post-fit, after the fitted PAD bias): RMS and mean over all fit-day rows; RMS and mean per PAD (103, 105, 126); RMS and mean per pass (F2p's pass split, phase_f1_lro_residuals.passes)",
+      "counted Doppler (mm/s, after the fitted Doppler bias): RMS and mean over all fit-day intervals; per PAD; per pass (a pass = consecutive intervals of one PAD with gaps <= 600 s)",
+      "whiteness (report only): lag-1 autocorrelation of the residuals inside each pass with >= 20 points, median and maximum over passes, range and Doppler separately",
+      "counts: range rows and Doppler intervals per configuration"
+    ],
+    "C3_only": "status, linearizations, certified stationarity, every estimated parameter and its change from F2p in F2p's formal sigma, epoch-state change, fit-arc RIC vs LOLA, prediction-day range/Doppler RMS and mean (report only)"
+  },
+  "comparison_rule": {
+    "thresholds": "1 % of F2p's fit-day RMS: range 0.010 m, Doppler 0.020 mm/s",
+    "rms": "delta = RMS(C) - RMS(F2p). unchanged if |delta| <= threshold; improved if delta < -threshold; degraded if delta > +threshold",
+    "mean": "per PAD and overall: delta = |mean(C)| - |mean(F2p)|, same three labels with the same thresholds",
+    "per_pass": "report only: number of passes whose RMS moves by more than 0.05 m (range) or 0.10 mm/s (Doppler), with the largest change",
+    "parameters": "report only: change of each parameter in F2p's formal sigma"
+  },
+  "gates": {
+    "P0_pre_launch": "a current-main Problem built with the F2o edit list has exactly 19 fewer fit-day Doppler intervals than without it (6851 -> 6832); otherwise nothing is run",
+    "G1_convergence": "C3 is certified STATIONARY (bounded TRF posterior diagnostics)",
+    "G2_postfit": "C3 range RMS <= 2 m and Doppler RMS <= 5 mm/s (F2p's G3)",
+    "G3_no_degradation": "no gated metric of C3 (overall range RMS, overall Doppler RMS, overall and per-PAD range mean, overall and per-PAD Doppler mean) is labelled degraded against F2p",
+    "verdict": "F2 phase gate PASS if P0, G1, G2 and G3 pass; FAIL otherwise, reported as computed. The C1/C2 labels are attribution, not gates"
+  },
+  "attribution": {
+    "method": "C1 - C0: code merged since 3693519 at fixed parameters (all of F1/F2 that reaches the default residual path); C2 - C1: numerical profile; C3 - C2: refit",
+    "per_wp": "if |C1 - C0| exceeds a threshold, the commits since 3693519 touching the residual path (relativistic_light_time, media, station_time, dynamics, ephemeris, the F1/F1c/F2 drivers) are listed; a WP is named only if a single WP's commits touch the moved quantity's path, otherwise 'not attributed'. No per-commit bisection is run",
+    "limit": "opt-in F2 features are not exercised, so this gate does not measure their effect on LRO"
+  },
+  "procedure": "C0, C1, C2 run first (no fit). C3 runs detached from the session; its result goes to outputs/numerical-core/trf/ and is copied into the gate result",
+  "outputs": {
+    "script": "studies/phase17/scripts/f2_phase_gate.py",
+    "results": "studies/phase17/results/f2_phase_gate.json",
+    "report": "docs/validation/f2-phase-gate-2026-12-05.md"
+  },
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory."
+}

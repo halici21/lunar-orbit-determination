@@ -306,12 +306,23 @@ def test_common_transmit_event_satisfies_both_light_time_equations():
     assert abs((t_b - t_tx) - np.linalg.norm(rb(t_b) - sc(t_tx)) / c) < 1e-12
 
 
-def test_cross_measurement_geometry_and_derivatives_are_consistent():
+def test_historical_cross_measurement_record_and_its_superseded_linear_earth():
+    """Golden HARDEN record (L6), written before HARDEN-D23.
+
+    WP7.3 (TST-03): the record's mid-node range-vs-Doppler difference equals the
+    linear-Earth interpolation of counted Doppler (R3-P22), which was the production
+    policy when it was written.  That policy is a known defect that HARDEN-D23
+    repaired (cubic Hermite), so the record is checked as history only, and the test
+    also asserts that production no longer uses the linear Earth.
+    """
+    from lunar_od.radiometrics import COUNTED_DOPPLER_EARTH_EPHEMERIS_METHOD
+
+    assert COUNTED_DOPPLER_EARTH_EPHEMERIS_METHOD == "cubic_hermite_grid_interpolation"
     x = json.loads((ARTIFACTS / "phase17_harden_cross_measurement.json").read_text())
     assert all(v == 0.0 for v in x["at_grid_nodes"].values())
     assert x["orientation_transform_same_epoch"] and x["spacecraft_nominal_same"]
-    # mid-node range-vs-Doppler difference is exactly the documented linear-Earth
-    # interpolation of counted Doppler (R3-P22), not an epoch or frame error
+    # historical: the mid-node range-vs-Doppler difference was exactly the then
+    # linear-Earth interpolation of counted Doppler (R3-P22), not an epoch or frame error
     mid = x["at_mid_nodes"]
     assert abs(mid["range_vs_doppler_pos_m"] - x["earth_interp_error_mid_node_m"]["linear_doppler"]) < 1e-6
     assert mid["range_vs_ddor_pos_m"] < 1e-3
