@@ -59,13 +59,24 @@ the difference matters for selection.
   pass it, so no kernel test in those tiers can skip either.
 - A run without kernels must leave these tests out explicitly with `-m`; the
   deselection then shows in the pytest summary. The commit tier uses `not spice`.
-- A `gravity` test needs the GL1800F lunar gravity-field file
-  (`$LUNAR_OD_GRAVITY_ROOT/gl1800f/jggrx_1800f_sha.tab`, 198 MB). It **fails** at
-  setup when the file is missing. The commit tier deselects it (`not gravity`). The PR
-  and nightly tiers run it: [`tools/fetch_gravity.py`](../../tools/fetch_gravity.py)
-  places the file from the CI cache or the `ci-gravity-2026-12-04` pre-release asset
-  (a byte-identical copy of NASA PDS product JGGRX_1800F_SHA) and exits 1 unless its
+- A `gravity` test needs the lunar gravity-field files GL1800F
+  (`$LUNAR_OD_GRAVITY_ROOT/gl1800f/jggrx_1800f_sha.tab`, 198 MB) and GRGM1200A
+  (`$LUNAR_OD_GRAVITY_ROOT/grgm1200a/gggrx_1200a_sha.tab`, 88 MB; owner decision
+  2026-12-06). It **fails** at setup when either file is missing. The commit tier
+  deselects it (`not gravity`). The PR and nightly tiers run it:
+  [`tools/fetch_gravity.py`](../../tools/fetch_gravity.py) places both files from the
+  CI cache or the `ci-gravity-2026-12-04` pre-release assets (byte-identical copies of
+  NASA PDS products JGGRX_1800F_SHA and GGGRX_1200A_SHA) and exits 1 unless each
   SHA-256 is the pinned value, so a missing or altered file fails the job.
+- Local runs resolve the files only through `LUNAR_OD_GRAVITY_ROOT` (default
+  `<project>/python_port/data/gravity`); nothing falls back to another folder. To use
+  local copies, for example GRGM1200A in `<project>/_archive/data/`, fill a root with
+  the tool (it verifies the hashes and copies, no download) and point the variable at it:
+
+  ```powershell
+  python tools/fetch_gravity.py --dest outputs/gravity --source-dir ../python_port/data/gravity --source-dir ../_archive/data
+  $env:LUNAR_OD_GRAVITY_ROOT = "$PWD/outputs/gravity"
+  ```
 
 ## Reference platform for SIMD-sensitive gates
 
@@ -131,7 +142,7 @@ still skip there. They run in the local kernel-backed full regression.
 | Tier | When | Selection (`-m`) | Kernels | Tests | Workflow |
 |---|---|---|---|---|---|
 | commit | every push and PR | `(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow and not reference_platform and not gravity and not benchmark` | none | 1354 | [Scientific tiers](../../.github/workflows/scientific-tiers.yml) |
-| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform and not benchmark` | required, plus GL1800F | 1075 | Scientific tiers |
+| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform and not benchmark` | required, plus GL1800F and GRGM1200A | 1075 | Scientific tiers |
 | reference | manual, on the reference platform (recording machine) | `reference_platform` | required | 15 | none (hosted runners are not guaranteed to be the reference platform) |
 | nightly | 01:17 UTC daily, manual | all tests, slow tests on (L3 + L4 + full regression) | required | 2835 | [Scientific nightly](../../.github/workflows/scientific-nightly.yml) |
 | release | `v*` tags, manual | `real_data` | required | 7 | Scientific nightly |

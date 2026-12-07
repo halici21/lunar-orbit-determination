@@ -5,7 +5,8 @@ lives OUTSIDE the repository, in the project directory that contains it::
 
     <project>/                      LUNAR_OD_PROJECT_ROOT  (default: repo parent)
         od_covariance_campaign/     LUNAR_OD_CAMPAIGN_ROOT (default: <project>/...)
-        python_port/data/gravity/   LUNAR_OD_GRAVITY_ROOT  (default: <project>/...)
+        python_port/data/gravity/   LUNAR_OD_GRAVITY_ROOT  (default: <project>/...;
+                                    gl1800f/, grgm1200a/)
         ephemeris_data.mat
         <this repository>/
 
@@ -51,9 +52,22 @@ def campaign_root() -> Path:
     return _env_path(CAMPAIGN_ROOT_ENV, project_root() / "od_covariance_campaign")
 
 
+#: Gravity-field files below :func:`gravity_data_root`, in the layout ``tools/fetch_gravity.py``
+#: writes (NASA PDS GRAIL-L-LGRS-5-RDR-V1.0 products JGGRX_1800F_SHA and GGGRX_1200A_SHA).
+GRAVITY_FIELD_FILES: dict[str, Path] = {
+    "GL1800F": Path("gl1800f") / "jggrx_1800f_sha.tab",
+    "GRGM1200A": Path("grgm1200a") / "gggrx_1200a_sha.tab",
+}
+
+
 def gravity_data_root() -> Path:
-    """The lunar gravity-field coefficient files (``gl1800f/...``)."""
+    """The lunar gravity-field coefficient files (:data:`GRAVITY_FIELD_FILES`)."""
     return _env_path(GRAVITY_ROOT_ENV, project_root() / "python_port" / "data" / "gravity")
+
+
+def gravity_field_path(name: str) -> Path:
+    """Path of one :data:`GRAVITY_FIELD_FILES` entry (``"GL1800F"``, ``"GRGM1200A"``); no fallback."""
+    return gravity_data_root() / GRAVITY_FIELD_FILES[name]
 
 
 def ephemeris_mat() -> Path:

@@ -283,10 +283,11 @@ def make_cold_start_bank(
     )
 
 
-def _default_media_model():
+def _default_media_model(rr_physics: RangeRatePhysicsConfig):
+    """Default-climatology media with the ionosphere scaled to the scenario's link frequencies."""
     from .media import MediaModel
 
-    return MediaModel()
+    return MediaModel.for_link(rr_physics.uplink_frequency_hz, rr_physics.turnaround_ratio)
 
 
 def build_measurement_arcs(
@@ -414,7 +415,7 @@ def build_measurement_arcs(
                 rng=rng,
                 arc_id=arc_number,
                 config=two_way_range,
-                media=None if media_model == "none" else _default_media_model(),
+                media=None if media_model == "none" else _default_media_model(rr_physics),
             )
         elif measurement_type == "two_way_range":
             obs_data, pass_geo = generate_two_way_range_measurements_checked(
