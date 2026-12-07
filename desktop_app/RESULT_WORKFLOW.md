@@ -27,6 +27,11 @@ hairline borders, one gold accent for the primary action, active item and focus)
 Modern and Orchid stay selectable in Ayarlar. Use palette tokens (`C.*`), never
 hex literals, so all three palettes keep working; `C.LAND` colours map land.
 
+**Sonuçlar › CCSDS dışa aktar** (WP6.2) writes the loaded arc solutions as CCSDS
+OEM, OPM (selected arc) or OCM via `services/ccsds_export.py`; it needs the
+manifest's `epoch_et_s`, so runs saved before it stay view-only. Contract and
+tests: `docs/tutorials/ccsds-odm.md`.
+
 Launch `python desktop_app/main.py` with the desktop dependencies installed.
 Choose Scenario Builder, configure a scenario, and press Run Scenario.
 The form is saved in a unique `desktop_runs/<name>_<id>` folder below the chosen

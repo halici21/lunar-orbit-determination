@@ -2571,10 +2571,10 @@
     },
     "lunar_od/filters.py": {
       "path": "src/lunar_od/filters.py",
-      "original_sha256": "3e79c72efbca37b494bfa0bb9f16c2e491713e5939480368dac12fbd7327f42d",
+      "original_sha256": "cb70043b02bdfe456698e2d9715ac63ca487c93931a030da2cce75e5c7b40f4d",
       "byte_preserved": true,
-      "refrozen_from_sha256": "1825f75a7d13a89f675a99a2c1718ddb412ff1e1e966cfdceddc07740f01c9ec",
-      "note": "Re-frozen for Phase 17-HARDEN-D18/D19 (interpolation bounds), authorized by the owner on 2026-10-21; previous identity kept in refrozen_from_sha256. Re-frozen 2026-10-26: Reviewed time/force/media derivative consistency correction; historical scientific results unchanged. All previous source identities retained; this is not scientific requalification. Re-frozen 2026-10-26 for explicit common profiles and SRP force binding; prior hashes and historical scientific results retained. Qualification remains separate. Re-frozen 2026-11-01 for F4 WP4.4a (independent-assessment programme, EST-11/12): deviation-form unscented mean; unit-free on-demand jitter; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.4b: filters.py Schmidt consider states + regularisation once (EST-13); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.8c: filters.py UKF DMC (EST-21); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for V&V programme F1 WP1.1 (MEAS-04, owner-authorized): UKF counted-Doppler Earth/rotation histories are rotation-preserving instead of linearly interpolated; all previous identities and historical scientific results retained. Re-frozen 2026-11-02 for the owner-requested branch consolidation: the separately re-frozen WP4.8c and WP1.1 changes merged into one file (no new edits); both branch identities retained in refrozen_history_sha256.",
+      "refrozen_from_sha256": "3e79c72efbca37b494bfa0bb9f16c2e491713e5939480368dac12fbd7327f42d",
+      "note": "Re-frozen for Phase 17-HARDEN-D18/D19 (interpolation bounds), authorized by the owner on 2026-10-21; previous identity kept in refrozen_from_sha256. Re-frozen 2026-10-26: Reviewed time/force/media derivative consistency correction; historical scientific results unchanged. All previous source identities retained; this is not scientific requalification. Re-frozen 2026-10-26 for explicit common profiles and SRP force binding; prior hashes and historical scientific results retained. Qualification remains separate. Re-frozen 2026-11-01 for F4 WP4.4a (independent-assessment programme, EST-11/12): deviation-form unscented mean; unit-free on-demand jitter; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.4b: filters.py Schmidt consider states + regularisation once (EST-13); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.8c: filters.py UKF DMC (EST-21); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for V&V programme F1 WP1.1 (MEAS-04, owner-authorized): UKF counted-Doppler Earth/rotation histories are rotation-preserving instead of linearly interpolated; all previous identities and historical scientific results retained. Re-frozen 2026-11-02 for the owner-requested branch consolidation: the separately re-frozen WP4.8c and WP1.1 changes merged into one file (no new edits); both branch identities retained in refrozen_history_sha256. Re-frozen 2026-12-04 for F4 WP4.4 (V&V programme, EST-10): a failed SR-UKF Cholesky downdate is re-factored from the explicit covariance with a logged warning instead of raising; all previous identities and historical scientific results retained.",
       "refrozen_history_sha256": [
         "1e5f9ca98616ef0c83260691254a4c58eda99c1396d84fea097a7fbeeeca7ee0",
         "d92d9975a7ef5ab49ee6723904261a8210643d19a5c55a2069ece6de38d8aa42",
@@ -2583,7 +2583,8 @@
         "e4218aba0f96e0954ae98c314462380a0c24e9f6895374ea4d446a6dabadcaac",
         "6664312a818fce813cd60027716d45ac8795672f4e3873660eda8bb88a9e4c38",
         "1825f75a7d13a89f675a99a2c1718ddb412ff1e1e966cfdceddc07740f01c9ec",
-        "2cb440a8accb5b5ed11a013cca57056834805ecb550f3c3b601eb8c230829a02"
+        "2cb440a8accb5b5ed11a013cca57056834805ecb550f3c3b601eb8c230829a02",
+        "3e79c72efbca37b494bfa0bb9f16c2e491713e5939480368dac12fbd7327f42d"
       ]
     },
     "lunar_od/force_contract.py": {
@@ -2659,17 +2660,18 @@
     },
     "lunar_od/measurements.py": {
       "path": "src/lunar_od/measurements.py",
-      "original_sha256": "aaf80e34149dc4ba007eecc845d11ea62782647ebd13c01e69cb6c2244ebd31e",
+      "original_sha256": "6feb89554ec9b7e1422343dcc8144e5a4a7fd5cddd1c4ddf5e07f819744804b4",
       "byte_preserved": true,
-      "refrozen_from_sha256": "9e0f9e1b82401f7afc34579a18407c99e9d19b2eb03000a72e66be965525b612",
-      "note": "Re-frozen 2026-11-01 for V&V programme F1 WP1.10 (MEAS-02, owner-authorized): spice_ssb stellar aberration made frame-consistent with the Moon-centred light time; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.1 slice 3 position SSB light time; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.2 slice 3 refraction; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 6 ramp tables; all previous identities and historical scientific results retained. Re-frozen 2026-11-04 for F2 WP2.5 slice 1: implicit light-time Jacobian by default (MEAS-10); all previous identities and historical scientific results retained. Re-frozen 2026-11-06 for F2 WP2.5 slice 2 (companion Jacobian, apparent_one_way_ssb); all previous identities and historical scientific results retained.",
+      "refrozen_from_sha256": "aaf80e34149dc4ba007eecc845d11ea62782647ebd13c01e69cb6c2244ebd31e",
+      "note": "Re-frozen 2026-11-01 for V&V programme F1 WP1.10 (MEAS-02, owner-authorized): spice_ssb stellar aberration made frame-consistent with the Moon-centred light time; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.1 slice 3 position SSB light time; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.2 slice 3 refraction; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 6 ramp tables; all previous identities and historical scientific results retained. Re-frozen 2026-11-04 for F2 WP2.5 slice 1: implicit light-time Jacobian by default (MEAS-10); all previous identities and historical scientific results retained. Re-frozen 2026-11-06 for F2 WP2.5 slice 2 (companion Jacobian, apparent_one_way_ssb); all previous identities and historical scientific results retained. Re-frozen 2026-12-04 for the engineering-rules audit item P1-4 (owner-authorized 2026-12-04): noisy generation without an explicit rng raises ValueError instead of drawing from an unseeded generator; every call that passes an rng or noise=False is byte-identical in output; all previous identities and historical scientific results retained.",
       "refrozen_history_sha256": [
         "4949a8d0d24f146c9c07dddb281da2d12550eaf7c0bf85e69248975300798537",
         "60dc49a4eac825561e767b51bd31f280b005c7608712ae708764cef8d8840810",
         "b74614ce7b72e37f3b664b580a2b85671762a1f91380c55db0d97553a5aee623",
         "b230a85c90db15d83f663b34483472ff843664b896d2ec36765ccc07703a985d",
         "5ce6115492631fb99b0fc513064a2679233eab48ae18b08163987ae784b7ad03",
-        "9e0f9e1b82401f7afc34579a18407c99e9d19b2eb03000a72e66be965525b612"
+        "9e0f9e1b82401f7afc34579a18407c99e9d19b2eb03000a72e66be965525b612",
+        "aaf80e34149dc4ba007eecc845d11ea62782647ebd13c01e69cb6c2244ebd31e"
       ]
     },
     "lunar_od/monte_carlo.py": {
@@ -2858,7 +2860,7 @@
     },
     "lunar_od/scenarios.py": {
       "path": "src/lunar_od/scenarios.py",
-      "original_sha256": "585303e0a12bb81cff216e202c36698600140f28a87b6a214239ea23d91b7632",
+      "original_sha256": "0197f50bde3951a10be73ea40b8c291f25e23935e46e84cbe9c5174771f451be",
       "byte_preserved": true,
       "refrozen_history_sha256": [
         "2f15fd7974ad726a68981643fcbe0aada37f082b310d971b4d6e34c42de2ab4e",
@@ -2870,10 +2872,11 @@
         "f9bf4f2f9d3ae3396e896085714f0d17316971dc5119c9441bef6cd78dbaeb5b",
         "a6b22da304dc3ac08273d74414ed9d855334323ddbf4790b37a0b3d573af2b7d",
         "007ea51f39421ed2cc9835c5d3374f8172938413c45bceb0b253c319e9a05299",
-        "1d1a1b03c3e752471e20e0d8f880b14e78c7f69e5687580026e45648a437d701"
+        "1d1a1b03c3e752471e20e0d8f880b14e78c7f69e5687580026e45648a437d701",
+        "585303e0a12bb81cff216e202c36698600140f28a87b6a214239ea23d91b7632"
       ],
-      "refrozen_from_sha256": "888c7c79c942f0263938de0200f5125dbabebba8b8d3815d269edbe33fe7dd65",
-      "note": " Re-frozen 2026-10-26: Reviewed time/force/media derivative consistency correction; historical scientific results unchanged. All previous source identities retained; this is not scientific requalification. Re-frozen 2026-10-26 for explicit common profiles and SRP force binding; prior hashes and historical scientific results retained. Qualification remains separate. Re-frozen 2026-11-01 for V&V programme F1 WP1.9 (EST-19, owner-authorized): UKF initial covariance built from the injected cold-start sigmas; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F1 X-02 default lunar J2 switch (merged with main); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.1 barycentric counted Doppler re-freeze; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.1 slice 2 re-freeze; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.2 slice 1 media; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.2 slice 3 refraction; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 6 ramp tables; all previous identities and historical scientific results retained. Re-frozen 2026-11-08 for the owner-requested branch consolidation (all 17 open branches merged in one integration PR): X-02 888c7c79... + WP2.1-2.7 1d1a1b03... merged into one file (no new edits); all identities retained in refrozen_history_sha256."
+      "refrozen_from_sha256": "585303e0a12bb81cff216e202c36698600140f28a87b6a214239ea23d91b7632",
+      "note": " Re-frozen 2026-10-26: Reviewed time/force/media derivative consistency correction; historical scientific results unchanged. All previous source identities retained; this is not scientific requalification. Re-frozen 2026-10-26 for explicit common profiles and SRP force binding; prior hashes and historical scientific results retained. Qualification remains separate. Re-frozen 2026-11-01 for V&V programme F1 WP1.9 (EST-19, owner-authorized): UKF initial covariance built from the injected cold-start sigmas; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F1 X-02 default lunar J2 switch (merged with main); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.1 barycentric counted Doppler re-freeze; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.1 slice 2 re-freeze; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.2 slice 1 media; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.2 slice 3 refraction; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 6 ramp tables; all previous identities and historical scientific results retained. Re-frozen 2026-11-08 for the owner-requested branch consolidation (all 17 open branches merged in one integration PR): X-02 888c7c79... + WP2.1-2.7 1d1a1b03... merged into one file (no new edits); all identities retained in refrozen_history_sha256. Re-frozen 2026-12-04 for the media link-frequency fix (owner-authorized 2026-12-05, PR #137; scenario two-way range media built with MediaModel.for_link from the range-rate physics link frequencies instead of the X-band class defaults); 585303e0... retained in refrozen_history_sha256; runs without media are unchanged."
     },
     "lunar_od/spice_loader.py": {
       "path": "src/lunar_od/spice_loader.py",

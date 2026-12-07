@@ -516,7 +516,11 @@ def _map_cost_function(obs, order, x_prior, p_prior, pass_geo, mu_moon, mu_earth
         try:
             states = propagate_state(epochs, x0[:6], mu_moon, mu_earth, mu_sun, get_earth_pos, get_sun_pos,
                                      rtol=rtol, atol=atol, j2_moon=j2_moon, srp=srp, **kwargs)
-        except Exception:
+        except RuntimeError:
+            # A trial step the integrator cannot follow is a non-descent step for the
+            # halving line search. propagate_state reports integrator failure as
+            # RuntimeError (solve_ivp and VODE paths); every other error is a defect
+            # and propagates.
             return np.inf, None
         trajectory = np.column_stack([states[inverse], np.tile(x0[6:], (len(rows), 1))])
         d = x0 - x_prior
