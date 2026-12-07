@@ -26,7 +26,7 @@ desktop = [
     "matplotlib>=3.6",
     "pyqtgraph>=0.13",
 ]
-dev = ["pytest>=8", "pytest-qt>=4.4"]
+dev = ["pytest>=8", "pytest-randomly>=3.15", "pytest-qt>=4.4"]
 docs = ["mkdocs==1.6.1"]
 
 [project.urls]
@@ -46,7 +46,8 @@ namespaces = false
 # Keep discovery local: never inherit a parent worktree's pythonpath.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --strict-markers"
+addopts = "-q --strict-markers -p no:randomly"
+# WP7.3: pytest-randomly (dev extra) is off by default; tools/run_tier.py random enables it with a seed.
 # WP7.1: levels and resources are applied centrally from tests/levels.py by
 # tests/conftest.py; select with -m (tools/run_tier.py holds the CI expressions).
 markers = [
@@ -63,6 +64,7 @@ markers = [
     "qt: needs PyQt5 (desktop application)",
     "numba: exercises the Numba-accelerated twins",
     "slow: expensive; runs only with LUNAR_OD_RUN_SLOW_TESTS=1",
+    "benchmark: asserts on wall-clock timing; excluded from the commit, PR and random-order runs",
     "gravity: needs the GL1800F lunar gravity-field file; fails, not skips, when it is missing",
     "reference_platform: SIMD-sensitive gate replay; meaningful only on the reference platform (tests/reference_platform.py)",
     "requires_kernels: derived; spice test at L2+ that fails, not skips, without kernels (REQ-SW-003)",

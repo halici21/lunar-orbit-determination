@@ -1,3 +1,10 @@
+"""Numba observable twins: parity with the Python loop, and their speed-up.
+
+WP7.3 (TST-05): parity (numbers) and speed (wall-clock timing) are separate tests.
+The speed tests carry the ``benchmark`` resource marker (tests/levels.py), so the
+commit and PR tiers and the random-order runs leave them out: a wall-clock assertion
+depends on machine load, not on the code under test.
+"""
 from __future__ import annotations
 
 from time import perf_counter
@@ -11,7 +18,25 @@ from lunar_od.geometry import ecef2razel_sez
 from lunar_od.radiometrics import instantaneous_geometric_range_rate
 
 
-def test_numba_position_observables_match_and_speed_up(capsys):
+def test_numba_position_observables_match_the_python_loop():
+    if not NUMBA_AVAILABLE:
+        pytest.skip("Numba is not installed in this environment.")
+    state, obs_pos, _, earth_pos, _earth_vel, xforms, stations = _synthetic_measurement_case()
+    ref = _reference_position_observables(state, obs_pos, earth_pos, xforms, stations)
+    got = position_observables(state, obs_pos, earth_pos, xforms, stations)
+    np.testing.assert_allclose(got, ref, rtol=0.0, atol=2e-7)   # same tolerance as before the split
+
+
+def test_numba_geometric_range_rate_observables_match_the_python_loop():
+    if not NUMBA_AVAILABLE:
+        pytest.skip("Numba is not installed in this environment.")
+    state, _, obs_rr, earth_pos, earth_vel, xforms, stations = _synthetic_measurement_case()
+    ref = _reference_range_rate_observables(state, obs_rr, earth_pos, earth_vel, xforms, stations)
+    got = geometric_range_rate_observables(state, obs_rr, earth_pos, earth_vel, xforms, stations)
+    np.testing.assert_allclose(got, ref, rtol=0.0, atol=2e-7)   # same tolerance as before the split
+
+
+def test_numba_position_observables_speed_up(capsys):
     if not NUMBA_AVAILABLE:
         pytest.skip("Numba is not installed in this environment.")
 
@@ -50,7 +75,7 @@ def test_numba_position_observables_match_and_speed_up(capsys):
     assert speedup > 1.0
 
 
-def test_numba_geometric_range_rate_observables_match_and_speed_up(capsys):
+def test_numba_geometric_range_rate_observables_speed_up(capsys):
     if not NUMBA_AVAILABLE:
         pytest.skip("Numba is not installed in this environment.")
 

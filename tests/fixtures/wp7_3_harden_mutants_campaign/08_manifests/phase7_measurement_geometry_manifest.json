@@ -1,0 +1,16 @@
+{
+ "schema": "wp7_3-harden-mutants-campaign-stand-in-v1",
+ "purpose": "WP7.3 (TST-07): the two campaign numbers test_harden_mutants needs, so it runs without the external od_covariance_campaign tree. Read by phase17_r1m_core.campaign_epoch() through CAMPAIGN_ROOT.",
+ "source": "od_covariance_campaign/08_manifests/phase7_measurement_geometry_manifest.json",
+ "source_sha256": "b86f1b57b665c38aa7a03839dcdc7871c5ab50efec89d081d30343e0a8df10a3",
+ "phase7_et0": 857806356.99998,
+ "orbit_period_s": 7067.459765661043,
+ "legacy_table_et0_offset_s": -504000.0,
+ "stations": [
+  "Goldstone DSN",
+  "Madrid DSN",
+  "Canberra DSN"
+ ],
+ "sigma_range_m": 5.0,
+ "sigma_angle_deg": 0.001
+}
