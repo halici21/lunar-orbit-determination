@@ -1,5 +1,5 @@
 # Lunar OD Desktop App — additional requirements
-# (on top of python_port/requirements.txt)
+# (on top of the root requirements.txt)
 
 PyQt5>=5.15
 PyQt5-Qt5>=5.15
@@ -12,5 +12,5 @@ pyqtgraph>=0.13
 # Optional — install for enhanced 3D/interactive views
 # pyvista
 # pyvistaqt
-# vispy
+# vispy  # Optional recorded 3D orbit. Requires a working OpenGL context.
 # qtawesome

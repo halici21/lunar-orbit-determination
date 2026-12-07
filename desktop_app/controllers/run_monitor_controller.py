@@ -6,6 +6,7 @@ with its persisted job file, and the page shows its status, log and result.
 from __future__ import annotations
 import sys
 import json
+import logging
 from pathlib import Path
 
 from PyQt5.QtWidgets import QWidget
@@ -17,6 +18,8 @@ from workers.process_worker import ProcessWorker
 from widgets.log_console import LogConsole
 from styles.theme import C
 from styles.artifact_workspace import ARTIFACT_STYLE
+
+_LOG = logging.getLogger(__name__)
 
 UI_PATH = DESKTOP_APP_DIR / "ui" / "pages" / "run_monitor_page.ui"
 
@@ -139,7 +142,7 @@ class RunMonitorController(QWidget):
             folder = self._job_context["folder"] if self._job_context else RESULTS_DIR
             sp.Popen(["explorer", str(folder)])
         except Exception:
-            pass
+            _LOG.exception("Output folder could not be opened.")
 
     # ------------------------------------------------------------------
     def preset_script(

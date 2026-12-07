@@ -27,6 +27,11 @@ hairline borders, one gold accent for the primary action, active item and focus)
 Modern and Orchid stay selectable in Ayarlar. Use palette tokens (`C.*`), never
 hex literals, so all three palettes keep working; `C.LAND` colours map land.
 
+**Sonuçlar › CCSDS dışa aktar** (WP6.2) writes the loaded arc solutions as CCSDS
+OEM, OPM (selected arc) or OCM via `services/ccsds_export.py`; it needs the
+manifest's `epoch_et_s`, so runs saved before it stay view-only. Contract and
+tests: `docs/tutorials/ccsds-odm.md`.
+
 Launch `python desktop_app/main.py` with the desktop dependencies installed.
 Choose Scenario Builder, configure a scenario, and press Run Scenario.
 The form is saved in a unique `desktop_runs/<name>_<id>` folder below the chosen
@@ -362,14 +367,12 @@ Archive, comparison, scenario, run monitor and result inspector share the
 neutral workspace control styles. The log keeps severity text markers. Empty
 logs provide a next action; inputs have visible focus and usable text height.
 
-TrackingChart caches one background pixmap per chart. The selected-record
-overlay remains live. The cache is invalidated by result/filter tuple identity,
-time range, scale, title, size or device pixel ratio. Input references are retained
-to prevent identity reuse. Source arrays, extrema selection and numerical values
-are unchanged. Cache-vs-fresh pixel parity tests cover selection, filters, scale
-and resize. Independent arc/trajectory paths bound rasterization cost; edge antialiasing
-may differ at path boundaries. Local timing is observational and is not a broad startup or solver
-speed claim. See tests/test_workflow_polish.py for focused behavioral regressions.
+TrackingChart keeps a PyQtGraph series per diagnostic and updates the cursor
+independently. Source or filter changes, the time window, scale and title refresh
+the plotted data. Dense traces preserve bucket extrema and endpoints. Arc
+boundaries and missing values interrupt continuous lines, and batch solutions
+remain discrete. The run selection and export use the original rows. See
+`tests/test_tracking_render_semantics.py` and `tests/test_workflow_polish.py`.
 
 ## Modern / Orchid appearance
 

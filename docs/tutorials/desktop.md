@@ -14,7 +14,7 @@ commands. The portable build is an unsigned alpha ZIP, not an installer.
 
 1. Open **Örnek → Verisiz sentetik eğitimi başlat**.
 2. Follow the real calculation in **Çalıştır**; it runs in a cancellable child process.
-3. **Sonuçlar** opens after the completion record is written. Inspect position
+3. **Analiz** opens after the completion record is written. Inspect position
    and velocity differences, normalized NIS, individual records and source details.
 4. To compare the two generated runs, open **Karşılaştırma** and select
    `tutorial_seed_41000_ukf_updates.csv` and `tutorial_seed_41001_ukf_updates.csv`
@@ -34,31 +34,28 @@ process noise, seeds and input/output identities are saved with the artifacts.
 It is a Level-0 educational example. The environment page may correctly report
 missing kernels while this independent tutorial remains runnable.
 
-## Recorded workflow
+## Explore a stored run
 
-[Watch the complete 60-second desktop recording](../media/desktop/desktop-walkthrough.mp4).
+In a source checkout, open **Örnek → Kayıtlı sentetik eğitimi aç** to load the
+committed seed 41000 result. In **Analiz → Grafikler**, choose a metric with
+**Gösterge**. Click the plot to reveal the selected update and its station, or
+use the arrow keys to step between records. The time slider,
+record table and orbit marker follow the selection. **Oynat** steps through
+the visible source records. The orbit marker identifies the closest stored
+state and labels it when its epoch differs from the selected update.
 
-![Actual tutorial result screen](../media/desktop/preview.png)
+![Linked diagnostics and the selected record in the synthetic tutorial](../images/desktop-recorded-analysis.png)
 
-| Time | Recorded action |
-|---|---|
-| 0–5 s | Open the actual application and tutorial menu |
-| 5–12 s | Launch the real scientific QProcess and monitor execution |
-| 12–26 s | Inspect real results and select an update epoch |
-| 26–35 s | Open run details and source identities |
-| 35–54 s | Load two stored runs; inspect comparison and configuration differences |
-| 54–60 s | Return to the recorded result |
+Use **Bu epoku karşılaştır…** and choose `tutorial_seed_41001_ukf_updates.csv`
+to carry the selected record and time window to the comparison page. The
+existing exact epoch, arc and station matching rules apply. The differences
+shown are B − A for the recorded quantities.
 
-The video captures actual Qt widget rendering using the offscreen platform.
-Its footer supplies recording captions; no solver values or application screens
-are fabricated. [Capture source and result identities](../media/desktop/recording.json).
-The recording tool is [record_desktop_walkthrough.py](../../tools/record_desktop_walkthrough.py):
-
-```text
-python -m pip install -r requirements/windows.txt -r requirements/release.txt
-python -m pip install -e .
-python tools/record_desktop_walkthrough.py --output outputs/desktop-recording
-```
+Open the **Yörünge** tab for the recorded orbit. For optional interactive 3D, install
+VisPy into the desktop environment with `python -m pip install vispy`. Select
+**3B · VisPy** to rotate the recorded orbit, zoom, and toggle the path and
+sample points independently. The native Qt projection remains available when
+the installation or graphics driver cannot provide an OpenGL context.
 
 ## SPICE-backed scientific scenarios
 

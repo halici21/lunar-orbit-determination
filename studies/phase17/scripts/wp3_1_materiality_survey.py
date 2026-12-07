@@ -155,10 +155,22 @@ def build_cell(orbit: str, epoch: str, et0: float, epoch_info: dict) -> Cell:
 # dynamics
 # ======================================================================
 def closure(cell: Cell):
-    """A fresh production 6-state closure (and its Sun lookup), as propagate_state builds it."""
+    """A fresh production 6-state closure (and its Sun lookup), as propagate_state builds it.
+
+    Lunar J2 is off (j2_moon 0), so the J2 orientation pair is the legacy constant one, exactly as
+    propagate_state resolves it. Keyword arguments, so a later signature change fails here, never binds wrongly.
+    """
     from lunar_od import dynamics as D
-    return D._build_state_rhs(T_GRID, *cell.mus, cell.eph.earth_position, cell.eph.sun_position,
-                              0.0, 0.0, "indirect", None, None, None, cell.srp)
+    j2_moon = 0.0
+    j2_rotation_at, j2_radius_m = D.lunar_j2_orientation(
+        j2_moon, model=None, epoch_et0=D.lunar_j2_epoch(None, None, cell.eph.earth_position))
+    mu_moon, mu_earth, mu_sun = cell.mus
+    return D._build_state_rhs(
+        T_GRID, mu_moon_m3_s2=mu_moon, mu_earth_m3_s2=mu_earth, mu_sun_m3_s2=mu_sun,
+        get_earth_pos=cell.eph.earth_position, get_sun_pos=cell.eph.sun_position,
+        j2_moon=j2_moon, j2_earth=0.0, earth_j2_mode="indirect",
+        harmonic_model=None, harmonic_rotation=None, harmonic_epoch_et0=None, srp=cell.srp,
+        j2_rotation_at=j2_rotation_at, j2_radius_m=j2_radius_m)
 
 
 def integrate(rhs, sun, srp, x0, rtol: float = RTOL, atol: float = ATOL):

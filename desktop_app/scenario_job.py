@@ -41,8 +41,12 @@ def main(argv=None):
     result_path = None
     def save_result(result, arcs, times, truth, epoch):
         nonlocal result_path
+        import spiceypy
+        # The runner calls back while its kernels are loaded: the same str2et
+        # call it used for et0, so the CCSDS export epochs match the run.
         result_path = write_console_bundle(result, arcs, times, truth, epoch,
-            config=config, job_path=job_path, options=options, project_root=ROOT)
+            config=config, job_path=job_path, options=options, project_root=ROOT,
+            epoch_et_s=float(spiceypy.str2et(epoch)))
     result = run_configured_scenario(config, measurement_seed=options["measurement_seed"],
         cold_start_seed=options["cold_start_seed"], manifest_dir=folder,
         desktop_options=options, artifact_callback=save_result)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import csv
+import logging
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,8 @@ from PyQt5 import uic
 from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
 from styles.theme import C, FONT, MPL_DARK, NET_COLORS
 from styles.workspace_light import set_role
+
+_LOG = logging.getLogger(__name__)
 
 UI_PATH   = DESKTOP_APP_DIR / "ui" / "pages" / "visibility_page.ui"
 FIXTURE   = PYTHON_PORT / "fixtures" / "spice_snapshots.json"
@@ -411,6 +414,7 @@ class VisibilityController(QWidget):
             from services.mission_data import range_rate_station_names
             stations = [SimpleNamespace(name=name) for name in range_rate_station_names()]
         except Exception:
+            _LOG.exception("Station list could not be loaded; station filters stay empty.")
             return
 
         layout = self.stationCheckLayout

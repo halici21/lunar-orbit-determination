@@ -22,11 +22,13 @@ kurulum paketi değildir. Başlatıcı yeni klonda veya ZIP'ten çıkarılmış 
 
 - **Görev görünümü:** yörünge, Dünya istasyonları ve kayıtlı ölçüm Gantt’ını birlikte izleyin.
 - **İstasyonlar / Temas planı / Yüzey izi:** katalog, ayrı görünürlük hesabı ve Ay yüzeyindeki izdüşüm.
-- **Senaryo:** ayarları düzenleyin; yeni UUID ile ayrı bir koşu oluşturulur.
-- **Çalıştır:** işlem günlüğünü izleyin. Hesaplama ayrı süreçte çalışır.
-- **Sonuçlar:** kayıtlı sonuçları, birimleri, epoku ve kaynak bilgilerini inceleyin.
+- **Senaryo:** ayarları düzenleyin. Sağdaki koşu özeti kestiriciyi, ölçümü, süreyi ve istasyon ağını gösterir. Yeni koşu ayrı bir kimlik alır.
+- **Canlı koşu:** işlem günlüğünü izleyin. Hesaplama ayrı süreçte çalışır.
+- **Analiz → Grafikler** altında **Gösterge** ile konum hatası, hız hatası veya normalize NIS’i seçin. Grafik, kayıt tablosu ve yörünge aynı epok seçimini izler.
 - **Arşiv:** önceki sonuç klasörünüzü seçin. Dosyalar yerinde okunur; taşınmaz.
-- **Karşılaştırma:** arşivde Ctrl ile iki koşu seçin; raporu dışa aktarabilir ve yeniden açabilirsiniz.
+- **Karşılaştırma** için arşivde Ctrl ile iki koşu seçin veya Analiz ekranında **Bu epoku karşılaştır…** düğmesini kullanın. Karşılaştırma seçili zaman aralığını açar ve epok, yay, istasyon tam eşleştiğinde farkı gösterir. Raporu dışa aktarabilir ve yeniden açabilirsiniz.
+
+Kaynak kopyasında **Örnek → Kayıtlı sentetik eğitimi aç** ile SPICE olmadan hazır koşuyu inceleyin. İsteğe bağlı 3B görünüm için aynı ortamda `.\.venv\Scripts\python.exe -m pip install vispy==0.17.0` komutunu çalıştırın ve **Yörünge → 3B · VisPy** seçin. OpenGL açılamadığında Qt yörünge görünümü açılır. [Masaüstü eğitimi](tutorials/desktop.md#explore-a-stored-run)
 
 İlk kurulumda sonuç klasörü bulunmayabilir; arşiv boş görünür.
 Geliştiricinin sekiz deneme koşusu pakete dahil değildir.
