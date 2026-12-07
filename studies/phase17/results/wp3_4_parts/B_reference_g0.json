@@ -1,0 +1,59 @@
+{
+ "PASS": true,
+ "checks": {
+  "fit_range": true,
+  "fit_doppler": true,
+  "p263_range": true,
+  "p263_doppler": true,
+  "ric_fit": true,
+  "ric_263": true
+ },
+ "residuals": {
+  "fit": {
+   "range_rms_m": 1.0303413092761304,
+   "doppler_rms_mmps": 2.035472405457138,
+   "range_mean_m": -8.49236934403035e-05,
+   "doppler_mean_mmps": -0.0005700157708586815
+  },
+  "263": {
+   "range_rms_m": 5.212800754872934,
+   "doppler_rms_mmps": 5.61774493944993,
+   "range_mean_m": 1.3057087078618783,
+   "doppler_mean_mmps": -4.763103681609464
+  }
+ },
+ "ric_fit_m": [
+  2.001586730426096,
+  9.916646042203366,
+  12.25596575176292
+ ],
+ "ric_263_m": [
+  1.8825614130156398,
+  5.0523402870492085,
+  2.9011091255814203
+ ],
+ "f2p": {
+  "fit_range_m": 1.0303703086481468,
+  "fit_doppler_mmps": 2.035385782390625,
+  "p263_range_m": 5.213400954563273,
+  "p263_doppler_mmps": 5.618363307203789,
+  "ric_fit_m": [
+   2.001577048899214,
+   9.916265865604,
+   12.255966085742237
+  ],
+  "ric_263_m": [
+   1.8825494693406446,
+   5.052854338280077,
+   2.901107912618046
+  ]
+ },
+ "n_rows": {
+  "fit_range": 6989,
+  "fit_doppler": 6832,
+  "p263_range": 2008,
+  "p263_doppler": 1954
+ },
+ "cache": "C:\\Users\\erayh\\Documents\\Python\\lunar-orbit-determination\\lro_data\\f3_cache\\reference.npz",
+ "sha256": "b5ff68b5ff8a7fd88a28df428dbe7af0d201a1a95e8022e316f2aa633c2ea6f1"
+}

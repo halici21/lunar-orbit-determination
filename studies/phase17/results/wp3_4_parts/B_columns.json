@@ -1,0 +1,14 @@
+{
+ "G_TT_COL": {
+  "rms_fwd_minus_bwd_over_rms_central": 0.0006086480897475608,
+  "PASS": true,
+  "n_rows": 17783
+ },
+ "tide_column_max_position_m": 47.520905187832895,
+ "n600_column_max_position_m": 4.942394404206615,
+ "forcing_rms_mps2": {
+  "tide": 5.71340989502649e-07,
+  "n600": 3.443734486407366e-07
+ },
+ "elapsed_s": 13494.275532722473
+}
