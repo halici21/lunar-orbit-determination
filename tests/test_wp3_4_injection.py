@@ -12,7 +12,19 @@ SCRIPTS = ROOT / "studies" / "phase17" / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+import phase_f1_lro_residuals as F1  # noqa: E402
+import phase_f2_lro_od as F2  # noqa: E402
+
+from tests import campaign_state  # noqa: E402
+
+# wp3_4_injection reuses F2s-1's detector helpers; importing phase_f2s_lola_arc_structure calls
+# phase_f2_lro_od.use_historical_numerics(), which rebinds F2.SOLVER_BACKEND ("legacy") and
+# F1.EXACT_EPOCH_STATIONS (False) for the whole process. Undo it right after the import (REQ-SW-004).
+_SAVED = {module: campaign_state.snapshot(module) for module in (F1, F2)}
 import wp3_4_injection as J  # noqa: E402
+
+for _module, _saved in _SAVED.items():
+    campaign_state.restore(_module, _saved)
 
 N = 2.0 * np.pi / 6787.16          # LRO mean motion (rad/s), F2s-1 period
 L = 12 * 3600.0
@@ -62,3 +74,11 @@ def test_detector_flags_a_large_switch_and_not_white_noise():
     assert not J.detected(quiet, TC, L)
     loud = J.detect(t, noise + J.injection(t, TC, L, 2000.0, N, "N"), window)
     assert J.detected(loud, TC, L)
+
+
+def test_importing_the_injection_module_leaves_f2_numerics_unchanged(tmp_path, monkeypatch):
+    """Order independence: F2's adapter test still passes after this module imported wp3_4_injection."""
+    assert F2.SOLVER_BACKEND == _SAVED[F2]["SOLVER_BACKEND"]
+    assert F1.EXACT_EPOCH_STATIONS is _SAVED[F1]["EXACT_EPOCH_STATIONS"]
+    from tests import test_f2_qualified_adapter as adapter
+    adapter.test_new_run_cannot_overwrite_historical_record(tmp_path, monkeypatch)
