@@ -221,3 +221,57 @@ def test_harden_mutants_is_campaign_independent_and_in_the_pr_tier():
     assert "campaign" in equivalence[1]
     source = (TESTS / "test_harden_mutants.py").read_text(encoding="utf-8")
     assert "pytestmark = pytest.mark.skipif" not in source
+
+
+# ----------------------------------------------------------------------------
+# T8 (found by the T-random acceptance runs): campaign module globals and identity
+# ----------------------------------------------------------------------------
+def test_campaign_state_restores_rebound_added_and_removed_globals():
+    import types
+
+    from tests import campaign_state
+
+    module = types.ModuleType("fake_campaign")
+    module.get_earth_pos = original = lambda t: t
+    module.removed_later = 1
+    saved = campaign_state.snapshot(module)
+
+    def _blocked(*_a, **_k):
+        raise RuntimeError("blocked")
+
+    module.get_earth_pos = _blocked
+    module.added_later = 2
+    del module.removed_later
+    assert campaign_state.restore(module, saved) is True
+    assert module.get_earth_pos is original and module.removed_later == 1
+    assert not hasattr(module, "added_later")
+    assert campaign_state.restore(module, saved) is False
+
+
+def _autouse_function_fixture_bodies(tree, text):
+    out = []
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            for deco in node.decorator_list:
+                seg = ast.get_source_segment(text, deco) or ""
+                if "autouse=True" in seg and "scope=" not in seg:
+                    out.append(ast.get_source_segment(text, node) or "")
+    return out
+
+
+def test_conftest_restores_the_campaign_module_after_every_test():
+    text = (TESTS / "conftest.py").read_text(encoding="utf-8")
+    bodies = _autouse_function_fixture_bodies(ast.parse(text), text)
+    assert any("campaign_state" in body and "restore" in body for body in bodies), \
+        "no autouse per-test fixture restores the campaign module (tests/campaign_state.py)"
+
+
+def test_campaign_module_fixture_ignores_a_stand_in_in_sys_modules(monkeypatch):
+    """The session's real campaign module, not whatever sys.modules holds when first asked."""
+    import types
+
+    from tests import conftest
+
+    stand_in = types.ModuleType("od_gravity_covariance_campaign")
+    monkeypatch.setitem(sys.modules, "od_gravity_covariance_campaign", stand_in)
+    assert conftest._session_campaign_module() is not stand_in

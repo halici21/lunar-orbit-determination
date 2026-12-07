@@ -80,5 +80,10 @@
   "pr": "adds 'and not benchmark'; test_harden_mutants enters it (contract_negative and spice, not campaign)",
   "nightly": "unchanged (every test)",
   "random": "new manual tier in tools/run_tier.py running the random-order selection with a given seed"
- }
+ },
+ "amendments": [
+  {"date": "2026-12-07", "id": "A1", "kind": "execution deviation", "text": "The three random-order runs used pytest-xdist -n 2 instead of -n 4, one at a time, starting only with >= 4 GB free commit memory: the parent session asked for this after the -n 4 deterministic run starved concurrent long fits of memory. Test selection, seeds and pass rule unchanged."},
+  {"date": "2026-12-07", "id": "A2", "kind": "scope addition (T8)", "text": "First random-order attempt (seeds 20261207, 20261208; seed 20261206 green) failed the pass rule with two order dependencies the deterministic run hides: (a) tests that run a campaign worker _init() in-process (test_r1od3_tracking_design, test_r1od4_gm_confirmation, test_r1o_cd1_counted_doppler) leave phase17_r1od2_core.install_legacy_earth_guard() on the shared campaign module, so test_fxr_earth_epoch_fixture errors (6) with LegacyEarthLeakError; (b) the session-scoped campaign_module fixture returned whatever sys.modules held when first requested, i.e. the test_harden_mutants stand-in. T8: tests/campaign_state.py snapshot/restore of the campaign module's global bindings, restored by an autouse per-test conftest fixture; campaign_module returns the module imported at session start. Failing contract tests first. Acceptance: the same three seeds re-run on the fixed commit, same pass rule."},
+  {"date": "2026-12-07", "id": "A3", "kind": "observation", "text": "The -n 4 deterministic run had 3 failures in tests/test_ground_track_lifecycle.py (Qt timer ticks within 180-220 ms waits) that pass alone (6/6) and in all three -n 2 random runs; recorded as a CPU-contention timing sensitivity outside WP7.3 scope, not hidden."}
+ ]
 }
