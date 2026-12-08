@@ -1,0 +1,702 @@
+{
+  "predeclaration": "studies/phase17/configs/f3_phase_gate_predeclaration.json",
+  "subject": "origin/main f2fa7f4 (F3 WP3.1-WP3.4 merged; last: WP3.4 PR #143)",
+  "gates": {
+    "G1": {
+      "terms": [
+        {
+          "term": "lunar k2 tide",
+          "key": "TIDE",
+          "screened": true,
+          "P0_max": 229.7047690014641,
+          "A2_max": 229.7047690014641,
+          "S5_max": 762.2706432401912,
+          "A2_decision": "IMPLEMENT",
+          "S5_replication": "REPLICATED",
+          "material": true,
+          "route": "WP3.2 S1",
+          "bounded_in_assumptions": null,
+          "acceptance_ok": true
+        },
+        {
+          "term": "albedo/IR (Knocke)",
+          "key": "LRP",
+          "screened": true,
+          "P0_max": 1.5041431726002934,
+          "A2_max": 165.09011114188462,
+          "S5_max": 180.8333881422035,
+          "A2_decision": "IMPLEMENT",
+          "S5_replication": "REPLICATED",
+          "material": true,
+          "route": "WP3.2 S2",
+          "bounded_in_assumptions": null,
+          "acceptance_ok": true
+        },
+        {
+          "term": "Earth shadow",
+          "key": "EARTH_SHADOW",
+          "screened": true,
+          "P0_max": 12.165359516478578,
+          "A2_max": 200.1277992006786,
+          "S5_max": 289.59094085932156,
+          "A2_decision": "IMPLEMENT (eclipse arcs)",
+          "S5_replication": "REPLICATED",
+          "material": true,
+          "route": "WP3.2 S3",
+          "bounded_in_assumptions": null,
+          "acceptance_ok": true
+        },
+        {
+          "term": "1PN Schwarzschild",
+          "key": "PN",
+          "screened": true,
+          "P0_max": 0.010673973750304473,
+          "A2_max": 0.029122009150789142,
+          "S5_max": 0.013231052017962947,
+          "A2_decision": "DOCUMENT_ONLY",
+          "S5_replication": "REPLICATED",
+          "material": false,
+          "route": null,
+          "bounded_in_assumptions": true,
+          "acceptance_ok": true
+        },
+        {
+          "term": "Venus/Jupiter",
+          "key": "PLANETS",
+          "screened": true,
+          "P0_max": 0.0061951073664082605,
+          "A2_max": 0.0061951073664082605,
+          "S5_max": 0.040425503049860714,
+          "A2_decision": "DOCUMENT_ONLY",
+          "S5_replication": "REPLICATED",
+          "material": false,
+          "route": null,
+          "bounded_in_assumptions": true,
+          "acceptance_ok": true
+        },
+        {
+          "term": "box-wing/panel SRP (LRO)",
+          "key": null,
+          "screened": false,
+          "note": "out of WP3.1 scope (predeclaration), deferred to WP3.4 H4, not run"
+        },
+        {
+          "term": "Earth J2 orientation",
+          "key": "EARTH_J2",
+          "screened": true,
+          "P0_max": 0.01900503316042164,
+          "A2_max": 0.10760300515235771,
+          "S5_max": 0.07910929029308257,
+          "A2_decision": "IMPLEMENT",
+          "S5_replication": "MARGINAL_NOT_REPLICATED",
+          "material": true,
+          "route": "existing opt-in production term (assumptions-and-limits table, S5)",
+          "bounded_in_assumptions": null,
+          "acceptance_ok": true
+        },
+        {
+          "term": "Sun light-time direction",
+          "key": "SRP_LIGHT_TIME",
+          "screened": true,
+          "P0_max": 0.10949889398490233,
+          "A2_max": 1.4108277136183058,
+          "S5_max": 0.1674323063134141,
+          "A2_decision": "IMPLEMENT",
+          "S5_replication": "REPLICATED",
+          "material": true,
+          "route": "WP3.2 S4",
+          "bounded_in_assumptions": null,
+          "acceptance_ok": true
+        }
+      ],
+      "acceptance_pass": true,
+      "acceptance_unmet": [],
+      "oracle_open": [
+        "box-wing/panel SRP (LRO): no recorded |dtheta/sigma|"
+      ],
+      "note": "P0 as predeclared is WP3_1_INCONCLUSIVE; scope from exploratory A2, replicated by predeclared S5"
+    },
+    "G2": {
+      "terms": {
+        "S1": {
+          "term": "TIDE",
+          "a_amplitude": {
+            "gate": "T_G2",
+            "value": 8.881695745065601e-14,
+            "limit": 1e-12,
+            "verdict": "PASS",
+            "test": "test_closed_form_matches_iers_coefficients_through_the_production_harmonic_engine"
+          },
+          "b_complex_step": {
+            "status": "met",
+            "value": 1.8544373131510417e-15,
+            "limit": 1e-09,
+            "note": "complex-step check of the term's position gradient (its STM contribution)"
+          },
+          "c_orekit": {
+            "status": "missing",
+            "cases": [],
+            "searched": "WP5.1 dynamics_cases D1a, D1b, D2-50, D2-100, D3",
+            "limit_m_per_day": 0.001
+          },
+          "d_qualification": "every gate PASS on the first evaluation, no amendment",
+          "qualified": true
+        },
+        "S2": {
+          "term": "LRP",
+          "a_amplitude": {
+            "gate": "L_G3",
+            "verdict": "PASS",
+            "limit": "closed forms 1e-10, adaptive reference 3e-4 (report L_G3)",
+            "test": "test_axis_cases_match_the_closed_form_and_the_1d_integral"
+          },
+          "b_complex_step": {
+            "status": "met",
+            "value": 9.262369672814178e-15,
+            "limit": 1e-09,
+            "note": "complex-step check of the term's position gradient (its STM contribution)"
+          },
+          "c_orekit": {
+            "status": "missing",
+            "cases": [],
+            "searched": "WP5.1 dynamics_cases D1a, D1b, D2-50, D2-100, D3",
+            "limit_m_per_day": 0.001
+          },
+          "d_qualification": "NOT QUALIFIED: L_G6 FAIL (3 of 4 cases), and L_G9 through it; every other gate PASS",
+          "qualified": false
+        },
+        "S3": {
+          "term": "EARTH_SHADOW",
+          "a_amplitude": {
+            "gate": "E_G3(a)",
+            "value": 2.9699226877788476e-06,
+            "limit": 0.00025,
+            "precondition": 1.407052463431313e-08,
+            "precondition_limit": 1e-09,
+            "verdict": "FAIL",
+            "test": "test_illumination_matches_the_spherical_cap_oracle"
+          },
+          "b_complex_step": {
+            "status": "missing",
+            "value": null,
+            "note": "gradient checked by finite differences only (threshold 1e-6); not tested to the plan criterion"
+          },
+          "c_orekit": {
+            "status": "missing",
+            "cases": [],
+            "searched": "WP5.1 dynamics_cases D1a, D1b, D2-50, D2-100, D3",
+            "limit_m_per_day": 0.001
+          },
+          "d_qualification": "NOT QUALIFIED: E_G3(a), E_G5(a) and E_G6 FAIL; every other gate PASS",
+          "qualified": false
+        },
+        "S4": {
+          "term": "SRP_LIGHT_TIME",
+          "a_amplitude": {
+            "gate": "LT_G3(a)",
+            "value": 2.29624025025378e-08,
+            "limit": 1e-07,
+            "control_ratio": 20.69375719228997,
+            "control_ratio_limit": 100.0,
+            "verdict": "FAIL",
+            "test": "test_force_law_matches_the_lorentz_transformed_radiation_force"
+          },
+          "b_complex_step": {
+            "status": "missing",
+            "value": null,
+            "note": "gradient checked by finite differences only (threshold 1e-6); not tested to the plan criterion"
+          },
+          "c_orekit": {
+            "status": "missing",
+            "cases": [],
+            "searched": "WP5.1 dynamics_cases D1a, D1b, D2-50, D2-100, D3",
+            "limit_m_per_day": 0.001
+          },
+          "d_qualification": "NOT QUALIFIED: LT_G3(a) and LT_G4(a)/(d) FAIL; every other gate PASS",
+          "qualified": false
+        }
+      },
+      "pass": false,
+      "open_items": [
+        "S1 Orekit per-term fixture missing",
+        "S2 Orekit per-term fixture missing",
+        "S2 NOT QUALIFIED as predeclared",
+        "S3 E_G3(a) FAIL as predeclared",
+        "S3 complex-step < 1e-9 missing",
+        "S3 Orekit per-term fixture missing",
+        "S3 NOT QUALIFIED as predeclared",
+        "S4 LT_G3(a) FAIL as predeclared",
+        "S4 complex-step < 1e-9 missing",
+        "S4 Orekit per-term fixture missing",
+        "S4 NOT QUALIFIED as predeclared"
+      ]
+    },
+    "G3": {
+      "file": "docs/development/numerical-core/error_budget.csv",
+      "rows_total": 278,
+      "rows_per_term": {
+        "TIDE": [],
+        "LRP": [],
+        "EARTH_SHADOW": [],
+        "SRP_LIGHT_TIME": []
+      },
+      "missing_terms": [
+        "TIDE",
+        "LRP",
+        "EARTH_SHADOW",
+        "SRP_LIGHT_TIME"
+      ],
+      "acceptance_pass": false,
+      "owner_decision": "D1 option A: computed as is, no routing"
+    },
+    "G4": {
+      "a_validity_documented": {
+        "validity_entries": 16,
+        "profiles": [
+          "P_ADAMS",
+          "P_BDF",
+          "P_D2",
+          "P_DOP853",
+          "P_LSODA",
+          "P_RADAU",
+          "P_RK23",
+          "P_RK45"
+        ],
+        "integrator_budget_rows": 192,
+        "pass": true
+      },
+      "b_k_g1": {
+        "recorded": {
+          "P_ADAMS-K_CIRC": "FAIL",
+          "P_ADAMS-K_ECC": "FAIL",
+          "P_BDF-K_CIRC": "FAIL",
+          "P_BDF-K_ECC": "FAIL",
+          "P_D2-K_CIRC": "FAIL",
+          "P_D2-K_ECC": "FAIL",
+          "P_DOP853-K_CIRC": "FAIL",
+          "P_DOP853-K_ECC": "FAIL",
+          "P_LSODA-K_CIRC": "FAIL",
+          "P_LSODA-K_ECC": "FAIL",
+          "P_RADAU-K_CIRC": "PASS",
+          "P_RADAU-K_ECC": "PASS",
+          "P_RK23-K_CIRC": "FAIL",
+          "P_RK23-K_ECC": "FAIL",
+          "P_RK45-K_CIRC": "FAIL",
+          "P_RK45-K_ECC": "FAIL"
+        },
+        "rerun": {
+          "P_ADAMS-K_CIRC": "xfailed",
+          "P_ADAMS-K_ECC": "xfailed",
+          "P_DOP853-K_CIRC": "xfailed",
+          "P_DOP853-K_ECC": "xfailed",
+          "P_D2-K_CIRC": "xfailed",
+          "P_D2-K_ECC": "xfailed",
+          "P_RK45-K_CIRC": "xfailed",
+          "P_RK45-K_ECC": "xfailed",
+          "P_RK23-K_CIRC": "xfailed",
+          "P_RK23-K_ECC": "xfailed",
+          "P_RADAU-K_CIRC": "passed",
+          "P_RADAU-K_ECC": "passed",
+          "P_BDF-K_CIRC": "xfailed",
+          "P_BDF-K_ECC": "xfailed",
+          "P_LSODA-K_CIRC": "xfailed",
+          "P_LSODA-K_ECC": "xfailed"
+        },
+        "recorded_pass": [
+          "P_RADAU-K_CIRC",
+          "P_RADAU-K_ECC"
+        ],
+        "rerun_pass": [
+          "P_RADAU-K_CIRC",
+          "P_RADAU-K_ECC"
+        ],
+        "reproduced": true
+      },
+      "c_orekit_reference": {
+        "D1a": {
+          "O_D_max_dr_m": 1.962560021513876e-06,
+          "O_D_pass": true,
+          "O_L_max_dr_m": 2.966282078437816e-07,
+          "O_L_pass": true
+        },
+        "D1b": {
+          "O_D_max_dr_m": 1.2771666426733013e-06,
+          "O_D_pass": true,
+          "O_L_max_dr_m": 4.1084329874713276e-07,
+          "O_L_pass": true
+        },
+        "D2-50": {
+          "O_D_max_dr_m": 1.6588262714257266e-06,
+          "O_D_pass": true,
+          "O_L_max_dr_m": 0.0006378688174920825,
+          "O_L_pass": false
+        },
+        "D2-100": {
+          "O_D_max_dr_m": 1.1406989950989949e-05,
+          "O_D_pass": true,
+          "O_L_max_dr_m": 0.0017104455651258716,
+          "O_L_pass": false
+        },
+        "D3": {
+          "O_D_max_dr_m": 0.00011538835542828469,
+          "O_D_pass": true,
+          "O_L_max_dr_m": 9.590887693019218e-06,
+          "O_L_pass": true
+        }
+      },
+      "orbit_status": {
+        "O3_ELLIPTIC_100x3000KM": {
+          "status": "INCONCLUSIVE",
+          "reasons": [
+            "R_G1 fails at 1 d (dR 0.00155 m > 0.0001 m)"
+          ]
+        },
+        "O2_SUNLIT_100KM": {
+          "status": "INCONCLUSIVE",
+          "reasons": [
+            "R_G2 fails (16 probe failures)"
+          ]
+        },
+        "O1_SHADOWED_100KM": {
+          "status": "CONCLUSIVE",
+          "reasons": []
+        }
+      },
+      "acceptance_pass": true,
+      "reproduction_pass": true,
+      "open_items": [
+        "K_G1 FAIL (strict xfail): P_ADAMS-K_CIRC",
+        "K_G1 FAIL (strict xfail): P_ADAMS-K_ECC",
+        "K_G1 FAIL (strict xfail): P_BDF-K_CIRC",
+        "K_G1 FAIL (strict xfail): P_BDF-K_ECC",
+        "K_G1 FAIL (strict xfail): P_D2-K_CIRC",
+        "K_G1 FAIL (strict xfail): P_D2-K_ECC",
+        "K_G1 FAIL (strict xfail): P_DOP853-K_CIRC",
+        "K_G1 FAIL (strict xfail): P_DOP853-K_ECC",
+        "K_G1 FAIL (strict xfail): P_LSODA-K_CIRC",
+        "K_G1 FAIL (strict xfail): P_LSODA-K_ECC",
+        "K_G1 FAIL (strict xfail): P_RK23-K_CIRC",
+        "K_G1 FAIL (strict xfail): P_RK23-K_ECC",
+        "K_G1 FAIL (strict xfail): P_RK45-K_CIRC",
+        "K_G1 FAIL (strict xfail): P_RK45-K_ECC",
+        "WP5.1 O_L FAIL D2-50",
+        "WP5.1 O_L FAIL D2-100",
+        "WP3.3 orbit O3_ELLIPTIC_100x3000KM INCONCLUSIVE",
+        "WP3.3 orbit O2_SUNLIT_100KM INCONCLUSIVE"
+      ]
+    },
+    "G5": {
+      "decision": "WP34_NOT_EXPLAINED",
+      "wp34_gates": {
+        "G_REPRO_A": true,
+        "G_TIDE_SIZE": true,
+        "G_REF_B": true,
+        "G_TT_COL": true,
+        "G_DET": true,
+        "G_BASE_B": true
+      },
+      "wp34_gates_all_pass": true,
+      "hypotheses": {
+        "H1_GRGM900C_600_own_frame": {
+          "not_run": "coefficient file not on disk; downloading needs the owner's OK"
+        },
+        "H2_GL1800F_600": {
+          "runs": [
+            {
+              "run": "A-H2",
+              "S_E0": 0.08005710897559179,
+              "label": "MINOR",
+              "qualifiers": []
+            },
+            {
+              "run": "B-H2",
+              "S_E0": -0.02359038032686603,
+              "label": "IMMATERIAL",
+              "qualifiers": []
+            }
+          ]
+        },
+        "H3_lunar_tide": {
+          "runs": [
+            {
+              "run": "A-H3",
+              "S_E0": -1.34012620022088,
+              "label": "ADVERSE",
+              "qualifiers": []
+            },
+            {
+              "run": "B-H3",
+              "S_E0": -2.5050144626385675,
+              "label": "ADVERSE",
+              "qualifiers": [
+                "LINEARISATION_LIMITED"
+              ]
+            }
+          ]
+        },
+        "H4_panel_SRP": {
+          "not_run": "no panel/box-wing SRP model in src/lunar_od"
+        },
+        "H5_free_CN_SN": {
+          "runs": [
+            {
+              "run": "A-H5",
+              "S_E0": -0.8940660277896474,
+              "label": "ADVERSE",
+              "qualifiers": []
+            },
+            {
+              "run": "B-H5",
+              "S_E0": -0.10660188485761199,
+              "label": "ADVERSE",
+              "qualifiers": [
+                "LINEARISATION_LIMITED"
+              ]
+            }
+          ]
+        },
+        "H6_time_tag_bias": {
+          "runs": [
+            {
+              "run": "B-H6",
+              "S_E0": -1.326221145818836,
+              "label": "ADVERSE",
+              "qualifiers": []
+            }
+          ]
+        },
+        "H7_LOLA_independent_bias_priors": {
+          "runs": [
+            {
+              "run": "B-H7",
+              "S_E0": -0.00031123416660030324,
+              "label": "IMMATERIAL",
+              "qualifiers": []
+            }
+          ]
+        },
+        "H67_joint": {
+          "runs": [
+            {
+              "run": "B-H67",
+              "S_E0": -1.326273327310956,
+              "label": "ADVERSE",
+              "qualifiers": []
+            }
+          ]
+        },
+        "H8_F2s_detection_power": {
+          "detection_power": "F2S_POWER_INSUFFICIENT",
+          "A_det_m": {
+            "N_8h": 200,
+            "N_12h": 200,
+            "INPLANE_8h": 200,
+            "INPLANE_12h": 200
+          }
+        }
+      },
+      "fit_days": [
+        "2009260",
+        "2009261",
+        "2009262"
+      ],
+      "scoring_day": "2009263",
+      "data_scope_ok": true,
+      "acceptance_pass": true,
+      "acceptance_unmet": [],
+      "open_items": [
+        "H1_GRGM900C_600_own_frame NOT RUN: coefficient file not on disk; downloading needs the owner's OK",
+        "H4_panel_SRP NOT RUN: no panel/box-wing SRP model in src/lunar_od"
+      ]
+    },
+    "G6": {
+      "runs": {
+        "targeted": {
+          "present": true,
+          "counts": {
+            "passed": 490,
+            "xfailed": 30
+          },
+          "failed_or_error": [],
+          "xfailed": [
+            "tests.test_external_oracle::test_o_l_production_propagator_equals_the_aligned_force_model[D2-100]",
+            "tests.test_external_oracle::test_o_l_production_propagator_equals_the_aligned_force_model[D2-50]",
+            "tests.test_external_oracle::test_o_m3_counted_doppler_agrees_with_orekit_within_1_um_per_s[cd_ssb]",
+            "tests.test_wp3_2_earth_shadow::test_earth_shadow_stm_matches_repropagation_and_omitting_its_gradient_does_not",
+            "tests.test_wp3_2_earth_shadow::test_illumination_matches_the_spherical_cap_oracle",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[i_j2]",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[ii_j2_tide]",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[iii_harmonics]",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[iv_conical_events]",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[v_e2_grail_events]",
+            "tests.test_wp3_2_lunar_radiation::test_six_42_and_48_state_paths_carry_the_same_lrp[False-False]",
+            "tests.test_wp3_2_lunar_radiation::test_six_42_and_48_state_paths_carry_the_same_lrp[False-True]",
+            "tests.test_wp3_2_lunar_radiation::test_six_42_and_48_state_paths_carry_the_same_lrp[True-True]",
+            "tests.test_wp3_2_srp_light_time::test_force_law_matches_the_lorentz_transformed_radiation_force",
+            "tests.test_wp3_2_srp_light_time::test_gradients_composed_with_the_earth_shadow_match_finite_differences",
+            "tests.test_wp3_2_srp_light_time::test_gradients_match_finite_differences_of_the_wp3_1_term",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_ADAMS-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_ADAMS-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_BDF-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_BDF-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_D2-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_D2-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_DOP853-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_DOP853-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_LSODA-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_LSODA-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_RK23-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_RK23-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_RK45-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_RK45-K_ECC]"
+          ]
+        },
+        "nightly": {
+          "present": true,
+          "counts": {
+            "passed": 3352,
+            "xfailed": 34,
+            "skipped": 15
+          },
+          "failed_or_error": [],
+          "xfailed": [
+            "tests.test_assessment_evidence::test_est01_six_and_augmented_paths_agree_at_estimator_tolerance[1e-08-1e-10]",
+            "tests.test_assessment_evidence::test_est01_six_and_augmented_paths_agree_at_estimator_tolerance[1e-10-1e-11]",
+            "tests.test_doppler_model_review.R4FourEventDerivativeQualification::test_p12_richardson_gate_fails_as_computed_at_the_shortest_count_interval",
+            "tests.test_external_oracle::test_o_l_production_propagator_equals_the_aligned_force_model[D2-100]",
+            "tests.test_external_oracle::test_o_l_production_propagator_equals_the_aligned_force_model[D2-50]",
+            "tests.test_external_oracle::test_o_m3_counted_doppler_agrees_with_orekit_within_1_um_per_s[cd_ssb]",
+            "tests.test_frame_spice_validation.SxformInterpolationDiagnostics::test_production_linear_sxform_interpolation_meets_the_station_state_gate",
+            "tests.test_wp3_2_earth_shadow::test_earth_shadow_stm_matches_repropagation_and_omitting_its_gradient_does_not",
+            "tests.test_wp3_2_earth_shadow::test_illumination_matches_the_spherical_cap_oracle",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[i_j2]",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[ii_j2_tide]",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[iii_harmonics]",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[iv_conical_events]",
+            "tests.test_wp3_2_earth_shadow::test_six_42_and_48_state_paths_carry_the_same_earth_shadow[v_e2_grail_events]",
+            "tests.test_wp3_2_lunar_radiation::test_six_42_and_48_state_paths_carry_the_same_lrp[False-False]",
+            "tests.test_wp3_2_lunar_radiation::test_six_42_and_48_state_paths_carry_the_same_lrp[False-True]",
+            "tests.test_wp3_2_lunar_radiation::test_six_42_and_48_state_paths_carry_the_same_lrp[True-True]",
+            "tests.test_wp3_2_srp_light_time::test_force_law_matches_the_lorentz_transformed_radiation_force",
+            "tests.test_wp3_2_srp_light_time::test_gradients_composed_with_the_earth_shadow_match_finite_differences",
+            "tests.test_wp3_2_srp_light_time::test_gradients_match_finite_differences_of_the_wp3_1_term",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_ADAMS-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_ADAMS-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_BDF-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_BDF-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_D2-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_D2-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_DOP853-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_DOP853-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_LSODA-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_LSODA-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_RK23-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_RK23-K_ECC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_RK45-K_CIRC]",
+            "tests.test_wp3_3_integrator_certification::test_two_body_10rev_closure[P_RK45-K_ECC]"
+          ]
+        },
+        "reference": {
+          "present": true,
+          "counts": {
+            "passed": 12,
+            "xfailed": 3
+          },
+          "failed_or_error": [],
+          "xfailed": [
+            "tests.test_wp3_2_lunar_radiation::test_six_42_and_48_state_paths_carry_the_same_lrp[False-False]",
+            "tests.test_wp3_2_lunar_radiation::test_six_42_and_48_state_paths_carry_the_same_lrp[False-True]",
+            "tests.test_wp3_2_lunar_radiation::test_six_42_and_48_state_paths_carry_the_same_lrp[True-True]"
+          ]
+        }
+      },
+      "pass": true
+    },
+    "G7": {
+      "requirements": {
+        "REQ-DYN-006": {
+          "work_package": "WP3.3",
+          "status": "partial",
+          "evidence_empty": false
+        },
+        "REQ-DYN-007": {
+          "work_package": "WP3.1;WP3.2;WP3.2 S5",
+          "status": "passed",
+          "evidence_empty": false
+        },
+        "REQ-DATA-003": {
+          "work_package": "WP3.4",
+          "status": "open",
+          "evidence_empty": true
+        },
+        "AC-3": {
+          "work_package": "WP5.1",
+          "status": "partial (pinned Orekit 13.1.9 oracle, no Orekit at test time; O_D dynamics 5/5 < 1 mm/day, max 0.115 mm with SRP+shadow; two-way range Moon-centred 5.8 um and barycentric 0.13 mm; counted Doppler Moon-centred 0.040 um/s; FAIL strict xfail: barycentric counted Doppler 3.8 um/s attributed to the oracle double-precision noise, and O_L production propagate_state without step cap 0.64/1.71 mm vs the converged solution for GL1800F 50/100 (WP3.3 finding))",
+          "evidence_empty": false
+        }
+      },
+      "plan_named_tests": {
+        "test_<term>_vs_published_amplitude": {
+          "literal_name_exists": false,
+          "covered_by": {
+            "S1": "tests/test_wp3_2_*::test_closed_form_matches_iers_coefficients_through_the_production_harmonic_engine",
+            "S2": "tests/test_wp3_2_*::test_axis_cases_match_the_closed_form_and_the_1d_integral",
+            "S3": "tests/test_wp3_2_*::test_illumination_matches_the_spherical_cap_oracle",
+            "S4": "tests/test_wp3_2_*::test_force_law_matches_the_lorentz_transformed_radiation_force"
+          }
+        },
+        "test_two_body_10rev_closure": {
+          "literal_name_exists": true,
+          "covered_by": "tests/test_wp3_3_integrator_certification.py"
+        }
+      },
+      "pass": false,
+      "not_passed": [
+        "REQ-DYN-006",
+        "REQ-DATA-003",
+        "AC-3"
+      ]
+    }
+  },
+  "verdict": "FAIL",
+  "fail_reasons": [
+    "G3 acceptance unmet"
+  ],
+  "open_items": [
+    "box-wing/panel SRP (LRO): no recorded |dtheta/sigma|",
+    "S1 Orekit per-term fixture missing",
+    "S2 Orekit per-term fixture missing",
+    "S2 NOT QUALIFIED as predeclared",
+    "S3 E_G3(a) FAIL as predeclared",
+    "S3 complex-step < 1e-9 missing",
+    "S3 Orekit per-term fixture missing",
+    "S3 NOT QUALIFIED as predeclared",
+    "S4 LT_G3(a) FAIL as predeclared",
+    "S4 complex-step < 1e-9 missing",
+    "S4 Orekit per-term fixture missing",
+    "S4 NOT QUALIFIED as predeclared",
+    "K_G1 FAIL (strict xfail): P_ADAMS-K_CIRC",
+    "K_G1 FAIL (strict xfail): P_ADAMS-K_ECC",
+    "K_G1 FAIL (strict xfail): P_BDF-K_CIRC",
+    "K_G1 FAIL (strict xfail): P_BDF-K_ECC",
+    "K_G1 FAIL (strict xfail): P_D2-K_CIRC",
+    "K_G1 FAIL (strict xfail): P_D2-K_ECC",
+    "K_G1 FAIL (strict xfail): P_DOP853-K_CIRC",
+    "K_G1 FAIL (strict xfail): P_DOP853-K_ECC",
+    "K_G1 FAIL (strict xfail): P_LSODA-K_CIRC",
+    "K_G1 FAIL (strict xfail): P_LSODA-K_ECC",
+    "K_G1 FAIL (strict xfail): P_RK23-K_CIRC",
+    "K_G1 FAIL (strict xfail): P_RK23-K_ECC",
+    "K_G1 FAIL (strict xfail): P_RK45-K_CIRC",
+    "K_G1 FAIL (strict xfail): P_RK45-K_ECC",
+    "WP5.1 O_L FAIL D2-50",
+    "WP5.1 O_L FAIL D2-100",
+    "WP3.3 orbit O3_ELLIPTIC_100x3000KM INCONCLUSIVE",
+    "WP3.3 orbit O2_SUNLIT_100KM INCONCLUSIVE",
+    "H1_GRGM900C_600_own_frame NOT RUN: coefficient file not on disk; downloading needs the owner's OK",
+    "H4_panel_SRP NOT RUN: no panel/box-wing SRP model in src/lunar_od",
+    "REQ-DYN-006 not passed",
+    "REQ-DATA-003 not passed",
+    "AC-3 not passed"
+  ]
+}
