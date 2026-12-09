@@ -17,8 +17,10 @@ The identity, the K-only lower bound and the CD1 monotonicity statements are
 machine-checked in Lean 4 + Mathlib (project ``lean_spec``, outside this
 repository): ``LunarSpec.sigmaK_sq_eq_inv_margInfo``,
 ``LunarSpec.sigmaK_sq_ge_kOnly``, ``LunarSpec.margInfo_antitone`` and
-``LunarSpec.margInfo_eq_zero_of_mem``. These tests check that the production
-code computes what the theorems describe.
+``LunarSpec.margInfo_eq_zero_of_mem``; for the near-constant CD1 case
+``LunarSpec.cd1_near_constant``, ``LunarSpec.cd1_near_constant_tight`` and
+``LunarSpec.sigmaK_sq_ge_inv_unexplained``. These tests check that the
+production code computes what the theorems describe.
 
 Oracle: EXACT rational arithmetic (``fractions.Fraction``) of the projection
 residual by Gram-Schmidt in the W inner product. It never forms or inverts the
@@ -185,3 +187,85 @@ def test_k_signature_inside_the_bias_span_has_no_finite_variance():
     n = design.shape[1]
     with pytest.raises(RankDeficientCovarianceError):
         _square_root_covariance_from_design(design, w, np.zeros((n, n)), _scale(n))
+
+
+# ======================================================================
+# Near-constant CD1 (Lean: cd1_near_constant, cd1_near_constant_tight,
+# sigmaK_sq_ge_inv_unexplained)
+# ======================================================================
+# With free per-pass biases, the K information left is at most the weighted
+# within-pass variation V(c) = sum_r w_r (k_r - c_{pass r})**2 of the raw K
+# partial, for ANY per-pass levels c; so sigma_K**2 >= 1 / V(c). The bound is
+# attained when the nuisance is the biases only and c is the weighted pass mean.
+N_PASSES = 4
+
+
+def _pass_labels() -> npt.NDArray[np.int64]:
+    labels = np.zeros(ROWS, dtype=np.int64)
+    for p, rows in enumerate(np.array_split(np.arange(ROWS), N_PASSES)):
+        labels[rows] = p
+    return labels
+
+
+def _near_constant_k(delta: float, seed: int = 31) -> npt.NDArray[np.float64]:
+    """Raw K partial: a per-pass level plus a relative within-pass variation ``delta``.
+
+    Physical units as in ``_design``: ``k * 1e-2`` (the K bookkeeping scale) is
+    unit order.
+    """
+    rng = np.random.default_rng(seed)
+    levels = rng.uniform(0.5, 1.5, N_PASSES)
+    return (levels[_pass_labels()] + delta * rng.standard_normal(ROWS)) / 1e-2
+
+
+def _exact_within_pass_variation(
+    k: npt.NDArray[np.float64],
+    w_diag: npt.NDArray[np.float64],
+    *,
+    weighted_mean: bool,
+) -> Fraction:
+    """V(c) = sum_r w_r (k_r - c_{pass r})**2 exactly, c = per-pass (weighted) mean."""
+    labels = _pass_labels()
+    kf = [Fraction(float(x)) for x in k]
+    wf = [Fraction(float(x)) for x in w_diag]
+    total = Fraction(0)
+    for p in range(N_PASSES):
+        rows = [r for r in range(ROWS) if labels[r] == p]
+        if weighted_mean:
+            level = sum((wf[r] * kf[r] for r in rows), Fraction(0)) / sum(
+                (wf[r] for r in rows), Fraction(0))
+        else:
+            level = sum((kf[r] for r in rows), Fraction(0)) / len(rows)
+        total += sum((wf[r] * (kf[r] - level) ** 2 for r in rows), Fraction(0))
+    return total
+
+
+@pytest.mark.parametrize("delta", [1e-2, 1e-4, 1e-6])
+def test_near_constant_k_variance_is_bounded_by_within_pass_variation(delta):
+    """State and per-pass biases in the nuisance: sigma_K >= 1 / sqrt(V(c))."""
+    h_full, w = _design(1e-2)
+    k = _near_constant_k(delta)
+    nuisance = np.hstack([h_full[:, :N_STATE], _pass_bias_columns(N_PASSES)])
+    design = np.hstack([nuisance, k[:, None]])
+    n = design.shape[1]
+    sigma = _sigma_k(design, w, np.zeros((n, n)))
+    # The bridge still holds here, so the bound is tested against a verified sigma_K.
+    exact = float(np.sqrt(1.0 / float(_exact_residual_sq(nuisance, k, w))))
+    assert sigma == pytest.approx(exact, rel=RTOL_SIGMA)
+    for weighted_mean in (True, False):
+        bound = float(np.sqrt(1.0 / float(
+            _exact_within_pass_variation(k, w, weighted_mean=weighted_mean))))
+        assert sigma >= bound * (1.0 - RTOL_SIGMA)
+
+
+def test_near_constant_bound_is_attained_with_bias_only_nuisance():
+    """Biases only in the nuisance: sigma_K = 1 / sqrt(V(weighted pass mean))."""
+    _, w = _design(1e-2)
+    k = _near_constant_k(1e-4)
+    design = np.hstack([_pass_bias_columns(N_PASSES), k[:, None]])
+    n = design.shape[1]
+    scale = np.diag([1.0] * N_PASSES + [1e-2])
+    cov, _ = _square_root_covariance_from_design(design, w, np.zeros((n, n)), scale)
+    expected = float(np.sqrt(1.0 / float(
+        _exact_within_pass_variation(k, w, weighted_mean=True))))
+    assert float(np.sqrt(cov[n - 1, n - 1])) == pytest.approx(expected, rel=RTOL_SIGMA)
