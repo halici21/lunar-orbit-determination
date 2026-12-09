@@ -153,6 +153,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_k_srp_bls_solve_for.py": (_C, "spice"),
     "test_k_srp_square_root_covariance.py": (_A, ""),
     "test_k_srp_srif_solve_for.py": (_C, "spice"),
+    "test_k_variance_projection_bridge.py": (_A, ""),
     "test_k_srp_srukf_solve_for.py": (_C, "spice"),
     "test_kernel_manifest.py": (_C, "spice"),
     "test_kp1_alternative_k.py": (_A, ""),
