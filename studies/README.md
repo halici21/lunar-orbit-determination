@@ -79,3 +79,12 @@ Files are named `wp5_<n>_*`. Exploratory amendments are listed in the
 | Work package | Topic | Outcome | Report |
 |---|---|---|---|
 | WP5.6 | UTDF reader hardening: count/rollover/discontinuity reason codes, pad_xmit == pad_rcv, TAI interval time across leap seconds, record-derived f_T/K/M, real archived fixtures (RD-11, REQ-DATA-005) | U_G1 (file-name time clause) and U_G7(b) (2 real 48-bit rollovers) FAIL as computed, all other gates PASS; 963 frozen-counter intervals with the Doppler-valid flag set on days 261/263; no study result moves (the F2e 3000 m/s filter drops exactly the count-coded intervals); exploratory A1 interval-mean discontinuity predictor removes 23 false alarms | [WP5.6](phase17/reports/wp5_6_utdf_hardening.md) |
+
+## Estimation and uncertainty programme (EU, ADR 0001)
+
+Files are named `eu_m<n>_*`; the package list is in
+[ADR 0001](../docs/adr/0001-estimation-uncertainty-programme.md).
+
+| Package | Topic | Outcome | Report |
+|---|---|---|---|
+| EU M5 | Cubature ladder: SR-UKF chi-square consistency of UT (alpha 1e-3, 0.35), third-degree (CKF3) and fifth-degree (CKF5) cubature on the F4 G3 problem, 100 common-random-number trials | **PASS** as predeclared: CKF3 ANEES 6.694, CKF5 6.714 (99 % interval [5.145, 6.930]); UT alpha 1e-3 8.518 and alpha 0.35 6.949 outside (report-only); CKF5 - CKF3 median 0.069 sigma; exploratory: CKF5 and CKF3 NEES do not differ, so the alpha 1e-3 optimism is not missing higher-order terms | [EU M5](../docs/validation/eu-m5-cubature-ladder-2026-12-09.md) |
