@@ -13,6 +13,9 @@ llvmlite==0.47.0
 spiceypy==8.2.0
 matplotlib==3.10.7
 pytest==9.1.1
+# Parallel runner for the documented `-n 2` local runs (tools/run_tier.py passes pytest args through).
+pytest-xdist==3.8.0
+execnet==2.1.2
 PyQt5==5.15.11
 PyQt5-Qt5==5.15.2
 PyQt5-sip==12.18.0
