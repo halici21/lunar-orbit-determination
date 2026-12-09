@@ -69,6 +69,13 @@ Kapıyı değiştirmedim.
   Testler PR katmanında kernel ve yerçekimi önbelleğiyle koşar. Veri eksikse test FAIL verir.
 - Yerel süre (bu makine): bütün WP5.2 testleri yaklaşık 30 s sürdü. En uzun test Python motoru, alan başına 5.5 s.
 
+## Süreç notu
+
+Sahip D1 ve D2 onayını önce bu oturumda verdi. Aynı onay ("D1 A, approve gates") sonra ana oturumdan da geldi.
+Onayı hesaptan önce ön-kayıt dosyalarına yazdım. Ama ayrı bir commit yapmadım. Onay, sonuçlarla aynı commit'e (`8ce6898`) girdi.
+Ön kayıt `419eaab` kapıları ve sınırları onaydan önce sabitledi. Onaydan sonra kapı değişmedi.
+pyshtools 4.14.1 numpy 2.4.3 ile uyumlu çıktı. Hiçbir sürüm sabitlemesini değiştirmedim.
+
 ## Açık maddeler
 
 - **G_COEF:** Kapı n ≥ 1'e daraltılsın mı (yeni ön kayıt satırı), yoksa test strict xfail olarak mı kalsın? Bu karar sahibindir.
