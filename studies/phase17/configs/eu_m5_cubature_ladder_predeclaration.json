@@ -3,7 +3,7 @@
   "id": "EU_M5_CUBATURE_LADDER",
   "declared": "2026-12-09",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/estimation-uncertainty (EU M5: src/lunar_od/cubature_rules.py + UnscentedTransformConfig.point_rule)",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M5. Motivation: F4 phase gate G3b (docs/validation/f4-phase-gate-2026-12-06.md) measured SR-UKF final-epoch ANEES 7.957 at the default alpha 1e-3, outside the 99 % interval [5.145, 6.930], against 5.756 at alpha 0.35. This study asks whether parameter-free cubature point sets (third and fifth degree) are chi-square consistent on the same problem, and how large the fifth-degree correction is.",
   "data": {
@@ -54,5 +54,12 @@
   "compute_budget": "single process; measured in F4: ~170 s per UT variant for 100 trials; CKF3 uses 12 points (UT 13), CKF5 uses 73 points, estimate ~25-35 min in total. Measured before approval: one smoke trial on seed 1 (not a gate seed), all four variants, 19 s wall including imports, while the commit tier ran in parallel; only the exception list was printed",
   "fail_reporting": "a failed sub-criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-09",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "gate definition G1-G2, verdict rule, report-only items and seed approved as drafted",
+      "filters.py EU M5 re-freeze (cb70043b -> 7d925cd0) authorized"
+    ]
+  }
 }

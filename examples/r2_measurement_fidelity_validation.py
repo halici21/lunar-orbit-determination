@@ -1093,8 +1093,8 @@ F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
-# EU M5 (estimation and uncertainty programme, docs/adr/0001; owner authorization
-# PENDING): additive UnscentedTransformConfig.point_rule field.  "cubature3" and
+# EU M5 (estimation and uncertainty programme, docs/adr/0001; owner-authorized
+# 2026-12-09): additive UnscentedTransformConfig.point_rule field.  "cubature3" and
 # "cubature5" dispatch sigma_points and _sigma_points_from_sqrt to
 # lunar_od.cubature_rules; the default "unscented" path is unchanged, so no
 # frozen result changes.
