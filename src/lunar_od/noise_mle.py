@@ -1,0 +1,299 @@
+"""Maximum-likelihood estimation of filter noise parameters, with observed-information and profile uncertainty.
+
+The objective is the innovation (prediction-error) log-likelihood of ``lunar_od.innovation_likelihood``
+(Schweppe 1965, key ``schweppe1965``): every candidate parameter vector re-runs the filter and sums
+``log N(nu_k; 0, S_k)``. Parameters are positive (variances, spectral densities, correlation times) and are
+optimised in ``u = log(theta)``, which removes the positivity constraint and makes the curvature closer to
+quadratic.
+
+* ``fit_noise_mle``: L-BFGS-B on ``-l(u)`` with three-point finite-difference gradients; then the observed
+  information ``I = -d^2 l / du^2`` by central differences, ``cov(u) = I^-1`` and two-sided 95 % Wald
+  intervals ``exp(u +/- 1.96 sigma_u)``. A parameter on a bound gets no Wald interval: the Wald
+  approximation needs an interior maximum.
+* ``profile_likelihood``: ``l_p(theta_i) = max over the other parameters``, scanned on a log grid. The
+  likelihood-ratio interval is ``{theta_i : l_hat - l_p <= chi2_1(0.95)/2 = 1.9207}``. Labels follow Raue
+  et al. (2009, Section 2.3; key ``raue2009``): ``identified`` (the profile exceeds the threshold on both
+  sides), ``practically_nonidentifiable`` (on one side or neither, but the profile is not flat) and
+  ``flat`` (the largest drop over the scan is below ``flat_tolerance``: the data carry no information on the
+  parameter; Raue's structural non-identifiability seen on a finite scan). The approach follows Stats-Lab
+  ADR-0172 (algorithm adapted, no code copied; docs/adr/0001).
+
+The EM algorithm of Shumway & Stoffer (1982, key ``shumway1982``) maximises the same likelihood for a linear
+Gaussian model and is the independent oracle in ``tests/test_noise_mle.py``.
+
+``lunar_ukf_log_likelihood`` builds the objective for ``filters.run_lunar_ukf``. Parameter names and units:
+
+* ``r_scale`` (dimensionless): multiplies every measurement variance, so each station sigma is multiplied
+  by ``sqrt(r_scale)``;
+* ``snc_psd_m2_s3`` (m^2/s^3): scalar continuous white-acceleration PSD (state noise compensation,
+  ``process_noise_model="continuous_white_acceleration"``);
+* ``dmc_sigma_mps2`` (m/s^2) and ``dmc_tau_s`` (s): steady-state sigma and correlation time of the
+  Gauss-Markov empirical acceleration; they replace the fields of the ``dmc`` options passed in.
+
+Only exact Gaussian likelihoods are accepted: a UKF run whose innovation covariance was inflated from the data
+(adaptive R or Q scale, robust weights) is refused, because the maximiser of a quasi-likelihood is not the
+MLE.
+"""
+from __future__ import annotations
+
+import dataclasses
+import math
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any, Literal
+
+import numpy as np
+from numpy.typing import NDArray
+from scipy.optimize import minimize
+
+from lunar_od.exceptions import LunarODError
+from lunar_od.filters import run_lunar_ukf
+from lunar_od.innovation_likelihood import ukf_innovation_log_likelihood
+
+__all__ = [
+    "LUNAR_UKF_NOISE_PARAMETERS",
+    "PROFILE_DROP_95",
+    "NoiseLikelihoodError",
+    "NoiseMLEResult",
+    "NoiseParameter",
+    "ProfileLikelihood",
+    "fit_noise_mle",
+    "lunar_ukf_log_likelihood",
+    "profile_likelihood",
+]
+
+PROFILE_DROP_95 = 1.920729410347062  # chi2_1(0.95) / 2 = 3.841458820694124 / 2 (scipy.stats.chi2.ppf)
+_WALD_Z_95 = 1.959963984540054  # two-sided 95 % standard normal quantile (scipy.stats.norm.ppf(0.975))
+LUNAR_UKF_NOISE_PARAMETERS = ("r_scale", "snc_psd_m2_s3", "dmc_sigma_mps2", "dmc_tau_s")
+
+LogLikelihoodFunction = Callable[[Mapping[str, float]], float]
+IdentifiabilityLabel = Literal["identified", "practically_nonidentifiable", "flat"]
+
+
+class NoiseLikelihoodError(LunarODError, ValueError):
+    """The likelihood could not be evaluated, or the parameter specification is invalid."""
+
+
+@dataclass(frozen=True)
+class NoiseParameter:
+    """A positive noise parameter: start value and bounds in natural units (``unit``)."""
+
+    name: str
+    initial: float
+    lower: float
+    upper: float
+    unit: str = ""
+
+    def __post_init__(self) -> None:
+        values = (self.initial, self.lower, self.upper)
+        if not all(math.isfinite(v) for v in values) or not 0.0 < self.lower <= self.initial <= self.upper:
+            raise NoiseLikelihoodError(f"{self.name}: need finite 0 < lower <= initial <= upper.")
+
+
+@dataclass(frozen=True)
+class NoiseMLEResult:
+    """MLE in natural units; ``log_covariance`` is the inverse observed information in ``u = log(theta)``."""
+
+    names: tuple[str, ...]
+    estimate: dict[str, float]
+    log_likelihood: float
+    log_covariance: NDArray[np.float64] | None
+    wald_interval_95: dict[str, tuple[float, float] | None]
+    at_bound: dict[str, bool]
+    converged: bool
+    message: str
+    evaluations: int
+
+
+@dataclass(frozen=True)
+class ProfileLikelihood:
+    """Profile of one parameter: grid (natural units), profile log-likelihood, label, LR interval."""
+
+    name: str
+    grid: NDArray[np.float64]
+    log_likelihood: NDArray[np.float64]
+    label: IdentifiabilityLabel
+    interval_95: tuple[float | None, float | None]
+
+
+class _Objective:
+    """``-l(u)`` with an evaluation counter; a non-finite likelihood fails closed."""
+
+    def __init__(self, function: LogLikelihoodFunction, names: Sequence[str], fixed: Mapping[str, float]):
+        self.function, self.names, self.fixed, self.count = function, tuple(names), dict(fixed), 0
+
+    def log_likelihood(self, u: NDArray[np.float64]) -> float:
+        theta = dict(self.fixed)
+        theta.update({n: float(math.exp(v)) for n, v in zip(self.names, u)})
+        self.count += 1
+        value = float(self.function(theta))
+        if not math.isfinite(value):
+            raise NoiseLikelihoodError(f"log-likelihood is not finite at {theta}.")
+        return value
+
+    def __call__(self, u: NDArray[np.float64]) -> float:
+        return -self.log_likelihood(u)
+
+
+def _maximise(objective: _Objective, u0: NDArray[np.float64], bounds: list[tuple[float, float]]):
+    # ftol/gtol: the log-likelihood is O(10^2..10^4); 1e-12 relative leaves the optimiser error far below the
+    # 1.92 profile threshold and below the finite-difference Hessian error.
+    return minimize(objective, u0, method="L-BFGS-B", jac="3-point", bounds=bounds,
+                    options={"ftol": 1e-12, "gtol": 1e-8, "maxiter": 500})
+
+
+def _observed_information(objective: _Objective, u: NDArray[np.float64], step: float) -> NDArray[np.float64]:
+    """Central-difference Hessian of ``-l`` in log space (error O(step^2))."""
+    n, f0 = u.size, objective(u)
+    h = np.zeros((n, n))
+    e = np.eye(n) * step
+    for i in range(n):
+        h[i, i] = (objective(u + e[i]) - 2.0 * f0 + objective(u - e[i])) / step**2
+        for j in range(i):
+            h[i, j] = h[j, i] = (objective(u + e[i] + e[j]) - objective(u + e[i] - e[j])
+                                 - objective(u - e[i] + e[j]) + objective(u - e[i] - e[j])) / (4.0 * step**2)
+    return h
+
+
+def fit_noise_mle(
+    log_likelihood: LogLikelihoodFunction,
+    parameters: Sequence[NoiseParameter],
+    *,
+    hessian_step: float = 1e-3,
+) -> NoiseMLEResult:
+    """Maximise ``log_likelihood(theta)`` over positive ``theta``; return the MLE and its Wald uncertainty.
+
+    ``hessian_step`` is the central-difference step in ``log(theta)``; the default 1e-3 (0.1 % in theta)
+    keeps the O(step^2) truncation near 1e-7 relative for smooth likelihoods. Hessian points may lie up to
+    ``hessian_step`` outside the bounds, so ``log_likelihood`` must accept any positive ``theta``.
+    """
+    if not parameters or len({p.name for p in parameters}) != len(parameters):
+        raise NoiseLikelihoodError("parameters must be a non-empty sequence with unique names.")
+    names = tuple(p.name for p in parameters)
+    lo = np.log([p.lower for p in parameters])
+    hi = np.log([p.upper for p in parameters])
+    objective = _Objective(log_likelihood, names, {})
+    opt = _maximise(objective, np.log([p.initial for p in parameters]), list(zip(lo, hi)))
+    u = np.asarray(opt.x, dtype=float)
+    at_bound = {n: bool(min(v - a, b - v) < hessian_step) for n, v, a, b in zip(names, u, lo, hi)}
+    info = _observed_information(objective, u, hessian_step)
+    covariance = None
+    if np.all(np.linalg.eigvalsh(info) > 0.0):
+        covariance = np.linalg.inv(info)
+    wald: dict[str, tuple[float, float] | None] = {}
+    for i, n in enumerate(names):
+        if covariance is None or at_bound[n]:
+            wald[n] = None
+        else:
+            half = _WALD_Z_95 * math.sqrt(covariance[i, i])
+            wald[n] = (math.exp(u[i] - half), math.exp(u[i] + half))
+    return NoiseMLEResult(
+        names=names, estimate={n: float(math.exp(v)) for n, v in zip(names, u)},
+        log_likelihood=-float(opt.fun), log_covariance=covariance, wald_interval_95=wald, at_bound=at_bound,
+        converged=bool(opt.success), message=str(opt.message), evaluations=objective.count)
+
+
+def _crossing(u: NDArray[np.float64], drop: NDArray[np.float64], centre: int, side: int) -> float | None:
+    """First grid crossing of the 95 % drop moving away from ``centre`` (log-linear interpolation)."""
+    stop = drop.size if side > 0 else -1
+    for k in range(centre + side, stop, side):
+        if drop[k] >= PROFILE_DROP_95:
+            prev = k - side
+            frac = (PROFILE_DROP_95 - drop[prev]) / (drop[k] - drop[prev])
+            return float(math.exp(u[prev] + frac * (u[k] - u[prev])))
+    return None
+
+
+def profile_likelihood(
+    log_likelihood: LogLikelihoodFunction,
+    parameters: Sequence[NoiseParameter],
+    fit: NoiseMLEResult,
+    name: str,
+    *,
+    span_log: float = 3.0,
+    points_per_side: int = 12,
+    flat_tolerance: float = 1e-3,
+) -> ProfileLikelihood:
+    """Profile ``name`` over ``exp(u_hat +/- span_log)`` (clipped to its bounds), re-maximising the others.
+
+    ``flat_tolerance`` is in log-likelihood units; 1e-3 is 0.05 % of the 1.92 threshold.
+    """
+    spec = {p.name: p for p in parameters}
+    if name not in spec or tuple(spec) != fit.names or points_per_side < 2 or span_log <= 0.0:
+        raise NoiseLikelihoodError("name must be a fitted parameter; points_per_side >= 2, span_log > 0.")
+    u_hat = math.log(fit.estimate[name])
+    lo = max(math.log(spec[name].lower), u_hat - span_log)
+    hi = min(math.log(spec[name].upper), u_hat + span_log)
+    u = np.unique(np.concatenate([np.linspace(lo, u_hat, points_per_side + 1),
+                                  np.linspace(u_hat, hi, points_per_side + 1)]))
+    others = [p for p in parameters if p.name != name]
+    values = np.array([_profile_point(log_likelihood, others, fit, name, float(math.exp(v))) for v in u])
+    drop = fit.log_likelihood - values
+    centre = int(np.argmin(np.abs(u - u_hat)))
+    lower, upper = _crossing(u, drop, centre, -1), _crossing(u, drop, centre, +1)
+    if float(np.max(drop)) < flat_tolerance:
+        label: IdentifiabilityLabel = "flat"
+    elif lower is not None and upper is not None:
+        label = "identified"
+    else:
+        label = "practically_nonidentifiable"
+    return ProfileLikelihood(name, np.exp(u), values, label, (lower, upper))
+
+
+def _profile_point(function, others, fit, name, value) -> float:
+    if not others:
+        return float(_Objective(function, (), {name: value}).log_likelihood(np.zeros(0)))
+    objective = _Objective(function, [p.name for p in others], {name: value})
+    start = np.log([fit.estimate[p.name] for p in others])
+    bounds = [(math.log(p.lower), math.log(p.upper)) for p in others]
+    return -float(_maximise(objective, start, bounds).fun)
+
+
+def _ukf_noise_arguments(theta: Mapping[str, float], pass_geo: Any, ukf_kwargs: Mapping[str, Any]):
+    """Return ``(pass_geo, kwargs)`` for ``run_lunar_ukf`` with the noise parameters ``theta`` applied."""
+    unknown = set(theta) - set(LUNAR_UKF_NOISE_PARAMETERS)
+    if unknown:
+        raise NoiseLikelihoodError(f"unknown noise parameters {sorted(unknown)}; known: {LUNAR_UKF_NOISE_PARAMETERS}.")
+    kwargs = dict(ukf_kwargs)
+    if "r_scale" in theta:
+        k = math.sqrt(theta["r_scale"])
+        stations = tuple(dataclasses.replace(
+            s, sigma_range_m=s.sigma_range_m * k, sigma_angle_rad=s.sigma_angle_rad * k,
+            sigma_range_rate_mps=None if s.sigma_range_rate_mps is None else s.sigma_range_rate_mps * k)
+            for s in pass_geo.stations)
+        pass_geo = dataclasses.replace(pass_geo, stations=stations)
+    if "snc_psd_m2_s3" in theta:
+        kwargs["process_noise"] = float(theta["snc_psd_m2_s3"])
+        kwargs["process_noise_model"] = "continuous_white_acceleration"
+    dmc_fields = {f: theta[n] for n, f in (("dmc_sigma_mps2", "sigma_mps2"), ("dmc_tau_s", "tau_s")) if n in theta}
+    if dmc_fields:
+        if kwargs.get("dmc") is None:
+            raise NoiseLikelihoodError("dmc_* parameters need base DMCOptions in ukf_kwargs['dmc'].")
+        kwargs["dmc"] = dataclasses.replace(kwargs["dmc"], **dmc_fields)
+    return pass_geo, kwargs
+
+
+def lunar_ukf_log_likelihood(
+    run_args: Sequence[Any],
+    ukf_kwargs: Mapping[str, Any] | None = None,
+) -> LogLikelihoodFunction:
+    """Objective for ``fit_noise_mle``: ``theta -> exact innovation log-likelihood of run_lunar_ukf``.
+
+    ``run_args`` are the ten positional arguments of ``run_lunar_ukf`` (``t_pass_s`` ... ``get_sun_pos``);
+    ``ukf_kwargs`` are its keyword arguments. ``theta`` keys are ``LUNAR_UKF_NOISE_PARAMETERS``.
+    """
+    if len(run_args) != 10:
+        raise NoiseLikelihoodError("run_args must be the ten positional arguments of run_lunar_ukf.")
+    base = dict(ukf_kwargs or {})
+
+    def evaluate(theta: Mapping[str, float]) -> float:
+        pass_geo, kwargs = _ukf_noise_arguments(theta, run_args[4], base)
+        args = list(run_args)
+        args[4] = pass_geo
+        result = ukf_innovation_log_likelihood(run_lunar_ukf(*args, **kwargs))
+        if not result.exact_gaussian:
+            raise NoiseLikelihoodError("UKF innovation covariance was inflated from the data (adaptive or "
+                                       "robust); the noise MLE needs an exact Gaussian likelihood.")
+        return result.log_likelihood
+
+    return evaluate
