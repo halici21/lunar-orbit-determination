@@ -1,4 +1,4 @@
-# WP3.5 hata bütçesi satırları — ön-kayıt (taslak, sahip onayı bekleniyor)
+# WP3.5 hata bütçesi satırları — ön-kayıt (sahip onaylı 2026-12-09)
 
 Makine okunur kayıt: [`wp3_5_error_budget_predeclaration.json`](wp3_5_error_budget_predeclaration.json).
 Konu: `origin/main` `7e778fc`. Hiçbir satır üretilmedi ve hiçbir yeni değer hesaplanmadı.
@@ -93,3 +93,9 @@ Beklenen satır sayısı: 4 terim × (8 + 4 + 1) = 52.
 Türkçe rapor `studies/phase17/reports/wp3_5_error_budget.md`.
 
 Onaydan sonraki her değişiklik, etkilenen satırlar yeniden üretilmeden önce amendment-log satırı olur.
+
+## Sahip onayı
+
+Ana oturum sahibin onayını 2026-12-09 tarihinde iletti: "Approve, all A".
+D1 = A, D2 = A, D3 = A. 52 satırlık plan ve PASS kuralları yazıldığı gibi onaylandı.
+Onayı satır üretiminden önce kaydettim. Taslak: `1e91db3`.

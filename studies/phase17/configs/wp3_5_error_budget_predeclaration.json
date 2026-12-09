@@ -3,7 +3,7 @@
   "id": "WP3.5-ERROR-BUDGET",
   "declared": "2026-12-09",
   "declared_before_any_row_generation": true,
-  "status": "draft, awaiting owner approval",
+  "status": "owner approved 2026-12-09, before any row generation",
   "subject": "origin/main 7e778fc (F3 phase gate PR #144 merged, verdict FAIL on G3 only)",
   "programme_reference": "docs/assurance/vv-program.md F3 table, WP3.2 acceptance 'Hata bütçesine satır'; new row WP3.5 added by this predeclaration",
   "finding_closed": "F3 phase gate 2026-12-07 G3: docs/development/numerical-core/error_budget.csv has 0 rows for TIDE, LRP, EARTH_SHADOW, SRP_LIGHT_TIME. Owner decision D1 = A: G3 stays FAIL as computed; the rows are this separate work package. The recorded F3 gate verdict is not changed by WP3.5.",
@@ -135,5 +135,5 @@
   },
   "compute_budget": "seconds; no propagation; pytest at most -n 2",
   "amendment_rule": "any change after approval is an amendment-log row written before the affected rows are regenerated",
-  "owner_approval": null
+  "owner_approval": {"date": "2026-12-09", "relayed_by": "parent session (lunar_orbit branch consolidation)", "verbatim": "Approve, all A", "decisions": {"D1": "A (omission rows DIAGNOSTIC)", "D2": "A (one NOT_ATTEMPTED Orekit row per term)", "D3": "A (row FAILs do not fail WP3.5)"}, "draft_commit": "1e91db3", "recorded_before_any_row_generation": true}
 }
