@@ -1,4 +1,4 @@
-# WP5.2 harici kehanet L2 testleri — ön-kayıt (sahip onayı bekleniyor)
+# WP5.2 harici kehanet L2 testleri — ön-kayıt (sahip onaylı 2026-12-09)
 
 Makine okunur kayıt: [`wp5_2_external_l2_predeclaration.json`](wp5_2_external_l2_predeclaration.json).
 Konu: `origin/main` `dfb24c1`. Hiçbir test, beklenen değer ya da kehanet değeri yazılmadı veya hesaplanmadı.
@@ -68,3 +68,8 @@ Sonuçtan sonra sınır, ızgara ya da nokta kümesi değişmez. Değişirse ke�
 
 - **D1:** Yeni test bağımlılıklarını onayla ve kurulum yerini seç (A / B / C).
 - **D2:** Kapıları yazıldığı gibi onayla: T_LEAP tam, T_CHAIN 1 ns, T_SPICE_TT 1 µs, G_COEF bit bit, G_ACC rel < 1e-12 (|enlem| ≤ 80°).
+
+## Sahip onayı (2026-12-09)
+
+Sahip D1 = A seçti: `requirements/windows.txt` `requirements/oracle.txt` dosyasını içerir.
+Sahip D2'yi onayladı: kapılar yazıldığı gibi kalır. Onaydan önce hiçbir değer hesaplanmadı.

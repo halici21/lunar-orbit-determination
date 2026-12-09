@@ -287,6 +287,8 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_wp3_4_injection.py": (_D, ""),
     "test_wp3_5_error_budget.py": (_C, ""),
     "test_wp4_2r_bls_loosened_exhaustion.py": (_C, "spice"),
+    "test_wp5_2_gravity_vs_pyshtools.py": (_X, "gravity numba"),
+    "test_wp5_2_time_chain_vs_erfa.py": (_X, "spice"),
     "test_wp7_3_test_hygiene.py": (_C, ""),
     "test_xfail_amendment_trace.py": (_C, ""),
 }

@@ -13,3 +13,70 @@
   note        = {Issue 3. OEM Section 5, OPM Section 3, OCM Section 6. Cited by
                  src/lunar_od/ccsds_odm.py and src/lunar_od/ccsds_ocm.py.},
 }
+
+@misc{sofa_time_scales,
+  author       = {{IAU SOFA Board}},
+  title        = {{SOFA} Time Scale and Calendar Tools},
+  howpublished = {International Astronomical Union, Standards of Fundamental Astronomy, http://www.iausofa.org},
+  note         = {Document revision and year UNVERIFIED at writing. Algorithms of eraDat, eraDtf2d,
+                  eraUtctai, eraTaitt, eraDtdb, eraTttdb. Cited by tests/test_wp5_2_time_chain_vs_erfa.py.},
+}
+
+@misc{erfa_2_0_1,
+  author       = {{ERFA developers}},
+  title        = {{ERFA} (Essential Routines for Fundamental Astronomy) 2.0.1, via pyerfa 2.0.1.5},
+  howpublished = {https://github.com/liberfa/erfa ; https://pypi.org/project/pyerfa/2.0.1.5/},
+  note         = {BSD-3-Clause, derived from IAU SOFA. Source of src/lunar_od/_erfa_dtdb_table.py and the
+                  WP5.2 time oracle. Cited by tests/test_wp5_2_time_chain_vs_erfa.py.},
+}
+
+@article{fairhead_bretagnon_1990,
+  author  = {Fairhead, L. and Bretagnon, P.},
+  title   = {An analytical formula for the time transformation {TB-TT}},
+  journal = {Astronomy and Astrophysics},
+  volume  = {229},
+  pages   = {240--247},
+  year    = {1990},
+  note    = {The TDB - TT series behind eraDtdb. Cited by tests/test_wp5_2_time_chain_vs_erfa.py.},
+}
+
+@misc{naif_time_required_reading,
+  author       = {{NAIF}},
+  title        = {{SPICE} Time Required Reading (time.req) and leapseconds kernel naif0012.tls},
+  howpublished = {NASA Jet Propulsion Laboratory, Navigation and Ancillary Information Facility,
+                  https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/time.html},
+  note         = {str2et, unitim, DELTET/DELTA_AT. Cited by tests/test_wp5_2_time_chain_vs_erfa.py.},
+}
+
+@article{pines_1973,
+  author  = {Pines, S.},
+  title   = {Uniform representation of the gravitational potential and its derivatives},
+  journal = {AIAA Journal},
+  volume  = {11},
+  number  = {11},
+  pages   = {1508--1511},
+  year    = {1973},
+  doi     = {10.2514/3.50631},
+  note    = {Engine under test in tests/test_wp5_2_gravity_vs_pyshtools.py.},
+}
+
+@article{wieczorek_meschede_2018,
+  author  = {Wieczorek, M. A. and Meschede, M.},
+  title   = {{SHTools}: Tools for working with spherical harmonics},
+  journal = {Geochemistry, Geophysics, Geosystems},
+  volume  = {19},
+  number  = {8},
+  pages   = {2574--2592},
+  year    = {2018},
+  doi     = {10.1029/2018GC007529},
+  note    = {pyshtools 4.14.1, MakeGravGridPoint and SHGravCoeffs.from_file are the WP5.2 gravity oracle.
+             Cited by tests/test_wp5_2_gravity_vs_pyshtools.py.},
+}
+
+@misc{grail_pds_shadr,
+  author       = {{NASA Planetary Data System, Geosciences Node}},
+  title        = {{GRAIL} Level-2 {SHADR} gravity products {GRAIL-L-LGRS-5-RDR-V1.0}:
+                  {GGGRX\_1200A\_SHA} ({GRGM1200A}, GSFC) and {JGGRX\_1800F\_SHA} ({GL1800F}, JPL)},
+  howpublished = {https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1.0/grail_1001/shadr/},
+  note         = {SHA-256 pinned in tools/fetch_gravity.py. Cited by tests/test_wp5_2_gravity_vs_pyshtools.py.},
+}

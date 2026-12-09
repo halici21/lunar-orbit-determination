@@ -97,5 +97,12 @@
   "dependencies": "requirements/oracle.txt, requirements/windows.txt (option A), requirements/README.md",
   "records": "docs/assurance/verification-matrix.csv, docs/assurance/amendment-log.md (only if a gate fails or an amendment is needed), docs/references.bib",
   "report": "studies/phase17/reports/wp5_2_external_l2.md (Turkish), with the computed maxima per gate and the oracle environment (pip freeze of the oracle packages)"
+ },
+ "owner_approval": {
+  "date": "2026-12-09",
+  "by": "owner, in the WP5.2 session after predeclaration commit 419eaab",
+  "D1": "A: requirements/windows.txt includes requirements/oracle.txt",
+  "D2": "gates approved as declared",
+  "computed_before_approval": "nothing"
  }
 }
