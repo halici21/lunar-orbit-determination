@@ -31,6 +31,7 @@ PASS_GAP_S = 300.0
 LB_MIN_INTERVALS, LB_MAX_LAG = 60, 10
 G0_MIN_PASSES, G0_MIN_COMPLEXES, G0_MIN_HOURS = 2, 2, 3.0
 G1_RMS_MPS, G2_P = 1.0e-4, 0.01
+GATED_ARCS = ("A1", "A2")
 
 
 def _spk_states(naif: str, et0: float, t) -> np.ndarray:
@@ -52,30 +53,39 @@ def _elevation_deg(pb, iv, sc) -> float:
     return math.degrees(math.asin(float(up @ rho) / float(np.linalg.norm(rho))))
 
 
-def _a1(payload, idx, v) -> dict:
-    """Detector A1 per station on the ramp-restored range rate, runs split at gaps > RUN_GAP_S."""
-    from lunar_od.doppler_screening import flag_rate_discontinuities
+def _runs(payload, idx) -> list[list[int]]:
+    """Per station, intervals in time order; a gap > RUN_GAP_S starts a new run."""
     ivs = payload["intervals"]
-    flagged = {}
+    runs = []
     for name in sorted({ivs[i]["station"] for i in idx}):
-        mine = sorted((i for i in idx if ivs[i]["station"] == name), key=lambda i: ivs[i]["t_a"])
-        runs, cur = [], []
-        for i in mine:
+        cur = []
+        for i in sorted((i for i in idx if ivs[i]["station"] == name), key=lambda i: ivs[i]["t_a"]):
             if cur and ivs[i]["t_a"] - ivs[cur[-1]]["t_b"] > G.RUN_GAP_S:
                 runs.append(cur)
                 cur = []
             cur.append(i)
         runs += [cur] if cur else []
-        for run in runs:
-            f, _ = flag_rate_discontinuities([ivs[i]["t_a"] for i in run], [ivs[i]["t_b"] for i in run],
-                                             [v[i] for i in run], [True] * len(run), threshold=G.A1_THRESHOLD_MPS,
-                                             window=G.A1_WINDOW, min_neighbours=G.A1_MIN_NEIGHBOURS)
-            flagged.update({run[k]: d for k, d in f.items()})
+    return runs
+
+
+def _a1(payload, idx, v) -> dict:
+    """Detector A1 per station on the ramp-restored range rate, runs split at gaps > RUN_GAP_S."""
+    from lunar_od.doppler_screening import flag_rate_discontinuities
+    ivs = payload["intervals"]
+    flagged = {}
+    for run in _runs(payload, idx):
+        f, _ = flag_rate_discontinuities([ivs[i]["t_a"] for i in run], [ivs[i]["t_b"] for i in run],
+                                         [v[i] for i in run], [True] * len(run), threshold=G.A1_THRESHOLD_MPS,
+                                         window=G.A1_WINDOW, min_neighbours=G.A1_MIN_NEIGHBOURS)
+        flagged.update({run[k]: d for k, d in f.items()})
     return flagged
 
 
-def screen(payload: dict, workers: int) -> dict:
-    """Reference-orbit screening; returns codes per interval, the SPK model values (for D1) and elevations."""
+def screen(payload: dict, workers: int, run_start_s: float = 0.0) -> dict:
+    """Reference-orbit screening; returns codes per interval, the SPK model values (for D1) and elevations.
+
+    ``run_start_s`` > 0 is the exploratory edit X1 (amendment-log 2026-12-10, not predeclared): after A1, the
+    intervals that start within ``run_start_s`` of their run's first interval get the code RUN_START."""
     ivs = payload["intervals"]
     cand = [i for i, iv in enumerate(ivs) if not iv["codes"]]
     t_lo = min(ivs[i]["t_a"] for i in cand) - 900.0
@@ -109,6 +119,12 @@ def screen(payload: dict, workers: int) -> dict:
     a1 = _a1(payload, clean, v_restored)
     for i in a1:
         codes[i].append("RATE_DISCONTINUITY")
+    if run_start_s > 0.0:
+        ivs = payload["intervals"]
+        for run in _runs(payload, [i for i in clean if i not in a1]):
+            for i in run:
+                if ivs[i]["t_a"] - ivs[run[0]]["t_a"] < run_start_s:
+                    codes[i].append("RUN_START")
     return dict(codes=codes, spk_comp=spk_comp, elevation_deg=elev, a1_deviation_mps=a1,
                 v_restored=v_restored)
 
@@ -233,12 +249,13 @@ def _code_counts(codes: dict) -> dict:
     return dict(sorted(c.items()))
 
 
-def run_arc(arc: str, root: Path, workers: int, fit_enabled: bool = True) -> dict:
+def run_arc(arc: str, root: Path, workers: int, fit_enabled: bool = True, run_start_s: float = 0.0,
+            tag: str = "") -> dict:
     G.load_kernels(root)
     payload = G.prepare(arc, root)
-    scr = screen(payload, workers)
+    scr = screen(payload, workers, run_start_s)
     usable = sorted(i for i, cs in scr["codes"].items() if not cs)
-    out = dict(arc=arc, day=payload["day"], spacecraft_id=payload["scid"], naif=payload["naif"],
+    out = dict(arc=arc, variant=tag or "predeclared", run_start_edit_s=run_start_s, day=payload["day"], spacecraft_id=payload["scid"], naif=payload["naif"],
                counts_by_type=payload["counts_by_type"], sample_tally=payload["sample_tally"],
                screening_counts=_code_counts(scr["codes"]), thruster_events_pass_s=payload["thruster_events"],
                ramp_reference_hz={k: v["reference_hz"] for k, v in payload["ramps"].items()},
@@ -250,7 +267,7 @@ def run_arc(arc: str, root: Path, workers: int, fit_enabled: bool = True) -> dic
     if not (fit_enabled and out["G0"]["passed"]):
         return out
     PARTS.mkdir(parents=True, exist_ok=True)
-    f = fit(payload, usable, workers, PARTS / f"{arc}_progress.log")
+    f = fit(payload, usable, workers, PARTS / f"{arc}{tag}_progress.log")
     post = dict(zip(usable, f.pop("residual_mps")))
     out["fit"] = f
     out["postfit"] = series_stats(payload, post, usable)
@@ -263,14 +280,21 @@ def run_arc(arc: str, root: Path, workers: int, fit_enabled: bool = True) -> dic
 
 def merge() -> dict:
     reader = json.loads((HERE.parent / "results" / "wp5_5_reader_gates.json").read_text(encoding="utf-8"))
-    arcs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(PARTS.glob("*.json"))
-            if not p.stem.endswith("_screen")}
-    passing = [a for a, r in arcs.items() if r.get("gates") and all(r["gates"].values())]
+    def load(names):
+        return {n: json.loads((PARTS / f"{n}.json").read_text(encoding="utf-8")) for n in names
+                if (PARTS / f"{n}.json").exists()}
+
+    def passing_of(arcs):
+        return [a for a, r in arcs.items() if r.get("gates") and all(r["gates"].values())]
+    arcs, x1 = load(GATED_ARCS), load([f"{a}_x1" for a in GATED_ARCS])
+    passing = passing_of(arcs)
     reader_ok = reader["R1_passed"] and reader["R2_passed"] and reader["R3_passed"]
     return dict(predeclaration="studies/phase17/configs/wp5_5_second_dataset_predeclaration.json",
                 reader_gates={k: reader[k] for k in ("R1_passed", "R2_passed", "R3_passed")},
                 arcs_passing_G1_G2_G3=passing, wp5_5_passed=bool(reader_ok and len(passing) >= 2),
-                series_columns=["utc_start", "station", "d1_residual_mps", "postfit_residual_mps"], arcs=arcs)
+                series_columns=["utc_start", "station", "d1_residual_mps", "postfit_residual_mps"], arcs=arcs,
+                exploratory_x1=dict(note="not predeclared: X1 run-start edit, amendment-log 2026-12-10",
+                                    arcs_passing_G1_G2_G3=passing_of(x1), arcs=x1))
 
 
 def main(argv: list[str]) -> None:
@@ -282,9 +306,11 @@ def main(argv: list[str]) -> None:
     arc = argv[argv.index("--arc") + 1]
     root = Path(argv[argv.index("--root") + 1])
     workers = int(argv[argv.index("--workers") + 1]) if "--workers" in argv else 1
-    res = run_arc(arc, root, workers, fit_enabled="--screen-only" not in argv)
+    run_start_s = float(argv[argv.index("--x1-run-start") + 1]) if "--x1-run-start" in argv else 0.0
+    tag = "_x1" if run_start_s > 0.0 else ""
+    res = run_arc(arc, root, workers, fit_enabled="--screen-only" not in argv, run_start_s=run_start_s, tag=tag)
     PARTS.mkdir(parents=True, exist_ok=True)
-    name = f"{arc}_screen" if "--screen-only" in argv else arc
+    name = f"{arc}{tag}_screen" if "--screen-only" in argv else f"{arc}{tag}"
     (PARTS / f"{name}.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(dict(arc=arc, G0=res["G0"], gates=res.get("gates"))))
 
