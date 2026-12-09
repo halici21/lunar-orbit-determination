@@ -1,11 +1,16 @@
-# WP5.5 ikinci gerçek veri seti — ön-kayıt ve plan (TASLAK, sahip onayı bekliyor)
+# WP5.5 ikinci gerçek veri seti — ön-kayıt ve plan (sahip onaylı 2026-12-09)
 
 Makine okunur kayıt: [`wp5_5_second_dataset_predeclaration.json`](wp5_5_second_dataset_predeclaration.json).
 Konu: `origin/main` `dfb24c1`. Dal: `f5/wp5-5-second-dataset`.
 
-Bu belge faz 1 çıktısıdır. Hiçbir veri dosyasını indirmedim ve açmadım.
-Okuyucu kodu yok. Bu çalışmanın hiçbir sayısını hesaplamadım.
-İndirme için sahibin açık onayı gerekir. Onay üst oturum üzerinden gelir.
+Taslağı `6756959` ile yazdım. O anda hiçbir veri dosyasını indirmemiş ve açmamıştım.
+Okuyucu kodu yoktu. Bu çalışmanın hiçbir sayısını hesaplamamıştım.
+
+**Sahip onayı (2026-12-09, üst oturum sözcüğü sözcüğüne aktardı): "Approve download + plan".**
+Onay şunları kapsar: indirme listesi yazıldığı gibi; ön-kayıt ve plan yazıldığı gibi;
+GRAIL seçimi, 2012-062 / 2012-100 günleri (yedek 2012-122) ve GL1800F derece 300.
+Gerçek veri parçasını fixture olarak commit etmek ayrı sahip onayı ister.
+Onayı indirmeden ve hiçbir veri değerini okumadan önce bu commit ile kaydettim.
 
 ## 1. Görev
 
