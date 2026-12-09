@@ -77,6 +77,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_ccsds_tdm_wp6_1.py": (_C, "spice"),
     "test_compact_recovery.py": (_C, "qt"),
     "test_config.py": (_C, ""),
+    "test_cubature_rules.py": (_A, ""),
     "test_consistency_diagnostics_wp4_6.py": (_S, ""),
     "test_constants.py": (_X, "spice"),
     "test_convergence_certification_wp4_2.py": (_A, ""),

@@ -1093,6 +1093,19 @@ F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# EU M5 (estimation and uncertainty programme, docs/adr/0001; owner authorization
+# PENDING): additive UnscentedTransformConfig.point_rule field.  "cubature3" and
+# "cubature5" dispatch sigma_points and _sigma_points_from_sqrt to
+# lunar_od.cubature_rules; the default "unscented" path is unchanged, so no
+# frozen result changes.
+#
+#   lunar_od/filters.py   cb70043b... -> 7d925cd0...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/filters.py":
+        "7d925cd0102dd9b1935e3d173c45407fa7944439db6e6f17da3622900243162f",
+}
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1116,6 +1129,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256:
+        return EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256:
         return MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256:
