@@ -3,7 +3,7 @@
   "id": "EU_M2_NOISE_MLE",
   "declared": "2026-12-09",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-m2-noise-mle (EU M2: src/lunar_od/noise_mle.py, commit cbadcd8)",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M2. Question: on a correctly specified synthetic lunar arc, does the innovation-likelihood MLE recover a known SNC process-noise PSD and measurement-noise scale with calibrated 95 % Wald intervals, and is the filter tuned at the MLE chi-square consistent? Context: process noise is chosen today from the 4-case q_tuning grid (Q0/Qsmall/Qmedium/Qlarge).",
   "data": {
@@ -65,5 +65,11 @@
   "compute_budget": "single process; estimate from the pilot (about 1.1 s per filter run): about 95 s per trial for the fit, NEES runs and grid, so 100 trials about 2.6 h; 10 profiles about 50 min; total about 3.5 h (estimate, not measured)",
   "fail_reporting": "a failed sub-criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-09",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "gates G1-G3, verdict rule, report-only items, q_true 1e-8, seed and budget approved as drafted"
+    ]
+  }
 }
