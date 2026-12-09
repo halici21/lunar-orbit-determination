@@ -64,6 +64,7 @@ Orekit noktaları yeniden üretilir, farklar ön-kayıttaki aralıkta; hata büt
 | WP3.2 | Seçilen terimlerin uygulanması + analitik STM katkıları | `test_<term>_vs_published_amplitude`; complex-step STM (rel < 1e-9); Orekit fixture (< 1 mm/gün, terim başına) | Hata bütçesine satır |
 | WP3.3 | Uzun yay entegratör sertifikası 1/3/7/28 gün, tüm profiller; referans segmentli sıkı DOP853 + Orekit | `test_two_body_10rev_closure` (1 mm; enerji 1e-11) | Profil başına geçerlilik aralığı belgelenir |
 | WP3.4 | LRO dinamik hipotezleri (F2r'nin açık kalanları): GRGM900C N=600 kendi çerçevesinde, GL1800F N=600, k2, panel SRP, C_N/S_N serbest, zaman etiketi bias'ı, LOLA'dan bağımsız bias önselleri; F2s için sentetik konik ile tespit gücü (RD-07/10, RD-03) | Her biri ön-kayıtlı, yalnız fit/validasyon günleri | F2r kalıntısının açıklanan payı raporlanır |
+| WP3.5 | Hata bütçesi satırları (F3 G3 bulgusu): WP3.2 terimleri gelgit, albedo/IR, Dünya gölgesi, SRP ışık zamanı için ihmal, uygulama ve Orekit satırları, kayıtlardan üretilir ([ön-kayıt](../../studies/phase17/configs/wp3_5_error_budget_predeclaration.md)) | Üretici `--check`; `tests/test_wp3_5_error_budget.py` (her WP3.2 terimi için satır var) | Her WP3.2 terimi `error_budget.csv` içinde satırlı; F3 kapı hükmü kayıtlı haliyle FAIL kalır |
 
 ### F4 — Tahminci sağlamlığı ve istatistiksel tutarlılık
 
