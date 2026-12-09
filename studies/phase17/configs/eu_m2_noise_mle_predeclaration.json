@@ -1,0 +1,69 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M2_NOISE_MLE",
+  "declared": "2026-12-09",
+  "declared_before_any_gate_computation": true,
+  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "subject": "feature/eu-m2-noise-mle (EU M2: src/lunar_od/noise_mle.py, commit cbadcd8)",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M2. Question: on a correctly specified synthetic lunar arc, does the innovation-likelihood MLE recover a known SNC process-noise PSD and measurement-noise scale with calibrated 95 % Wald intervals, and is the filter tuned at the MLE chi-square consistent? Context: process noise is chosen today from the 4-case q_tuning grid (Q0/Qsmall/Qmedium/Qlarge).",
+  "data": {
+    "kind": "synthetic only (Level-0 truth); no LRO data is read",
+    "lro_holdout": "not touched",
+    "problem": "F4 G3 arc: tests.test_ekf_smoother._arc('position', duration_s=3601.0), 3 synthetic stations, range/azimuth/elevation every 60 s (61 epochs), station sigma 1 m / 1e-5 rad (r_scale_true = 1); P0 diag(200 m, 0.2 m/s)^2 cold start; rtol 1e-12, atol 1e-13",
+    "truth_process_noise": "per 60 s step the deterministic truth propagation gets w_k ~ N(0, Q_d), Q_d = filters.discretize_white_acceleration_process_noise(q_true, 60 s): the discretisation the filter uses, so the filter model is correctly specified",
+    "q_true_m2_s3": 1e-8,
+    "seeds": "base seed 20261210, trials 0..99, per-trial streams SeedSequence([20261210, trial]).spawn(3) (measurement noise, cold start, process noise); bases already seen (20261209, 20261206, 20261102, 7, pilot seed 1) are not reused"
+  },
+  "estimator": {
+    "filter": "SR-UKF with UnscentedTransformConfig(point_rule='cubature3') (EU M5 PASS); default UT alpha 1e-3 not used because F4 G3b and EU M5 measured its ANEES outside the 99 % interval",
+    "parameters": "r_scale (start 0.5, bounds [1e-2, 1e2]) and snc_psd_m2_s3 (start 1e-10, bounds [1e-14, 1e-4]); noise_mle.fit_noise_mle defaults (L-BFGS-B in log space, ftol 1e-12, gtol 1e-8, Hessian step 1e-3)",
+    "comparison": "final-epoch NEES of the filter at the MLE, at the true values, and at the q_tuning grid case (default_process_noise_cases, process_noise_model 'discrete', r_scale 1) with the largest innovation log-likelihood"
+  },
+  "pilot_before_declaration": {
+    "purpose": "choose q_true and the trial budget; no gate statistic computed",
+    "seed": "1 (one trial per value, not a gate seed)",
+    "measured": {
+      "q_true 1e-10": "q_hat 1.36e-10, sigma(log q) 0.95, 244 evaluations, 1037 s (machine shared with the commit tier)",
+      "q_true 1e-9": "q_hat 2.01e-9, sigma(log q) 0.69, 229 evaluations, 234 s",
+      "q_true 1e-8": "q_hat 1.88e-8, sigma(log q) 0.47, 74 evaluations, 84 s",
+      "r_scale": "0.948 / 0.956 / 0.958 (same noise draw), sigma(log r) 0.06"
+    },
+    "choice": "q_true 1e-8: the best-identified and cheapest of the three; the weaker regimes are a later study"
+  },
+  "gates": {
+    "G1_convergence": {
+      "question": "Does the MLE converge on every trial?",
+      "pass": ["100 of 100 fits report optimiser convergence"]
+    },
+    "G2_wald_coverage": {
+      "question": "Are the 95 % Wald intervals calibrated?",
+      "method": "count trials whose Wald interval contains the true value, separately for r_scale (1) and snc_psd_m2_s3 (1e-8); a trial whose estimate is on a bound has no Wald interval and counts as not covering",
+      "pass": ["both counts inside the two-sided 99 % binomial acceptance region of Binomial(100, 0.95): [89, 100] (computed with scipy.stats.binom before any gate computation)"],
+      "note": "the upper end 100 means over-coverage is not detectable with 100 trials at this level"
+    },
+    "G3_tuned_filter_consistency": {
+      "question": "Is the filter run at the MLE chi-square consistent?",
+      "pass": ["ANEES at the MLE (6 dof per trial, 100 trials) inside the two-sided 99 % interval [5.1453, 6.9298] (lunar_od.diagnostics.chi_square_average_interval)"]
+    }
+  },
+  "report_only": [
+    "number of estimates on a bound, per parameter",
+    "median estimate and median log error per parameter",
+    "ANEES at the true values and at the grid-selected case, with the same interval",
+    "grid case counts (which of Q0/Qsmall/Qmedium/Qlarge the likelihood selects)",
+    "profile likelihood of snc_psd_m2_s3 on trials 0..9 (span 6 in log, 6 points per side): label counts and likelihood-ratio interval coverage count",
+    "evaluations and wall time per trial"
+  ],
+  "hypotheses_stated_before_computation": [
+    "H1: Wald coverage of log q is below nominal (the pilot sigma 0.47 in log q points to a skewed likelihood on a 1 h arc); G2 may fail for snc_psd_m2_s3 while the profile interval covers better.",
+    "H2: r_scale is well identified (pilot sigma 0.06 in log) and its coverage is nominal.",
+    "H3: the grid case selected by likelihood gives a larger ANEES than the MLE, because no grid case is the continuous-white-acceleration model."
+  ],
+  "verdict_rule": "PASS if G1, G2 and G3 pass; FAIL otherwise. Hypotheses are reported as SUPPORTED / NOT SUPPORTED and do not change the verdict.",
+  "outputs": "studies/phase17/results/eu_m2_noise_mle.json (scores, per-trial records, provenance via lunar_od.run_provenance); report docs/validation/eu-m2-noise-mle-<date>.md",
+  "script": "studies/phase17/scripts/eu_m2_noise_mle.py",
+  "compute_budget": "single process; estimate from the pilot (about 1.1 s per filter run): about 95 s per trial for the fit, NEES runs and grid, so 100 trials about 2.6 h; 10 profiles about 50 min; total about 3.5 h (estimate, not measured)",
+  "fail_reporting": "a failed sub-criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": null
+}
