@@ -3,6 +3,8 @@
 # Install from a fresh venv: python -m pip install -r requirements/windows.txt
 -r accelerated.txt
 -r ../desktop_app/requirements_desktop.txt
+# WP5.2 external-oracle test tools (pyerfa, pyshtools); owner decision D1 = A, 2026-12-09.
+-r oracle.txt
 
 # Exact versions used by the combined scientific and native desktop checks.
 # pytest is sufficient for the recorded suite; pytest-qt is an optional dev tool.
