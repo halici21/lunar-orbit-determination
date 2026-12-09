@@ -53,6 +53,8 @@ STRICT_XFAIL_TRACE: dict[str, str] = {
     "tests/test_doppler_model_review.py::R4FourEventDerivativeQualification::"
     "test_p12_richardson_gate_fails_as_computed_at_the_shortest_count_interval":
         "2026-12-06 | WP7.3 (T7, R4-P12 Richardson)",
+    "tests/test_wp5_2_gravity_vs_pyshtools.py::test_grail_coefficients_vs_pyshtools_reader":
+        "2026-12-09 | WP5.2 (G_COEF)",
     # Rows added 2026-12-09 for the five strict xfails the F3 gate reported without a row.
     "tests/test_external_oracle.py::test_o_l_production_propagator_equals_the_aligned_force_model[D2-50]":
         "2026-12-09 | F7 xfail izi (WP5.1 O_L D2-50)",
