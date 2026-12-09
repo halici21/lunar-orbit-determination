@@ -3,8 +3,15 @@
  "date": "2026-12-09",
  "status": "APPROVED by the owner on 2026-12-09 (relayed verbatim by the parent session: \"Approve download + plan\"): the download list exactly as written, and the predeclaration and plan as written, including the GRAIL choice, days 2012-062 / 2012-100 (reserve 2012-122) and GL1800F degree 300. Committing a real-data excerpt as a test fixture still needs a separate owner approval. Recorded before any download and before any data value was read",
  "approval_history": [
-  {"date": "2026-12-09", "commit": "6756959", "event": "draft written before any download, code or result"},
-  {"date": "2026-12-09", "event": "owner approval of download and plan, recorded in the commit that adds this entry, before any download"}
+  {
+   "date": "2026-12-09",
+   "commit": "6756959",
+   "event": "draft written before any download, code or result"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "owner approval of download and plan, recorded in the commit that adds this entry, before any download"
+  }
  ],
  "written": "2026-12-09, before any download, reader code, test or result. Read before writing: docs/assurance/vv-program.md (F5 table, standard procedure), studies/phase17/configs/lro_data_partition.json, wp5_6_utdf_hardening_predeclaration.json, phase_f2p_edited_refit_predeclaration.json, phase_f2h_lro_alongtrack_empirical_predeclaration.json, src/lunar_od/utdf.py (check_doppler_counts, A1 detector), counted_doppler_ssb.py, relativistic_light_time.py (UplinkRamp), dsn_stations.py, diagnostics.py (ljung_box_test), spice_loader.py, tests/levels.py and the LRO archive SIS lro_data/doc/lrors_arch_sis.htm. Looked at on the web, as directory listings, PDS labels, MD5 manifests, HTTP HEAD sizes and the TRK-2-34 document text only (no data file was fetched): the PDS Geosciences GRAIL RSS EDR volume grail_0201 (catalog/rss_edr_ds.cat, tnf/ and odf/ listings and labels, document/tnfsis.txt = 820-013 TRK-2-34 Rev J-1), the LGRS CDR volume grail_0101 MD5 manifest, the NAIF GRAIL SPICE volume grlsp_1000 (data/spk listing, spkinfo.txt, the sci_v02 label, index/checksum.tab). The ODF labels gave each day's DSN station numbers and time span",
  "base": "branch f5/wp5-5-second-dataset from origin/main dfb24c1 (merge of PR #148)",
@@ -18,32 +25,182 @@
  "data": {
   "folder": "C:/Users/erayh/Documents/Python/lunar-orbit-determination/grail_data/wp5_5/ (new, empty, outside every repository; subfolders tnf/, odf/, thr/, spk/). Downloaded files are untrusted data: readers run with python -I and paths as arguments; no script is placed in or run from that folder",
   "arcs": {
-   "A1": {"spacecraft": "GRAIL-A", "utc_day": "2012-03-02 (2012-062)", "window_utc": "[2012-03-02T00:00:00, 2012-03-03T00:00:00)", "dsn_stations_from_odf_label": [24, 34, 54], "role": "primary"},
-   "A2": {"spacecraft": "GRAIL-B", "utc_day": "2012-04-09 (2012-100)", "window_utc": "[2012-04-09T00:00:00, 2012-04-10T00:00:00)", "dsn_stations_from_odf_label": [65, 24, 54], "role": "primary"},
-   "R1": {"spacecraft": "GRAIL-A", "utc_day": "2012-05-01 (2012-122)", "window_utc": "[2012-05-01T00:00:00, 2012-05-02T00:00:00)", "dsn_stations_from_odf_label": [34, 65, 24], "role": "reserve; downloaded, opened only if A1 or A2 fails gate G0 (data sufficiency), never because of a residual value"}
+   "A1": {
+    "spacecraft": "GRAIL-A",
+    "utc_day": "2012-03-02 (2012-062)",
+    "window_utc": "[2012-03-02T00:00:00, 2012-03-03T00:00:00)",
+    "dsn_stations_from_odf_label": [
+     24,
+     34,
+     54
+    ],
+    "role": "primary"
+   },
+   "A2": {
+    "spacecraft": "GRAIL-B",
+    "utc_day": "2012-04-09 (2012-100)",
+    "window_utc": "[2012-04-09T00:00:00, 2012-04-10T00:00:00)",
+    "dsn_stations_from_odf_label": [
+     65,
+     24,
+     54
+    ],
+    "role": "primary"
+   },
+   "R1": {
+    "spacecraft": "GRAIL-A",
+    "utc_day": "2012-05-01 (2012-122)",
+    "window_utc": "[2012-05-01T00:00:00, 2012-05-02T00:00:00)",
+    "dsn_stations_from_odf_label": [
+     34,
+     65,
+     24
+    ],
+    "role": "reserve; downloaded, opened only if A1 or A2 fails gate G0 (data sufficiency), never because of a residual value"
+   }
   },
   "arc_independence": "Each arc is fitted on its own (own epoch state, own K_SRP and empirical terms, no shared parameter or prior). A1 and A2 differ in spacecraft and are 38 days apart (different lunar-orbit geometry and solar phase); R1 is 60 days after A1. All three lie in the primary mapping phase (2012-03-01 to 2012-05-29) inside the sci_v02 SPK span and before the 2012-06-30 leap second. Stations that are not in lunar_od.dsn_stations (for example DSS-27) are excluded and counted; the three days were chosen from the ODF labels so that no such station appears",
   "downloads": [
-   {"file": "tnf/gralugf2012_062_0025smmmv1.tnf", "bytes": 101125184, "md5": "391299664906237EC12C2E9DF82E228A", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_062_0025smmmv1.tnf", "arc": "A1"},
-   {"file": "tnf/gralugf2012_062_0025smmmv1.lbl", "bytes": "about 2 kB", "md5": "41993D211FE4C52E46C1C78C75A65C4E", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_062_0025smmmv1.lbl", "arc": "A1"},
-   {"file": "tnf/grblugf2012_100_0325smmmv1.tnf", "bytes": 64763848, "md5": "23B7ADC0C1619DD3BE97AE9EE071E0D6", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/grblugf2012_100_0325smmmv1.tnf", "arc": "A2"},
-   {"file": "tnf/grblugf2012_100_0325smmmv1.lbl", "bytes": "about 2 kB", "md5": "3DDCB2468B406A660D277CF9F724F243", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/grblugf2012_100_0325smmmv1.lbl", "arc": "A2"},
-   {"file": "tnf/gralugf2012_122_1015smmmv1.tnf", "bytes": 49094102, "md5": "649A3CDFED5C4FB6CFE888B16F1BB715", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_122_1015smmmv1.tnf", "arc": "R1"},
-   {"file": "tnf/gralugf2012_122_1015smmmv1.lbl", "bytes": "about 2 kB", "md5": "0ABF22FA61ADA64B9D041CFFD09554EF", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_122_1015smmmv1.lbl", "arc": "R1"},
-   {"file": "odf/gralugf2012_062_0141smmmv1.odf", "bytes": 3628800, "md5": "4E99A949B9455D075ED8D2C4D2EE6BEC", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_062_0141smmmv1.odf", "arc": "A1 (reader oracle)"},
-   {"file": "odf/gralugf2012_062_0141smmmv1.lbl", "bytes": 57681, "md5": "CB28FB9F96B7B7BAB9206B028ACD9DBD", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_062_0141smmmv1.lbl", "arc": "A1"},
-   {"file": "odf/grblugf2012_100_0434smmmv1.odf", "bytes": 2338560, "md5": "2F859C30201BA2095FEA9B1E6474437B", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_100_0434smmmv1.odf", "arc": "A2 (reader oracle)"},
-   {"file": "odf/grblugf2012_100_0434smmmv1.lbl", "bytes": 57674, "md5": "BC57F10B729A70204BBC9B2A04EC2B94", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_100_0434smmmv1.lbl", "arc": "A2"},
-   {"file": "odf/gralugf2012_122_1113smmmv1.odf", "bytes": 1878912, "md5": "8DBE8EEE17A3945E5ED16A0CC6F3C858", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_122_1113smmmv1.odf", "arc": "R1 (reader oracle)"},
-   {"file": "odf/gralugf2012_122_1113smmmv1.lbl", "bytes": 57672, "md5": "B19D1DCD625E770CDE1CD6C5E4FAB4BB", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_122_1113smmmv1.lbl", "arc": "R1"},
-   {"file": "thr/thr1b_2012_03_02_a_04.asc", "bytes": 1906, "md5": "A309642370259AFA4691AD8E4E6B6127", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_03_02/thr1b_2012_03_02_a_04.asc", "arc": "A1 (thruster screening)"},
-   {"file": "thr/thr1b_2012_03_02_a_04.lbl", "bytes": "about 10 kB", "md5": "DE60D0801D484B5C816F674CA6961BB2", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_03_02/thr1b_2012_03_02_a_04.lbl", "arc": "A1"},
-   {"file": "thr/thr1b_2012_04_09_b_04.asc", "bytes": 987, "md5": "199A846593EFC5EBD22C9F9EC39DC60F", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_04_09/thr1b_2012_04_09_b_04.asc", "arc": "A2 (thruster screening)"},
-   {"file": "thr/thr1b_2012_04_09_b_04.lbl", "bytes": "about 10 kB", "md5": "5BB2E815D164EAF6DD9AAAD20ABC8D0D", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_04_09/thr1b_2012_04_09_b_04.lbl", "arc": "A2"},
-   {"file": "thr/thr1b_2012_05_01_a_04.asc", "bytes": 987, "md5": "83C3DE3CB11479BEC097F9F81EC77C0B", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_05_01/thr1b_2012_05_01_a_04.asc", "arc": "R1 (thruster screening)"},
-   {"file": "thr/thr1b_2012_05_01_a_04.lbl", "bytes": "about 10 kB", "md5": "B7E04427055795143DA8B8441965466C", "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_05_01/thr1b_2012_05_01_a_04.lbl", "arc": "R1"},
-   {"file": "spk/grail_120301_120529_sci_v02.bsp", "bytes": 419504128, "md5": "b67490df5ae1a0ed7999177a347001d8", "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/grail-l-spice-6-v1.0/grlsp_1000/data/spk/grail_120301_120529_sci_v02.bsp", "arc": "all (reference orbit)"},
-   {"file": "spk/grail_120301_120529_sci_v02.lbl", "bytes": "about 1.6 kB", "md5": "7b1f1b31002e247d7851654fb276d9c8", "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/grail-l-spice-6-v1.0/grlsp_1000/data/spk/grail_120301_120529_sci_v02.lbl", "arc": "all"}
+   {
+    "file": "tnf/gralugf2012_062_0025smmmv1.tnf",
+    "bytes": 101125184,
+    "md5": "391299664906237EC12C2E9DF82E228A",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_062_0025smmmv1.tnf",
+    "arc": "A1"
+   },
+   {
+    "file": "tnf/gralugf2012_062_0025smmmv1.lbl",
+    "bytes": "about 2 kB",
+    "md5": "41993D211FE4C52E46C1C78C75A65C4E",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_062_0025smmmv1.lbl",
+    "arc": "A1"
+   },
+   {
+    "file": "tnf/grblugf2012_100_0325smmmv1.tnf",
+    "bytes": 64763848,
+    "md5": "23B7ADC0C1619DD3BE97AE9EE071E0D6",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/grblugf2012_100_0325smmmv1.tnf",
+    "arc": "A2"
+   },
+   {
+    "file": "tnf/grblugf2012_100_0325smmmv1.lbl",
+    "bytes": "about 2 kB",
+    "md5": "3DDCB2468B406A660D277CF9F724F243",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/grblugf2012_100_0325smmmv1.lbl",
+    "arc": "A2"
+   },
+   {
+    "file": "tnf/gralugf2012_122_1015smmmv1.tnf",
+    "bytes": 49094102,
+    "md5": "649A3CDFED5C4FB6CFE888B16F1BB715",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_122_1015smmmv1.tnf",
+    "arc": "R1"
+   },
+   {
+    "file": "tnf/gralugf2012_122_1015smmmv1.lbl",
+    "bytes": "about 2 kB",
+    "md5": "0ABF22FA61ADA64B9D041CFFD09554EF",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_122_1015smmmv1.lbl",
+    "arc": "R1"
+   },
+   {
+    "file": "odf/gralugf2012_062_0141smmmv1.odf",
+    "bytes": 3628800,
+    "md5": "4E99A949B9455D075ED8D2C4D2EE6BEC",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_062_0141smmmv1.odf",
+    "arc": "A1 (reader oracle)"
+   },
+   {
+    "file": "odf/gralugf2012_062_0141smmmv1.lbl",
+    "bytes": 57681,
+    "md5": "CB28FB9F96B7B7BAB9206B028ACD9DBD",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_062_0141smmmv1.lbl",
+    "arc": "A1"
+   },
+   {
+    "file": "odf/grblugf2012_100_0434smmmv1.odf",
+    "bytes": 2338560,
+    "md5": "2F859C30201BA2095FEA9B1E6474437B",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_100_0434smmmv1.odf",
+    "arc": "A2 (reader oracle)"
+   },
+   {
+    "file": "odf/grblugf2012_100_0434smmmv1.lbl",
+    "bytes": 57674,
+    "md5": "BC57F10B729A70204BBC9B2A04EC2B94",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_100_0434smmmv1.lbl",
+    "arc": "A2"
+   },
+   {
+    "file": "odf/gralugf2012_122_1113smmmv1.odf",
+    "bytes": 1878912,
+    "md5": "8DBE8EEE17A3945E5ED16A0CC6F3C858",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_122_1113smmmv1.odf",
+    "arc": "R1 (reader oracle)"
+   },
+   {
+    "file": "odf/gralugf2012_122_1113smmmv1.lbl",
+    "bytes": 57672,
+    "md5": "B19D1DCD625E770CDE1CD6C5E4FAB4BB",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_122_1113smmmv1.lbl",
+    "arc": "R1"
+   },
+   {
+    "file": "thr/thr1b_2012_03_02_a_04.asc",
+    "bytes": 1906,
+    "md5": "A309642370259AFA4691AD8E4E6B6127",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_03_02/thr1b_2012_03_02_a_04.asc",
+    "arc": "A1 (thruster screening)"
+   },
+   {
+    "file": "thr/thr1b_2012_03_02_a_04.lbl",
+    "bytes": "about 10 kB",
+    "md5": "DE60D0801D484B5C816F674CA6961BB2",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_03_02/thr1b_2012_03_02_a_04.lbl",
+    "arc": "A1"
+   },
+   {
+    "file": "thr/thr1b_2012_04_09_b_04.asc",
+    "bytes": 987,
+    "md5": "199A846593EFC5EBD22C9F9EC39DC60F",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_04_09/thr1b_2012_04_09_b_04.asc",
+    "arc": "A2 (thruster screening)"
+   },
+   {
+    "file": "thr/thr1b_2012_04_09_b_04.lbl",
+    "bytes": "about 10 kB",
+    "md5": "5BB2E815D164EAF6DD9AAAD20ABC8D0D",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_04_09/thr1b_2012_04_09_b_04.lbl",
+    "arc": "A2"
+   },
+   {
+    "file": "thr/thr1b_2012_05_01_a_04.asc",
+    "bytes": 987,
+    "md5": "83C3DE3CB11479BEC097F9F81EC77C0B",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_05_01/thr1b_2012_05_01_a_04.asc",
+    "arc": "R1 (thruster screening)"
+   },
+   {
+    "file": "thr/thr1b_2012_05_01_a_04.lbl",
+    "bytes": "about 10 kB",
+    "md5": "B7E04427055795143DA8B8441965466C",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_05_01/thr1b_2012_05_01_a_04.lbl",
+    "arc": "R1"
+   },
+   {
+    "file": "spk/grail_120301_120529_sci_v02.bsp",
+    "bytes": 419504128,
+    "md5": "b67490df5ae1a0ed7999177a347001d8",
+    "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/grail-l-spice-6-v1.0/grlsp_1000/data/spk/grail_120301_120529_sci_v02.bsp",
+    "arc": "all (reference orbit)"
+   },
+   {
+    "file": "spk/grail_120301_120529_sci_v02.lbl",
+    "bytes": "about 1.6 kB",
+    "md5": "7b1f1b31002e247d7851654fb276d9c8",
+    "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/grail-l-spice-6-v1.0/grlsp_1000/data/spk/grail_120301_120529_sci_v02.lbl",
+    "arc": "all"
+   }
   ],
   "download_total_bytes": "642.5e6 (sum of the measured sizes; labels add about 40 kB)",
   "md5_sources": "PDS Geosciences grail_0201_160506.md5 and grail_0101_230316.md5; NAIF grlsp_1000/index/checksum.tab (read on 2026-12-09)",
@@ -66,7 +223,9 @@
   "start": "epoch = first usable interval start - 120 s (EPOCH_LEAD_S); initial guess = the sci_v02 SPK state at epoch (Moon-centred J2000) plus F2's OFFSET (1000 m on each position axis, 1 m/s on each velocity axis), so the fit must move away from the reference it is compared with",
   "measurement": "RangeRatePhysicsConfig counted_doppler_model 'barycentric_dsn_media' (SSB light time, Sun and Earth Shapiro, default-climatology troposphere and ionosphere for the link frequencies), exact event-epoch station states from lunar_od.dsn_stations at the arc start (DSN 810-005 301 Rev P, ITRF93), uplink ramps from DT9, S-band turnaround ratio 240/221, count interval 10 s, transponder delay 0, station clock offset 0, output m/s equivalent; weight sigma 0.1 mm/s for every interval (the threshold value; it sets only the chi^2 scale of a Doppler-only fit with no informative state prior)",
   "kernels": "naif0012.tls (2012-06-30 leap second is outside all arcs), de440.bsp, gm_de440.tpc, moon_pa_de440_200625.bpc + moon_de440_220930.txt, Earth orientation profile MEASURED (earth_000101_270128_261102.bpc after the predict kernel; Phase C3 owner decision for real data), plus spk/grail_120301_120529_sci_v02.bsp loaded only by this study; GRAIL-A/B NAIF IDs (-177/-181, UNVERIFIED until read from the SPK comments in phase 2)",
-  "elevation_mask": "10 deg, computed from the station and the computed spacecraft position (light-time corrected) of the reference SPK orbit for screening, so the mask does not depend on the fit"
+  "elevation_mask": "10 deg, computed from the station and the computed spacecraft position (light-time corrected) of the reference SPK orbit for screening, so the mask does not depend on the fit",
+  "pipeline_commit": "33c96780da6cbc2936a98bb77a91fb6da9bb7594",
+  "pipeline_commit_note": "set 2026-12-09 before any residual was computed. R1 and R3 PASS; R2 FAIL as computed (studies/phase17/results/wp5_5_reader_gates.json): the ODF 1 s Doppler endpoints fall on half seconds that the archived TNF phase does not sample, and ODF ramp rates are rounded to 1e-9 Hz/s. Not a reader defect; the gate is unchanged and WP5.5 cannot PASS; D1, C1 and G1-G3 are still computed and reported. Owner decision pending"
  },
  "metrics": {
   "residual": "post-fit residual of interval i: observed - computed (m/s equivalent) at the converged parameters, every usable interval of the arc, unweighted, mean not removed",

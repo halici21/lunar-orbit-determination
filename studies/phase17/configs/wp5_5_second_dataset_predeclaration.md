@@ -120,6 +120,7 @@ Onaydan sonra:
 
 - Üretim kodu: `src/lunar_od`, `dfb24c1`. Okuyucu, ODF kâhini ve sürücü yeni koddur.
 - `pipeline_commit` faz 2'de belirlenir: R1–R3 geçince ayrı bir commit bu SHA'yı JSON ve MD dosyasına yazar.
+- `pipeline_commit` = `33c96780da6cbc2936a98bb77a91fb6da9bb7594` (2026-12-09, hiçbir artık hesaplanmadan önce). R1 ve R3 GEÇTİ. R2 hesaplandığı gibi KALDI: ODF 1 s sayım uçları yarım saniyededir ve TNF fazı bu anları içermez; ODF rampa hızı 1e-9 Hz/s'ye yuvarlanır. Okuyucu hatası değildir. Kapı değişmedi. Sahip kararı bekleniyor.
   Bu commit başka bir şey değiştirmez. Sonra D1, C1, G1–G3'ü hesaplayan koddaki her değişiklik bir amendment-log satırıdır.
 - Sürücü: `studies/phase17/scripts/wp5_5_grail_od.py`. `phase_f2_lro_od.py`'nin sayısal ayarlarını import eder:
   A1 FD duyarlılıkları, `_fit_trf`, MAX_ITER 30, rtol/atol 1e-12/1e-13, bağıl Gauss–Newton durdurma 1e-3 χ².
