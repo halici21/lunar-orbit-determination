@@ -1,0 +1,139 @@
+{
+  "schema": "lunar_od.predeclaration/1",
+  "id": "WP3.5-ERROR-BUDGET",
+  "declared": "2026-12-09",
+  "declared_before_any_row_generation": true,
+  "status": "owner approved 2026-12-09, before any row generation",
+  "subject": "origin/main 7e778fc (F3 phase gate PR #144 merged, verdict FAIL on G3 only)",
+  "programme_reference": "docs/assurance/vv-program.md F3 table, WP3.2 acceptance 'Hata bütçesine satır'; new row WP3.5 added by this predeclaration",
+  "finding_closed": "F3 phase gate 2026-12-07 G3: docs/development/numerical-core/error_budget.csv has 0 rows for TIDE, LRP, EARTH_SHADOW, SRP_LIGHT_TIME. Owner decision D1 = A: G3 stays FAIL as computed; the rows are this separate work package. The recorded F3 gate verdict is not changed by WP3.5.",
+  "known_beforehand": [
+    "The agent read the WP3.1 A2 survey, the WP3.2 S1-S5 reports and gate-value JSON files and the F3 gate report before drafting. The recorded values are therefore known; no new number has been computed.",
+    "No committed script produces error_budget.csv. Its 87 numerical-core rows came with 4ce66da and its 192 INTEGRATOR_* rows with fa6e524 without a generator in the repository. WP3.5 adds a generator only for its own rows and leaves the 278 existing rows byte-identical.",
+    "WP3.1 and S5 record per cell and per term the 1-day omission effect: max_dr_m (position), max_dy_range_m, max_dy_range_rate_mps (instantaneous range rate, not counted Doppler) and the OD response |dtheta/sigma|.",
+    "Expected implementation-row FAILs from the recorded gates: LRP path consistency (L_G6, 1.56e-5 m > 1e-5 m), Earth shadow path consistency (E_G6, 1.28e-5 m > 1e-5 m), SRP light-time FD gradient (LT_G4(a)/(d), 5.66e-4 and 1.86e-5 > 1e-6).",
+    "No WP3.2 term has an Orekit fixture (WP5.1 D1a-D3 do not contain them). Orekit is not used in this work package."
+  ],
+  "data": {
+    "rule": "Rows are generated only from committed records. No propagation, OD fit, random draw or download. LRO tracking data and the sealed hold-out days are not read.",
+    "sources": {
+      "omission_production": "studies/phase17/results/wp3_2_s5_replication.json (18 hold-out synthetic cells H1-H6 x S1-S3, production opt-in terms, D2 profile, 1-day arcs)",
+      "omission_study": "studies/phase17/results/wp3_1_materiality_survey_a2.json (9 cells O1-O3 x E1-E3, WP3.1 study implementations, amendment A2 production profile, 1-day arcs)",
+      "implementation_tide": "studies/phase17/results/wp3_2_s1_gate_values.json",
+      "implementation_lrp": "studies/phase17/results/wp3_2_s2_gate_values.json",
+      "implementation_earth_shadow": "studies/phase17/results/wp3_2_s3_gate_values.json",
+      "implementation_srp_light_time": "studies/phase17/results/wp3_2_s4_gate_values.json"
+    },
+    "sha256": "the generator records the SHA-256 of every source file in studies/phase17/results/wp3_5_error_budget.json"
+  },
+  "terms": {
+    "TIDE": "WP3.2 S1 lunar k2 solid tide",
+    "LRP": "WP3.2 S2 lunar albedo/IR radiation pressure",
+    "EARTH_SHADOW": "WP3.2 S3 Earth shadow",
+    "SRP_LIGHT_TIME": "WP3.2 S4 SRP light-time direction package"
+  },
+  "row_schema": {
+    "columns": "profile,experiment,metric,rms,maximum,unit,limit,normalized_maximum,status,reference_change,scope (unchanged)",
+    "profile": "TERM_<TERM> (e.g. TERM_TIDE); the F3 gate's G3 pattern matches these names",
+    "normalized_maximum": "maximum / limit; empty when maximum or limit is empty",
+    "rms_when_single_value": "empty (as the existing INTEGRATOR rows)"
+  },
+  "row_families": {
+    "A_OMISSION": {
+      "meaning": "model error made when the term is omitted (size of the term in measurement, orbit and OD space)",
+      "experiments": ["OMISSION/S5_18_CELLS", "OMISSION/A2_9_CELLS"],
+      "metrics": {
+        "range": {"field": "terms[T].max_dy_range_m", "unit": "m", "limit": 1.0, "limit_source": "DSN_REALISTIC range noise sigma in the same record ('noise')"},
+        "range_rate": {"field": "terms[T].max_dy_range_rate_mps", "unit": "m/s", "limit": 3e-05, "limit_source": "DSN_REALISTIC range-rate noise sigma in the same record"},
+        "position_1d": {"field": "terms[T].max_dr_m", "unit": "m", "limit": null, "limit_source": "no predeclared position limit for a model term; row is diagnostic"},
+        "od_response": {"field": "terms[T].response", "unit": "sigma", "limit": 0.1, "limit_source": "WP3.1/S5 materiality threshold ('threshold')"}
+      },
+      "aggregation": "maximum = max over cells of the per-cell value; rms = sqrt(mean over cells of the per-cell value squared); all cells are used, including cells where the term is zero (Earth shadow outside eclipse); scope states the cell count and the cell of the maximum",
+      "reference_change": "largest numerical floor over the cells (S5: terms[T].floor_m; A2: cell floor_m), in m, for the position and range rows; empty otherwise",
+      "status": "DIAGNOSTIC (owner decision D1). A large omission value means the term is material, not that the budget fails."
+    },
+    "B_IMPLEMENTATION": {
+      "meaning": "residual error of the implemented term, taken from the predeclared WP3.2 gate that measures it",
+      "status": "PASS if maximum <= limit, else FAIL; limit = the WP3.2 predeclared threshold recorded in the same gate-value file ('thresholds'). The scope names the gate. A composite gate (precondition or control ratio) can be FAIL while the row's own metric passes; the scope then states the recorded composite outcome.",
+      "rows": {
+        "TIDE": {
+          "oracle_relative": "max(T_G2_G3_G4.g2_acc, g2_grad, g2_sum) <= thresholds.g2 (1e-12)",
+          "stm_complex_step_relative": "T_G2_G3_G4.g4_complex_step <= thresholds.g4_cs (1e-13)",
+          "path_position": "max over T_G6 cases of position_vs_6_state_m[42, 48] <= thresholds.g6_pos (1e-5 m)",
+          "od_recovery_dr0": "max over B_G3 bls_lm/srif dr0_m <= 1e-3 m (S1 predeclaration B_G3_RECOVERY)"
+        },
+        "LRP": {
+          "oracle_relative": "L_G3.adaptive_worst <= thresholds.l_g3_c (3e-4)",
+          "stm_complex_step_relative": "L_G4.complex_step <= thresholds.l_g4_cs (1e-10)",
+          "path_position": "max over L_G6 cases of position_vs_6_state_m[42, 48] <= thresholds.l_g6_pos (1e-5 m)",
+          "od_recovery_dr0": "max over LB_G3 bls_lm/srif dr0_m <= thresholds.lb_g3_dr (1e-3 m)"
+        },
+        "EARTH_SHADOW": {
+          "oracle_absolute": "E_G3.a.worst (illumination fraction, unit 1) <= thresholds.e_g3a (2.5e-4); scope records the precondition value vs thresholds.e_g3a_precondition",
+          "gradient_fd_relative": "max(E_G4.grad_da_conical, grad_da_no_shadow, grad_nu) <= thresholds.e_g4 (1e-6)",
+          "path_position": "max over E_G6 cases of position_m[42, 48] <= thresholds.e_g6_pos (1e-5 m)",
+          "od_recovery_dr0": "max over EB_G3 bls_lm/srif dr0_m <= thresholds.eb_g3_dr (1e-3 m)"
+        },
+        "SRP_LIGHT_TIME": {
+          "oracle_relative": "LT_G3.a.worst <= thresholds.lt_g3a (1e-7); scope records the control ratio control_min/worst vs thresholds.lt_g3a_control_ratio",
+          "gradient_fd_relative": "max(LT_G4.abc.pos_conical, abc.pos_no_shadow, d.pos) <= thresholds.lt_g4_pos (1e-6)",
+          "path_position_ratio": "max over LT_G6 cases of max_on_m / (lt_g6_floor_factor * max_off_m + lt_g6_floor_add_m) <= 1 (unit ratio; the S4 gate is relative to the package-off floor of each case)",
+          "od_recovery_dr0": "max over LTB_G3 bls_lm/srif dr0_m <= thresholds.ltb_g3_dr (1e-3 m)"
+        }
+      }
+    },
+    "C_OREKIT": {
+      "meaning": "programme oracle 'Orekit fixture (< 1 mm/day, per term)'",
+      "experiment": "OREKIT/per_term_fixture",
+      "metric": "position_1d",
+      "unit": "m",
+      "limit": 0.001,
+      "status": "NOT_ATTEMPTED with empty maximum (owner decision D2); scope names the gap"
+    }
+  },
+  "expected_row_count": "4 terms x (2 omission experiments x 4 metrics + 4 implementation metrics + 1 Orekit) = 52",
+  "generator": {
+    "script": "studies/phase17/scripts/wp3_5_error_budget.py",
+    "behaviour": "reads the six sources, builds the 52 rows, replaces only rows whose profile starts with 'TERM_' in error_budget.csv (keeps the other 278 rows and their order), writes studies/phase17/results/wp3_5_error_budget.json (rows, source SHA-256, commit, environment); --check exits non-zero if the committed rows differ from a regeneration",
+    "float_format": "repr of the Python float (as the existing rows)"
+  },
+  "tests": {
+    "file": "tests/test_wp3_5_error_budget.py",
+    "level": "L7 contract (tests/levels.py)",
+    "cases": [
+      "every WP3.2 term (TIDE, LRP, EARTH_SHADOW, SRP_LIGHT_TIME) has at least one error_budget.csv row; written and run before the rows exist, it fails on 7e778fc",
+      "the committed TERM_* rows equal a regeneration from the records (R1 rule: every metric recomputes from its own record)",
+      "every TERM_* row follows its family's status rule (DIAGNOSTIC / PASS-FAIL by maximum <= limit / NOT_ATTEMPTED)",
+      "the 278 non-TERM rows are unchanged (SHA-256 of their text recorded in the test)"
+    ]
+  },
+  "verdict_rule": {
+    "WP3.5_PASS": "all four terms have rows of all three families (A, B, C), the generator reproduces the committed rows exactly, the existing 278 rows are unchanged, and the new tests pass",
+    "row_FAIL": "a FAIL or NOT_ATTEMPTED row is budget content and is reported as computed; it does not fail WP3.5 (owner decision D3)",
+    "F3_gate": "the recorded F3 verdict (FAIL, G3) stays as recorded; WP3.5 closes the G3 finding for future gates only"
+  },
+  "records_to_update_after_approval": [
+    "docs/development/numerical-core/error_budget.csv (52 TERM_* rows appended)",
+    "docs/assurance/verification-matrix.csv REQ-DYN-007 findings (WP3.5 rows; status unchanged)",
+    "docs/assurance/amendment-log.md (WP3.5 row: closes F3 G3 for the future; F3 verdict stays FAIL)",
+    "studies/README.md index",
+    "studies/phase17/reports/wp3_5_error_budget.md (Turkish report)"
+  ],
+  "owner_decisions_requested": {
+    "D1 omission status": {
+      "A (agent recommendation)": "DIAGNOSTIC: omission rows show the size of the term against the noise sigma and the 0.1 threshold; no PASS/FAIL.",
+      "B": "MATERIAL / NOT_MATERIAL status by maximum > limit (new status words in the CSV)."
+    },
+    "D2 Orekit": {
+      "A (agent recommendation)": "one NOT_ATTEMPTED row per term; no Orekit work in WP3.5.",
+      "B": "no Orekit row; the gap is only named in the report."
+    },
+    "D3 row FAILs": {
+      "A (agent recommendation)": "row FAILs are content and do not fail WP3.5.",
+      "B": "any implementation-row FAIL makes WP3.5 PARTIAL."
+    }
+  },
+  "compute_budget": "seconds; no propagation; pytest at most -n 2",
+  "amendment_rule": "any change after approval is an amendment-log row written before the affected rows are regenerated",
+  "owner_approval": {"date": "2026-12-09", "relayed_by": "parent session (lunar_orbit branch consolidation)", "verbatim": "Approve, all A", "decisions": {"D1": "A (omission rows DIAGNOSTIC)", "D2": "A (one NOT_ATTEMPTED Orekit row per term)", "D3": "A (row FAILs do not fail WP3.5)"}, "draft_commit": "1e91db3", "recorded_before_any_row_generation": true}
+}
