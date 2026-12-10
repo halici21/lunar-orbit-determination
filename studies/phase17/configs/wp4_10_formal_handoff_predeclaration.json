@@ -1,0 +1,140 @@
+{
+ "schema": "lunar_od.predeclaration/1",
+ "id": "WP4.10-FORMAL-HANDOFF",
+ "declared": "2026-12-10",
+ "declared_before_any_confirmation_run": true,
+ "status": "draft, owner approval pending",
+ "owner_approval": null,
+ "subject": "origin/main b5b6edb",
+ "requirement": "REQ-EST-003 (covariance decisions independent of units), extended here to the arc handoff prior",
+ "question": "Which handoff prior gives a consistent posterior in start_mode formal / sqrt_formal, independent of the state units, without losing accuracy against today's floored prior and against a hot start?",
+ "defect": {
+  "floor": "estimators._safe_information_from_covariance clips the eigenvalues of the handed-over covariance at max(lam_max * 1e-14, eps) in mixed m and m/s units. The clip is active when no process noise is given and acts as hidden, unit-dependent process noise.",
+  "overconfidence": "The errors of one arc lie along a curve in Cartesian components (a rotation of the orbit, weakly observed by a short arc). The Cartesian covariance ellipse is the tangent of that curve. A 1 sigma step along the curve leaves the ellipse by many sigmas in the tight directions. Handing the Cartesian quadratic to the next arc therefore gives an overconfident prior. Removing the floor alone makes this worse."
+ },
+ "known_beforehand": [
+  "Exploratory probe, 2026-12-10, main b5b6edb, not committed, different arcs and seeds. Desktop preset 28-Day Stability, first 30 arcs, seeds 42 and 43, 10 iterations: floor active in 12 of 29 handoffs; median Cartesian NEES/6 3.5 and 3.4 with the floor, 21 and 125 with an equilibrated inverse and no process noise.",
+  "Development runs, base seed 41001, at most 40 trials, with this driver or its functions. They changed the design: see design_changes_from_development. Every number below comes from these seeds.",
+  "Arc 1, 40 trials, before any handoff: mean NEES/6 in Cartesian components 4792 (S1) and 38 (S2); in orbit-frame coordinates 1.12 and 1.08 (99 % interval 0.78 to 1.25). Cold start, start at truth and tighter tolerances reach the same minimum. The estimate is consistent; the Cartesian ellipse is not.",
+  "8 trials, rtol 1e-12, trial-mean orbit-frame NEES/6, largest over arcs 2..12: A_FLOOR_Q0 12.5 (S1) and 8238 (S2); C3 1.48 and 2.11; C4 1.14 and 1.26. Median RMS position error: A 3.63 m and 315 m; C3 1.99 m and 127 m; C4 3.01 m and 120 m.",
+  "8 trials, rtol 1e-10: C1 15.0 (S1) and 52.7 (S2); C2 3.1 and 2.6; B above 3e4 in both. B, C1 and C2 were not run at rtol 1e-12.",
+  "At rtol 1e-10 the C3 NEES/6 in S1 grew to 4.5 at arc 12; at 1e-12 it stayed at 1.25. The integration error is then comparable with the tight directions of the posterior.",
+  "The likely outcome is therefore partly known: C3 and C4 are candidates to pass, C3 is close to the G1 limit in S2, and G3 of C4 is open in S1 (its median RMS position error is above that of A in 4 trials and below it in 8). The confirmation uses other seeds and 100 trials; the limits G1 to G5 were written before the development runs and did not change."
+ ],
+ "design": {
+  "experimental_unit": "one seeded trial of 12 consecutive arcs; arcs within a trial are correlated and are never counted as independent trials",
+  "controlled_variable": "the prior handed from arc k to arc k+1",
+  "held_identical": "truth trajectory, dynamics, stations, arcs, measurement noise and arc-1 cold start of a trial are the same for every variant",
+  "scenarios": {
+   "S1_RANGE_RATE": {
+    "measurement_type": "range_rate",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "arc_stride_h": 6.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "source": "desktop preset 28-Day Stability, except max_iter"
+   },
+   "S2_POSITION": {
+    "measurement_type": "position",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "arc_stride_h": 6.0,
+    "sample_step_s": 600.0,
+    "arcs": 12
+   }
+  },
+  "estimator": {
+   "primary": "srif",
+   "max_iter": 40,
+   "rtol": 1e-12,
+   "atol": 1e-12,
+   "bias_mode": null,
+   "bls_lm_diagnostic_trials": 20
+  },
+  "seeds": {
+   "scheme": "lunar_od.monte_carlo.make_trial_specs (SeedSequence([base, trial]))",
+   "development_base": 41001,
+   "confirmation_base": 41002,
+   "confirmation_trials": 100
+  },
+  "variants": {
+   "A_FLOOR_Q0": "today's formal handoff: prior_covariance = Phi P Phi^T, production floor",
+   "B_EQ_Q0": "equilibrated inverse of Phi P Phi^T, no process noise (control: the floor alone removed)",
+   "C1_EQ_QSMALL": "B plus process noise 0.1 m, 1e-5 m/s (Q_TUNING_DEFAULT_CASES Qsmall)",
+   "C2_EQ_QMEDIUM": "B plus process noise 1 m, 1e-4 m/s (Qmedium)",
+   "C3_EQ_ORBIT_FRAME": "B, with the prior cost quadratic in orbit-frame coordinates (rotation vector of the orbit frame, radius, radial and transverse speed) instead of Cartesian components; relinearised at the estimate, at most 20 times, until it moves less than 0.01 sigma. No process noise, no tuning parameter",
+   "C4_ORBIT_FRAME_QSMALL": "C3 plus process noise 0.1 m, 1e-5 m/s (Qsmall)",
+   "H_HOT": "no prior, start at the propagated estimate (accuracy reference)"
+  },
+  "injection": "public estimator arguments only: prior_covariance for A; prior_sqrt_information, and for C3 and C4 the prior mean as start, for the others. No production code is changed or patched.",
+  "design_changes_from_development": [
+   "NEES is computed in orbit-frame coordinates, not in Cartesian components. Reason: the Cartesian NEES of arc 1 fails without any handoff. The Cartesian value stays in the record.",
+   "A candidate that added second-order process noise of the arc-to-arc map was removed (Cartesian NEES/6 up to 5.2e4 in one of 2 trials of S2; the fault is in the shape of the prior, not in its size). C3 and C4 replace it.",
+   "Tolerances rtol 1e-10, atol 1e-11 became 1e-12, 1e-12 for every variant.",
+   "V2 compares the prior cost at the first handoff, not the fits of the whole chain. Its limit is 1 %; the largest development value is 1.2e-4 (40 trials, S1).",
+   "G4 uses km and mm/s, not km and km/s."
+  ],
+  "consistency_metric": "NEES/6 of the six-state error in orbit-frame coordinates about the estimate; covariance mapped with the Jacobian of those coordinates at the estimate"
+ },
+ "validity_controls": {
+  "V0_arc1": "arc-1 trial-mean NEES/6 inside the two-sided 99 % chi-square interval, per scenario",
+  "V1_loop": "the study loop for A reproduces run_batch_arc_sequence(start_mode='formal') bitwise on the first trial of each scenario",
+  "V2_sqrt": "the prior cost of B at the first handoff differs from that of production sqrt_formal, from the same posterior, by at most 1 % in any direction (0.5 % of sigma), every trial",
+  "V3_defect": "A or B exceeds the G1 limit in at least one scenario; otherwise the verdict is DEFECT_NOT_REPRODUCED",
+  "rule": "V0, V1 or V2 failing gives INVALID_SETUP; no candidate verdict is drawn"
+ },
+ "thresholds": {
+  "v0_probability": 0.99,
+  "v2_prior_cost_max": 0.01,
+  "anees_over_6_per_arc_max": 1.5,
+  "anees_over_6_mean_min": 0.5,
+  "accuracy_ratio_upper_max": 1.05,
+  "unit_invariance_max": 0.0001,
+  "converged_fraction_min": 0.95,
+  "bootstrap_seed": 41003,
+  "bootstrap_resamples": 10000,
+  "bootstrap_confidence": 0.95
+ },
+ "gates": {
+  "G1_not_overconfident": "trial-mean orbit-frame NEES/6 <= 1.5 at every handoff arc 2..12 (reported sigma at most 22 % too small)",
+  "G2_not_overconservative": "mean of those values >= 0.5 (reported sigma at most 41 % too large)",
+  "G3_accuracy": "per-trial RMS position error over arcs 2..12, paired: geometric-mean ratio to A_FLOOR_Q0 and to H_HOT, one-sided 95 % bootstrap upper bound <= 1.05 each",
+  "G4_unit_invariance": "the prior information from P in (m, m/s) and from P in (km, mm/s) agree within 1e-4 in normalised entries. The two blocks change by different factors on purpose: the production floor is relative to lam_max, so a common factor (km, km/s) cannot show the defect",
+  "G5_convergence": "at least 95 % of the arc fits end in Converged or J-Stab and, for C3 and C4, the relinearisation stops within its limit",
+  "diagnostic_only": "Cartesian NEES, strict 99 % chi-square interval per arc, floor activity, number of relinearisations, BLS-LM against SRIF for A and C3 on the first 20 trials"
+ },
+ "decision": {
+  "preference": [
+   "C3_EQ_ORBIT_FRAME",
+   "C4_ORBIT_FRAME_QSMALL",
+   "C2_EQ_QMEDIUM",
+   "C1_EQ_QSMALL"
+  ],
+  "rule": "the first candidate in this order that passes every gate in both scenarios is QUALIFIED; if none passes the verdict is NONE_QUALIFIED and production stays unchanged",
+  "after_qualification": "a separate implementation work package changes formal and sqrt_formal together; this study changes no production code"
+ },
+ "owner_decisions": {
+  "D1_consistency_limit": {
+   "A_recommended": "G1 limit 1.5 (engineering limit); the strict chi-square interval is reported only",
+   "B": "strict 99 % chi-square upper bound (about 1.15 at 100 trials) is the gate"
+  },
+  "D2_preference": {
+   "A_recommended": "C3 first (no tuning parameter), then C4, C2, C1",
+   "B": "C4 first (explicit process noise; needed for real data in any case), then C3, C2, C1"
+  },
+  "D3_default_after_pass": {
+   "A_recommended": "the qualified handoff becomes the default of formal and sqrt_formal",
+   "B": "opt-in option; today's behaviour stays the default"
+  }
+ },
+ "limits": [
+  "Truth and estimator use the same dynamics. A pass says nothing about force-model error; explicit process noise remains needed for real data.",
+  "C3 and C4 share their coordinates with the consistency metric. V0 tests the metric without any handoff; G3 (position error) does not use these coordinates.",
+  "Synthetic data only. LRO tracking data and sealed hold-out days are not read.",
+  "Six-state solve-for only; bias-augmented handoff is not covered.",
+  "One orbit, one epoch, two measurement types.",
+  "The floor, not only its removal, is judged here for synthetic arcs of 2 h every 6 h. Other arc lengths are not covered."
+ ],
+ "amendments": "any change after owner approval is an entry in docs/assurance/amendment-log.md before the affected runs"
+}

@@ -157,6 +157,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_square_root_covariance_lean_contracts.py": (_A, ""),
     "test_light_time_contraction_lean.py": (_A, ""),
     "test_eigen_floor_lean.py": (_A, ""),
+    "test_wp4_10_handoff_core.py": (_A, ""),
     "test_k_srp_srukf_solve_for.py": (_C, "spice"),
     "test_kernel_manifest.py": (_C, "spice"),
     "test_kp1_alternative_k.py": (_A, ""),
