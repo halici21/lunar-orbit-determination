@@ -77,6 +77,7 @@ Files are named `wp3_<n>_*`. Exploratory amendments are listed in the
 |---|---|---|---|
 | F4 phase gate | WP4.1–WP4.8 against the predeclared gates G1–G6 | PARTIAL: G1–G5 PASS, 5 of 10 REQ-EST rows open | [F4 gate](../docs/validation/f4-phase-gate-2026-12-06.md) |
 | SR-UKF default alpha | Is alpha 0.35 chi-square consistent and less optimistic than the library default 1e-3 (500 paired trials, new seed)? | PASS as predeclared: ANEES 6.191 vs 8.835 (99 % interval [5.608, 6.407]), paired z = 7.47; library default changed to 0.35 | [alpha default](../docs/validation/f4-ukf-alpha-default-2026-12-10.md) |
+| WP4.10 | Covariance handoff between arcs (`formal`, `sqrt_formal`): eigenvalue floor, process noise and orbit-frame priors; SRIF, 2 scenarios, 100 trials of 12 arcs | `INVALID_SETUP` as computed (V0 arc-1 NEES/6 1.160 > 1.155 in S1); no candidate passes every gate in both scenarios, production unchanged; today's handoff reaches NEES/6 23 (range rate) and 4497 (position) | [WP4.10](phase17/reports/wp4_10_formal_handoff.md) |
 
 ## V&V programme F5 (validation, real data)
 
