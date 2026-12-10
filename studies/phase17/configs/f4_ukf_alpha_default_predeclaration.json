@@ -1,0 +1,93 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "F4_UKF_ALPHA_DEFAULT",
+  "declared": "2026-12-10",
+  "declared_before_any_gate_computation": true,
+  "status": "APPROVED_BY_OWNER",
+  "subject": "origin/main d4a5e6f; library default UnscentedTransformConfig().alpha (src/lunar_od/filters.py), candidate change 1e-3 -> 0.35",
+  "programme_reference": "docs/validation/f4-phase-gate-2026-12-06.md, 'Sonraki adimlar' item 1: the default-alpha finding needs an owner decision and a separate predeclared study. The owner chose option A (candidate default 0.35, confirmed on a new seed) on 2026-12-10. The F4 verdict (PARTIAL because of G6) does not depend on this study.",
+  "question": "Is the SR-UKF chi-square consistent at alpha 0.35 on fresh trials, and is it less optimistic than at the present default alpha 1e-3? Only then does the library default change.",
+  "controlled_variable": "alpha only (beta 2, kappa 0, jitter 1e-12 in both variants)",
+  "data": {
+    "kind": "synthetic only (Level-0 truth: the truth and the filter use the same dynamics); no LRO data is read",
+    "lro_holdout": "not touched",
+    "problem": "the F4 G3 problem, imported from studies/phase17/scripts/f4_phase_gate.py: tests.test_ekf_smoother._arc('position', duration_s=3601.0), 100 km lunar orbit, three synthetic stations, range/azimuth/elevation every 60 s (61 epochs), noise 1 m / 1e-5 rad / 1e-5 rad; P0 diag(200 m, 0.2 m/s)^2; Q = 0; rtol 1e-12, atol 1e-13",
+    "seeds": "new base seed 20261211, trials 0..499, per-trial streams SeedSequence([20261211, trial]).spawn(2) (noise, cold start). Not reused: 7, 20261102 (WP4.7b), 20261206 (F4), 20261209 (EU M5), 20261210 (EU M2)"
+  },
+  "variants": {
+    "alpha_0.35": "UnscentedTransformConfig(alpha=0.35): candidate default; already the default of ScenarioConfig.ukf_alpha, scenarios.py and the paired benchmark",
+    "alpha_1e-3": "UnscentedTransformConfig(alpha=1e-3): present library default, written explicitly so that a later default change cannot alter this study"
+  },
+  "common_random_numbers": "both variants (and the report-only BLS-LM) run on the same 500 measurement realisations and cold starts",
+  "prior_evidence": {
+    "note": "seen before this declaration; it selects the candidate and the trial count and is not evidence for the gates",
+    "F4_seed_20261206": "ANEES 5.756 (alpha 0.35), 7.957 (alpha 1e-3)",
+    "EU_M5_seed_20261209": "ANEES 6.949 (alpha 0.35, 0.3 % above the 100-trial 99 % limit 6.930), 8.518 (alpha 1e-3); branch feature/estimation-uncertainty, PR #147, not on main",
+    "pooled_200_trials": "alpha 0.35: mean 6.352, standard deviation 3.857; alpha 1e-3: mean 8.238, standard deviation 7.420; paired difference 1.885, standard deviation 5.616"
+  },
+  "trial_count_and_power": {
+    "trials": 500,
+    "ANEES_99_interval": [5.6085, 6.4066],
+    "G2_ANEES_pass_probability": "normal approximation with the pooled standard deviation 3.857: 0.98 if the true mean is 6.0, 0.96 at 6.1, 0.88 at 6.2, 0.62 at 6.352 (the pooled value)",
+    "G3_pass_probability": "above 0.999 if the pooled paired difference is representative (bootstrap of the 200 seen pairs)",
+    "reading": "a G2 FAIL is a realistic outcome: 500 trials resolve an excess of about 7 % in ANEES that 100 trials do not. Fewer trials would pass more easily and say less, so the count is not reduced."
+  },
+  "gates": {
+    "G1_robustness": {
+      "pass": "alpha 0.35: 0 uncaught exceptions, 0 non-finite final states or covariances, all updates accepted, in all 500 trials"
+    },
+    "G2_chi_square_consistency": {
+      "method": "final-epoch ANEES (6 dof per trial) and ANIS per measurement component, against lunar_od.diagnostics.chi_square_average_interval (Bar-Shalom, Li & Kirubarajan 2001, s5.4), as in F4 G3",
+      "pass": "alpha 0.35 ANEES and ANIS each inside the two-sided 99 % per-statistic interval (ANEES [5.6085, 6.4066])"
+    },
+    "G3_less_optimistic_than_present_default": {
+      "method": "per-trial paired difference NEES(alpha 1e-3) - NEES(alpha 0.35); z = mean / (sample standard deviation / sqrt(n)) over the trials where both variants give a finite NEES",
+      "pass": "z > 2.326 (one-sided 99 %)"
+    }
+  },
+  "report_only": [
+    "alpha 1e-3: exceptions, non-finite results, rejected updates, ANEES and ANIS",
+    "BLS-LM posterior ANEES and status counts on the same trials (check of the problem itself)",
+    "every statistic against the exact two-sided 95 % interval",
+    "final position error norm per variant: median and p95",
+    "SR-UKF Cholesky-downdate fallback warnings per variant",
+    "wall time per estimator"
+  ],
+  "hypotheses_stated_before_computation": [
+    "H1: alpha 0.35 passes G2.",
+    "H2: alpha 1e-3 ANEES is above the 99 % upper limit 6.4066 (third replication of the F4 G3b finding).",
+    "H3: the final position errors of the two variants have nearly equal medians (within 20 %); the difference is mainly in the covariance."
+  ],
+  "verdict_rule": "PASS if G1, G2 and G3 pass; otherwise FAIL. Hypotheses are reported as SUPPORTED / NOT SUPPORTED and do not change the verdict.",
+  "consequence": {
+    "PASS": "implement the default change under the implementation gates below",
+    "FAIL": "the default stays 1e-3 and no production file changes; the result is reported as computed and an alpha sweep (option C: 1e-3, 0.01, 0.1, 0.35, 1) is proposed to the owner as its own predeclared study"
+  },
+  "implementation_gates_only_after_PASS": {
+    "change": "src/lunar_od/filters.py: UnscentedTransformConfig.alpha 1e-3 -> 0.35 and its docstring justification; docs/changelog.md entry; amendment-log row. No other default and no explicit alpha in a caller changes.",
+    "I1_one_default": "new test: UnscentedTransformConfig().alpha equals ScenarioConfig().ukf_alpha",
+    "I2_targeted_tests": "tests that call the filter without an explicit config (found 2026-12-10: test_filters, test_k_srp_srukf_solve_for, test_measurement_model_safety_diagnostics, test_model_profile_transport, test_r0a_force_config_parity, test_r0b_f1_executed_physics, test_r1_covariance_observability_parity, test_r2_measurement_fidelity, test_two_way_range_integration, test_ukf_dmc_wp4_8c, test_ukf_force_consistency) plus test_ukf_numerics_wp4_4a, test_ukf_constraints_wp4_4b, test_ukf_robustness_wp4_4, test_mc_consistency_wp4_7b, test_ekf_smoother, test_scenarios and test_scenario_config: 0 failed, 0 errors",
+    "I3_full_regression": "tools/run_tier.py nightly with kernels: 0 failed, 0 errors, no new xfail",
+    "stop_rule": "if any expected value, tolerance or golden record would have to change, stop and ask the owner; nothing is updated to make a test pass",
+    "refreeze": "filters.py is a protected file (REQ-SW-007): its current identity cb70043b... needs an additive re-freeze in examples/r2_measurement_fidelity_validation.py and docs/development/path-migration.json. The new hash exists only after the edit; the owner is asked to authorise the re-freeze for this one change together with this declaration.",
+    "known_conflict": "PR #147 re-freezes the same file (cb70043b... -> 7d925cd0...) for an additive field; whichever lands second needs a merged identity. PR #147 is not touched by this work."
+  },
+  "limits": [
+    "one problem: 1 h arc, 200 m / 0.2 m/s cold start, strong three-station geometry, Q = 0, no dynamics mismatch; the result does not extend to longer arcs or larger initial errors",
+    "the root cause of the alpha 1e-3 optimism (suspected: loss of covariance digits with a small point spread and a centre weight near -1e6) is not tested here"
+  ],
+  "outputs": "studies/phase17/results/f4_ukf_alpha_default.json (statistics, intervals, per-trial NEES, provenance via lunar_od.run_provenance); report docs/validation/f4-ukf-alpha-default-<date>.md",
+  "script": "studies/phase17/scripts/f4_ukf_alpha_default.py (refuses to run unless status is APPROVED_BY_OWNER)",
+  "compute_budget": "single process. Measured earlier: 139 s (alpha 1e-3) and 160 s (alpha 0.35) per 100 trials in EU M5; 926 s per 100 trials for both variants plus BLS-LM in F4 on a loaded machine. Estimate 30-80 min for 500 trials.",
+  "checks_before_approval": "script check on the already-seen F4 base seed 20261206, trials 0-2 only: NEES of alpha 0.35, alpha 1e-3 and BLS-LM reproduce the recorded F4 values bit for bit; 29 s wall including imports on a loaded machine. Nothing was computed on seed 20261211.",
+  "fail_reporting": "a failed sub-criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": {
+    "date": "2026-12-10",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "gates G1-G3, verdict rule, seed 20261211 and 500 trials approved as drafted (bdd2a2a)",
+      "filters.py re-freeze (REQ-SW-007) authorised for this one change (default alpha 1e-3 -> 0.35 and its docstring), only if the verdict is PASS"
+    ]
+  }
+}

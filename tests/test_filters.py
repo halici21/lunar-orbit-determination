@@ -2253,7 +2253,7 @@ class FilterTests(unittest.TestCase):
         sqrt_state = SquareRootUKFState(x=x_true0.copy(), sqrt_p=np.linalg.cholesky(p0))
 
         # Use alpha=0.1 so unscented weights are well-conditioned (wm[0] near 0).
-        # With the default alpha=1e-3, weights reach ±1e6 and amplify ODE noise ~5 mm.
+        # With alpha=1e-3, weights reach ±1e6 and amplify ODE noise ~5 mm.
         cfg = UnscentedTransformConfig(alpha=0.1)
 
         def process_fn(x: np.ndarray) -> np.ndarray:
