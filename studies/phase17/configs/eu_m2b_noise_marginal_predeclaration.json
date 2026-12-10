@@ -3,7 +3,7 @@
   "id": "EU_M2B_NOISE_MARGINAL",
   "declared": "2026-12-10",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-m2b-noise-map (EU M2b: corrected MLE stopping rule, and a filter solution averaged over the process-noise PSD posterior). Code is not written yet; it follows the owner approval.",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M2. Predecessor: EU M2, FAIL as predeclared (docs/validation/eu-m2-noise-mle-2026-12-10.md): G1 50/100 fits reported convergence, G3 ANEES at the MLE 7.897. That verdict does not change.",
   "questions": [
@@ -116,5 +116,13 @@
     "D2_scope": "A (recommended): q_true 1e-8 only, directly comparable with EU M2. B: add 100 report-only trials at q_true 1e-9, which roughly doubles the run time.",
     "D3_approval": "gates G1-G4, verdict rule, report-only items, seed and budget as drafted"
   },
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-10",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "D1 = A: uniform prior on sqrt(q)",
+      "D2 = A: q_true 1e-8 only",
+      "D3: gates G1-G4, verdict rule, report-only items, seed and budget approved as drafted (05c3fa8)"
+    ]
+  }
 }
