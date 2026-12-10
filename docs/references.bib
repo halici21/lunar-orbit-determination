@@ -14,6 +14,74 @@
                  src/lunar_od/ccsds_odm.py and src/lunar_od/ccsds_ocm.py.},
 }
 
+@article{schweppe1965,
+  author  = {Schweppe, F. C.},
+  title   = {Evaluation of likelihood functions for {Gaussian} signals},
+  journal = {IEEE Transactions on Information Theory},
+  volume  = {11},
+  number  = {1},
+  pages   = {61--70},
+  year    = {1965},
+  doi     = {10.1109/TIT.1965.1053737},
+  note    = {Prediction-error (innovation) decomposition of the Gaussian log-likelihood. Metadata checked
+             against Crossref 2026-12-09. Cited by src/lunar_od/innovation_likelihood.py.},
+}
+
+@article{arasaratnam2009,
+  author  = {Arasaratnam, I. and Haykin, S.},
+  title   = {Cubature {Kalman} Filters},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {54},
+  number  = {6},
+  pages   = {1254--1269},
+  year    = {2009},
+  doi     = {10.1109/TAC.2009.2019800},
+  note    = {Third-degree spherical-radial cubature rule, 2n points. Metadata checked against Crossref
+             2026-12-09. Cited by src/lunar_od/cubature_rules.py.},
+}
+
+@article{jia2013,
+  author  = {Jia, B. and Xin, M. and Cheng, Y.},
+  title   = {High-degree cubature {Kalman} filter},
+  journal = {Automatica},
+  volume  = {49},
+  number  = {2},
+  pages   = {510--518},
+  year    = {2013},
+  doi     = {10.1016/j.automatica.2012.11.014},
+  note    = {Fifth-degree spherical-radial cubature, 2n^2+1 points. Metadata checked against Crossref
+             2026-12-09; the weights in src/lunar_od/cubature_rules.py were derived from the moment
+             equations there and verified by tests/test_cubature_rules.py.},
+}
+
+@article{shumway1982,
+  author  = {Shumway, R. H. and Stoffer, D. S.},
+  title   = {An approach to time series smoothing and forecasting using the {EM} algorithm},
+  journal = {Journal of Time Series Analysis},
+  volume  = {3},
+  number  = {4},
+  pages   = {253--264},
+  year    = {1982},
+  doi     = {10.1111/j.1467-9892.1982.tb00349.x},
+  note    = {EM for state-space noise parameters. Metadata checked against Crossref 2026-12-09.
+             Oracle of tests/test_noise_mle.py.},
+}
+
+@article{raue2009,
+  author  = {Raue, A. and Kreutz, C. and Maiwald, T. and Bachmann, J. and Schilling, M. and
+             Klingm{\"u}ller, U. and Timmer, J.},
+  title   = {Structural and practical identifiability analysis of partially observed dynamical models by
+             exploiting the profile likelihood},
+  journal = {Bioinformatics},
+  volume  = {25},
+  number  = {15},
+  pages   = {1923--1929},
+  year    = {2009},
+  doi     = {10.1093/bioinformatics/btp358},
+  note    = {Profile-likelihood identifiability labels. Metadata checked against Crossref 2026-12-09.
+             Cited by src/lunar_od/noise_mle.py.},
+}
+
 @book{tapley2004sod,
   author    = {Tapley, Byron D. and Schutz, Bob E. and Born, George H.},
   title     = {Statistical Orbit Determination},
@@ -23,6 +91,7 @@
   isbn      = {978-0-12-683630-1},
   note      = {Partitioned information matrix and marginal covariance; section
                number UNVERIFIED. Cited by tests/test_k_variance_projection_bridge.py.},
+}
 
 @misc{sofa_time_scales,
   author       = {{IAU SOFA Board}},

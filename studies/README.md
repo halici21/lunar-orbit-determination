@@ -88,3 +88,13 @@ Files are named `wp5_<n>_*`. Exploratory amendments are listed in the
 |---|---|---|---|
 | WP5.2 | External-oracle L2 tests in the PR tier: UTC->TT->TDB chain vs ERFA (pyerfa) and SPICE str2et 1972-2050, GRAIL 100x100 Pines (Python and Numba) vs SHTOOLS (pyshtools) | T_LEAP exact, T_CHAIN 1.46e-10 s <= 1 ns, T_SPICE_TT 2.4e-7 s <= 1 us, G_ACC max rel 3.95e-13 < 1e-12 PASS; G_COEF FAIL as computed (C00 0 vs 1, the files have no degree-0 record; n >= 1 bit-exact), strict xfail | [WP5.2](phase17/reports/wp5_2_external_l2.md) |
 | WP5.6 | UTDF reader hardening: count/rollover/discontinuity reason codes, pad_xmit == pad_rcv, TAI interval time across leap seconds, record-derived f_T/K/M, real archived fixtures (RD-11, REQ-DATA-005) | U_G1 (file-name time clause) and U_G7(b) (2 real 48-bit rollovers) FAIL as computed, all other gates PASS; 963 frozen-counter intervals with the Doppler-valid flag set on days 261/263; no study result moves (the F2e 3000 m/s filter drops exactly the count-coded intervals); exploratory A1 interval-mean discontinuity predictor removes 23 false alarms | [WP5.6](phase17/reports/wp5_6_utdf_hardening.md) |
+
+## Estimation and uncertainty programme (EU, ADR 0001)
+
+Files are named `eu_m<n>_*`; the package list is in
+[ADR 0001](../docs/adr/0001-estimation-uncertainty-programme.md).
+
+| Package | Topic | Outcome | Report |
+|---|---|---|---|
+| EU M5 | Cubature ladder: SR-UKF chi-square consistency of UT (alpha 1e-3, 0.35), third-degree (CKF3) and fifth-degree (CKF5) cubature on the F4 G3 problem, 100 common-random-number trials | **PASS** as predeclared: CKF3 ANEES 6.694, CKF5 6.714 (99 % interval [5.145, 6.930]); UT alpha 1e-3 8.518 and alpha 0.35 6.949 outside (report-only); CKF5 - CKF3 median 0.069 sigma; exploratory: CKF5 and CKF3 NEES do not differ, so the alpha 1e-3 optimism is not missing higher-order terms | [EU M5](../docs/validation/eu-m5-cubature-ladder-2026-12-09.md) |
+| EU M2 | Noise-parameter MLE (SNC PSD and measurement-noise scale) from the innovation likelihood of the CKF3 SR-UKF, 100 synthetic trials with known values | **FAIL** as predeclared: G1 50/100 fits report optimiser convergence, G3 ANEES at the MLE 7.897 outside [5.145, 6.930]; G2 PASS, 95 % Wald coverage 93/100 (r_scale) and 95/100 (PSD); report-only: ANEES 5.977 at the true values and 71.5 at the best q_tuning grid case; exploratory: ftol is below the likelihood round-off, and one trial with a 61x too small PSD carries the ANEES | [EU M2](../docs/validation/eu-m2-noise-mle-2026-12-10.md) |
