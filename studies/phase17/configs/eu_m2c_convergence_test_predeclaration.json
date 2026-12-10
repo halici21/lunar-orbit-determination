@@ -3,7 +3,7 @@
   "id": "EU_M2C_CONVERGENCE_TEST",
   "declared": "2026-12-11",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-m2c-convergence-test (EU M2c: fit_noise_mle reports convergence from the remaining Newton step, not from the optimiser flag). The code is not written yet; it follows the owner approval.",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M2. Predecessor: EU M2b, FAIL as predeclared on the optimiser flag only, 96/100 (docs/validation/eu-m2b-noise-marginal-2026-12-10.md). That verdict and the EU M2 verdict do not change.",
   "question": "Is the field NoiseMLEResult.converged a correct statement about the distance to the optimum, for every trial?",
@@ -78,5 +78,9 @@
   ],
   "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": ["gates G1-G3, the 0.02 sigma limit, converged = False on a bound, verdict rule, seed and budget approved as drafted (f7ae2d5)"]
+  }
 }
