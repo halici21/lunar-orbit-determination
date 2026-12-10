@@ -3,8 +3,15 @@
  "id": "WP4.10-R-FORMAL-HANDOFF",
  "declared": "2026-12-10",
  "declared_before_any_confirmation_run": true,
- "status": "draft, owner approval pending",
- "owner_approval": null,
+ "status": "owner approved, confirmation not yet run",
+ "owner_approval": {
+  "date": "2026-12-10",
+  "approved_draft_commit": "1565bd9",
+  "answer": "Onayla ve koş",
+  "R1_v0_rule": "A",
+  "R2_held_out_scenario": "A",
+  "R3_carried_over": "A"
+ },
  "supersedes": "WP4.10-FORMAL-HANDOFF (verdict INVALID_SETUP, report studies/phase17/reports/wp4_10_formal_handoff.md). That verdict stays as recorded.",
  "requirement": "REQ-EST-003 (covariance decisions independent of units), extended to the arc handoff prior",
  "question": "Does the orbit-frame handoff prior, solved as one MAP problem in orbit-frame coordinates, give a consistent posterior without losing accuracy against today's handoff and a hot start, also on an orbit and arc spacing that development never saw?",

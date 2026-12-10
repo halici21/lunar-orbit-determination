@@ -1,6 +1,6 @@
 # WP4.10-R ön-kaydı — devir önseli tek bir MAP çözücüsünün içinde
 
-Durum: **TASLAK, sahip onayı bekliyor.** Doğrulama koşusu yapılmadı.
+Durum: **ONAYLANDI (2026-12-10).** Doğrulama koşusu bu onaydan sonra başlar.
 Makine kaydı: [wp4_10r_formal_handoff_predeclaration.json](wp4_10r_formal_handoff_predeclaration.json).
 Betik: `studies/phase17/scripts/wp4_10r_formal_handoff.py`. Çekirdek: `wp4_10r_map_core.py`.
 Önceki çalışma: [WP4.10 raporu](../reports/wp4_10_formal_handoff.md). Onun `INVALID_SETUP` hükmü kayıtlı haliyle kalır.
@@ -99,5 +99,6 @@ Sıra M1, M2'dir. Kapılı her senaryoda bütün kapıları geçen ilk aday `QUA
 
 ## Sahip onayı
 
-BEKLİYOR. Onay, JSON dosyasındaki `owner_approval` alanına ayrı bir commit ile yazılır. Betik bu alan boşken
-doğrulama koşusunu reddeder. Onaydan sonraki her tasarım değişikliği önce `docs/assurance/amendment-log.md` dosyasına yazılır.
+Sahip 2026-12-10 tarihinde taslağı (`1565bd9`) onayladı. Yanıtı "Onayla ve koş" idi. Soru, üç karar için A seçeneğini
+öneriyordu: R1 = A, R2 = A, R3 = A. Eşikler, aday sırası ve tasarım taslaktaki ile aynıdır. Bundan sonraki her tasarım
+değişikliği önce `docs/assurance/amendment-log.md` dosyasına yazılır.
