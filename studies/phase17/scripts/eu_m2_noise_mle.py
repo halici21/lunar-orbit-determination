@@ -66,6 +66,7 @@ TRIALS = 100
 PROFILE_TRIALS = 10
 TOL = dict(rtol=1e-12, atol=1e-13)
 P0 = np.diag([200.0**2] * 3 + [0.2**2] * 3)
+FTOL = 1e-12  # the stopping tolerance of the predeclared run; EU M2b moved the library default above round-off
 CKF3 = UnscentedTransformConfig(point_rule="cubature3")
 PARAMETERS = (NoiseParameter("r_scale", 0.5, 1e-2, 1e2), NoiseParameter("snc_psd_m2_s3", 1e-10, 1e-14, 1e-4, "m^2/s^3"))
 
@@ -106,7 +107,7 @@ def trial(base_seed, index, q_true, with_profile):
     args = (t, obs, guess, P0, geo, MU_MOON, 0.0, 0.0, _earth, _sun)
     fn = lunar_ukf_log_likelihood(args, {"config": CKF3, **TOL})
     start = time.perf_counter()
-    fit = fit_noise_mle(fn, PARAMETERS)
+    fit = fit_noise_mle(fn, PARAMETERS, ftol=FTOL)
     rec = {"trial": index, "estimate": fit.estimate, "log_likelihood": fit.log_likelihood,
            "wald_interval_95": fit.wald_interval_95, "at_bound": fit.at_bound, "converged": fit.converged,
            "evaluations": fit.evaluations, "fit_wall_s": time.perf_counter() - start,
@@ -125,7 +126,7 @@ def trial(base_seed, index, q_true, with_profile):
     rec["grid_case"], rec["grid_log_likelihood"] = case.label, ll
     rec["nees_at_grid"] = _nees(args, truth[-1], **kw)[0]
     if with_profile:
-        prof = profile_likelihood(fn, PARAMETERS, fit, "snc_psd_m2_s3", span_log=6.0, points_per_side=6)
+        prof = profile_likelihood(fn, PARAMETERS, fit, "snc_psd_m2_s3", span_log=6.0, points_per_side=6, ftol=FTOL)
         rec["profile"] = {"label": prof.label, "interval_95": prof.interval_95}
     return rec
 

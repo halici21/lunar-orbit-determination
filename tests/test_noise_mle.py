@@ -34,6 +34,7 @@ from lunar_od.noise_mle import (
 from tests.test_ekf_smoother import MU_MOON, _add_noise, _arc, _earth, _sun
 
 M0, P0 = 0.0, 10.0
+FTOL = 1e-12  # the error bounds of the oracle comparisons below assume this stopping tolerance
 
 
 def _local_level_data(n, q, r, seed):
@@ -91,7 +92,7 @@ Q_R = (NoiseParameter("q", 1.0, 1e-6, 1e3), NoiseParameter("r", 1.0, 1e-6, 1e3))
 def local_level():
     z = _local_level_data(400, 0.5, 2.0, seed=31)
     fn = lambda th: _local_level_log_likelihood(z, th["q"], th["r"])  # noqa: E731
-    return z, fn, fit_noise_mle(fn, Q_R)
+    return z, fn, fit_noise_mle(fn, Q_R, ftol=FTOL)
 
 
 def test_mle_equals_the_em_fixed_point(local_level):
@@ -110,7 +111,7 @@ def test_global_scale_has_the_closed_form_mle_and_information():
     nu, s = _kalman(z, 0.3, 1.5)[:2]
     t_sum, m = float(np.sum(nu**2 / s)), z.size
     fn = lambda th: _local_level_log_likelihood(z, th["c"] * 0.3, th["c"] * 1.5, th["c"] * P0)  # noqa: E731
-    fit = fit_noise_mle(fn, [NoiseParameter("c", 1.0, 1e-3, 1e3)])
+    fit = fit_noise_mle(fn, [NoiseParameter("c", 1.0, 1e-3, 1e3)], ftol=FTOL)
     # 1e-6: optimiser stopping (see above, I = M/2 = 125); 1e-5: O(h^2) FD Hessian truncation with h = 1e-3
     assert fit.estimate["c"] == pytest.approx(t_sum / m, rel=1e-6)
     assert math.sqrt(fit.log_covariance[0, 0]) == pytest.approx(math.sqrt(2.0 / m), rel=1e-5)
@@ -125,7 +126,7 @@ def test_profile_of_the_scale_matches_the_closed_form_interval():
     t_sum, m = float(np.sum(nu**2 / s)), z.size
     fn = lambda th: _local_level_log_likelihood(z, th["c"] * 0.3, th["c"] * 1.5, th["c"] * P0)  # noqa: E731
     params = [NoiseParameter("c", 1.0, 1e-3, 1e3)]
-    prof = profile_likelihood(fn, params, fit_noise_mle(fn, params), "c", span_log=0.5, points_per_side=100)
+    prof = profile_likelihood(fn, params, fit_noise_mle(fn, params, ftol=FTOL), "c", span_log=0.5, points_per_side=100)
     assert prof.label == "identified"
     # exact crossing: (M/2) (log c + c_hat/c) - (M/2)(log c_hat + 1) = 1.9207. Linear interpolation of the
     # near-quadratic drop over a grid step h = 0.005 in log c errs by about h^2 / (8 delta) = 1.3e-5 at the
