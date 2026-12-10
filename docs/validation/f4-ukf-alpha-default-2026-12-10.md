@@ -57,15 +57,25 @@ H3'ün metnindeki "fark esas olarak kovaryanstadır" yorumu tam değildir: α = 
 
 | Uygulama kapısı | Sonuç |
 |---|---|
-| I1 tek varsayılan | koşuluyor |
-| I2 hedefli testler | koşuluyor |
-| I3 tam regresyon (`tools/run_tier.py nightly`) | koşuluyor |
+| I1 tek varsayılan | **PASS** |
+| I2 hedefli testler | **PASS**; tam regresyon içinde `test_filters.py` 51, `test_scenarios.py` 20, `test_ukf_robustness_wp4_4.py` 14 test geçti, atlanan yok |
+| I3 tam regresyon (`tools/run_tier.py nightly`, `c6193a6`) | **PASS, iki koşunun birleşimi**: 3459 test; 3409 geçti, 36 bilinen xfail, 14 atlandı, 0 başarısız |
+
+I3 ayrıntısı: ilk koşu çıkış kodu 1 ile bitti (3387 geçti, 34 xfail, 14 atlandı, 24 kurulum hatası; 96 dk). 24 hatanın
+tümü aynıdır: GRGM1200A dosyası varsayılan yerçekimi kökünde yok ve koşu `LUNAR_OD_GRAVITY_ROOT` ayarlanmadan başladı.
+Kök, `docs/assurance/test-levels.md` içindeki adımla hazırlandı (`tools/fetch_gravity.py`, SHA-256 doğrulandı). Hatanın
+çıktığı dört dosya aynı commit'te yeniden koşuldu: 31 geçti, 2 xfail (G_COEF, WP5.2). Geri kalan testler yeniden koşulmadı.
+14 atlama: Orekit kurulu değil (6), GRGM660PRIM dosyası varsayılan yerde yok (7), Phase 13G deposu yok (1).
+Bu değişiklik hiçbir beklenen değeri, toleransı, altın kaydı ya da xfail'i değiştirmedi.
 
 ## Süreç kaydı
 
 İlk koşu 03:30'da başladı. Windows güncellemesi bilgisayarı yeniden başlattı ve koşuyu yaklaşık 10 dk sonra kesti; koşu
 hiçbir istatistik ya da ilerleme satırı yazmamıştı. Aynı commit, betik ve tohumla 13:09'da baştan koşuldu.
 Sonuç görüldükten sonra hiçbir ölçüt, eşik ya da tohum değişmedi.
+
+İlk hedefli koşuda ayar adı yanlış yazıldı (`LUNAR_OD_RUN_SLOW_TESTS` yerine `LUNAR_OD_RUN_SLOW`) ve 20 yavaş test
+atlandı. I2 bu yüzden tam regresyondaki sayılarla değerlendirildi.
 
 ## Sınırlar
 
