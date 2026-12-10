@@ -190,6 +190,23 @@ def _prior_augment(r, h, p):
     return r_out, np.vstack([h, h_p])
 
 
+def _recording_augment(folder: Path):
+    """``_prior_augment`` that also writes a copy of each evaluation (p, r, h) to ``folder/eval_NNN.npz``.
+
+    Logging only: the returned arrays are those of ``_prior_augment`` and nothing is read back. The evaluations
+    are deterministic, so after an interruption the files are enough to repeat the solver path exactly."""
+    folder.mkdir(parents=True, exist_ok=False)      # a new run never overwrites the record of an older one
+    count = 0
+
+    def augment(r, h, p):
+        nonlocal count
+        out = _prior_augment(r, h, p)
+        count += 1
+        np.savez(folder / f"eval_{count:03d}.npz", p=p, r=r, h=np.empty((0, 0)) if h is None else h)
+        return out
+    return augment
+
+
 def _ric(est: np.ndarray, ref: np.ndarray) -> dict:
     rows = []
     for e, r in zip(est, ref):
@@ -220,8 +237,8 @@ def fit(payload: dict, usable: list[int], workers: int, progress: Path) -> dict:
         if workers > 1:
             pb.attach_pool(workers)
         r0, _, _ = pb.residual(p0, partials=False)
-        p, res, _, _, _, _, status, history, cov, diag, _ = F2._fit_trf(pb, p0, _prior_augment, scale, len(usable),
-                                                                    on_linearization=log)
+        p, res, _, _, _, _, status, history, cov, diag, _ = F2._fit_trf(
+            pb, p0, _recording_augment(progress.with_suffix(".evals")), scale, len(usable), on_linearization=log)
     finally:
         pb.close_pool()
     t_cmp = np.arange(t_first, t_last, G.COUNT_TIME_S)
