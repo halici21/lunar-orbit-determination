@@ -122,6 +122,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_frame_transformations.py": (_A, ""),
     "test_fxr_earth_epoch_fixture.py": (_G, "spice campaign"),
     "test_geometry.py": (_A, ""),
+    "test_grail_real_doppler_residual_rms.py": (_R, ""),
     "test_gravity_frame_label_wp1_7.py": (_C, ""),
     "test_gravity_harmonics.py": (_A, ""),
     "test_gravity_harmonics_numba.py": (_A, "numba"),
