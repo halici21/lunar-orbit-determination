@@ -105,6 +105,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_epoch_translation_consistency.py": (_A, "numba"),
     "test_estimator_lm_consistency.py": (_A, "spice"),
     "test_estimators.py": (_A, "spice"),
+    "test_example_reports.py": (_C, "spice"),
     "test_experiment_orchestrator.py": (_C, ""),
     "test_external_oracle.py": (_X, "spice"),
     "test_f1_srp_variational_gradient.py": (_D, "spice campaign"),

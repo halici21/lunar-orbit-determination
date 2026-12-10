@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Fix: eight SPICE example reports run again.** `formal_handoff_report.py`,
+  `formal_bias_handoff_report.py`, `formal_handoff_process_noise_report.py`,
+  `long_visibility_od_report.py`, `long_visibility_rr_od_report.py`,
+  `long_visibility_rr_noise_bias_report.py`, `thesis_factorial_report.py` and
+  `real_visibility_bls_ukf_matrix.py` sampled the ephemeris only up to the last truth
+  epoch and stopped with `EphemerisCoverageError` when VODE Adams stepped past it. They
+  now sample one hour further. They also find `fixtures/` and write `results/` from the
+  script's location, so they run from the repository root. The coverage check in
+  `lunar_od.ephemeris` is unchanged.
+
 - Desktop workspace groups run and analysis pages separately from station and orbit tools. The scenario form gains a live summary, and recorded analysis gives the selected diagnostic the full chart area.
 
 - Desktop recorded analysis links PyQtGraph diagnostics, the record table and orbit
