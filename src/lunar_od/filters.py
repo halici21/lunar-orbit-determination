@@ -12,6 +12,8 @@ from typing import Literal
 import numpy as np
 from numpy.typing import ArrayLike
 
+from lunar_od.cubature_rules import CUBATURE_RULE_NAMES, cubature_points
+
 from .dmc import DMC_SIZE, DMCOptions, dmc_process_noise, propagate_dmc_state
 from .dynamics import PropagationProfile, dynamics_jacobian_a_matrix, f3body_moon, propagate_augmented_state, propagate_state
 from .propagation_contract import resolve_profile, numerical_metadata
@@ -48,12 +50,18 @@ class UnscentedTransformConfig:
     a stored sigma point x + spread keeps only ulp(|x|) / spread of relative precision in
     its deviation, about 1e-11 for 100 m on 30 km against 4e-14 at 0.35
     (``tests/test_ukf_robustness_wp4_4.py``).
+
+    ``point_rule`` selects the point set: ``"unscented"`` (default, the scaled unscented
+    transform above) or a cubature rule of ``lunar_od.cubature_rules`` (``"cubature3"``,
+    ``"cubature5"``), which ignores ``alpha``, ``beta`` and ``kappa``.  ``jitter`` applies
+    to every rule.
     """
 
     alpha: float = 0.35
     beta: float = 2.0
     kappa: float = 0.0
     jitter: float = 1e-12
+    point_rule: str = "unscented"
 
     def __post_init__(self) -> None:
         if self.alpha <= 0.0:
@@ -62,6 +70,8 @@ class UnscentedTransformConfig:
             raise ValueError("beta must be non-negative.")
         if self.jitter <= 0.0:
             raise ValueError("jitter must be positive.")
+        if self.point_rule != "unscented" and self.point_rule not in CUBATURE_RULE_NAMES:
+            raise ValueError(f"point_rule must be 'unscented' or one of {CUBATURE_RULE_NAMES}.")
 
 
 @dataclass(frozen=True)
@@ -303,6 +313,8 @@ def sigma_points(
     p = _symmetrize(np.asarray(covariance, dtype=float))
     if p.shape != (x.size, x.size):
         raise ValueError("covariance shape must match mean size.")
+    if cfg.point_rule != "unscented":
+        return cubature_points(x, _cholesky_psd(p, cfg.jitter), cfg.point_rule)
 
     n = x.size
     lam = cfg.alpha**2 * (n + cfg.kappa) - n
@@ -334,6 +346,8 @@ def _sigma_points_from_sqrt(
     sqrt_p = np.asarray(sqrt_covariance, dtype=float)
     if sqrt_p.shape != (x.size, x.size):
         raise ValueError("sqrt_covariance shape must match mean size.")
+    if config.point_rule != "unscented":
+        return cubature_points(x, sqrt_p, config.point_rule)
     n = x.size
     lam = config.alpha**2 * (n + config.kappa) - n
     scale = n + lam
