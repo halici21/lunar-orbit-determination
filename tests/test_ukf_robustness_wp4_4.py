@@ -17,6 +17,7 @@ Oracles
 """
 from __future__ import annotations
 
+import dataclasses
 import logging
 
 import numpy as np
@@ -24,11 +25,22 @@ import pytest
 
 import lunar_od.filters as F
 from lunar_od.filters import SquareRootUKFState, UKFState, UnscentedTransformConfig
+from lunar_od.scenario_config import ScenarioConfig
 
 # Lunar-orbit-sized state (m, m/s) and one 1 microrad^2 angle-bias state (rad).
 X7 = np.array([1837.4e3, 30e3, -20e3, -15.0, 1633.0, 4.0, 0.0])
 P7 = np.diag([100.0**2] * 3 + [0.1**2] * 3 + [1e-12])
-ALPHAS = [1e-3, 0.35, 1.0]  # library default, scenario default, unscaled UT
+ALPHAS = [1e-3, 0.35, 1.0]  # library default until 2026-12-10, library and scenario default, unscaled UT
+
+
+def test_library_and_scenario_share_one_default_alpha():
+    """A direct filter call and a scenario must not run different sigma-point spreads.
+
+    Until 2026-12-10 the library default was 1e-3 and overconfident
+    (docs/validation/f4-ukf-alpha-default-2026-12-10.md).
+    """
+    scenario_default = {field.name: field.default for field in dataclasses.fields(ScenarioConfig)}["ukf_alpha"]
+    assert UnscentedTransformConfig().alpha == scenario_default == 0.35
 
 
 @pytest.mark.parametrize("alpha", ALPHAS)
@@ -80,7 +92,7 @@ def test_angle_update_sqrt_vs_joseph(alpha):
     # deviation keeps only ulp(|x|) / spread of relative precision (spread =
     # sqrt(n + lambda) * sigma); the update then cancels the prior angle variance by
     # c = max(P_prior / P_post) along the measured axes.  Safety factor 10.  At the
-    # library default alpha = 1e-3 this is ~1e-7, at alpha = 0.35 ~1e-10: the cost of a
+    # small alpha = 1e-3 this is ~1e-7, at alpha = 0.35 ~1e-10: the cost of a
     # small alpha in covariance digits (WP4.4 alpha justification).
     n = x.size
     spread = np.sqrt(alpha**2 * n) * np.sqrt(np.diag(p)[1:3])

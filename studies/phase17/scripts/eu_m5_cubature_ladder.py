@@ -39,7 +39,7 @@ TRIALS = 100
 TOL = dict(rtol=1e-12, atol=1e-13)  # F4 G3 integration tolerances
 P0 = np.diag([200.0**2] * 3 + [0.2**2] * 3)  # 200 m / 0.2 m/s cold start (F4 G3)
 VARIANTS = {
-    "UT_alpha_1e-3": UnscentedTransformConfig(),
+    "UT_alpha_1e-3": UnscentedTransformConfig(alpha=1e-3),
     "UT_alpha_0.35": UnscentedTransformConfig(alpha=0.35),
     "CKF3": UnscentedTransformConfig(point_rule="cubature3"),
     "CKF5": UnscentedTransformConfig(point_rule="cubature5"),

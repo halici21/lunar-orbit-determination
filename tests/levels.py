@@ -156,6 +156,10 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_k_srp_bls_solve_for.py": (_C, "spice"),
     "test_k_srp_square_root_covariance.py": (_A, ""),
     "test_k_srp_srif_solve_for.py": (_C, "spice"),
+    "test_k_variance_projection_bridge.py": (_A, ""),
+    "test_square_root_covariance_lean_contracts.py": (_A, ""),
+    "test_light_time_contraction_lean.py": (_A, ""),
+    "test_eigen_floor_lean.py": (_A, ""),
     "test_k_srp_srukf_solve_for.py": (_C, "spice"),
     "test_kernel_manifest.py": (_C, "spice"),
     "test_kp1_alternative_k.py": (_A, ""),
@@ -290,7 +294,10 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_wp3_4_injection.py": (_D, ""),
     "test_wp3_5_error_budget.py": (_C, ""),
     "test_wp4_2r_bls_loosened_exhaustion.py": (_C, "spice"),
+    "test_wp5_2_gravity_vs_pyshtools.py": (_X, "gravity numba"),
+    "test_wp5_2_time_chain_vs_erfa.py": (_X, "spice"),
     "test_wp7_3_test_hygiene.py": (_C, ""),
+    "test_xfail_amendment_trace.py": (_C, ""),
 }
 
 #: node-id prefix -> (level, resource markers); refines a file row for single tests or classes.

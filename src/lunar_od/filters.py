@@ -41,15 +41,15 @@ class UnscentedTransformConfig:
     ``beta = 2`` is optimal for a Gaussian prior; ``kappa = 0`` (Julier 2002; Wan &
     van der Merwe 2000, sec. 3, which recommend 1e-4 <= alpha <= 1).
 
-    WP4.4 justification of the default ``alpha = 1e-3``: it keeps the sigma points
-    local (spread 2.4e-3 sigma for n = 6), so the transform samples the dynamics where
-    the linearisation the covariance describes is valid, and it is the value every
-    frozen UKF result was produced with.  Its cost is numerical: with Wm0 = Wc0 ~ -1e6
-    the mean is formed in deviation form (WP4.4a) and a stored sigma point x + spread
-    keeps only ulp(|x|) / spread of relative precision in its deviation, about 1e-11 for
-    100 m on 30 km against 4e-14 at the scenario value alpha = 0.35
-    (``tests/test_ukf_robustness_wp4_4.py``).  An identity process still preserves P to
-    1e-9 at both values.
+    The default ``alpha = 0.35`` (spread 0.86 sigma for n = 6) is the scenario default
+    (``ScenarioConfig.ukf_alpha``).  It replaced ``1e-3`` on 2026-12-10: over 500 paired
+    trials of a 1 h lunar arc the final-epoch ANEES (6 dof, 99 % interval [5.61, 6.41])
+    was 6.19 at 0.35 and 8.84 at 1e-3, so the old default was overconfident
+    (``docs/validation/f4-ukf-alpha-default-2026-12-10.md``; one problem, no dynamics
+    mismatch).  A small alpha also costs covariance digits: at 1e-3, Wm0 = Wc0 ~ -1e6 and
+    a stored sigma point x + spread keeps only ulp(|x|) / spread of relative precision in
+    its deviation, about 1e-11 for 100 m on 30 km against 4e-14 at 0.35
+    (``tests/test_ukf_robustness_wp4_4.py``).
 
     ``point_rule`` selects the point set: ``"unscented"`` (default, the scaled unscented
     transform above) or a cubature rule of ``lunar_od.cubature_rules`` (``"cubature3"``,
@@ -57,7 +57,7 @@ class UnscentedTransformConfig:
     to every rule.
     """
 
-    alpha: float = 1e-3
+    alpha: float = 0.35
     beta: float = 2.0
     kappa: float = 0.0
     jitter: float = 1e-12
