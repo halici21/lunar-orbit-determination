@@ -1,0 +1,120 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M2B_NOISE_MARGINAL",
+  "declared": "2026-12-10",
+  "declared_before_any_gate_computation": true,
+  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "subject": "feature/eu-m2b-noise-map (EU M2b: corrected MLE stopping rule, and a filter solution averaged over the process-noise PSD posterior). Code is not written yet; it follows the owner approval.",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M2. Predecessor: EU M2, FAIL as predeclared (docs/validation/eu-m2-noise-mle-2026-12-10.md): G1 50/100 fits reported convergence, G3 ANEES at the MLE 7.897. That verdict does not change.",
+  "questions": [
+    "Does the MLE report convergence, at the optimum, when ftol is above the round-off of the likelihood?",
+    "Is the final state chi-square consistent when the filter solutions are averaged over the posterior of the process-noise PSD q instead of using the point estimate as if it were exact?"
+  ],
+  "data": {
+    "kind": "synthetic only (Level-0 truth); no LRO data is read",
+    "lro_holdout": "not touched",
+    "problem": "identical to EU M2: F4 G3 arc tests.test_ekf_smoother._arc('position', duration_s=3601.0), 3 synthetic stations, range/azimuth/elevation every 60 s (61 epochs), station sigma 1 m / 1e-5 rad (r_scale_true = 1); P0 diag(200 m, 0.2 m/s)^2 cold start; rtol 1e-12, atol 1e-13",
+    "truth_process_noise": "identical to EU M2: w_k ~ N(0, Q_d) per 60 s step, Q_d = filters.discretize_white_acceleration_process_noise(q_true, 60 s)",
+    "q_true_m2_s3": 1e-8,
+    "seeds": "base seed 20261212, trials 0..99, per-trial streams SeedSequence([20261212, trial]).spawn(3) (measurement noise, cold start, process noise). The number 20261212 occurs on no remote branch (git grep, 2026-12-10). Seeds already seen (20261211, 20261210, 20261209, 20261206, 20261102, 7, 1) are not reused."
+  },
+  "design": {
+    "controlled_variable": "how the uncertainty of q enters the final state: point estimate (MLE), posterior mixture, or known true q",
+    "held_identical": "truth trajectory, measurement and process-noise draws, cold start, stations, schedule, filter, point rule and tolerances are the same for the three variants of a trial; they are compared as pairs",
+    "experimental_unit": "one trial (one seeded arc); measurements inside an arc are not counted as independent trials"
+  },
+  "estimator": {
+    "filter": "SR-UKF with UnscentedTransformConfig(point_rule='cubature3'), as in EU M2",
+    "step_1_mle": "noise_mle.fit_noise_mle of r_scale (start 0.5, bounds [1e-2, 1e2]) and snc_psd_m2_s3 (start 1e-10, bounds [1e-14, 1e-4]); L-BFGS-B in log space, three-point gradients, gtol 1e-8, Hessian step 1e-3, as in EU M2. The only change is ftol 1e-12 -> 1e-9. At |l| about 3400 this stops at an improvement of 3.4e-6, which is 20 to 110 times the likelihood round-off measured in EU M2 (3e-8 to 1.6e-7) and corresponds to about 0.003 sigma in the parameters (sqrt(2 * 3.4e-6)).",
+    "step_2_posterior_of_q": "fixed grid of 25 values q_j, 1e-12 to 1e-6 m^2/s^3, 0.25 decade apart, the same for every trial; r_scale fixed at its MLE. Weights w_j proportional to exp(l(r_hat, q_j)) * sqrt(q_j), trapezoidal end weights 1/2, normalised to 1. The factor sqrt(q) in log q is the uniform prior on the standard deviation sqrt(q), proposed for variance parameters by Gelman (2006, DOI 10.1214/06-BA117A).",
+    "step_3_mixture": "x_bar = sum w_j x_j and P_bar = sum w_j [P_j + (x_j - x_bar)(x_j - x_bar)^T] over the 25 filter solutions at the final epoch (law of total covariance; static multiple-model estimator, Magill 1965, DOI 10.1109/TAC.1965.1098191)",
+    "credible_interval": "2.5 % and 97.5 % points of the trapezoidal cumulative posterior of log q, linear interpolation between grid points",
+    "references": "both references checked against Crossref on 2026-12-10; they go to docs/references.bib with the code"
+  },
+  "pilot_before_declaration": {
+    "warning": "Everything in this block uses the EU M2 gate seed 20261210, whose results were already seen. It chose the method and the prior. It is exploratory and is not evidence for the gates.",
+    "reproduction_check": "the pilot grid script returns the recorded EU M2 ANEES on the same trials: 5.977 at the true values",
+    "anees_100_trials": {
+      "MLE point estimate (recorded EU M2 value)": 7.897,
+      "true q and r_scale (recorded EU M2 value)": 5.977,
+      "mixture, uniform prior on sqrt(q) (chosen)": 6.090,
+      "mixture, log-uniform prior from 1e-11": 6.965,
+      "mixture, log-uniform prior from 1e-12": 7.136,
+      "posterior mode on the grid, uniform prior on sqrt(q)": 6.785
+    },
+    "outlier": "trial 99 carries the tail: NEES 120.1 at the MLE, 53.2 with the chosen mixture, 9.5 at the true q. Without it the chosen mixture gives 5.614. The method reduces this failure; it does not remove it.",
+    "credible_interval_coverage": "96 of 100",
+    "nees_above_16_812": "MLE 4, chosen mixture 1, true values 0 of 100",
+    "r_scale_fixed": "averaging also over r_scale (3 Gauss-Hermite nodes) changes the NEES by at most 0.03 on 8 trials, so r_scale stays at its MLE",
+    "grid_step": "0.5 decade instead of 0.25 changes the NEES of a trial by at most 0.48; largest weight on the first grid point 0.002, on the last 1e-9",
+    "stopping_rule": "ftol 1e-9 on the first 8 trials that EU M2 flagged as not converged: 8 of 8 report convergence; largest remaining Newton step 6.0e-4 sigma; estimates within 0.0011 sigma of the EU M2 ones; 64 to 219 evaluations (median 69) against 254 to 369 for the same trials in EU M2",
+    "expected_pass_probability": "0.89 for G3 (20 000 bootstrap samples of the 100 pilot NEES values: 0.03 below the interval, 0.08 above). This is optimistic, because the prior was chosen on the same trials."
+  },
+  "gates": {
+    "G1_convergence": {
+      "question": "Does the MLE converge, and is the reported point the optimum?",
+      "pass": [
+        "100 of 100 fits report optimiser convergence",
+        "100 of 100 fits: every component of the remaining Newton step is at most 0.02 sigma (central-difference gradient with step 1e-2 in log theta, observed-information covariance)"
+      ],
+      "note": "the second criterion is new: EU M2 showed that the optimiser flag alone does not measure the quality of the fit. The limit 0.02 sigma is about 7 times the expected stopping error of 0.003 sigma and is negligible against an interval of 1.96 sigma. A fit on a bound or without a positive definite information matrix fails this criterion."
+    },
+    "G2_interval_coverage": {
+      "question": "Are the 95 % intervals calibrated?",
+      "method": "count trials whose interval contains the true value: Wald interval for r_scale (1), posterior credible interval for snc_psd_m2_s3 (1e-8); a trial without an interval counts as not covering",
+      "pass": ["both counts inside the two-sided 99 % acceptance region of Binomial(100, 0.95): [89, 100]"]
+    },
+    "G3_consistency": {
+      "question": "Is the averaged solution chi-square consistent?",
+      "pass": ["ANEES of (x_bar, P_bar) at the final epoch (6 dof per trial, 100 trials) inside the two-sided 99 % interval [5.1453, 6.9298], the EU M2 G3 limit"],
+      "note": "the mixture is not exactly Gaussian, so the chi-square interval is an approximation for it"
+    },
+    "G4_tail": {
+      "question": "Are large errors as rare as the covariance claims?",
+      "pass": ["at most 4 of 100 trials have NEES above 16.812, the 99 % point of chi-square with 6 dof (two-sided 99 % acceptance region of Binomial(100, 0.01): [0, 4])"],
+      "note": "new gate. The EU M2 point estimate would pass it exactly at the limit (4 of 100), so it guards against a worse tail and does not by itself separate the two methods."
+    }
+  },
+  "report_only": [
+    "ANEES and tail count at the MLE and at the true values on the same trials",
+    "paired NEES difference, mixture minus MLE and mixture minus true values, with standard errors",
+    "Wald coverage of snc_psd_m2_s3 and count of estimates on a bound",
+    "median estimate and median log error per parameter; posterior mean of log10 q",
+    "largest weight on the first and last grid points, and the NEES change with every second grid point removed",
+    "ANEES with the log-uniform prior from 1e-12 (prior sensitivity)",
+    "optimiser message, evaluations and wall time per trial; number of machine restarts or sleeps during the run"
+  ],
+  "hypotheses_stated_before_computation": [
+    "H1: all fits report convergence with fewer evaluations than in EU M2 (median 249).",
+    "H2: the mixture ANEES is smaller than the MLE ANEES on the same trials.",
+    "H3: the mixture covariance is somewhat pessimistic in the typical trial: median NEES below the chi-square(6) median 5.348 (pilot 4.890)."
+  ],
+  "verdict_rule": "PASS if G1, G2, G3 and G4 pass; FAIL otherwise. Hypotheses are reported as SUPPORTED / NOT SUPPORTED and do not change the verdict.",
+  "implementation_after_approval": {
+    "noise_mle.py": "ftol becomes a keyword of fit_noise_mle and profile_likelihood with default 1e-9. The EU M2 script passes ftol=1e-12 explicitly, so the recorded EU M2 result stays reproducible.",
+    "new_module": "src/lunar_od/noise_marginal.py: posterior weights on a q grid and the moment-matched mixture; opt-in, no filter code changes, no protected file touched",
+    "tests_before_the_gate_run": [
+      "L0: one grid point returns that filter solution unchanged",
+      "L0: mixture mean and covariance of a scalar linear-Gaussian model equal an independent dense numerical integration over the state and log q, 1e-8 relative",
+      "L0: credible interval of a posterior with a known closed form",
+      "L4: with q drawn from the prior, the mean NEES of the mixture equals the state dimension within its 99 % Monte Carlo interval (exact identity, also for a non-Gaussian mixture)",
+      "L7: non-finite or badly ordered grids and covariances that are not positive definite are refused"
+    ],
+    "script": "studies/phase17/scripts/eu_m2b_noise_marginal.py: refuses to run the gate seed unless this file says APPROVED_BY_OWNER; clean commit, per-trial checkpoints, one BLAS thread per worker"
+  },
+  "outputs": "studies/phase17/results/eu_m2b_noise_marginal.json (scores, per-trial records, provenance); report docs/validation/eu-m2b-noise-marginal-<date>.md",
+  "compute_budget": "8 worker processes, about 100 filter runs per trial (about 66 for the fit, 25 grid points, controls) against a median of 249 for the fit alone in EU M2. Estimate: 1 to 1.5 h for 100 trials on AC power. On battery a filter run took about twice as long in the pilot (3.6 s against 1.8 s) and the machine went to sleep, so the gate run needs AC power.",
+  "limits": [
+    "one 1 h arc and one true q; the filter model is correctly specified",
+    "a uniform prior on sqrt(q) favours larger q. A smaller true q (EU M2 pilot: sigma(log q) 0.95 at 1e-10) is not tested and could make the covariance pessimistic",
+    "a PASS supports this method on this problem only. It changes no default"
+  ],
+  "fail_reporting": "a failed sub-criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "open_owner_decisions": {
+    "D1_prior": "A (recommended): uniform on sqrt(q). B: log-uniform from 1e-12, which failed the G3 limit in the pilot (7.136).",
+    "D2_scope": "A (recommended): q_true 1e-8 only, directly comparable with EU M2. B: add 100 report-only trials at q_true 1e-9, which roughly doubles the run time.",
+    "D3_approval": "gates G1-G4, verdict rule, report-only items, seed and budget as drafted"
+  },
+  "owner_approval": null
+}
