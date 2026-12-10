@@ -34,12 +34,14 @@ Kanıt etiketleri:
 **Kısmen. Doğrusal ve model-uyumlu bölge için evet. Zor bölgeler için hayır.**
 
 1. Ön-kayıtlı UKF tutarlılık kapılarının hepsi **tek senaryo ailesini** kullanır: 1 saat, 100 km yörünge, 3 istasyon, menzil/açı, 200 m öncül, doğru model.
+   Bu yayda Dünya, Ay'ın merkezindedir. Menzil 4 527–8 217 km'dir; gerçekte yaklaşık 400 000 km'dir (bölüm 4.6).
 2. Bu kapılar NEES'i yalnız **son epokta** ölçer. Zaman geçmişi ve RTN ayrımı yoktur.
 3. Filtreler için şu ölçütler kapıda **hiç kullanılmadı**: beyazlık testi, güvenilirlik indeksi (NCI), NLL, durum kapsaması, aykırı değer, veri boşluğu, PCRLB.
 4. SR-UKF model hatası altında ön-kayıtlı olarak **hiç sınanmadı**.
 5. Deneme sayısı orta boy hatayı yakalar, küçük hatayı yakalamaz. 100 deneme ve %99 aralık, kovaryans varyansı %10 iyimserse bunu yalnız %19 olasılıkla görür (sonradan hesap).
 
 Kapı dışı koşular bu boşluğun önemli olduğunu gösterir. SR-UKF, 2 km öncülle range-rate'te NEES 22.5 verdi. 20 km öncülde NEES 1e4 düzeyindedir. Aynı veride BLS 5.6–6.8 verdi.
+Bu sayılar da aynı sentetik geometriden gelir.
 
 ### Soru 3 — Literatür ne sunuyor?
 
@@ -220,6 +222,20 @@ Yol: [phase_d3_ekf_rts_smoother.md](../../studies/phase17/reports/phase_d3_ekf_r
 - DMC yumuşatıcı (σ = 1e-9 m/s²) öngörü χ²'sini 69 900'den 3 643'e indirdi. Menzil RMS'i 5.21 m'den 1.04 m'ye indi. Ama LOLA'ya göre yol-boyu fark 5.05 m'den 7.52 m'ye çıktı. Hüküm F3_NO_DMC_GAIN'dir.
 - GRAIL (WP5.5, A1 yayı): uydurma sonrası Doppler RMS'i 0.711 mm/s'dir. Varsayılan σ 0.1 mm/s'dir. G1 ve G2 kapıları başarısızdır. Değeri ara sonuç dosyasından okudum. Dosya başka çalışma ağacındadır ve commit edilmemiştir. Hükmü WP5.5 raporu verecektir.
 
+### 4.6 Sentetik geometri sınırı
+
+F4, α, M2, M5, D3 ve D5 aynı yayı kullanır. Bu yayda `earth_pos_mci_m = 0`'dır; yani istasyonlar Ay merkezinin çevresindedir
+([test_ekf_smoother.py](../../tests/test_ekf_smoother.py)). Örtülme yoktur. Menzil ölçümünün eğriliği gerçeğe göre 50–90 kat büyüktür.
+Bu hükümler kendi problemleri için geçerli kalır. Gerçek Dünya–Ay takibine doğrudan taşınamaz. WP4.10 ve WP4.10-R gerçek geometri kullanır.
+
+Gerçek geometride küçük bir geliştirme yoklaması yaptım (hücre başına 8 deneme; kanıt değildir). Sonuçlar
+[WP4.11 ön-kayıt taslağındadır](../../studies/phase17/configs/wp4_11_filter_stress_matrix_predeclaration.md):
+
+- SR-UKF büyük öncülde yine iyimserdir (4 sa, range-rate, 2 km: ortalama NEES 2.1e4; MAP referansı 6.5).
+- BLS-LM aynı hücrede 8 denemenin hiçbirinde 60 yinelemede yakınsamadı. Sentetik geometrideki "BLS tutarlı" sonucu buraya taşınmaz.
+  `nielsen` sönümleme 2 denemenin ikisinde yakınsadı.
+- 1 saatlik konum yayında büyük öncül sorun çıkarmadı.
+
 ## 5. Literatür
 
 Kaynak künyeleri [references.bib](../references.bib) içindedir. **T:** tam metin (ya da ilgili bölümler) açıldı. **Ö:** yalnız özet açıldı. Uygunluk sütunu bizim yorumumuzdur.
@@ -309,6 +325,7 @@ Maliyetler tahmindir. Hiçbir iş sahip onayı olmadan başlamaz.
 
 - **Hedeflediği ölçülmüş başarısızlık:** Bütün UKF kapıları tek senaryodadır. D3'ün kapı dışı NEES 22.5 ve 1e4 değerleri görünmez kaldı.
 - **Etkenler:** Öncül (200 m, 2 km, 20 km), yay (1 sa, 24 sa) ve ölçüm (konum, sayımlı Doppler). Model hatası (yok, gravite kesmesi, SRP), boşluk ve aykırı değer de girer.
+- **Ön-kayıt taslağı:** [WP4.11](../../studies/phase17/configs/wp4_11_filter_stress_matrix_predeclaration.md). Aşağıdaki maddeler ilk öneridir; taslak onların yerini alır.
 - **Tasarım:** Tam çarpım yerine merkez nokta çevresinde tek-etken tasarımı ve birkaç etkileşim hücresi.
 - **Ölçütler:** NEES geçmişi, RTN hatası, NCI, NLL, ham NIS, Ljung–Box, durum kapsaması, yay sonrası öngörü hatası, alt sınıra oran, süre.
 - **Karar ölçütü:** Hücre başına ANEES %99 aralığı, Holm düzeltmesiyle. Model hatası hücrelerinde 24 sa öngörü χ²'si.
@@ -329,7 +346,7 @@ Maliyetler tahmindir. Hiçbir iş sahip onayı olmadan başlamaz.
 
 - **Başarısızlık:** SR-UKF NEES 22.5 (range-rate, 2 km) ve 1e4–2.5e4 (20 km).
 - **İçerik:** Dört adayı aynı tohumlarla karşılaştır: (a) kısa IEKS penceresiyle başlat, (b) özyinelemeli güncelleme, (c) sönümlü IPLF, (d) alt ağırlıklandırma.
-- **Öneri:** (a) ile başla. Kod vardır ve aynı hücrelerde BLS düzeyini ölçtü.
+- **Öneri:** (a) ile başla. Kod vardır ve aynı hücrelerde BLS düzeyini ölçtü. Önce WP4.11'in D1 kararını bekle.
 - **Karar ölçütü:** D3'ün 2 km ve 20 km hücrelerinde ANEES %99 aralığı ve BLS'ye göre konum hatası. 20 m hücresinde sonuç değişmemelidir.
 - **Maliyet:** (a) küçük; (b) ve (d) küçük; (c) orta.
 - **Sahip kararı:** Filtrenin 2 km üstü öncülü desteklemesi gereklilik mi? Gereklilik değilse "önce toplu çöz" kuralı yeter.
@@ -371,7 +388,7 @@ Filtre algoritması olmayan bir önkoşul da vardır. UKF ve EKF gelgit, ay ış
 
 ## 8. Bu incelemenin sınırları
 
-- Sonuçlar raporlardan okundu; hiçbir çalışma yeniden koşulmadı.
+- Sonuçlar raporlardan okundu; hiçbir çalışma yeniden koşulmadı. Bölüm 4.6'daki yoklama tek istisnadır ve kanıt değildir.
 - Bölüm 4.2 ve 4.3'teki hesaplar sonradan yapıldı. Hiçbir kapı hükmünü değiştirmez.
 - Birleşik ANEES, ön-kayıtlı ve keşifsel koşuları karıştırır. Yalnız yön gösterir.
 - [PR #159](https://github.com/halici21/lunar-orbit-determination/pull/159) (M2b) açıktır. Değerleri `main`'de değildir.
