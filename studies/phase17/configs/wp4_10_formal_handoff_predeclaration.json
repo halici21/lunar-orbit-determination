@@ -3,8 +3,15 @@
  "id": "WP4.10-FORMAL-HANDOFF",
  "declared": "2026-12-10",
  "declared_before_any_confirmation_run": true,
- "status": "draft, owner approval pending",
- "owner_approval": null,
+ "status": "owner approved, confirmation not yet run",
+ "owner_approval": {
+  "date": "2026-12-10",
+  "approved_draft_commit": "847ccac",
+  "answer": "Onayla ve koş",
+  "D1_consistency_limit": "A",
+  "D2_preference": "A",
+  "D3_default_after_pass": "A"
+ },
  "subject": "origin/main b5b6edb",
  "requirement": "REQ-EST-003 (covariance decisions independent of units), extended here to the arc handoff prior",
  "question": "Which handoff prior gives a consistent posterior in start_mode formal / sqrt_formal, independent of the state units, without losing accuracy against today's floored prior and against a hot start?",

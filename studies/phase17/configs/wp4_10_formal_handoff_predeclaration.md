@@ -1,6 +1,6 @@
 # WP4.10 ön-kaydı — yaylar arası kovaryans devri (`formal`, `sqrt_formal`)
 
-Durum: **TASLAK, sahip onayı bekliyor.** Doğrulama koşusu yapılmadı.
+Durum: **ONAYLANDI (2026-12-10).** Doğrulama koşusu bu onaydan sonra başlar.
 Makine kaydı: [wp4_10_formal_handoff_predeclaration.json](wp4_10_formal_handoff_predeclaration.json).
 Betik: `studies/phase17/scripts/wp4_10_formal_handoff.py`. Çekirdek: `wp4_10_handoff_core.py`.
 
@@ -90,5 +90,5 @@ sonuç raporu. Onaydan sonraki her tasarım değişikliği önce `docs/assurance
 
 ## Sahip onayı
 
-BEKLİYOR. Onay, JSON dosyasındaki `owner_approval` alanına ayrı bir commit ile yazılır. Betik bu alan boşken
-doğrulama koşusunu reddeder.
+Sahip 2026-12-10 tarihinde taslağı (`847ccac`) onayladı. Yanıtı "Onayla ve koş" idi. Soru, üç karar için A seçeneğini
+öneriyordu: D1 = A, D2 = A, D3 = A. Eşikler, aday sırası ve tasarım taslaktaki ile aynıdır.
