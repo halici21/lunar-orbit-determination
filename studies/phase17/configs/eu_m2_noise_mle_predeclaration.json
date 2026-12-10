@@ -71,5 +71,12 @@
     "decisions": [
       "gates G1-G3, verdict rule, report-only items, q_true 1e-8, seed and budget approved as drafted"
     ]
+  },
+  "execution_note": {
+    "date": "2026-12-10",
+    "recorded_before_any_gate_result_was_seen": true,
+    "event": "the first gate run (commit 04f7653, started 2026-12-09 15:41, single process) was lost when a Windows update restarted the machine on 2026-12-10 at 03:40. The script wrote results only after trial 99, so no estimate, score or trial record of it exists or was seen.",
+    "change": "execution only: trials run in worker processes with one BLAS thread each, each finished trial is recorded on disk, and a restart at the same clean commit reuses the records. The compute_budget text 'single process' no longer applies; its 3.5 h estimate was too low (more than 6.8 h of CPU time used without finishing).",
+    "unchanged": "data, seeds, per-trial streams, trial count, estimator, gates, hypotheses, report-only items and verdict rule"
   }
 }

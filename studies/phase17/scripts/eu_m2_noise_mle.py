@@ -14,10 +14,14 @@ Per trial: ``noise_mle.fit_noise_mle`` of (``r_scale``, ``snc_psd_m2_s3``) on th
 the 4-case ``q_tuning`` grid case with the largest log-likelihood (r_scale 1). The first ``PROFILE_TRIALS``
 trials also get the ``snc_psd_m2_s3`` profile likelihood.
 
+Execution: the trials are independent (one ``SeedSequence`` per trial index), so they run in worker processes
+with one BLAS thread each. Every finished trial is written to ``studies/phase17/generated/eu_m2_noise_mle/<commit>/``
+(gitignored); a restarted run at the same clean commit reuses those records.
+
 Usage (repository root, package installed)::
 
     python studies/phase17/scripts/eu_m2_noise_mle.py --pilot 1e-10 1e-9 1e-8   # seed 1, one trial per value
-    python studies/phase17/scripts/eu_m2_noise_mle.py                            # gate run
+    python studies/phase17/scripts/eu_m2_noise_mle.py --workers 8                # gate run
 """
 from __future__ import annotations
 
@@ -25,12 +29,17 @@ import argparse
 import dataclasses
 import json
 import math
+import os
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-import numpy as np
-from scipy.stats import binom
+for _name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):  # read when NumPy is imported
+    os.environ[_name] = "1"
+
+import numpy as np  # noqa: E402
+from scipy.stats import binom  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
@@ -51,6 +60,7 @@ from tests.test_filters import _build_clean_position_observations  # noqa: E402
 
 PREDECLARATION = ROOT / "studies" / "phase17" / "configs" / "eu_m2_noise_mle_predeclaration.json"
 OUT = ROOT / "studies" / "phase17" / "results" / "eu_m2_noise_mle.json"
+CHECKPOINTS = ROOT / "studies" / "phase17" / "generated" / "eu_m2_noise_mle"
 BASE_SEED = 20261210
 TRIALS = 100
 PROFILE_TRIALS = 10
@@ -120,6 +130,29 @@ def trial(base_seed, index, q_true, with_profile):
     return rec
 
 
+def _record_trial(path, *trial_args):
+    """Run one trial in the worker and write its record, so one failed trial does not lose the finished ones."""
+    partial = path.with_suffix(".partial")
+    partial.write_text(json.dumps(trial(*trial_args)), encoding="utf-8")
+    partial.replace(path)  # atomic: an interrupted write never looks like a finished trial
+
+
+def run_trials(base_seed, trials, profile_trials, q_true, workers, checkpoint_dir):
+    """Records of trials 0..trials-1 in index order; finished trials in ``checkpoint_dir`` are reused."""
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    paths = [checkpoint_dir / f"trial_{i:03d}.json" for i in range(trials)]
+    pending = [i for i, path in enumerate(paths) if not path.exists()]
+    print(f"{trials - len(pending)} of {trials} trials already recorded", flush=True)
+    start = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        jobs = {pool.submit(_record_trial, paths[i], base_seed, i, q_true, i < profile_trials): i for i in pending}
+        for done, job in enumerate(as_completed(jobs), start=1):
+            job.result()  # raises if the trial failed
+            print(f"{time.strftime('%H:%M:%S')} trial {jobs[job]} recorded, {done} of {len(pending)}, "
+                  f"{time.perf_counter() - start:.0f} s", flush=True)
+    return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+
+
 def _covered(interval, value):
     return interval is not None and interval[0] is not None and interval[1] is not None \
         and interval[0] <= value <= interval[1]
@@ -162,6 +195,7 @@ def score(raw, q_true):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pilot", type=float, nargs="+", help="seed 1, one trial per q_true; no gate statistics")
+    parser.add_argument("--workers", type=int, default=1, help="worker processes of the gate run")
     args = parser.parse_args()
     if args.pilot:
         for q in args.pilot:
@@ -174,11 +208,13 @@ def main():
     if decl["status"] != "APPROVED_BY_OWNER":
         raise SystemExit(f"predeclaration status is {decl['status']!r}; the gate seed runs only after owner approval")
     q_true = float(decl["data"]["q_true_m2_s3"])
-    start = time.perf_counter()
-    raw = {"base_seed": BASE_SEED, "q_true_m2_s3": q_true,
-           "trials": [trial(BASE_SEED, i, q_true, i < PROFILE_TRIALS) for i in range(TRIALS)]}
-    raw["wall_s"] = time.perf_counter() - start
-    raw["source"], raw["packages"] = source_revision(), package_versions()
+    source = source_revision()
+    if source["git_commit"] is None or source["git_dirty"]:
+        raise SystemExit("the gate run needs a clean commit: the trial records are keyed by it")
+    raw = {"base_seed": BASE_SEED, "q_true_m2_s3": q_true, "workers": args.workers,
+           "trials": run_trials(BASE_SEED, TRIALS, PROFILE_TRIALS, q_true, args.workers,
+                                CHECKPOINTS / source["git_commit"])}
+    raw["source"], raw["source_at_end"], raw["packages"] = source, source_revision(), package_versions()
     out = {"predeclaration": PREDECLARATION.relative_to(ROOT).as_posix(), "scores": score(raw, q_true), "raw": raw}
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(out["scores"], indent=1))
