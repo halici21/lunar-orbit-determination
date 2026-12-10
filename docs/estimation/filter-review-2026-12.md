@@ -373,6 +373,6 @@ Filtre algoritması olmayan bir önkoşul da vardır. UKF ve EKF gelgit, ay ış
 - Bölüm 4.2 ve 4.3'teki hesaplar sonradan yapıldı. Hiçbir kapı hükmünü değiştirmez.
 - Birleşik ANEES, ön-kayıtlı ve keşifsel koşuları karıştırır. Yalnız yön gösterir.
 - PR [#158](https://github.com/halici21/lunar-orbit-determination/pull/158) ve [#159](https://github.com/halici21/lunar-orbit-determination/pull/159) açıktır. Değerleri `main`'de değildir.
-- Kaynakların yaklaşık yarısında yalnız özet okundu (**Ö**). Bu satırlardaki iddialar yazarların kendi özetidir.
+- 36 kaynağın 23'ünde yalnız özet okundu (**Ö**). 13 kaynakta tam metnin ilgili bölümleri okundu (**T**). Bu satırlardaki iddialar yazarların kendi özetidir.
 - İçeriği açılamayanlar: Thompson ve ark. 2022 (NRHO kıyası), Evans ve ark. 2018 (MONTE), Bryson ve Henrikson 1968, Goff ve ark. 2015 (IMM), Yun ve ark. 2022 (EnGMF), Geeraert ve McMahon 2018 (karekök Schmidt UKF). Bunlardan sonuç çıkarılmadı ve `references.bib`'e eklenmedi.
 - Tarama sistematik derleme değildir. Ücretli tam metinler okunmadı.
