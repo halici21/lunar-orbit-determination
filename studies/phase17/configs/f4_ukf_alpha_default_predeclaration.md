@@ -1,7 +1,7 @@
-# SR-UKF varsayılan α = 0.35 — ön-kayıt (TASLAK, sahip onayı bekliyor)
+# SR-UKF varsayılan α = 0.35 — ön-kayıt (sahip onaylı 2026-12-10)
 
 Makine okunur kayıt: [`f4_ukf_alpha_default_predeclaration.json`](f4_ukf_alpha_default_predeclaration.json).
-Konu: `origin/main` `d4a5e6f`. Hiçbir kapı hesabı yapılmadı.
+Konu: `origin/main` `d4a5e6f`. Onay hesaptan önce kaydedildi.
 
 **Soru:** SR-UKF, α = 0.35 ile yeni denemelerde ki-kare tutarlı mı ve şimdiki varsayılan α = 1e-3'ten
 daha az mı aşırı güvenli? Kütüphane varsayılanı yalnız iki yanıt da "evet" ise değişir.
@@ -45,7 +45,7 @@ deneme sayısı düşürülmedi.
 - **FAIL:** Varsayılan 1e-3 kalır, üretim kodu değişmez. Sonuç hesaplandığı gibi raporlanır; α taraması (seçenek C)
   ayrı bir ön-kayıt olarak önerilir.
 - **Re-freeze:** `filters.py` korumalı dosyadır (REQ-SW-007). Şimdiki kimliği `cb70043b…`. Değişiklik eklemeli re-freeze
-  ister; yetkisi bu ön-kayıtla birlikte sahipten istenir. PR #147 aynı dosyayı yeniden dondurur; ikinci gelen PR
+  ister; sahip bu yetkiyi yalnız bu değişiklik ve yalnız PASS hükmü için verdi (2026-12-10). PR #147 aynı dosyayı yeniden dondurur; ikinci gelen PR
   birleşik kimlik üretmek zorundadır.
 
 ## Sınırlar

@@ -3,7 +3,7 @@
   "id": "F4_UKF_ALPHA_DEFAULT",
   "declared": "2026-12-10",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "origin/main d4a5e6f; library default UnscentedTransformConfig().alpha (src/lunar_od/filters.py), candidate change 1e-3 -> 0.35",
   "programme_reference": "docs/validation/f4-phase-gate-2026-12-06.md, 'Sonraki adimlar' item 1: the default-alpha finding needs an owner decision and a separate predeclared study. The owner chose option A (candidate default 0.35, confirmed on a new seed) on 2026-12-10. The F4 verdict (PARTIAL because of G6) does not depend on this study.",
   "question": "Is the SR-UKF chi-square consistent at alpha 0.35 on fresh trials, and is it less optimistic than at the present default alpha 1e-3? Only then does the library default change.",
@@ -82,5 +82,12 @@
   "checks_before_approval": "script check on the already-seen F4 base seed 20261206, trials 0-2 only: NEES of alpha 0.35, alpha 1e-3 and BLS-LM reproduce the recorded F4 values bit for bit; 29 s wall including imports on a loaded machine. Nothing was computed on seed 20261211.",
   "fail_reporting": "a failed sub-criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-10",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "gates G1-G3, verdict rule, seed 20261211 and 500 trials approved as drafted (bdd2a2a)",
+      "filters.py re-freeze (REQ-SW-007) authorised for this one change (default alpha 1e-3 -> 0.35 and its docstring), only if the verdict is PASS"
+    ]
+  }
 }
