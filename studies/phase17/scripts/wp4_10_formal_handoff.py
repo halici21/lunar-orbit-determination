@@ -77,8 +77,9 @@ def _setup(name: str, scenario: dict[str, Any]) -> dict[str, Any]:
     et0 = float(spice.str2et(fixture["epoch_utc"]))
     ephemeris = lod.sample_moon_centered_ephemeris(
         et0, np.arange(0.0, span + EPHEMERIS_MARGIN_S, THESIS_EPHEMERIS_STEP_S))
+    state0 = scenario.get("initial_state_mci_m_mps", initial["state_mci_j2000_m_mps"])   # WP4.10-R S3
     truth = lod.propagate_truth_with_ephemeris(
-        t_s, np.asarray(initial["state_mci_j2000_m_mps"], float), *mu, ephemeris, rtol=1e-12, atol=1e-12)
+        t_s, np.asarray(state0, float), *mu, ephemeris, rtol=1e-12, atol=1e-12)
     by_name = {station.name: station for station in lod.range_rate_stations()}
     stations = [by_name[n] for n in thesis_network_by_name(scenario["network"]).station_names]
     visibility = lod.VisibilityConfig(
