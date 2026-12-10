@@ -10,9 +10,9 @@ The matrix is:
 This is intentionally shorter than the long 12 h reports so the full
 factorial matrix can be regenerated during development.
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/thesis_factorial_report.py
+    python examples/thesis_factorial_report.py
 """
 
 from __future__ import annotations
@@ -55,9 +55,16 @@ from lunar_od.thesis_matrix import (  # noqa: E402
     THESIS_SAMPLE_STEP_S,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
+#: Ephemeris table length past the last truth epoch [s]. The estimators propagate with VODE Adams, which
+#: steps past the requested epoch and interpolates back (79 s past it, measured in this report), and
+#: MoonCenteredEphemeris refuses queries more than 10 s outside its table.
+EPHEMERIS_TAIL_S = 3600.0
+
 
 def main() -> None:
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     if not fixture_path.is_file():
         raise FileNotFoundError(f"Fixture not found: {fixture_path}")
 
@@ -72,7 +79,7 @@ def main() -> None:
     mu_sun = float(np.asarray(constants["mu_sun_km3_s2"]).reshape(-1)[0] * 1e9)
 
     t_eval_s = np.arange(0.0, THESIS_DURATION_H * 3600.0 + THESIS_SAMPLE_STEP_S, THESIS_SAMPLE_STEP_S)
-    t_ephem_s = np.arange(0.0, THESIS_DURATION_H * 3600.0 + THESIS_EPHEMERIS_STEP_S, THESIS_EPHEMERIS_STEP_S)
+    t_ephem_s = np.arange(0.0, THESIS_DURATION_H * 3600.0 + EPHEMERIS_TAIL_S + THESIS_EPHEMERIS_STEP_S, THESIS_EPHEMERIS_STEP_S)
 
     all_stations_by_name = {station.name: station for station in range_rate_stations()}
 
@@ -165,7 +172,7 @@ def main() -> None:
     finally:
         spice.kclear()
 
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     detail_csv = write_scenario_summary_csv(scenarios, out_dir / "thesis_factorial_detail.csv")
     aggregate_rows = _aggregate_scenarios(scenarios)
     aggregate_csv = _write_aggregate_csv(aggregate_rows, out_dir / "thesis_factorial_aggregate.csv")
