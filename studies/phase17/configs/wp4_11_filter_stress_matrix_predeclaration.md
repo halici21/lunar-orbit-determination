@@ -1,9 +1,9 @@
-# WP4.11 ön-kaydı (TASLAK) — filtre zorlama matrisi, gerçek geometri
+# WP4.11 ön-kaydı — filtre zorlama matrisi, gerçek geometri
 
-Durum: **TASLAK, sahip onayı bekliyor.** Hiçbir doğrulama denemesi koşulmadı.
+Durum: **ONAYLANDI (2026-12-11).** Doğrulama koşusu bu onaydan sonra başlar.
 Makine kaydı: [wp4_11_filter_stress_matrix_predeclaration.json](wp4_11_filter_stress_matrix_predeclaration.json).
 Dayanak: [filtre incelemesi](../../../docs/estimation/filter-review-2026-12.md), madde 7.1.
-WP4.11 numarası öneridir. Onaydan sonra `docs/assurance/vv-program.md` tablosuna girer.
+İş paketi [vv-program.md](../../../docs/assurance/vv-program.md) tablosundadır.
 
 ## Soru
 
@@ -224,4 +224,4 @@ Sonuç görüldükten sonra değişen ölçüt, o hücreyi keşifsel yapar. Baş
 
 ## Sahip onayı
 
-Bekliyor.
+Sahip 2026-12-11 tarihinde taslağı (`bbe1536`) onayladı. Yanıtı "Onayla, K1–K4 = A" idi. Eşikler ve tasarım taslaktaki ile aynıdır.

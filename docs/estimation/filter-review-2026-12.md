@@ -229,7 +229,7 @@ F4, α, M2, M5, D3 ve D5 aynı yayı kullanır. Bu yayda `earth_pos_mci_m = 0`'d
 Bu hükümler kendi problemleri için geçerli kalır. Gerçek Dünya–Ay takibine doğrudan taşınamaz. WP4.10 ve WP4.10-R gerçek geometri kullanır.
 
 Gerçek geometride küçük bir geliştirme yoklaması yaptım (hücre başına 8 deneme; kanıt değildir). Sonuçlar
-[WP4.11 ön-kayıt taslağındadır](../../studies/phase17/configs/wp4_11_filter_stress_matrix_predeclaration.md):
+[WP4.11 ön-kaydındadır](../../studies/phase17/configs/wp4_11_filter_stress_matrix_predeclaration.md):
 
 - SR-UKF büyük öncülde yine iyimserdir (4 sa, range-rate, 2 km: ortalama NEES 2.1e4; MAP referansı 6.5).
 - BLS-LM aynı hücrede 8 denemenin hiçbirinde 60 yinelemede yakınsamadı. Sentetik geometrideki "BLS tutarlı" sonucu buraya taşınmaz.
@@ -325,7 +325,7 @@ Maliyetler tahmindir. Hiçbir iş sahip onayı olmadan başlamaz.
 
 - **Hedeflediği ölçülmüş başarısızlık:** Bütün UKF kapıları tek senaryodadır. D3'ün kapı dışı NEES 22.5 ve 1e4 değerleri görünmez kaldı.
 - **Etkenler:** Öncül (200 m, 2 km, 20 km), yay (1 sa, 24 sa) ve ölçüm (konum, sayımlı Doppler). Model hatası (yok, gravite kesmesi, SRP), boşluk ve aykırı değer de girer.
-- **Ön-kayıt taslağı:** [WP4.11](../../studies/phase17/configs/wp4_11_filter_stress_matrix_predeclaration.md). Aşağıdaki maddeler ilk öneridir; taslak onların yerini alır.
+- **Ön-kayıt (onaylandı 2026-12-11):** [WP4.11](../../studies/phase17/configs/wp4_11_filter_stress_matrix_predeclaration.md). Aşağıdaki maddeler ilk öneridir; ön-kayıt onların yerini alır.
 - **Tasarım:** Tam çarpım yerine merkez nokta çevresinde tek-etken tasarımı ve birkaç etkileşim hücresi.
 - **Ölçütler:** NEES geçmişi, RTN hatası, NCI, NLL, ham NIS, Ljung–Box, durum kapsaması, yay sonrası öngörü hatası, alt sınıra oran, süre.
 - **Karar ölçütü:** Hücre başına ANEES %99 aralığı, Holm düzeltmesiyle. Model hatası hücrelerinde 24 sa öngörü χ²'si.
