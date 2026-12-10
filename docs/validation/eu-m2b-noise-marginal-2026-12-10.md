@@ -62,7 +62,10 @@ Aşağıdaki değerler sonuç görüldükten sonra hesaplandı. Hükmü değişt
 
 ### G1 neden geçmedi
 
-Neden, gradyanın sonlu fark adımıdır. SciPy'nin `3-point` adımı görelidir: h ≈ 6e-6·|u|, u = log θ.
+**Düzeltme (2026-12-11):** Bu bölümün ilk hali tek neden olarak gradyan adımını gösterdi. Bu yanlıştı. Sabit adımla
+koşulan 150 görülmüş denemenin (tohum 20261210 ve 20261212) 4'ü yine `ABNORMAL` bitti. Asıl neden aşağıda, madde 4'tedir.
+
+Katkı yapan bir kusur, gradyanın sonlu fark adımıdır. SciPy'nin `3-point` adımı görelidir: h ≈ 6e-6·|u|, u = log θ.
 Gerçek `r_scale` 1 olduğundan u = log(`r_scale`) sıfıra yakındır ve h çok küçülür.
 
 | Büyüklük (4 yakınsamayan deneme: 3, 47, 51, 55) | Değer |
@@ -73,12 +76,16 @@ Gerçek `r_scale` 1 olduğundan u = log(`r_scale`) sıfıra yakındır ve h çok
 | Aynı gradyan, h = 1e-2 ile | 0.003 – 0.009 (mutlak) |
 | Kalan Newton adımı | ≤ 5.5e-4 σ |
 
-1. Gradyan bu yönde gürültüdür. Çizgi araması iniş bulamaz ve L-BFGS-B `ABNORMAL` döndürür.
+1. Gradyan bu yönde gürültüdür. Bu, çizgi aramasını zorlaştırır.
 2. Düzeltme denemesi: log θ'da sabit 1e-3 adımlı merkezi fark. 4 deneme ve |log `r_scale`| değeri en küçük olan
    12 yakınsamış deneme yeniden koşuldu. 16 / 16 yakınsadı. Kestirimler en çok 7.6e-4 σ değişti. 4 denemede hesap
    sayısı 214–224'ten 69–79'a indi.
 3. EU M2 raporu 50 yakınsamayan uydurmayı yalnız `ftol` ile açıkladı. Bu açıklama eksikti. Pilot 8 denemede 8 yakınsama
    verdiği için kusuru göstermedi.
+4. Asıl neden: son kabul edilen adım log-olabilirliği `ftol` eşiğinden (3.4e-6) biraz fazla iyileştirir, bu yüzden
+   optimizer durmaz. Kalan iyileşme ise hesap gürültüsünden (yaklaşık 1e-7) küçüktür. Çizgi araması iniş bulamaz ve
+   `ABNORMAL` döner. İzlenen 4 denemede son kazanç 5.1e-6 – 2.6e-4 idi; sonraki deneme noktalarının puan farkı
+   2e-7'nin altındaydı. `ftol` ya da gradyan adımı bunu tam gideremez: bayrak, optimuma uzaklığı ölçmez.
 
 ### q̂ hatasına göre NEES
 
@@ -94,11 +101,13 @@ Ortalama, 100 denemenin 99'unda MLE'den küçük NEES verdi.
 
 1. Q üzerinde ortalama alan çözüm bu problemde tutarlıdır ve aralıkları kalibredir (G2, G3, G4 PASS).
 2. Kestirimler optimumdadır (G1b), ama `converged` bayrağı hâlâ güvenilir değildir (G1a FAIL).
-3. `noise_mle` içindeki göreli gradyan adımı bir kusurdur. Bu PR onu düzeltmez; düzeltme sonuçtan sonra gelirdi.
+3. `noise_mle` yakınsamayı optimizer bayrağıyla bildirir ve göreli bir gradyan adımı kullanır. İkisi de kusurdur. Bu PR
+   onları düzeltmez; düzeltme sonuçtan sonra gelirdi.
 
 ## Önerilen sonraki adım (sahip kararı)
 
-`noise_mle` gradyanını log θ'da sabit adımlı merkezi farka çevir. Yeni tohum ve kısa bir ön-kayıtla yalnız G1'i koş.
+Yakınsamayı kalan Newton adımıyla (G1b ölçütü) tanımla ve gradyanı log θ'da sabit adımlı merkezi farka çevir. Yeni
+tohum ve kısa bir ön-kayıtla (M2c) yalnız yakınsamayı sına.
 Bu raporun FAIL hükmü değişmez.
 
 ## Sınırlar
