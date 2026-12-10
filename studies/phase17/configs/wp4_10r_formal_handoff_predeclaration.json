@@ -1,0 +1,167 @@
+{
+ "schema": "lunar_od.predeclaration/1",
+ "id": "WP4.10-R-FORMAL-HANDOFF",
+ "declared": "2026-12-10",
+ "declared_before_any_confirmation_run": true,
+ "status": "owner approved, confirmation not yet run",
+ "owner_approval": {
+  "date": "2026-12-10",
+  "approved_draft_commit": "1565bd9",
+  "answer": "Onayla ve koş",
+  "R1_v0_rule": "A",
+  "R2_held_out_scenario": "A",
+  "R3_carried_over": "A"
+ },
+ "supersedes": "WP4.10-FORMAL-HANDOFF (verdict INVALID_SETUP, report studies/phase17/reports/wp4_10_formal_handoff.md). That verdict stays as recorded.",
+ "requirement": "REQ-EST-003 (covariance decisions independent of units), extended to the arc handoff prior",
+ "question": "Does the orbit-frame handoff prior, solved as one MAP problem in orbit-frame coordinates, give a consistent posterior without losing accuracy against today's handoff and a hot start, also on an orbit and arc spacing that development never saw?",
+ "why_again": {
+  "solver": "In WP4.10 the orbit-frame prior (C3, C4) was relinearised outside the estimator. That loop entered a two-point cycle at the first S2 handoff in 27 of 100 trials. Here the unknowns are the orbit-frame coordinates themselves. The prior cost is then exactly quadratic and only the measurement model is nonlinear.",
+  "V0": "A strict chi-square interval fails on any small real deviation once the sample is large. Arc 1 of S1 has NEES/6 1.058 +- 0.022 over 1000 trials. V0 becomes an equivalence test.",
+  "G5": "The mean over all arcs hid that every unconverged fit was at arc 2. G5 becomes a per-arc gate."
+ },
+ "known_beforehand": [
+  "All seeds of bases 41001, 41002 and 41004 are spent. They are development data here.",
+  "Prototype of this solver, base 41002, 100 trials, 12 arcs, trial-mean orbit-frame NEES/6, largest over arcs 2..12: M1 1.13 (S1) and 1.05 (S2); M2 0.96 and 0.91. WP4.10 on the same seeds: C3 1.13 and 6.89, C4 0.96 and 2.06.",
+  "The same runs: every fit converged, at most 3 iterations, no rejected step. Median RMS position error: M1 2.30 m and 100.8 m; M2 2.96 m and 99.2 m; A in WP4.10 3.72 m and 268 m.",
+  "Arc 1, base 41004, 1000 trials: 1.058 +- 0.022 (S1) and 0.976 +- 0.018 (S2).",
+  "This driver, base 41001, 40 trials: both candidates pass every gate in S1 and S2; largest NEES/6 M1 1.22 and 1.14, M2 1.10 and 1.03; G3 upper bound at most 0.85; G4 at most 9.8e-6; V2a at most 0.0028 sigma, V2b at most 0.0022 sigma. V0 with 400 trials: 1.065 and 0.973.",
+  "S1 and S2 are therefore expected to pass. The new information of the confirmation is S3: no fit was run on it before this declaration. Only the number of arcs (12) and observations (8 to 17 per arc) and the minimum altitude (50.2 km) were looked at."
+ ],
+ "design": {
+  "experimental_unit": "one seeded trial of 12 consecutive arcs; arcs within a trial are never counted as independent trials",
+  "controlled_variable": "the prior handed from arc k to arc k+1 and the solver that uses it",
+  "held_identical": "truth trajectory, dynamics, stations, arcs, measurement noise and arc-1 cold start of a trial are the same for every variant; arc 1 is always the production SRIF without a prior",
+  "scenarios": {
+   "S1_RANGE_RATE": {
+    "measurement_type": "range_rate",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 6.0,
+    "held_out": false,
+    "gated": true,
+    "orbit": "100 km circular polar, fixtures/spice_snapshots.json"
+   },
+   "S2_POSITION": {
+    "measurement_type": "position",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 6.0,
+    "held_out": false,
+    "gated": true,
+    "orbit": "as S1"
+   },
+   "S3_HELD_OUT": {
+    "measurement_type": "range_rate",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 24.0,
+    "held_out": true,
+    "gated": true,
+    "orbit": "50 x 300 km, inclination 30 deg, RAAN 60 deg, argument of periapsis 45 deg, true anomaly 90 deg, Moon-centred J2000, epoch of S1 (coe2rv, mean radius 1737.4 km)",
+    "initial_state_mci_m_mps": [
+     -1683117.113,
+     -583048.871,
+     673246.845,
+     190.951122,
+     -1506.017325,
+     -530.225315
+    ]
+   }
+  },
+  "estimator": {
+   "arc_1_and_references": "srif",
+   "max_iter": 40,
+   "rtol": 1e-12,
+   "atol": 1e-12,
+   "tol_sigma": 0.01
+  },
+  "seeds": {
+   "scheme": "lunar_od.monte_carlo.make_trial_specs (SeedSequence([base, trial]))",
+   "development_base": 41001,
+   "development_v0_base": 41004,
+   "confirmation_base": 41005,
+   "confirmation_v0_base": 41006,
+   "confirmation_trials": 200,
+   "v0_trials": 1000,
+   "solver_check_trials": 20
+  },
+  "variants": {
+   "A_FLOOR_Q0": "today's formal handoff: prior_covariance = Phi P Phi^T, production floor",
+   "M1_MAP": "equilibrated prior in orbit-frame coordinates, no floor, no process noise; one Levenberg-Marquardt MAP fit in those coordinates with a cost-decrease test",
+   "M2_MAP_QSMALL": "M1 plus process noise 0.1 m, 1e-5 m/s (Q_TUNING_DEFAULT_CASES Qsmall)",
+   "H_HOT": "no prior, start at the propagated estimate (accuracy reference)"
+  },
+  "dropped": "B, C1 and C2 of WP4.10: each failed G1 in both scenarios and G3 in S1",
+  "production_code": "measurement model, partials, weights and propagation are the production functions; no production code is changed",
+  "consistency_metric": "NEES/6 of the six-state error in orbit-frame coordinates about the estimate, as in WP4.10"
+ },
+ "validity_controls": {
+  "V0_arc1": "mean arc-1 NEES/6 over 1000 trials: both one-sided 95 % confidence bounds inside [0.85, 1.15]",
+  "V1_loop": "the study loop for A reproduces run_batch_arc_sequence(start_mode='formal') bitwise on the first trial",
+  "V2a_solver": "the study solver without a prior reproduces the production SRIF on arc 1 within 0.05 sigma in every orbit-frame coordinate, first 20 trials",
+  "V2b_restart": "M1 and M2 restarted from a random draw of the prior reach the same solution within 0.05 sigma, every handoff of the first 20 trials",
+  "V3_defect": "A exceeds the G1 limit in at least one gated scenario; otherwise the verdict is DEFECT_NOT_REPRODUCED",
+  "rule": "V0, V1 or V2 failing in a gated scenario gives INVALID_SETUP; no candidate verdict is drawn"
+ },
+ "thresholds": {
+  "v0_limits": [
+   0.85,
+   1.15
+  ],
+  "v0_z_one_sided": 1.6449,
+  "v2_sigma_max": 0.05,
+  "anees_over_6_per_arc_max": 1.5,
+  "anees_over_6_mean_min": 0.5,
+  "accuracy_ratio_upper_max": 1.05,
+  "unit_invariance_max": 0.0001,
+  "converged_fraction_min": 0.95,
+  "bootstrap_seed": 41007,
+  "bootstrap_resamples": 10000,
+  "bootstrap_confidence": 0.95
+ },
+ "gates": {
+  "G1_not_overconfident": "trial-mean orbit-frame NEES/6 <= 1.5 at every handoff arc 2..12",
+  "G2_not_overconservative": "mean of those values >= 0.5",
+  "G3_accuracy": "per-trial RMS position error over arcs 2..12, paired: geometric-mean ratio to A_FLOOR_Q0 and to H_HOT, one-sided 95 % bootstrap upper bound <= 1.05 each",
+  "G4_unit_invariance": "the prior information in orbit-frame coordinates from P in (m, m/s) and from P in (km, mm/s) agrees within 1e-4 in normalised entries",
+  "G5_convergence": "at least 95 % of the fits converge at every single arc",
+  "unchanged": "the limits of G1 to G4 are those of WP4.10",
+  "diagnostic_only": "Cartesian NEES, strict 99 % chi-square interval, iteration counts, rejected steps"
+ },
+ "decision": {
+  "preference": [
+   "M1_MAP",
+   "M2_MAP_QSMALL"
+  ],
+  "rule": "the first candidate in this order that passes every gate in every gated scenario is QUALIFIED; if none passes the verdict is NONE_QUALIFIED and production stays unchanged",
+  "after_qualification": "a separate implementation work package puts the solver into production for formal and sqrt_formal together, with its own tests; this study changes no production code"
+ },
+ "owner_decisions": {
+  "R1_v0_rule": {
+   "A_recommended": "equivalence limits [0.85, 1.15] with 1000 arc-1 trials",
+   "B": "strict 99 % chi-square interval at the confirmation trials, as in WP4.10"
+  },
+  "R2_held_out_scenario": {
+   "A_recommended": "S3 is a gate: no qualification without it",
+   "B": "S3 is reported only"
+  },
+  "R3_carried_over": {
+   "A_recommended": "D1-D3 of WP4.10 stay A: G1 limit 1.5, candidate without process noise first, the qualified handoff becomes the default",
+   "B": "decide them again"
+  }
+ },
+ "limits": [
+  "Truth and estimator use the same dynamics. A pass says nothing about force-model error; explicit process noise remains needed for real data.",
+  "M1 and M2 share their coordinates with the consistency metric. V0 tests the metric without any handoff; G3 does not use these coordinates.",
+  "Synthetic data only. LRO tracking data and sealed hold-out days are not read.",
+  "Six-state solve-for only. Two orbits, one epoch, arcs of 2 h every 6 h or 24 h."
+ ],
+ "amendments": "any change after owner approval is an entry in docs/assurance/amendment-log.md before the affected runs"
+}

@@ -1,6 +1,6 @@
 # Kestirim filtreleri incelemesi (Aralık 2026)
 
-Temel sürüm: `main` `e97a926`. Tarih: 2026-12-11. Bu belge yalnız bir incelemedir.
+Temel sürüm: `main` `e97a926`; WP4.10-R sonucu `b0af51e`'den eklendi. Tarih: 2026-12-11. Bu belge yalnız bir incelemedir.
 Hiçbir kestirici kodu değişmedi. Hiçbir Monte Carlo kampanyası koşulmadı.
 
 Kanıt etiketleri:
@@ -66,13 +66,14 @@ Ortak toplu varsayılanlar: rtol 1e-11, atol 1e-12, adım ve maliyet toleransı 
 |---|---|---|---|---|
 | BLS-LM konum ve range-rate | 6 durum + sapmalar | menzil/az/el; range-rate, sayımlı Doppler | yok | [F4 kapısı](../validation/f4-phase-gate-2026-12-06.md): G1, G3 PASS; ANEES 5.296 |
 | BLS-LM iki yönlü menzil | 6 durum + K_SRP + istasyon/geçiş sapmaları | iki yönlü menzil, Doppler | yok | [BLS1 raporu](../../studies/phase17/reports/phase17_harden_bls1_production_bls_recovery.md); [D25 kovaryans raporu](../../studies/phase17/reports/phase17_harden_d25_posterior_covariance_consistency.md) |
-| SRIF (üç ölçüm ailesi) | BLS ile aynı; K_SRP için öncül σ zorunlu | BLS ile aynı | yaylar arası handoff'ta | F4 G1 PASS; [WP4.10](../../studies/phase17/reports/wp4_10_formal_handoff.md): ilk yay NEES/6 1.058 ± 0.022 |
+| SRIF (üç ölçüm ailesi) | BLS ile aynı; K_SRP için öncül σ zorunlu | BLS ile aynı | yaylar arası handoff'ta | F4 G1 PASS; [WP4.10](../../studies/phase17/reports/wp4_10_formal_handoff.md): ilk yay NEES/6 1.058 ± 0.022; [WP4.10-R](../../studies/phase17/reports/wp4_10r_formal_handoff.md): 1.108, 0.970, 1.006 |
 | Sınırlı TRF | çağıran tanımlar | LRO F2 sürücüsü | yok | [F2 raporu](../../studies/phase17/reports/phase_f2_lro_od.md); kod [bounded_least_squares.py](../../src/lunar_od/bounded_least_squares.py) |
 | DMC toplu | 6 durum + ampirik ivme | konum, anlık range-rate | Gauss–Markov | kod [dmc_batch.py](../../src/lunar_od/dmc_batch.py); test [test_dmc_batch_wp4_8d.py](../../tests/test_dmc_batch_wp4_8d.py) |
 
 Bilinen hatalar ve sınırlar:
 
-- `formal` yay handoff'u aşırı iyimserdir. NEES/6, S1'de 23.2'ye ve S2'de 4497'ye çıktı. WP4.10 hükmü INVALID_SETUP'tır. Düzeltme [PR #158](https://github.com/halici21/lunar-orbit-determination/pull/158) içindedir; üretimde değildir.
+- `formal` yay handoff'u aşırı iyimserdir. NEES/6, S1'de 23.2'ye ve S2'de 4497'ye çıktı. WP4.10 hükmü INVALID_SETUP'tır. [WP4.10-R](../../studies/phase17/reports/wp4_10r_formal_handoff.md) düzeltmeyi QUALIFIED_M2_MAP_QSMALL hükmüyle doğruladı. Üretim kodu henüz değişmedi.
+- WP4.10-R, S1'in ilk yayında NEES/6 = 1.108 ölçtü. Çözüm devir olmadan da yaklaşık %11 iyimserdir. Nedeni BİLİNMİYOR.
 - SRIF ilk yinelemelerde toleransı 1e-8'e gevşetir ([assumptions-and-limits.md](../assurance/assumptions-and-limits.md), madde 3).
 - Aykırı değer ayıklama tek geçişli 3σ kuralıdır. Ayıklanan oran %30'u geçerse hiçbir ölçüm atılmaz. EST-17 açıktır.
 - Renkli gürültü beyazlatması yalnız konum ve range-rate BLS-LM ile DMC toplu yolundadır (REQ-EST-008, [verification-matrix.csv](../assurance/verification-matrix.csv)).
@@ -140,7 +141,7 @@ Notlar ve yollar:
 
 1. [benchmark_estimators.py](../../examples/benchmark_estimators.py) ve [paired-benchmark.md](../research/paired-benchmark.md). Kapı yalnız referansa göre değişimi denetler. Doğruluk eşiği değildir.
 2. Yalnız LRO–LOLA karşılaştırmasında: [F3 raporu](../../studies/phase17/reports/phase_f3_lro_dmc_smoother.md).
-3. SRIF için ön-kayıtlı NEES yalnız WP4.10 handoff çalışmasındadır.
+3. SRIF için ön-kayıtlı NEES yalnız WP4.10 ve WP4.10-R handoff çalışmalarındadır.
 4. Toplu çözümde yenilik dizisi yoktur. Karşılığı, beyazlatılmış son artık testidir.
 5. `ljung_box_test` ve `analyze_average_consistency` yalnız testlerde çağrılır ([diagnostics.py](../../src/lunar_od/diagnostics.py)). Üretimde yalnız lag-1 vardır ([scenarios.py:1072](../../src/lunar_od/scenarios.py)).
 6. Gravite hatası altında K_SRP: [MM raporu](../../studies/phase17/reports/phase17_mm_gravity_masquerade_falsification.md).
@@ -162,6 +163,7 @@ Notlar ve yollar:
 | D3, D4-R | 1 sa | nokta kütle, 3 | konum; range-rate | 20 m, 2 km, 20 km | 0 | yok | 50 / hücre | ortak |
 | D5-R | 3 sa | nokta kütle, 3 | konum; range-rate | 2 km | DMC | 2e-6 m/s² ivme; küçük J2 | 20 / hücre | ortak |
 | WP4.10 | çok yay | iki senaryo (S1, S2) | S1 range-rate; S2 konum | yaylar arası devir | varyanta göre | raporda | 1000'e kadar | raporda |
+| WP4.10-R | 12 yay | üç senaryo (S1–S3) | raporda | yaylar arası devir | 0.1 m, 1e-5 m/s | raporda | 200 + 1000 | 41005, 41006 |
 | F3 (gerçek LRO) | 3 gün + 1 gün öngörü | LRO | menzil, Doppler | serbest | DMC | gerçek | 1 gerçekleşme | – |
 
 ### 4.1 Tek senaryoya dayanan sonuçlar
@@ -372,7 +374,7 @@ Filtre algoritması olmayan bir önkoşul da vardır. UKF ve EKF gelgit, ay ış
 - Sonuçlar raporlardan okundu; hiçbir çalışma yeniden koşulmadı.
 - Bölüm 4.2 ve 4.3'teki hesaplar sonradan yapıldı. Hiçbir kapı hükmünü değiştirmez.
 - Birleşik ANEES, ön-kayıtlı ve keşifsel koşuları karıştırır. Yalnız yön gösterir.
-- PR [#158](https://github.com/halici21/lunar-orbit-determination/pull/158) ve [#159](https://github.com/halici21/lunar-orbit-determination/pull/159) açıktır. Değerleri `main`'de değildir.
-- 36 kaynağın 23'ünde yalnız özet okundu (**Ö**). 13 kaynakta tam metnin ilgili bölümleri okundu (**T**). Bu satırlardaki iddialar yazarların kendi özetidir.
+- [PR #159](https://github.com/halici21/lunar-orbit-determination/pull/159) (M2b) açıktır. Değerleri `main`'de değildir.
+- 36 kaynağın 23'ünde yalnız özet okundu (**Ö**). 13 kaynakta tam metnin ilgili bölümleri okundu (**T**). **Ö** satırlarındaki iddialar yazarların kendi özetidir.
 - İçeriği açılamayanlar: Thompson ve ark. 2022 (NRHO kıyası), Evans ve ark. 2018 (MONTE), Bryson ve Henrikson 1968, Goff ve ark. 2015 (IMM), Yun ve ark. 2022 (EnGMF), Geeraert ve McMahon 2018 (karekök Schmidt UKF). Bunlardan sonuç çıkarılmadı ve `references.bib`'e eklenmedi.
 - Tarama sistematik derleme değildir. Ücretli tam metinler okunmadı.
