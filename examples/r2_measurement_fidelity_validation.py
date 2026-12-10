@@ -1093,6 +1093,20 @@ F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# F4 SR-UKF default alpha (2026-12-10, owner-authorized for this one change on a PASS of
+# studies/phase17/configs/f4_ukf_alpha_default_predeclaration.json): the library default
+# UnscentedTransformConfig.alpha goes from 1e-3 to 0.35 (already the scenario default)
+# and its docstring says why.  Results of callers that pass an explicit alpha or use a
+# scenario do not change; a caller that relied on the library default gets new numbers.
+#
+#   lunar_od/filters.py   cb70043b... -> 1e36958c...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+F4_UKF_ALPHA_DEFAULT_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/filters.py":
+        "1e36958c89ebf1cfea5d9bd96f7c1feaa4fe798b0c0f4699a315a8866b3a6763",
+}
+
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1118,6 +1132,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     """
     if relative_path in MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256:
         return MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256[relative_path]
+    if relative_path in F4_UKF_ALPHA_DEFAULT_REFROZEN_CURRENT_TREE_SHA256:
+        return F4_UKF_ALPHA_DEFAULT_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256:
         return F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in F3_WP3_2_S4_REFROZEN_CURRENT_TREE_SHA256:

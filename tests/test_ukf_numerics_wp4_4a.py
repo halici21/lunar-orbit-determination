@@ -1,6 +1,6 @@
 """WP4.4a (EST-11/12): SR-UKF mean in deviation form; jitter only when needed, unit-free.
 
-Before WP4.4a, at the library default alpha = 1e-3 (Wm0 = Wc0 = -1e6) the unscented
+Before WP4.4a, at the then library default alpha = 1e-3 (Wm0 = Wc0 = -1e6) the unscented
 mean was formed as sum(w_i X_i) on ~1.8e6 m states and missed an identity transform's
 exact mean by 3e-5 m; and every Cholesky added an ABSOLUTE 1e-12 to the diagonal, so a
 1 microradian angle variance (1e-12 rad^2) came out doubled and _ensure_psd lifted a
