@@ -1,0 +1,14 @@
+{
+ "commit": "633e20d",
+ "note": "G7 of WP4.10-I2; local runs of tools/run_tier.py with -n 8, LUNAR_OD_GRAVITY_ROOT set by tools/fetch_gravity.py, campaign data off. Skipped includes expected failures (xfail).",
+ "tiers": {
+  "commit": {"passed": true, "tests": 1777, "failures": 0, "errors": 0, "skipped": 20, "seconds": 192},
+  "pr": {"passed": true, "tests": 1137, "failures": 0, "errors": 0, "skipped": 24, "seconds": 1334},
+  "nightly": {"passed": true, "tests": 3906, "failures": 0, "errors": 0, "skipped": 129, "seconds": 1544}
+ },
+ "changed_assertions": [
+  "tests/test_arc_handoff.py: test_a_mask_that_never_repeats_is_not_converged moved to tests/test_arc_outliers.py, because the mask rounds moved to lunar_od.arc_outliers",
+  "tests/test_arc_handoff.py: test_outlier_rejection_also_works_for_position_and_warns_where_it_is_not_qualified is new; formal position runs now apply robust_outlier_rejection (amendment A1)",
+  "no other assertion changed; HANDOFF_MODEL is orbit_frame_map/2 and the test compares with the constant"
+ ]
+}
