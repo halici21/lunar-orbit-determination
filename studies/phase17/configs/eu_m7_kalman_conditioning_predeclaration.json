@@ -3,7 +3,7 @@
   "id": "EU_M7_KALMAN_CONDITIONING",
   "declared": "2026-12-11",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-m7-kalman-conditioning (EU M7 stage 1: monitor of the digits that a finished EKF or SR-UKF run lost in its covariance; opt-in, no filter change). The production module is not written yet; it follows the owner approval. The branch starts from the EU M6 branch (PR #164).",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M7; idea from Stats-Lab ADR-0486 (no code is copied)",
   "questions": [
@@ -100,5 +100,9 @@
   ],
   "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": ["D1 = A: monitor only; the information-form update is dropped", "gates G1-G3, validity condition, seeds, cases and budget approved as drafted (05535bb)"]
+  }
 }
