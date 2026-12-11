@@ -18,7 +18,8 @@ The loss estimate of a run is the running maximum over its steps of the term tha
   covered; ``prediction_loss`` of its updated covariance gives that part;
 * ``"downdate"`` (the Cholesky downdates of ``filters.square_root_ukf_update``): ``update_loss``.
 
-An estimate is a relative variance error, dimensionless, and an order of magnitude, not a bound
+An estimate is a relative variance error, dimensionless, and an order of magnitude, not a bound. Study EU M7 is a
+FAIL: no loss was missed in 500 cases, but the infinite-loss rule of the ``"joseph"`` form raised 2 false alarms
 (docs/validation/eu-m7-kalman-conditioning-2026-12-11.md). It covers round-off in the covariance only: not model
 error, linearisation error or a wrong ``Q`` or ``R``.
 """
