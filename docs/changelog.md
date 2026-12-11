@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `lunar_od.sigma_point_smoother`: `smooth_lunar_ukf` gives the Rauch-Tung-Striebel smoothed history of a
+  finished `run_lunar_ukf` run (Sarkka 2008), for the unscented and both cubature point rules, and
+  `sigma_point_rts_smooth` does the same for any model. The filter is not changed. Options that do not
+  reproduce the filter run raise `SmootherError`, as do K_SRP solve-for, DMC and frozen states (ADR 0001, M6).
+
 - **Breaking:** `noise_mle.fit_noise_mle` sets `converged` from its own test and no longer
   from the L-BFGS-B flag: the estimate is inside the bounds, the observed information is
   positive definite and the remaining Newton step is at most 0.02 sigma. A fit on a bound
