@@ -97,21 +97,17 @@ def subset(e: np.ndarray, design: np.ndarray, prior: np.ndarray, xi: np.ndarray,
 
     everything = np.ones(e.size, bool)
     best = min((descend(k) for k in (active, everything)), key=lambda c: c[0])
-    if not np.isfinite(best[0]):
-        return everything
-    while search:
+    while search and most > 0:
         trials = []
         for i in np.flatnonzero(best[1]):
             keep = best[1].copy()
             keep[i] = False
             trials.append(descend(keep))
-        if not trials or most == 0:
-            return best[1]
-        challenger = min(trials, key=lambda c: c[0])
+        challenger = min(trials, key=lambda c: c[0], default=best)
         if not challenger[0] < best[0] - 1e-6:
-            return best[1]
-        best = challenger
-    return best[1]
+            break
+        best = challenger                 # also leaves a start that rejected too many
+    return best[1] if np.isfinite(best[0]) else everything
 
 
 def fit_truncated(rows: Any, solve: Any, root: np.ndarray, prior: np.ndarray, limit: float,
