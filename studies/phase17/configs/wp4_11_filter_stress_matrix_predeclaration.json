@@ -513,5 +513,17 @@
   "synthetic measurements only; no LRO data"
  ],
  "lro_holdout": "not touched",
- "amendments": "any change after owner approval is an entry in docs/assurance/amendment-log.md before the affected runs"
+ "amendments": {
+  "rule": "any change after owner approval is an entry in docs/assurance/amendment-log.md before the affected runs",
+  "entries": [
+   {
+    "id": "A1",
+    "date": "2026-12-11",
+    "before_any_confirmation_trial": true,
+    "change": "REF selection between its two starts: when the costs differ by less than 0.5, keep the solution with the smaller last step instead of the lower cost. If it has not converged, restart from one undamped Gauss-Newton step, at most 3 times. Every threshold is unchanged.",
+    "reason": "development base 42001, C6 (24 h): round-off scatters the cost by 0.007-0.043 while the two solutions agree within 0.01 sigma; the lower-cost rule kept the worse-converged one in 3 of 12 trials and V1 would fail for a reason unrelated to the estimators; with the tie rule alone 99 of 100 trials converged, exactly the V1 limit",
+    "also_recorded": "distance between the two starts in sigma"
+   }
+  ]
+ }
 }
