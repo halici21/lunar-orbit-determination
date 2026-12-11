@@ -1,6 +1,6 @@
 # WP4.12 ön-kaydı — filtreyi IEKS çözümüyle başlatma
 
-Durum: **TASLAK. Sahip onayı bekliyor.** Onay bu dosyaya ve JSON'a işlenmeden doğrulama koşusu başlamaz.
+Durum: **ONAYLANDI (2026-12-11).** Doğrulama koşusu bu onaydan sonra başlar.
 Makine kaydı: [wp4_12_ieks_start_predeclaration.json](wp4_12_ieks_start_predeclaration.json).
 Dayanak: [WP4.11 raporu](../reports/wp4_11_filter_stress_matrix.md), D1 kararı; [filtre incelemesi](../../../docs/estimation/filter-review-2026-12.md), madde 7.3 (a).
 
@@ -176,6 +176,8 @@ Devir kuralının maliyet sınırı bu çözümlerin hepsini reddetti: maliyet, 
 Tahmini maliyet, geliştirme sürelerinden: deneme başına 25–100 s, toplam ~30 CPU-saat. 8 süreçle 4–5 saat eder. Makine şebekeye bağlı olmalıdır.
 
 ## Sahip kararları
+
+Sahip 2026-12-11 tarihinde `6501375` taslağını "Onayla, K1–K4 = A" yanıtıyla onayladı.
 
 | Karar | A (önerilen) | B |
 |---|---|---|

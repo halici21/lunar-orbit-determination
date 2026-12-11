@@ -3,8 +3,16 @@
  "id": "WP4.12_IEKS_START",
  "declared": "2026-12-11",
  "declared_before_any_confirmation_run": true,
- "status": "DRAFT_AWAITING_OWNER_APPROVAL",
- "owner_approval": null,
+ "status": "APPROVED_BY_OWNER",
+ "owner_approval": {
+  "date": "2026-12-11",
+  "approved_draft_commit": "6501375",
+  "answer": "Onayla, K1–K4 = A",
+  "K1_targets": "A",
+  "K2_trials": "A",
+  "K3_nu_max": "A",
+  "K4_20km_cell": "A"
+ },
  "requirement": "REQ-EST-007, REQ-EST-009; motivation: WP4.11 decision D1 and docs/estimation/filter-review-2026-12.md section 7.3 (a)",
  "question": "With a large prior, does an IEKS solution of the first data followed by a filter give a credible filter covariance?",
  "production_code": "unchanged",

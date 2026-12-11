@@ -353,7 +353,7 @@ Maliyetler tahmindir. Hiçbir iş sahip onayı olmadan başlamaz.
 
 - **Başarısızlık:** SR-UKF NEES 22.5 (range-rate, 2 km) ve 1e4–2.5e4 (20 km).
 - **İçerik:** Dört adayı aynı tohumlarla karşılaştır: (a) kısa IEKS penceresiyle başlat, (b) özyinelemeli güncelleme, (c) sönümlü IPLF, (d) alt ağırlıklandırma.
-- **Öneri:** (a) ile başla. Kod vardır ve aynı hücrelerde BLS düzeyini ölçtü. WP4.11 bu işi destekledi: IEKS, 2 km'ye kadar her hücrede tutarlı kaldı. Geliştirme yoklaması kısa pencerenin yetmediğini gösterdi; uyarlamalı pencere [WP4.12 ön-kaydındadır](../../studies/phase17/configs/wp4_12_ieks_start_predeclaration.md) (taslak).
+- **Öneri:** (a) ile başla. Kod vardır ve aynı hücrelerde BLS düzeyini ölçtü. WP4.11 bu işi destekledi: IEKS, 2 km'ye kadar her hücrede tutarlı kaldı. Geliştirme yoklaması kısa pencerenin yetmediğini gösterdi; uyarlamalı pencere [WP4.12 ön-kaydındadır](../../studies/phase17/configs/wp4_12_ieks_start_predeclaration.md).
 - **Karar ölçütü:** D3'ün 2 km ve 20 km hücrelerinde ANEES %99 aralığı ve BLS'ye göre konum hatası. 20 m hücresinde sonuç değişmemelidir.
 - **Maliyet:** (a) küçük; (b) ve (d) küçük; (c) orta.
 - **Sahip kararı:** Filtrenin 2 km üstü öncülü desteklemesi gereklilik mi? Gereklilik değilse "önce toplu çöz" kuralı yeter.
