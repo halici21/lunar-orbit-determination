@@ -15,7 +15,11 @@ Two independent choices per chain of arcs:
 
     python studies/phase17/scripts/wp4_10i2_exploratory.py
 
-``enough/subset3+check`` is the proposed repair. A run takes about one hour.
+``enough/subset3+check`` is the proposed repair. A run takes about one hour. The record
+``wp4_10i2_exploratory.json`` comes from commit 6e13f3a; the rule ``hard`` needs the
+production code of that commit. Later additions: the mask search starts once more when no
+mask is admissible (``reject_worst``, see the amendment log), and ``run_trial`` can return
+the estimates for the parity control V2.
 
 Units: m, m/s, rad, s; epochs are seconds from the scenario epoch (TDB).
 """
@@ -34,13 +38,14 @@ import wp4_10_handoff_core as core
 import wp4_10i_exploratory as prototype
 import wp4_10i_formal_handoff as driver
 from lunar_od import arc_handoff as ah
+from lunar_od import arc_outliers as ao
 from lunar_od import estimators as est
 from lunar_od import scenarios as sc
 from lunar_od.monte_carlo import make_trial_specs
 from lunar_od.orbit_frame import orbit_frame_state, orbit_frame_state_jacobian
 from lunar_od.run_provenance import source_revision
 
-SIGMA = ah.OUTLIER_SIGMA
+SIGMA = ao.OUTLIER_SIGMA
 PRIOR_REJECTION = 1e-4          # false-alarm probability of the prior check, per arc
 COMPONENTS = {"position": 3, "range_rate": 4, "two_way_range": 1}     # per measurement row
 OUT = driver.base.RESULTS / "wp4_10i2_exploratory.json"
@@ -79,7 +84,7 @@ def subset(e: np.ndarray, design: np.ndarray, prior: np.ndarray, xi: np.ndarray,
     size = np.linalg.norm(np.vstack([design, prior]), axis=0)
     a, p, z = design / size, prior / size, -prior @ xi
     # keep one more row than unknowns: without that the arc cannot show an outlier
-    most = min(int(ah.MAX_OUTLIER_FRACTION * e.size), max(0, e.size + len(prior) - xi.size - 1))
+    most = min(int(ao.MAX_OUTLIER_FRACTION * e.size), max(0, e.size + len(prior) - xi.size - 1))
 
     def descend(keep: np.ndarray) -> tuple[float, np.ndarray]:
         value = np.inf
@@ -95,8 +100,25 @@ def subset(e: np.ndarray, design: np.ndarray, prior: np.ndarray, xi: np.ndarray,
                 return new, renewed
             value, keep = new, renewed
 
+    def reject_worst() -> tuple[float, np.ndarray]:
+        keep = np.ones(e.size, bool)
+        for _ in range(most):
+            costs = np.full(e.size, np.inf)
+            for i in np.flatnonzero(keep):
+                m = keep & (np.arange(e.size) != i)
+                b = np.concatenate([e[m], z])
+                step = np.linalg.lstsq(np.vstack([a[m], p]), b, rcond=None)[0]
+                costs[i] = np.sum((e[m] - a[m] @ step) ** 2) + np.sum((z - p @ step) ** 2)
+            keep[int(np.argmin(costs))] = False
+            found = descend(keep)
+            if np.isfinite(found[0]):
+                return found
+        return np.inf, keep
+
     everything = np.ones(e.size, bool)
     best = min((descend(k) for k in (active, everything)), key=lambda c: c[0])
+    if search and not np.isfinite(best[0]):
+        best = reject_worst()
     while search and most > 0:
         trials = []
         for i in np.flatnonzero(best[1]):
@@ -115,7 +137,7 @@ def fit_truncated(rows: Any, solve: Any, root: np.ndarray, prior: np.ndarray, li
     """Fit and mask of one objective: a new mask is taken only when the whole cost falls."""
     active = np.ones(root.size, bool)
     best = solve(active, np.zeros(prior.shape[1]) if start is None else start)
-    for _ in range(ah.MAX_MASK_ROUNDS):
+    for _ in range(ao.MAX_MASK_ROUNDS):
         e, design = rows(best.xi)
         renewed = subset(root * e, root[:, None] * design, prior, best.xi, active, limit, search)
         if np.array_equal(renewed, active):
@@ -171,9 +193,7 @@ def fit(rows: Any, weights: np.ndarray, prior: np.ndarray, rule: str, hit: np.nd
         active = ~hit if rule == "oracle" else active
         return solve(active, xi), active
     if rule == "hard":
-        result, _, _ = ah._fit_with_outlier_mask(rows, weights, prior, True)
-        bad = np.abs(root * rows(result.xi)[0]) > SIGMA
-        return result, ~bad if bad.sum() <= np.floor(ah.MAX_OUTLIER_FRACTION * bad.size) else active
+        raise ValueError("the rule 'hard' is the WP4.10-I code: run this script at commit 6e13f3a")
     if rule.startswith(("subset", "local")):
         search = rule.startswith("subset")
         limit = float(rule.removeprefix("subset").removeprefix("local").removesuffix("+check"))
@@ -181,7 +201,7 @@ def fit(rows: Any, weights: np.ndarray, prior: np.ndarray, rule: str, hit: np.nd
         if not rule.endswith("+check") or not prior.size:
             return kept
         return without_bad_prior(rows, solve, root, limit, kept, search)
-    for _ in range(ah.MAX_MASK_ROUNDS):
+    for _ in range(ao.MAX_MASK_ROUNDS):
         result = solve(active, xi)
         xi = result.xi
         e, design = rows(xi)
@@ -233,8 +253,12 @@ def add_outliers(arcs: tuple[Any, ...], measurement_type: str, columns: slice, s
                                      * rng.uniform(*prototype.OUTLIER_SIGMAS, sigma.shape))
 
 
-def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int, tuple, int, float]) -> dict[str, np.ndarray]:
-    """All variants of one seeded chain: NEES/6, position error (m), convergence, mask errors."""
+def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int, tuple, int, float],
+              states: bool = False) -> dict[str, np.ndarray]:
+    """All variants of one seeded chain: NEES/6, position error (m), convergence, mask errors.
+
+    With ``states`` the array of a variant holds the estimated states of its arcs instead.
+    """
     name, scenario, settings, seed, variants, ah.MAX_ITERATIONS, ah.LAMBDA_FIRST = job
     settings = {k: settings[k] for k in ("rtol", "atol", "max_iter")}
     robust, bias = bool(scenario.get("robust_outlier_rejection")), "bias_mode" in scenario
@@ -256,7 +280,7 @@ def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int, tuple, int, f
     noise, out = ah.handoff_process_noise(None), {}
     for how, rule in variants:
         rule = rule if robust else "none"
-        rows = []
+        rows, estimates = [], []
         for i, arc in enumerate(arcs):
             problem = ah.HandoffArc(scenario["measurement_type"], arc.t_pass_s, arc.obs_data, arc.pass_geo,
                                     scenario.get("bias_mode"), robust)
@@ -275,11 +299,12 @@ def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int, tuple, int, f
                     x[:6], p, float(arcs[i - 1].t_pass_s[0]), float(arc.t_pass_s[0]), *setup["mu"],
                     eph.earth_position, eph.sun_position, noise, rtol=rtol, atol=atol)
                 x, p, ok, active = solve_arc(problem, dynamics, np.concatenate([x0, x[6:]]), prior, rule, hits[i])
+            estimates.append(x[:6])
             truth = arc.truth_state_history_mci[0, :6]
             hit = np.zeros(size, bool) if hits[i] is None else hits[i]
             rows.append([core.orbit_frame_nees(x[:6], truth, p[:6, :6]) / 6.0, np.linalg.norm(x[:3] - truth[:3]),
                          ok, (active & hit).sum(), (~active & ~hit).sum(), hit.sum(), size])
-        out[f"{how}/{rule}"] = np.array(rows, dtype=float)
+        out[f"{how}/{rule}"] = np.array(estimates if states else rows, dtype=float)
     return out
 
 

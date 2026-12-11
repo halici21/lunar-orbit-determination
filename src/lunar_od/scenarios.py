@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
@@ -13,6 +14,7 @@ from .arc_handoff import (
     HandoffDynamics,
     handoff_process_noise,
     handoff_tolerances,
+    refit_first_arc,
     solve_handoff_arc,
     state_sqrt_information,
 )
@@ -58,6 +60,8 @@ from .measurement_contracts import (
     require_earth_provider_contract,
 )
 from .two_way_range import TwoWayRangeConfig
+
+_LOGGER = logging.getLogger(__name__)
 
 #: Default UKF initial state sigma (position m, velocity m/s): the thesis cold-start error the
 #: campaigns inject (``thesis_matrix.THESIS_COLD_START_SIGMA_*``), so NEES and the BLS-UKF comparison
@@ -764,6 +768,14 @@ def run_batch_arc_sequence(
     map_handoff = needs_posterior_handoff and estimator_type != "ukf"
     handoff_noise = handoff_process_noise(process_noise) if map_handoff else process_noise
     handoff_rtol, handoff_atol = handoff_tolerances(rtol, atol) if map_handoff else (rtol, atol)
+    handoff_dynamics, first_arc_refitted = None, False
+    if map_handoff:
+        handoff_dynamics = HandoffDynamics(
+            (mu_moon_m3_s2, mu_earth_m3_s2, mu_sun_m3_s2), get_earth_pos, get_sun_pos,
+            handoff_rtol, handoff_atol, j2_moon, srp, propagation_profile)
+        if robust_outlier_rejection and (measurement_type == "two_way_range" or bias_mode is not None):
+            _LOGGER.warning("outlier rejection with two_way_range or a measurement bias is not qualified in the "
+                            "batch formal modes: WP4.10-I2 found overconfident covariances")
 
     if parallel:
         if start_mode != "cold":
@@ -1068,9 +1080,8 @@ def run_batch_arc_sequence(
             x_est, stop_reason, stats, prior_sqrt_information = _solve_map_handoff(
                 arc,
                 HandoffArc(measurement_type, arc.t_pass_s, arc.obs_data, arc.pass_geo, bias_mode,
-                           robust_outlier_rejection and measurement_type != "position"),
-                HandoffDynamics((mu_moon_m3_s2, mu_earth_m3_s2, mu_sun_m3_s2), get_earth_pos, get_sun_pos,
-                                handoff_rtol, handoff_atol, j2_moon, srp, propagation_profile),
+                           robust_outlier_rejection),
+                handoff_dynamics,
                 x_nominal,
                 prior_covariance,
                 start_mode,
@@ -1237,6 +1248,16 @@ def run_batch_arc_sequence(
         previous_t0 = handoff_epoch_s
         if needs_posterior_handoff:
             previous_covariance = posterior_covariance
+        if map_handoff and prior_covariance is None and len(arcs) > 1:
+            # arc 1 keeps the estimator's result in the report; only the handoff uses the refit
+            previous_estimate, previous_covariance, first_arc_refitted = _refit_first_arc(
+                arc,
+                HandoffArc(measurement_type, arc.t_pass_s, arc.obs_data, arc.pass_geo, bias_mode,
+                           robust_outlier_rejection),
+                handoff_dynamics,
+                previous_estimate,
+                previous_covariance,
+            )
 
     result_rr_physics = RangeRatePhysicsConfig()
     if arcs and measurement_type == "range_rate":
@@ -1255,7 +1276,8 @@ def run_batch_arc_sequence(
             adaptive_tolerances=estimator_type != 'ukf')
             | ({} if not map_handoff else dict(
                 handoff_model=HANDOFF_MODEL, handoff_process_noise_covariance=handoff_noise.tolist(),
-                handoff_rtol=handoff_rtol, handoff_atol=handoff_atol)),
+                handoff_rtol=handoff_rtol, handoff_atol=handoff_atol,
+                handoff_first_arc="refit" if first_arc_refitted else "estimator")),
         label=label,
         measurement_type=measurement_type,
         start_mode=start_mode,
@@ -1520,6 +1542,22 @@ def _propagate_formal_handoff(
     if process_noise_covariance is not None:
         p_next = _add_process_noise(p_next, process_noise_covariance)
     return x_aug[-1, :6].copy(), _symmetrize(p_next)
+
+
+def _refit_first_arc(
+    arc: PreparedArc,
+    handoff_arc: HandoffArc,
+    dynamics: HandoffDynamics,
+    estimate: np.ndarray,
+    covariance: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, bool]:
+    """State, covariance and refit flag that the first arc of a batch formal chain hands over."""
+    try:
+        if covariance is None:
+            raise ArcHandoffError("the estimator gave no posterior covariance")
+        return refit_first_arc(handoff_arc, dynamics, estimate, covariance)
+    except ArcHandoffError as exc:
+        raise ArcHandoffError(f"arc {arc.arc_id}: {exc}") from exc
 
 
 def _solve_map_handoff(

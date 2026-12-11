@@ -217,21 +217,54 @@ def test_outlier_rejection_removes_gross_errors(truth):
     assert np.max(np.abs(plain - x_true) / sigma) > 1.0
 
 
-def test_a_mask_that_never_repeats_is_not_converged(truth, monkeypatch):
+def test_a_dropped_prior_is_reported(truth):
+    """A prior 1e3 times too tight for its offset: the arc contradicts it and determines the state alone."""
     arc = _arcs(truth, "range_rate")[1]
-    reference, calls = arc.truth_state_history_mci[0, :6] + OFFSET, []
+    x_true = arc.truth_state_history_mci[0, :6]
+    reference = x_true + OFFSET
+    prior = _covariance(reference, 1e-3 * XI_SIGMA)
+    kept, _, _ = _solve(truth, "range_rate", arc, reference, prior)
+    x, reason, stats = _solve(truth, "range_rate", arc, reference, prior, robust_outlier_rejection=True)
+    sigma = np.sqrt(np.diag(stats.posterior_covariance))
+    assert reason == "Converged" and stats.termination_detail.endswith("PRIOR_DROPPED")
+    assert np.max(np.abs(x - x_true) / sigma) <= 2.0 * ah.STEP_TOL_SIGMA
+    assert np.max(np.abs(kept - x_true) / sigma) > 1.0                        # only outlier rejection checks it
 
-    def alternating(weights, *args, **kwargs):
-        calls.append(1)
-        out = weights.copy()
-        out[len(calls) % 2] = 0.0
-        return out, 1, 0.9
 
-    monkeypatch.setattr(est, "_robust_weight_diagonal", alternating)
-    _, reason, stats = _solve(truth, "range_rate", arc, reference, _covariance(reference),
-                              robust_outlier_rejection=True)
-    assert len(calls) == ah.MAX_MASK_ROUNDS
-    assert reason == "MaxIter" and stats.termination_detail == "OUTLIER_MASK_NOT_STABLE"
+# ---------------------------------------------------------------- refit_first_arc
+
+def _refit(truth, kind, arc, estimate, **options):
+    return ah.refit_first_arc(ah.HandoffArc(kind, arc.t_pass_s, arc.obs_data, arc.pass_geo, **options),
+                              _dynamics(truth), estimate, np.eye(6))
+
+
+@pytest.mark.parametrize("kind", ["position", "range_rate"])
+def test_first_arc_refit_converges_whatever_the_estimator_left(truth, kind):
+    """Noise-free data: the refit ends at the true state from an estimate that had not converged."""
+    arc = _arcs(truth, kind)[0]
+    x_true = arc.truth_state_history_mci[0, :6]
+    x, p, refitted = _refit(truth, kind, arc, x_true + OFFSET)
+    sigma = np.sqrt(np.diag(p))
+    assert refitted and np.max(np.abs(x - x_true) / sigma) <= 2.0 * ah.STEP_TOL_SIGMA
+    other = _refit(truth, kind, arc, x_true - 2.0 * OFFSET)[0]
+    assert np.max(np.abs(x - other) / sigma) <= 4.0 * ah.STEP_TOL_SIGMA
+
+
+def test_first_arc_with_little_data_hands_over_the_estimator_result(truth):
+    arc = _arcs(truth, "position")[0]
+    rows = arc.obs_data[:3]                                                   # 9 components, 6 unknowns
+    x0 = arc.truth_state_history_mci[0, :6] + OFFSET
+    x, p, refitted = _refit(truth, "position", replace(arc, obs_data=rows), x0)
+    assert not refitted
+    np.testing.assert_array_equal(x, x0)
+    np.testing.assert_array_equal(p, np.eye(6))
+
+
+def test_first_arc_refit_that_does_not_converge_is_an_error(truth, monkeypatch):
+    monkeypatch.setattr(ah, "MAX_ITERATIONS", 1)
+    arc = _arcs(truth, "position", seed=3)[0]
+    with pytest.raises(ah.ArcHandoffError, match="did not converge"):
+        _refit(truth, "position", arc, arc.truth_state_history_mci[0, :6] + 100.0 * OFFSET)
 
 
 # ---------------------------------------------------------------- run_batch_arc_sequence
@@ -278,3 +311,30 @@ def test_process_noise_argument_replaces_the_default(truth):
 def test_an_unusable_covariance_names_the_arc(truth):
     with pytest.raises(ah.ArcHandoffError, match="arc 2"):
         _run(truth, "formal", process_noise_covariance=-1e12 * np.eye(6))
+
+
+@pytest.mark.parametrize("kind", ["position", "range_rate"])
+def test_second_arc_starts_from_the_refit_and_arc_one_is_reported_unchanged(truth, kind, monkeypatch):
+    """One estimator iteration leaves arc 1 far from converged; the chain does not inherit that."""
+    short, full = (_run(truth, "formal", kind=kind, max_iter=n, rtol=1e-12, atol=1e-13) for n in (1, 40))
+    cold = _run(truth, "cold", kind=kind, max_iter=1, rtol=1e-12, atol=1e-13)
+    np.testing.assert_array_equal(short.arc_results[0].estimated_state, cold.arc_results[0].estimated_state)
+    assert not short.arc_results[0].algorithmic_success
+    assert short.numerical_profile["handoff_first_arc"] == "refit"
+    sigma = np.sqrt(np.diag(full.arc_results[1].posterior_covariance))
+    gap = np.abs(short.arc_results[1].estimated_state - full.arc_results[1].estimated_state) / sigma
+    # both chains stop within STEP_TOL_SIGMA in each of the two arcs
+    assert np.max(gap) <= 4.0 * ah.STEP_TOL_SIGMA
+
+
+def test_outlier_rejection_also_works_for_position_and_warns_where_it_is_not_qualified(truth, caplog):
+    arcs = _arcs(truth, "position", seed=5)
+    obs = arcs[1].obs_data.copy()
+    obs[2, 1] += 40.0 * arcs[1].pass_geo.stations[int(obs[2, 4]) - 1].sigma_range_m
+    result = run_batch_arc_sequence((arcs[0], replace(arcs[1], obs_data=obs)), "position", "formal", "srif",
+                                    MU, 0.0, 0.0, truth[2], truth[3], cold_start_bank=COLD,
+                                    robust_outlier_rejection=True)
+    assert result.arc_results[1].stats.rejected_components == 1 and "not qualified" not in caplog.text
+    _run(truth, "formal", kind="range_rate", bias_mode="global", initial_bias=np.zeros(4),
+         robust_outlier_rejection=True)
+    assert "not qualified" in caplog.text

@@ -7,6 +7,11 @@ biases. The prior cost is then exactly quadratic; the same prior in Cartesian co
 is overconfident along the weakly observed rotation of the orbit. Qualified by WP4.10-R
 (``studies/phase17/reports/wp4_10r_formal_handoff.md``); built in by WP4.10-I.
 
+The first arc has no prior. The same fit, run to convergence without one, replaces the
+result of its estimator as the thing handed over (WP4.10-I2): an estimator that stops at
+its iteration limit has a covariance that does not describe its error. Outlier rejection
+and the check of the prior are in :mod:`lunar_od.arc_outliers`.
+
 The fit is Levenberg-Marquardt on a QR factor (no normal matrix, no eigenvalue floor).
 
 Units: m, m/s, rad, s. Epochs are seconds from the scenario epoch (TDB).
@@ -21,6 +26,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from lunar_od import estimators as est
+from lunar_od.arc_outliers import COMPONENTS_PER_UNKNOWN, RobustFit, robust_map_fit
 from lunar_od.dynamics import propagate_augmented_state
 from lunar_od.exceptions import LunarODError
 from lunar_od.measurements import PassGeometry, compute_position_residuals_analytic
@@ -38,6 +44,7 @@ __all__ = [
     "handoff_tolerances",
     "map_fit",
     "prior_sqrt_information",
+    "refit_first_arc",
     "solve_handoff_arc",
     "state_sqrt_information",
 ]
@@ -46,7 +53,7 @@ FloatArray = NDArray[np.float64]
 Model = Callable[[FloatArray], tuple[FloatArray, FloatArray]]
 
 #: Name recorded in the numerical profile of a result.
-HANDOFF_MODEL = "orbit_frame_map/1"
+HANDOFF_MODEL = "orbit_frame_map/2"
 #: Process noise between arcs when the caller gives none (1 sigma): the WP4.10-R variant M2.
 HANDOFF_SIGMA_POSITION_M = 0.1
 HANDOFF_SIGMA_VELOCITY_MPS = 1e-5
@@ -57,14 +64,13 @@ HANDOFF_ATOL_MAX = 1e-12
 #: Converged when the whole undamped correction is at most this many posterior sigmas.
 STEP_TOL_SIGMA = 0.01
 MAX_ITERATIONS = 40
-MAX_MASK_ROUNDS = 10
-LAMBDA_FIRST, LAMBDA_FACTOR = 1e-4, 10.0
-#: Outlier rule of the range-rate and two-way range estimators (their default arguments).
-OUTLIER_SIGMA, MAX_OUTLIER_FRACTION = 3.0, 0.30
+#: Smallest non-zero damping. The scaled information of a first arc has eigenvalues near
+#: 3e-9; a damping above them (1e-4 in WP4.10-I) freezes that direction.
+LAMBDA_FIRST, LAMBDA_FACTOR = 1e-12, 10.0
 
 
 class ArcHandoffError(LunarODError):
-    """The covariance handed to an arc cannot serve as its prior."""
+    """An arc cannot hand over a usable estimate and covariance."""
 
 
 @dataclass(frozen=True)
@@ -276,36 +282,6 @@ def _validated(arc: HandoffArc, reference: FloatArray) -> HandoffArc:
     return arc
 
 
-def _fit_with_outlier_mask(rows: Callable, weights: FloatArray, prior_factor: FloatArray, robust: bool):
-    """MAP fits with a fixed rejection mask, renewed between fits until it repeats.
-
-    Returns the last fit with its iteration counts summed, the largest number of rejected
-    components and the smallest active fraction.
-    """
-    xi, current, iterations, rejected = np.zeros(prior_factor.shape[1]), weights, 0, 0
-    most_rejected, least_active = 0, 1.0
-    for _ in range(MAX_MASK_ROUNDS if robust else 1):
-        root_w = np.sqrt(current)
-
-        def model(z: FloatArray, root_w: FloatArray = root_w) -> tuple[FloatArray, FloatArray]:
-            residual, design = rows(z)
-            return root_w * residual, root_w[:, None] * design
-
-        fit = map_fit(model, prior_factor, xi)
-        xi, iterations, rejected = fit.xi, iterations + fit.iterations, rejected + fit.rejected
-        fit = replace(fit, iterations=iterations, rejected=rejected)
-        if not robust:
-            return fit, most_rejected, least_active
-        # iteration=3: the estimators' rule is inactive in their first two iterations only
-        renewed, count, active = est._robust_weight_diagonal(
-            weights, rows(xi)[0], 3, enabled=True, outlier_sigma=OUTLIER_SIGMA,
-            max_outlier_fraction=MAX_OUTLIER_FRACTION)
-        if np.array_equal(renewed, current):
-            return fit, most_rejected, least_active
-        current, most_rejected, least_active = renewed, max(most_rejected, count), min(least_active, active)
-    return replace(fit, converged=False, detail="OUTLIER_MASK_NOT_STABLE"), most_rejected, least_active
-
-
 def _two_way_biases(arc: HandoffArc, dynamics: HandoffDynamics, x: FloatArray) -> dict[str, dict]:
     """The eliminated range (m) and time-tag (s) biases at the solution, as the estimators report them."""
     if arc.bias_mode is None or arc.measurement_type != "two_way_range":
@@ -325,6 +301,77 @@ def _stop_reason(fit: MapFit) -> str:
     return "DampingLimit" if fit.iterations < MAX_ITERATIONS and not fit.detail else "MaxIter"
 
 
+@dataclass(frozen=True)
+class _Solution:
+    """One solved arc in (state, bias) coordinates."""
+
+    x: FloatArray
+    covariance: FloatArray
+    to_state: FloatArray = field(repr=False)
+    robust: RobustFit
+    iterations: int
+    rejected: int
+
+
+def _solve_arc(arc: HandoffArc, dynamics: HandoffDynamics, x0: FloatArray, prior_factor: FloatArray) -> _Solution:
+    """Fit a validated arc about ``x0``; a ``prior_factor`` without rows means no prior."""
+    row_function, weight_function = _ROWS[arc.measurement_type]
+    root_w, fits = np.sqrt(weight_function(arc.obs_data, arc.pass_geo)), []
+
+    def rows(z: FloatArray) -> tuple[FloatArray, FloatArray]:
+        residual, design, bias_design = row_function(
+            arc, dynamics, orbit_frame_state(z[:6], x0[:6]), x0[6:] + z[6:])
+        design = np.hstack([design @ orbit_frame_state_jacobian(z[:6], x0[:6]), bias_design])
+        return root_w * residual, root_w[:, None] * design
+
+    def solve(active: NDArray[np.bool_], factor: FloatArray, start: FloatArray) -> MapFit:
+        def model(z: FloatArray) -> tuple[FloatArray, FloatArray]:
+            residual, design = rows(z)
+            return active * residual, active[:, None] * design
+        fits.append(map_fit(model, factor, start))
+        return fits[-1]
+
+    start = np.zeros(x0.size)
+    if arc.robust_outlier_rejection:
+        robust = robust_map_fit(rows, solve, root_w.size, prior_factor, start)
+    else:
+        everything = np.ones(root_w.size, bool)
+        robust = RobustFit(solve(everything, prior_factor, start), everything)
+    fit = robust.fit
+    to_state = _to_state(fit.xi, x0)
+    inverse = to_state @ np.linalg.inv(_upper_triangular(fit.rows))
+    return _Solution(np.concatenate([orbit_frame_state(fit.xi[:6], x0[:6]), x0[6:] + fit.xi[6:]]),
+                     inverse @ inverse.T, to_state, robust,
+                     sum(f.iterations for f in fits), sum(f.rejected for f in fits))
+
+
+def refit_first_arc(
+    arc: HandoffArc, dynamics: HandoffDynamics, estimate: ArrayLike, covariance: ArrayLike
+) -> tuple[FloatArray, FloatArray, bool]:
+    """(state, bias), covariance and whether they come from the refit of a first arc.
+
+    ``estimate`` and ``covariance`` are the result of the batch estimator; the fit has no
+    prior and starts there. With fewer than two measurement components per unknown that
+    result is returned as it is: the cost valley is then so flat and curved that no
+    covariance describes the converged solution (WP4.10-I2, two-way range). Raises
+    :class:`ArcHandoffError` when the refit does not converge.
+    """
+    x0 = np.asarray(estimate, dtype=float).reshape(-1)
+    arc = _validated(arc, x0)
+    unknowns = x0.size
+    if arc.measurement_type == "two_way_range" and arc.bias_mode is not None:      # eliminated range biases
+        per_group = 2 if arc.bias_mode == est.TWO_WAY_RANGE_TIME_TAG_BIAS_MODE else 1
+        unknowns += per_group * len(list(est._bias_groups(arc.obs_data, arc.bias_mode)))
+    components = _ROWS[arc.measurement_type][1](arc.obs_data, arc.pass_geo).size
+    if components < COMPONENTS_PER_UNKNOWN * unknowns:
+        return x0, np.asarray(covariance, dtype=float), False
+    solution = _solve_arc(arc, dynamics, x0, np.zeros((0, x0.size)))
+    if not solution.robust.fit.converged:
+        raise ArcHandoffError("the refit of the first arc did not converge "
+                              f"({solution.robust.fit.detail or _stop_reason(solution.robust.fit)})")
+    return solution.x, solution.covariance, True
+
+
 def solve_handoff_arc(
     arc: HandoffArc, dynamics: HandoffDynamics, reference: ArrayLike, prior_covariance: ArrayLike
 ) -> tuple[FloatArray, str, est.EstimatorStats]:
@@ -332,31 +379,24 @@ def solve_handoff_arc(
 
     ``reference`` is the propagated estimate of the previous arc (state, then biases) and
     the mean of the prior; ``prior_covariance`` its covariance, process noise included.
-    Returns what the batch estimators return. The posterior carries the prior.
+    Returns what the batch estimators return. The posterior carries the prior, unless the
+    arc contradicts it (outlier rejection only); ``termination_detail`` then ends with
+    ``PRIOR_DROPPED``.
     """
     x0 = np.asarray(reference, dtype=float).reshape(-1)
     arc = _validated(arc, x0)
-    factor = prior_sqrt_information(prior_covariance, x0)
-    row_function, weight_function = _ROWS[arc.measurement_type]
-
-    def rows(z: FloatArray) -> tuple[FloatArray, FloatArray]:
-        residual, design, bias_design = row_function(
-            arc, dynamics, orbit_frame_state(z[:6], x0[:6]), x0[6:] + z[6:])
-        return residual, np.hstack([design @ orbit_frame_state_jacobian(z[:6], x0[:6]), bias_design])
-
-    fit, outliers, active = _fit_with_outlier_mask(
-        rows, weight_function(arc.obs_data, arc.pass_geo), factor, arc.robust_outlier_rejection)
-    x = np.concatenate([orbit_frame_state(fit.xi[:6], x0[:6]), x0[6:] + fit.xi[6:]])
-    to_state = _to_state(fit.xi, x0)
-    inverse = to_state @ np.linalg.inv(_upper_triangular(fit.rows))
+    solution = _solve_arc(arc, dynamics, x0, prior_sqrt_information(prior_covariance, x0))
+    fit, active, to_state = solution.robust.fit, solution.robust.active, solution.to_state
     r = _upper_triangular(np.linalg.solve(to_state.T, fit.rows.T).T)
     condition, rank = est._equilibrated_condition(fit.rows, normal=False)
     last = to_state @ fit.correction
-    return x, _stop_reason(fit), est.EstimatorStats(
-        iterations=fit.iterations, final_cost=fit.cost,
+    return solution.x, _stop_reason(fit), est.EstimatorStats(
+        iterations=solution.iterations, final_cost=fit.cost,
         position_step_norm_m=float(np.linalg.norm(last[:3])),
         velocity_step_norm_mps=float(np.linalg.norm(last[3:6])),
-        condition_number=condition, rank=rank, rejected_components=outliers, active_weight_fraction=active,
-        posterior_information=r.T @ r, posterior_covariance=inverse @ inverse.T, posterior_sqrt_information=r,
-        termination_detail=fit.detail, gauss_newton_decrement=fit.decrement,
-        **_two_way_biases(arc, dynamics, x[:6]))
+        condition_number=condition, rank=rank, rejected_components=int(np.count_nonzero(~active)),
+        active_weight_fraction=float(np.mean(active)),
+        posterior_information=r.T @ r, posterior_covariance=solution.covariance, posterior_sqrt_information=r,
+        termination_detail=fit.detail + ("" if solution.robust.prior_kept else " PRIOR_DROPPED"),
+        gauss_newton_decrement=fit.decrement,
+        **_two_way_biases(arc, dynamics, solution.x[:6]))

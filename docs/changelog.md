@@ -15,7 +15,15 @@
     number; the former code raised its small eigenvalues to a floor;
   - `ScenarioResult.numerical_profile` gains `handoff_model`, `handoff_process_noise_covariance`,
     `handoff_rtol` and `handoff_atol`.
-  The first arc, `cold`, `hot` and every SR-UKF mode are unchanged. See
+  - the first arc handed over is a refit run to convergence (`handoff_first_arc` in the same
+    profile), used when the arc has at least two measurement components per unknown; the reported
+    first-arc result stays the estimator's own, and a refit that does not converge is an error;
+  - with `robust_outlier_rejection=True` one truncated quadratic cost decides fit and rejections
+    (`lunar_od.arc_outliers`, WP4.10-I2), also for `position`; a prior that the arc contradicts is
+    dropped with a warning, and `termination_detail` ends with `PRIOR_DROPPED`;
+  - that option together with `two_way_range` or a measurement bias logs a warning: these two
+    cases are not qualified.
+  The reported first arc, `cold`, `hot` and every SR-UKF mode are unchanged. See
   [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md).
 
 - `lunar_od.kalman_conditioning`: `ekf_conditioning` and `ukf_conditioning` estimate how many digits of its

@@ -67,6 +67,7 @@ _A, _D, _X, _M, _S, _R, _G, _C = (
 FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_adaptive_tuning.py": (_S, ""),
     "test_arc_handoff.py": (_A, ""),
+    "test_arc_outliers.py": (_A, ""),
     "test_archive_sources.py": (_C, "qt"),
     "test_archived_config_compat.py": (_C, ""),
     "test_assessment_evidence.py": (_X, "spice"),
@@ -168,6 +169,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_eigen_floor_lean.py": (_A, ""),
     "test_wp4_10_handoff_core.py": (_A, ""),
     "test_wp4_10i_formal_handoff.py": (_A, ""),
+    "test_wp4_10i2_formal_handoff.py": (_A, ""),
     "test_wp4_10r_map_core.py": (_A, ""),
     "test_wp4_11_stress_core.py": (_A, ""),
     "test_k_srp_srukf_solve_for.py": (_C, "spice"),
