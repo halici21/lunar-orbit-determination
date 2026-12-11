@@ -3,7 +3,7 @@
   "id": "EU_M7B_KALMAN_CONDITIONING",
   "declared": "2026-12-11",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-m7-kalman-conditioning (EU M7b: corrected loss estimate of the Joseph EKF in lunar_od.kalman_conditioning). The module change is not written yet; it follows the owner approval.",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M7 stage 1; follows EU M7 (FAIL on G2, docs/validation/eu-m7-kalman-conditioning-2026-12-11.md). The EU M7 verdict does not change.",
   "question": "Does the corrected monitor flag every run whose covariance lost digits that matter, without false alarms, wherever the run ends?",
@@ -84,5 +84,9 @@
   ],
   "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": ["plan approved as drafted (101ad0e)"]
+  }
 }
