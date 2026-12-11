@@ -1,0 +1,200 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M4_STUDENT_T_DOF",
+  "declared": "2026-12-11",
+  "declared_before_any_gate_computation": true,
+  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "subject": "feature/eu-m4-student-t-dof (EU M4: src/lunar_od/student_t_dof.py, degrees of freedom nu and scale of heavy-tailed measurement noise from the innovations of a finished UKF run). The module is not written yet; it follows the owner approval.",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M4 (idea: Stats-Lab ADR-0202; no code copied)",
+  "question": "Can nu be estimated honestly from the innovations, and is the fixed value 5 of the robust update good enough?",
+  "owner_decision_requested": "approval of this plan as written; there is no scope choice. The estimate is reported only; robust_student_t_dof = 5.0 and every other default stay.",
+  "method": {
+    "model": "each innovation component: e = p + w; p is the Gaussian prediction error with variance S_ii - R_ii, w = s * sigma * t_nu is the measurement noise (sigma: station sigma, s: scale factor). S is the innovation covariance before the robust inflation; it follows from the stored S and the stored robust weights.",
+    "likelihood": "the density of p + w is an integral over the gamma mixing variable of the t distribution (Lange, Little & Taylor 1989); one-dimensional trapezoidal rule in the log of that variable. Components and updates are treated as independent.",
+    "why_not_a_plain_t_fit": "a t distribution fitted to e / sqrt(S) takes the Gaussian prediction error for noise and gives nu too large (pilot: 3.36 for 3, 5.66 for 5, 9.06 for 8)",
+    "optimiser": "noise_mle.fit_noise_mle and its convergence test, unchanged. This replaces the ECM iteration of the programme plan: the same maximum, with the interval and convergence tools that exist.",
+    "bounds": {
+      "s": [
+        1.0,
+        0.05,
+        20.0
+      ],
+      "nu": [
+        6.0,
+        0.5,
+        1000.0
+      ],
+      "meaning": "start, lower, upper; nu = 1000 is the Gaussian limit"
+    },
+    "intervals": "likelihood-ratio intervals",
+    "tail_test": "2 (l_max - l at nu = 1000) > 5.41 means that heavy tails are present. 5.41 is the 1 % limit for a parameter on its bound (Self & Liang 1987). The 5 % limit 2.71 gave 8 % false findings in the pilot."
+  },
+  "data": {
+    "kind": "synthetic only (Level-0 truth); no LRO data is read",
+    "lro_holdout": "not touched",
+    "problem": "EU M2 arc: 1 h, 61 epochs, 3 stations, 183 updates, q 1e-8 m^2/s^3, prior 200 m and 0.2 m/s, CKF3 SR-UKF; position type (549 values) and range-rate type (732 values)",
+    "innovations": "from a run with the robust update and its default nu = 5",
+    "cells": {
+      "T3": "independent t_3 noise per component, scale = station sigma",
+      "T5": "t_5",
+      "T8": "t_8",
+      "G": "Gaussian",
+      "S": "Gaussian, and 2 % of the values shifted by 20 sigma; report only"
+    },
+    "trials": "5 cells x 2 measurement types x 200 trials = 2000",
+    "filter_runs_per_trial": "Gaussian update; robust update with nu = 5; robust update with the estimate (nu limited to 2.01 or more, station sigmas times s)",
+    "seeds": "default_rng([20261218, type, cell, trial]), numbered in the order above. The number is in no file of any remote branch (git grep, 2026-12-11)."
+  },
+  "pilot_before_declaration": {
+    "warning": "Seed 7 only. Exploratory; not evidence for the gates.",
+    "median_nu": {
+      "position_160_trials": {
+        "T3": 3.06,
+        "T5": 5.02,
+        "T8": 7.94
+      },
+      "range_rate_64_trials": {
+        "T3": 3.19,
+        "T5": 5.17,
+        "T8": 8.62
+      }
+    },
+    "coverage_of_95_percent_intervals": {
+      "position": "0.92 to 0.96",
+      "range_rate": "0.89 to 0.98"
+    },
+    "tails_found_above_5.41": {
+      "position_of_160": {
+        "T3": 160,
+        "T5": 158,
+        "T8": 129,
+        "G": 5
+      },
+      "range_rate_of_100": {
+        "T3": 100,
+        "T5": 99,
+        "T8": 80,
+        "G": 2
+      }
+    },
+    "rms_position_error_m_64_trials": {
+      "position": {
+        "order": "Gaussian update, nu 5, estimated",
+        "T3": [
+          1.346,
+          0.917,
+          0.913
+        ],
+        "T4": [
+          0.921,
+          0.871,
+          0.87
+        ],
+        "T8": [
+          0.817,
+          0.783,
+          0.78
+        ],
+        "G": [
+          0.716,
+          0.743,
+          0.717
+        ],
+        "S": [
+          1.783,
+          0.756,
+          0.804
+        ]
+      },
+      "range_rate": {
+        "order": "Gaussian update, nu 5, estimated",
+        "T3": [
+          0.476,
+          0.459,
+          0.469
+        ],
+        "T5": [
+          0.375,
+          0.372,
+          0.37
+        ],
+        "T8": [
+          0.335,
+          0.35,
+          0.342
+        ],
+        "G": [
+          0.304,
+          0.324,
+          0.306
+        ]
+      },
+      "note": "the position rows used a plain t fit for the estimate"
+    },
+    "mean_nees_64_trials": {
+      "position_T3": [
+        13.31,
+        7.2,
+        6.88
+      ],
+      "range_rate_T3": [
+        21.01,
+        16.7,
+        16.13
+      ]
+    },
+    "robust_update_and_range_rate": "the robust filter stays optimistic for range rate. There the prediction variance is 57 times R (median after update 30), so the weight formula, which compares the innovation with S, hardly sees a range-rate outlier. The estimate of nu does not repair that."
+  },
+  "gates": {
+    "G1_honest_intervals": {
+      "pass": [
+        "each true value lies in the 95 % likelihood-ratio interval in at least 179 of 200 trials: nu and s in T3, T5 and T8, s in G, both types, 14 tests"
+      ],
+      "limit_source": "binomial(200, 0.95), one-sided 1 % split over 14 tests (Bonferroni)",
+      "rule": "the interval contains the truth when 2 (l_max - l_profile(truth)) <= 3.841. A fit that is not converged counts as a miss in T3, T5 and T8. In G the estimate of nu may lie on its upper bound, and that fit counts.",
+      "risk": "with a true coverage of 0.92 one test passes with probability 0.92; the pilot cannot exclude such a value"
+    },
+    "G2_tail_test": {
+      "pass": [
+        "T3 and T5: heavy tails are found in at least 190 of 200 trials, both types",
+        "G: heavy tails are reported in at most 10 of 200 trials, both types"
+      ],
+      "limit_source": "the tool may be wrong in at most 5 % of the trials, in either direction"
+    }
+  },
+  "verdict_rule": "PASS if G1 and G2 pass; FAIL otherwise. The verdict is about the estimate, not about the robust filter.",
+  "hypotheses_stated_before_computation": [
+    "H1: the plain t fit gives a larger median nu than the new likelihood in T3, T5 and T8, both types.",
+    "H2: the default is good enough: in T3, T5 and T8, both types, the rms final position error with nu = 5 is at most 5 % larger than with the estimate.",
+    "H3: for range rate in T3 the mean NEES of the robust filter stays above 6.84 with nu = 5 and with the estimate (6.84: upper limit of a two-sided 99.9 % chi-square interval for 200 trials; the script computes it)."
+  ],
+  "report_only": [
+    "median, 10 % and 90 % quantiles of nu and s; counts on the bound",
+    "tail findings in T8 and S",
+    "rms and median final position error and mean and median NEES of the three filter runs, all cells",
+    "prediction share (S - R) / R per component",
+    "wall time"
+  ],
+  "implementation_after_approval": {
+    "module": "src/lunar_od/student_t_dof.py; filters.py, noise_mle.py and the scenario defaults are not changed",
+    "tests_before_the_gate_run": [
+      "L0: without prediction error the likelihood equals scipy.stats.t.logpdf for nu 0.5 to 1000, also for a 40 sigma value",
+      "L0: with prediction error it equals an adaptive quadrature of the convolution",
+      "L0: the innovation covariance before inflation is recovered from a robust run",
+      "L0: t data give nu inside its interval and heavy tails; Gaussian data give none (fixed seeds)",
+      "L7: runs with adaptive R, gating or a non-diagonal R, and input that is not finite, are refused"
+    ],
+    "script": "studies/phase17/scripts/eu_m4_student_t_dof.py: refuses the gate seed unless this file says APPROVED_BY_OWNER; clean commit, per-trial checkpoints; the scoring is checked on seed 7 first"
+  },
+  "outputs": "studies/phase17/results/eu_m4_student_t_dof.json; report docs/validation/eu-m4-student-t-dof-<date>.md",
+  "compute_budget": "about 45 min with 8 workers (estimate from the pilot)",
+  "limits": [
+    "correct force model and process noise; a wrong Q changes S and is read as noise",
+    "one nu and one s for all components and stations of a call",
+    "noise with independent components; outliers that hit a whole update together are not covered",
+    "synthetic data only. Use on real LRO residuals is a separate owner decision."
+  ],
+  "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": null
+}
