@@ -390,6 +390,33 @@
  "lro_holdout": "not touched",
  "amendments": {
   "rule": "any change after owner approval is an entry in docs/assurance/amendment-log.md before the affected runs",
-  "entries": []
+  "entries": [
+   {
+    "id": "A1",
+    "date": "2026-12-11",
+    "before_any_confirmation_trial": true,
+    "change": "Correction of development numbers only. The rule, its limits, the cells, the gates and the seeds are unchanged.",
+    "reason": "the development probe computed nu with the station geometry of the arc start instead of that of each observation; the filter results of the probe did not use that geometry",
+    "nu_at_handover_median": {
+     "W0": 0.163,
+     "W1": 0.029,
+     "W2": 0.03,
+     "W3": 0.03,
+     "W4": 0.027,
+     "W5": 0.009
+    },
+    "smallest_nu_of_a_rejected_window": 0.59,
+    "effect": "28 development trials in each of W0-W5 with the study driver (base 43001): same handover times and same mean r as in known_beforehand",
+    "W1_final_rule": {
+     "handover_min": 240,
+     "REF": 1.074,
+     "SRUKF": 1.538,
+     "EKF": 71.3,
+     "WARM_SRUKF": 1.336,
+     "WARM_EKF": 1.079
+    },
+    "compute_estimate": "6-10 h with 8 processes instead of 4-5 h"
+   }
+  ]
  }
 }

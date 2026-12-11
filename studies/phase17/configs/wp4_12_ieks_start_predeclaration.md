@@ -199,3 +199,11 @@ Sahip 2026-12-11 tarihinde `6501375` taslağını "Onayla, K1–K4 = A" yanıtı
 
 Onaydan sonraki her tasarım değişikliği önce [amendment-log.md](../../../docs/assurance/amendment-log.md) dosyasına yazılır. Başarısız sonuç
 hesaplandığı gibi raporlanır.
+
+**A1 (2026-12-11, doğrulama koşusundan önce):** Yalnız geliştirme sayıları düzeltildi. Kural, sınırlar, hücreler, kapılar ve tohumlar aynıdır.
+
+- Hata: Geliştirme betiği ν'yü her gözlemin kendi istasyon geometrisiyle değil, yay başındaki geometriyle hesapladı. Filtre sonuçları bu geometriyi kullanmadı.
+- Doğru medyan ν: W0 0.163, W1 0.029, W2 0.030, W3 0.030, W4 0.027, W5 0.009. Reddedilen pencerelerdeki en küçük ν 0.59'dur (önce 0.56 yazıldı).
+- Etki: Çalışma sürücüsü W0–W5'te 28'er geliştirme denemesinde aynı devir zamanlarını ve aynı ortalama r'yi verdi.
+- Son kuralla koşulan W1 (200 m) yukarıdaki tablo satırını doğruladı.
+- Süre tahmini 4–5 saat yerine 6–10 saattir.
