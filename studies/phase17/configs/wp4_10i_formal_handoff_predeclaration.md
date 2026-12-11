@@ -1,6 +1,6 @@
 # WP4.10-I planı ve ön-kaydı — M2 devrini üretime alma
 
-Durum: **TASLAK, sahip onayı bekliyor (2026-12-11).** Üretim kodu değişmedi. Doğrulama koşusu yapılmadı.
+Durum: **ONAYLANDI (2026-12-11).** Doğrulama koşusu bu onaydan sonra, dondurulmuş aday commit ile başlar.
 Makine kaydı: [wp4_10i_formal_handoff_predeclaration.json](wp4_10i_formal_handoff_predeclaration.json).
 Önceki çalışma: [WP4.10-R raporu](../reports/wp4_10r_formal_handoff.md), hüküm `QUALIFIED_M2_MAP_QSMALL`.
 Geliştirme ölçümleri: [wp4_10i_formal_handoff_exploratory.json](../results/wp4_10i_formal_handoff_exploratory.json).
@@ -151,3 +151,9 @@ I2 = A'nın gerekçesi: rtol 1e-9 iken S3'te NEES/6, çözüm tavansız koşunca
 - Gözlenmeyen istasyon içeren `station_full` sapması bugün de ilk yayda hata verir. Bu paket onu değiştirmez.
 - SRP, yayılım profili ve `position` sapmaları yalnız testlerle kapsanır, Monte Carlo ile değil.
 - Yalnız sentetik veri vardır. LRO verisi ve mühürlü günler okunmaz.
+
+## Sahip onayı
+
+Sahip 2026-12-11 tarihinde taslağı (`b031fa5`) onayladı. Yanıtı "Onayla ve uygula" idi. Soru, üç karar için A seçeneğini
+öneriyordu: I1 = A, I2 = A, I3 = A. Eşikler ve tasarım taslaktaki ile aynıdır. Bundan sonraki her tasarım değişikliği
+önce `docs/assurance/amendment-log.md` dosyasına yazılır.

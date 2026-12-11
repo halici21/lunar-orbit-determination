@@ -3,8 +3,15 @@
  "id": "WP4.10-I-FORMAL-HANDOFF-PRODUCTION",
  "declared": "2026-12-11",
  "declared_before_any_confirmation_run": true,
- "status": "draft, owner approval pending; no production code changed",
- "owner_approval": null,
+ "status": "owner approved, confirmation not yet run",
+ "owner_approval": {
+  "date": "2026-12-11",
+  "approved_draft_commit": "b031fa5",
+  "answer": "Onayla ve uygula",
+  "I1_scope": "A",
+  "I2_tolerance": "A",
+  "I3_preset_accuracy": "A"
+ },
  "base_commit": "b0af51e63b2f3a079b6e5556a77601132328d2af",
  "follows": "WP4.10-R (QUALIFIED_M2_MAP_QSMALL); owner decision D3 = A: the qualified handoff becomes the default of formal and sqrt_formal",
  "requirement": "REQ-EST-003",
