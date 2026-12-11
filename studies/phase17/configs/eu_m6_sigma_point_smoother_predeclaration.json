@@ -3,7 +3,7 @@
   "id": "EU_M6_SIGMA_POINT_SMOOTHER",
   "declared": "2026-12-11",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-m6-sigma-point-smoother (EU M6: Rauch-Tung-Striebel smoother for a finished SR-UKF run, opt-in, no filter change). The production module is not written yet; it follows the owner approval.",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M6. docs/estimation/filter-review-2026-12.md section 7.6 gives M6 low priority, because the iterated EKF smoother (IEKS) already equals the batch solution; the decision rule below answers that point.",
   "questions": [
@@ -106,5 +106,9 @@
   ],
   "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": ["D1 = A: build the module with the scope described here", "gates G1-G3, the decision rule for use, seed, trials and budget approved as drafted (4a4bb8b)"]
+  }
 }
