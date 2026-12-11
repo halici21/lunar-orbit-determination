@@ -3,7 +3,7 @@
   "id": "EU_M4_STUDENT_T_DOF",
   "declared": "2026-12-11",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-m4-student-t-dof (EU M4: src/lunar_od/student_t_dof.py, degrees of freedom nu and scale of heavy-tailed measurement noise from the innovations of a finished UKF run). The module is not written yet; it follows the owner approval.",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M4 (idea: Stats-Lab ADR-0202; no code copied)",
   "question": "Can nu be estimated honestly from the innovations, and is the fixed value 5 of the robust update good enough?",
@@ -196,5 +196,11 @@
   ],
   "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "plan approved as drafted (0320f26)"
+    ]
+  }
 }
