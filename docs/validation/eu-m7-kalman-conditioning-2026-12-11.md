@@ -46,6 +46,11 @@ ancak bu iki durumda kovaryans hatası yine küçük kaldı.
 Kural tek başına sekiz durumu işaretledi; bu durumlarda D 3.8e-7 ile 9.3e-5 arasındadır. Kuralın çıkarılması yeni bir
 ön-kayıt ve yeni tohum ister; aynı durumlarda yeniden hüküm verilemez.
 
+**Ek (2026-12-11, keşif):** Kuralı yalnız çıkarmak yetmez. Yukarıdaki tablo yalnız yayın sonuna bakar. Koşu daha erken
+biterse kuralsız tahmin, 500 durumun 25'inde kaybı kaçırır. Güncellenmiş kovaryans P⁺ da okununca hem kaçırma hem yanlış
+alarm sıfırdır. Bu tanımı EU M7b sınar
+([`eu_m7b_kalman_conditioning_predeclaration.json`](../../studies/phase17/configs/eu_m7b_kalman_conditioning_predeclaration.json)).
+
 ## Hipotezler
 
 | Hipotez | Durum | Gerekçe |
