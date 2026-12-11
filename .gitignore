@@ -78,3 +78,7 @@ coverage.xml
 .tox/
 .nox/
 studies/**/generated/
+
+# WP5.5 per-run working files; studies/phase17/results/wp5_5_second_dataset.json is the merged record
+studies/phase17/results/wp5_5_parts/*
+!studies/phase17/results/wp5_5_parts/interrupted_2026-12-10/

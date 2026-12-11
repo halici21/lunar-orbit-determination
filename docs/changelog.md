@@ -22,6 +22,11 @@
   and 8.84 at 1e-3 (99 % interval [5.61, 6.41]); see the
   [validation record](validation/f4-ukf-alpha-default-2026-12-10.md).
 
+- DSN tracking-file readers: `lunar_od.trk234` (TRK-2-34 TNF), `lunar_od.tnf_doppler`
+  (two-way counted Doppler from DT17 phase and DT9 ramps) and `lunar_od.odf` (TRK-2-18).
+  The Doppler discontinuity detector of `lunar_od.utdf` moved to
+  `lunar_od.doppler_screening`; its results do not change (WP5.5, REQ-DATA-006).
+
 - Desktop workspace groups run and analysis pages separately from station and orbit tools. The scenario form gains a live summary, and recorded analysis gives the selected diagnostic the full chart area.
 
 - Desktop recorded analysis links PyQtGraph diagnostics, the record table and orbit

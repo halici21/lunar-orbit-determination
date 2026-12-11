@@ -1,0 +1,511 @@
+{
+ "predeclaration": "studies/phase17/configs/wp5_5_second_dataset_predeclaration.json",
+ "tolerances": {
+  "doppler_hz": 1e-06,
+  "ramp_freq_hz": 1e-06,
+  "ramp_rate_hz_s": 1e-09,
+  "fraction": 0.99
+ },
+ "R1": {
+  "A1": {
+   "bytes": 101125184,
+   "sfdus": 397780,
+   "consumed_exactly": true,
+   "file_header": false,
+   "counts_by_type": {
+    "0": 97342,
+    "1": 99918,
+    "9": 936,
+    "16": 99792,
+    "17": 99792
+   },
+   "dt17_by_station_mode_band": {
+    "dss24/mode1/ul0/dl1": 974,
+    "dss24/mode1/ul0/dl2": 15600,
+    "dss24/mode2/ul1/dl1": 14055,
+    "dss34/mode1/ul0/dl1": 1594,
+    "dss34/mode1/ul0/dl2": 9317,
+    "dss34/mode2/ul1/dl1": 6737,
+    "dss54/mode1/ul0/dl1": 3419,
+    "dss54/mode1/ul0/dl2": 26144,
+    "dss54/mode2/ul1/dl1": 21952
+   },
+   "spacecraft_ids": [
+    177
+   ],
+   "two_way_s_band_samples": 42744,
+   "two_way_wrong_spacecraft": 0,
+   "receive_delay_s_by_station": {
+    "24": [
+     7.7e-05
+    ],
+    "34": [
+     0.0
+    ],
+    "54": [
+     0.0
+    ]
+   },
+   "passed": true
+  },
+  "A2": {
+   "bytes": 64763848,
+   "sfdus": 254129,
+   "consumed_exactly": true,
+   "file_header": false,
+   "counts_by_type": {
+    "0": 60677,
+    "1": 64361,
+    "9": 483,
+    "16": 64304,
+    "17": 64304
+   },
+   "dt17_by_station_mode_band": {
+    "dss24/mode1/ul0/dl1": 1696,
+    "dss24/mode1/ul0/dl2": 18058,
+    "dss24/mode2/ul1/dl1": 15666,
+    "dss54/mode1/ul0/dl1": 1621,
+    "dss54/mode1/ul0/dl2": 10330,
+    "dss54/mode2/ul1/dl1": 7897,
+    "dss65/mode1/ul0/dl1": 312,
+    "dss65/mode1/ul0/dl2": 4631,
+    "dss65/mode2/ul1/dl1": 4093
+   },
+   "spacecraft_ids": [
+    181
+   ],
+   "two_way_s_band_samples": 27656,
+   "two_way_wrong_spacecraft": 0,
+   "receive_delay_s_by_station": {
+    "24": [
+     7.7e-05
+    ],
+    "54": [
+     0.0
+    ],
+    "65": [
+     0.0
+    ]
+   },
+   "passed": true
+  },
+  "R1": {
+   "bytes": 49094102,
+   "sfdus": 187762,
+   "consumed_exactly": true,
+   "file_header": false,
+   "counts_by_type": {
+    "0": 31996,
+    "1": 51863,
+    "9": 277,
+    "16": 51813,
+    "17": 51813
+   },
+   "dt17_by_station_mode_band": {
+    "dss24/mode1/ul0/dl1": 6775,
+    "dss24/mode1/ul0/dl2": 14083,
+    "dss24/mode3/ul1/dl1": 7212,
+    "dss34/mode1/ul0/dl1": 535,
+    "dss34/mode2/ul1/dl1": 7209,
+    "dss65/mode1/ul0/dl1": 781,
+    "dss65/mode1/ul0/dl2": 8174,
+    "dss65/mode2/ul1/dl1": 7044
+   },
+   "spacecraft_ids": [
+    177
+   ],
+   "two_way_s_band_samples": 14253,
+   "two_way_wrong_spacecraft": 0,
+   "receive_delay_s_by_station": {
+    "24": [
+     7.7e-05
+    ],
+    "34": [
+     0.0
+    ],
+    "65": [
+     0.0
+    ]
+   },
+   "passed": true
+  }
+ },
+ "R2": {
+  "A1": {
+   "doppler": {
+    "odf_two_way_records": 39264,
+    "same_tag_tnf_intervals": 0,
+    "agree_within_tol": 0,
+    "fraction_agreeing": 0.0,
+    "unmatched_by_station": {
+     "24": 14055,
+     "34": 6737,
+     "54": 18472
+    },
+    "r2x": {
+     "all_hz": {
+      "n": 39186,
+      "mean": 0.00028615273714767143,
+      "median_abs": 0.00346870106016922,
+      "p99_abs": 0.03470465556925964,
+      "max_abs": 13.112107187620865
+     },
+     "all_mps": {
+      "n": 39186,
+      "mean": 1.8816869305699738e-05,
+      "median_abs": 0.0002280938036560219,
+      "p99_abs": 0.0022821132259480317,
+      "max_abs": 0.8622276389748414
+     },
+     "dss24_hz": {
+      "n": 14026,
+      "mean": -2.6125534034461956e-06,
+      "median_abs": 0.0033549669078063965,
+      "p99_abs": 0.017387270745544435,
+      "max_abs": 0.08276020427012419
+     },
+     "dss34_hz": {
+      "n": 6724,
+      "mean": 1.1825256598995559e-06,
+      "median_abs": 0.003350109282333374,
+      "p99_abs": 0.018097132532028198,
+      "max_abs": 0.03872778990388489
+     },
+     "dss54_hz": {
+      "n": 18436,
+      "mean": 0.0006097783428817652,
+      "median_abs": 0.003625197728752136,
+      "p99_abs": 0.04464379818505037,
+      "max_abs": 13.112107187620865
+     }
+    }
+   },
+   "ramps": {
+    "odf_ramps": 936,
+    "tnf_ramps": 936,
+    "matched": 936,
+    "missing_in_tnf": 0,
+    "out_of_tolerance": [
+     {
+      "station": 24,
+      "start_ns": 1961801405000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961801712000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961802164000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961802295000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961802436000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961803089000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961803327000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961803497000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961803775000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961803898000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961804015000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961804126000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961804740000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000444171950221e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961808213000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961808313000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961808373000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961808478000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961808625000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961808848000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1961809098000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     }
+    ],
+    "n_out_of_tolerance": 185,
+    "passed": false
+   },
+   "odf_spacecraft": 177,
+   "passed": false
+  },
+  "A2": {
+   "doppler": {
+    "odf_two_way_records": 19966,
+    "same_tag_tnf_intervals": 0,
+    "agree_within_tol": 0,
+    "fraction_agreeing": 0.0,
+    "unmatched_by_station": {
+     "24": 15666,
+     "54": 207,
+     "65": 4093
+    },
+    "r2x": {
+     "all_hz": {
+      "n": 19921,
+      "mean": -8.172173121213512e-06,
+      "median_abs": 0.0023553965259094237,
+      "p99_abs": 0.012700259449676513,
+      "max_abs": 0.33137037192479696
+     },
+     "all_mps": {
+      "n": 19921,
+      "mean": -5.371284537969657e-07,
+      "median_abs": 0.00015481251801436753,
+      "p99_abs": 0.0008347465588967228,
+      "max_abs": 0.021779770405430127
+     },
+     "dss24_hz": {
+      "n": 15629,
+      "mean": -5.527149071858149e-06,
+      "median_abs": 0.0023035857665634155,
+      "p99_abs": 0.01272597924647522,
+      "max_abs": 0.33137037192479696
+     },
+     "dss54_hz": {
+      "n": 205,
+      "mean": -0.00036333782715476464,
+      "median_abs": 0.001338904383925438,
+      "p99_abs": 0.005757779686617374,
+      "max_abs": 0.07314259188090363
+     },
+     "dss65_hz": {
+      "n": 4087,
+      "mean": -4.7217845287413814e-07,
+      "median_abs": 0.00268417613760376,
+      "p99_abs": 0.012611214702859879,
+      "max_abs": 0.02159136942496681
+     }
+    }
+   },
+   "ramps": {
+    "odf_ramps": 483,
+    "tnf_ramps": 483,
+    "matched": 483,
+    "missing_in_tnf": 0,
+    "out_of_tolerance": [
+     {
+      "station": 65,
+      "start_ns": 1965095271000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.0000000272292198e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965096327000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965096529000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965097323000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965097534000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965097873000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965098308000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965098368000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965098383000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000444171950221e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965102594000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 65,
+      "start_ns": 1965103479000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1965102017000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.0000000272292198e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1965102562000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1965102706000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1965103202000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1965103730000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1965104068000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1965104611000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1965105220000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000444171950221e-09
+     },
+     {
+      "station": 24,
+      "start_ns": 1965109763000000000,
+      "d_freq_hz": 0.0,
+      "d_rate_hz_s": 1.000000082740371e-09
+     }
+    ],
+    "n_out_of_tolerance": 87,
+    "passed": false
+   },
+   "odf_spacecraft": 181,
+   "passed": false
+  }
+ },
+ "R1_passed": true,
+ "R2_passed": false,
+ "R3": {
+  "command": "python -m pytest -q -p no:randomly tests/test_trk234.py tests/test_tnf_doppler.py tests/test_odf.py tests/test_doppler_screening.py tests/test_utdf.py",
+  "returncode": 0,
+  "summary": [
+   ".................................................                        [100%]",
+   "verification levels selected: L0 analytic 6, L7 contract_negative 43"
+  ],
+  "passed": true
+ },
+ "R3_passed": true
+}
