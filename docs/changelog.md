@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `lunar_od.student_t_dof`: `fit_student_t_dof` estimates the degrees of freedom and the scale of heavy-tailed
+  measurement noise from the innovations of a finished `run_lunar_ukf` run, with likelihood-ratio intervals and a
+  test for heavy tails. The likelihood convolves the Gaussian prediction error with the t noise.
+  `robust_ukf_components` recovers the innovation covariance before the robust inflation. The robust filter default
+  `robust_student_t_dof = 5.0` is not changed (ADR 0001, M4).
 - `lunar_od.bias_process_fit`: estimates the sigma and the correlation time of a measurement bias, and the white part
   of the noise, from the post-fit residuals and the partials of a batch solution (`fit_bias_process`). `gls_step`
   gives the corrected state and covariance for that noise. No estimator and no default is changed (ADR 0001, M3).

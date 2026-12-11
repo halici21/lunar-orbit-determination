@@ -23,7 +23,7 @@ prediction error as noise and gives ``nu`` too large (EU M4 pilot: 3.36 for 3, 5
 
 The ``robust_student_t_dof`` of ``filters.UKFAdaptiveConfig`` is not changed by this module; the estimate is a
 report. The idea to estimate ``nu`` from filter innovations follows ADR-0202 of Stats-Lab (github.com/ayberkdt/
-Stats-Lab); no code is copied. Study: docs/validation/eu-m4-student-t-dof-2026-12-11.md.
+Stats-Lab); no code is copied. Study: docs/validation/eu-m4-student-t-dof-2026-12-12.md.
 """
 from __future__ import annotations
 
