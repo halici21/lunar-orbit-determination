@@ -66,6 +66,8 @@ STRICT_XFAIL_TRACE: dict[str, str] = {
         "2026-12-09 | F7 xfail izi (EST-01 1e-10-1e-11)",
     "tests/test_assessment_evidence.py::test_est01_six_and_augmented_paths_agree_at_estimator_tolerance[1e-08-1e-10]":
         "2026-12-09 | F7 xfail izi (EST-01 1e-08-1e-10)",
+    "tests/test_grail_real_doppler_residual_rms.py::test_grail_real_doppler_residual_rms":
+        "2026-12-11 | WP5.5 (G1, G2)",
 }
 
 _DUMP_PLUGIN = '''

@@ -1,7 +1,7 @@
 # Kestirim filtreleri incelemesi (Aralık 2026)
 
-Temel sürüm: `main` `e97a926`; WP4.10-R sonucu `b0af51e`'den eklendi. Tarih: 2026-12-11. Bu belge yalnız bir incelemedir.
-Hiçbir kestirici kodu değişmedi. Hiçbir Monte Carlo kampanyası koşulmadı.
+Temel sürüm: `main` `e97a926`; WP4.10-R sonucu `b0af51e`'den, WP4.11 sonucu doğrulama koşusundan sonra eklendi. Tarih: 2026-12-11.
+Bu belge yalnız bir incelemedir. İnceleme için hiçbir kestirici kodu değişmedi ve hiçbir Monte Carlo kampanyası koşulmadı.
 
 Kanıt etiketleri:
 
@@ -236,6 +236,12 @@ Gerçek geometride küçük bir geliştirme yoklaması yaptım (hücre başına 
   `nielsen` sönümleme 2 denemenin ikisinde yakınsadı.
 - 1 saatlik konum yayında büyük öncül sorun çıkarmadı.
 
+Doğrulama koşusu (2026-12-11, hücre başına 300 deneme) bu yoklamanın yerini alır: [WP4.11 raporu](../../studies/phase17/reports/wp4_11_filter_stress_matrix.md).
+
+- SR-UKF, 200 m öncülde NEES/6 = 3.9 ve 2 km öncülde 761 verdi. Yalnız 20 m öncüllü 4 saatlik hücrelerde tutarlıdır.
+- IEKS 2 km'ye kadar tutarlıdır. 20 km'de 300 denemenin 63'ünde yakınsamadı.
+- BLS-LM `fixed`, 2 km öncülde 300 denemenin 237'sinde yakınsamadı; `nielsen` 102'sinde.
+
 ## 5. Literatür
 
 Kaynak künyeleri [references.bib](../references.bib) içindedir. **T:** tam metin (ya da ilgili bölümler) açıldı. **Ö:** yalnız özet açıldı. Uygunluk sütunu bizim yorumumuzdur.
@@ -333,6 +339,7 @@ Maliyetler tahmindir. Hiçbir iş sahip onayı olmadan başlamaz.
 - **Maliyet:** Küçük bir ölçüt modülü ve bir sürücü. 12 hücre × 200 deneme × 4 kestirici ≈ 9 600 koşu. D3 süreleriyle 1 sa'lik hücreler toplam ~1–2 CPU-saat ister. 24 sa'lik her hücre ~1–3 CPU-saat ekler. Yüksek dereceli gravitede süre artar; ölçülmedi.
 - **WP4.9 ile ilişkisi:** WP4.9 yalnız consider yolunu 100×100 / 20×20 gravitede sınar. Bu iş onu değiştirmez; aynı truth üreticisini paylaşmalıdır.
 - **Sahip kararı:** Hücre listesi, eşikler ve N.
+- **Sonuç (2026-12-11):** `MATRIX_COMPLETE`. D1 (7.3), D2 (7.2) ve D3 (7.4) destekler; D4 (gürbüz varsayılan) ve D5 (BLS-LM sönümleme) kararsız. [Rapor](../../studies/phase17/reports/wp4_11_filter_stress_matrix.md).
 
 ### 7.2 Renkli ölçüm gürültüsü — **açık gereksinim (REQ-EST-008)**
 
@@ -346,7 +353,7 @@ Maliyetler tahmindir. Hiçbir iş sahip onayı olmadan başlamaz.
 
 - **Başarısızlık:** SR-UKF NEES 22.5 (range-rate, 2 km) ve 1e4–2.5e4 (20 km).
 - **İçerik:** Dört adayı aynı tohumlarla karşılaştır: (a) kısa IEKS penceresiyle başlat, (b) özyinelemeli güncelleme, (c) sönümlü IPLF, (d) alt ağırlıklandırma.
-- **Öneri:** (a) ile başla. Kod vardır ve aynı hücrelerde BLS düzeyini ölçtü. Önce WP4.11'in D1 kararını bekle.
+- **Öneri:** (a) ile başla. Kod vardır ve aynı hücrelerde BLS düzeyini ölçtü. WP4.11 bu işi destekledi: IEKS, 2 km'ye kadar her hücrede tutarlı kaldı.
 - **Karar ölçütü:** D3'ün 2 km ve 20 km hücrelerinde ANEES %99 aralığı ve BLS'ye göre konum hatası. 20 m hücresinde sonuç değişmemelidir.
 - **Maliyet:** (a) küçük; (b) ve (d) küçük; (c) orta.
 - **Sahip kararı:** Filtrenin 2 km üstü öncülü desteklemesi gereklilik mi? Gereklilik değilse "önce toplu çöz" kuralı yeter.
