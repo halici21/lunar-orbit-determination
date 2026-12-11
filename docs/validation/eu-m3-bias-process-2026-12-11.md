@@ -32,7 +32,7 @@ sapma hesaba girer. Yay 1 saat, 61 epok ve 3 istasyondur; her hücrede 200 denem
 | G3 doğru öneri: yanlış bulgu (C1, C2) | **PASS** | 7 – 10 | ≤ 20 / 200 |
 | G4 tek GLS adımı, bütün hücreler, 8 test | **PASS** | ortalama NEES 5.48 – 6.51 | [5.241, 6.822] |
 
-**Hüküm: PASS.** 3600 yığın çözümün hepsi yakınsadı.
+**Hüküm: PASS.** 4000 yığın çözümün hepsi yakınsadı.
 
 ## Ortalama NEES (beklenen değer 6)
 
