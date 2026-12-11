@@ -10,6 +10,8 @@ x_0 ~ N(m0, p0). Oracles:
 * Global scale c of (p0, q, r): the innovations do not depend on c and S_t = c S0_t, so
   l(c) = const - (M log c + T / c) / 2 with T = sum nu^2 / S0: c_hat = T / M exactly and
   d^2 l / d(log c)^2 = -M / 2 at c_hat, so sigma(log c_hat) = sqrt(2 / M).
+* Scale likelihood with c_hat = 1: in u = log c, l(u) = -L - M (u + exp(-u)) / 2, l'(u) = M (exp(-u) - 1) / 2 and
+  l''(0) = -M / 2. It is the oracle of the gradient and of ``check_convergence``, with and without added round-off.
 * The lunar adapter equals a direct ``run_lunar_ukf`` + ``ukf_innovation_log_likelihood`` call bit for bit.
 """
 from __future__ import annotations
@@ -26,7 +28,10 @@ from lunar_od.innovation_likelihood import innovation_log_likelihood, ukf_innova
 from lunar_od.noise_mle import (
     NoiseLikelihoodError,
     NoiseParameter,
+    _gradient,
+    _Objective,
     _ukf_noise_arguments,
+    check_convergence,
     fit_noise_mle,
     lunar_ukf_log_likelihood,
     profile_likelihood,
@@ -34,6 +39,7 @@ from lunar_od.noise_mle import (
 from tests.test_ekf_smoother import MU_MOON, _add_noise, _arc, _earth, _sun
 
 M0, P0 = 0.0, 10.0
+FTOL = 1e-12  # the error bounds of the oracle comparisons below assume this stopping tolerance
 
 
 def _local_level_data(n, q, r, seed):
@@ -91,7 +97,7 @@ Q_R = (NoiseParameter("q", 1.0, 1e-6, 1e3), NoiseParameter("r", 1.0, 1e-6, 1e3))
 def local_level():
     z = _local_level_data(400, 0.5, 2.0, seed=31)
     fn = lambda th: _local_level_log_likelihood(z, th["q"], th["r"])  # noqa: E731
-    return z, fn, fit_noise_mle(fn, Q_R)
+    return z, fn, fit_noise_mle(fn, Q_R, ftol=FTOL)
 
 
 def test_mle_equals_the_em_fixed_point(local_level):
@@ -110,7 +116,7 @@ def test_global_scale_has_the_closed_form_mle_and_information():
     nu, s = _kalman(z, 0.3, 1.5)[:2]
     t_sum, m = float(np.sum(nu**2 / s)), z.size
     fn = lambda th: _local_level_log_likelihood(z, th["c"] * 0.3, th["c"] * 1.5, th["c"] * P0)  # noqa: E731
-    fit = fit_noise_mle(fn, [NoiseParameter("c", 1.0, 1e-3, 1e3)])
+    fit = fit_noise_mle(fn, [NoiseParameter("c", 1.0, 1e-3, 1e3)], ftol=FTOL)
     # 1e-6: optimiser stopping (see above, I = M/2 = 125); 1e-5: O(h^2) FD Hessian truncation with h = 1e-3
     assert fit.estimate["c"] == pytest.approx(t_sum / m, rel=1e-6)
     assert math.sqrt(fit.log_covariance[0, 0]) == pytest.approx(math.sqrt(2.0 / m), rel=1e-5)
@@ -125,7 +131,7 @@ def test_profile_of_the_scale_matches_the_closed_form_interval():
     t_sum, m = float(np.sum(nu**2 / s)), z.size
     fn = lambda th: _local_level_log_likelihood(z, th["c"] * 0.3, th["c"] * 1.5, th["c"] * P0)  # noqa: E731
     params = [NoiseParameter("c", 1.0, 1e-3, 1e3)]
-    prof = profile_likelihood(fn, params, fit_noise_mle(fn, params), "c", span_log=0.5, points_per_side=100)
+    prof = profile_likelihood(fn, params, fit_noise_mle(fn, params, ftol=FTOL), "c", span_log=0.5, points_per_side=100)
     assert prof.label == "identified"
     # exact crossing: (M/2) (log c + c_hat/c) - (M/2)(log c_hat + 1) = 1.9207. Linear interpolation of the
     # near-quadratic drop over a grid step h = 0.005 in log c errs by about h^2 / (8 delta) = 1.3e-5 at the
@@ -146,20 +152,84 @@ def test_identifiability_labels(local_level):
     params = (*Q_R, NoiseParameter("ignored", 1.0, 1e-3, 1e3))
     fn3 = lambda th: fn({"q": th["q"], "r": th["r"]})  # noqa: E731
     fit3 = fit_noise_mle(fn3, params)
+    assert not fit3.converged and "positive definite" in fit3.message and fit3.newton_step_sigma is None
     assert profile_likelihood(fn3, params, fit3, "ignored", points_per_side=2).label == "flat"
     # q truly 0 on a short record: the profile falls only towards large q (one-sided information)
     z0 = _local_level_data(40, 0.0, 1.0, seed=33)
     fn0 = lambda th: _local_level_log_likelihood(z0, th["q"], th["r"])  # noqa: E731
     params0 = (NoiseParameter("q", 1e-2, 1e-8, 1e2), NoiseParameter("r", 1.0, 1e-3, 1e3))
-    fit0 = fit_noise_mle(fn0, params0)
+    fit0 = fit_noise_mle(fn0, params0, ftol=FTOL)
     assert fit0.at_bound["q"]  # q_hat at its lower bound: no Wald interval
     assert fit0.wald_interval_95["q"] is None
+    assert not fit0.converged and "on a bound (q)" in fit0.message
     prof = profile_likelihood(fn0, params0, fit0, "q", span_log=25.0, points_per_side=8)
     assert prof.label == "practically_nonidentifiable"
     assert prof.interval_95[0] is None and prof.interval_95[1] is not None
 
 
+def test_nearly_flat_direction_gives_an_open_wald_interval():
+    """q truly 0 and the default ftol: the fit stops short of the bound, where log q has almost no information."""
+    z = _local_level_data(40, 0.0, 1.0, seed=33)
+    fit = fit_noise_mle(lambda th: _local_level_log_likelihood(z, th["q"], th["r"]),
+                        (NoiseParameter("q", 1e-2, 1e-8, 1e2), NoiseParameter("r", 1.0, 1e-3, 1e3)))
+    assert not fit.at_bound["q"] and math.sqrt(fit.log_covariance[0, 0]) > 100.0
+    lo, hi = fit.wald_interval_95["q"]
+    assert lo < 1e-80 and hi == math.inf  # 1.96 * 100 in log(q) is 85 decades
+    assert fit.wald_interval_95["r"][1] < 2.0  # r stays well determined: sigma(log r) = sqrt(2 / 40) = 0.22
+
+
+def _scale_log_likelihood(u, m=500):
+    """Closed form with c_hat = 1 and |l| near 3400, the size of the EU M2 arc (module docstring)."""
+    return -3150.0 - 0.5 * m * (u + math.exp(-u))
+
+
+@pytest.mark.parametrize("u", [0.0, 0.4, -1.3])
+def test_gradient_equals_the_closed_form_score(u):
+    objective = _Objective(lambda th: _scale_log_likelihood(math.log(th["c"])), ("c",), {})
+    # -l'(u) = -(M/2)(exp(-u) - 1). Truncation h^2/6 * (M/2) exp(-u) <= 1.6e-4 at u = -1.3, h = 1e-3; round-off
+    # 2 * eps * 3400 / (2 h) < 1e-9.
+    expected = -250.0 * math.expm1(-u)
+    assert _gradient(objective, np.array([u]), 1e-3)[0] == pytest.approx(expected, abs=1.6e-4)
+
+
+SCALE = [NoiseParameter("c", 1.0, 1e-3, 1e3)]
+
+
+def test_convergence_does_not_depend_on_the_optimiser_flag():
+    """Round-off of the EU M2 size makes L-BFGS-B end ABNORMAL at the optimum; the Newton test still passes there."""
+    def noisy(theta):
+        u = math.log(theta["c"])
+        return _scale_log_likelihood(u) + 1e-7 * math.sin(1e9 * u)  # 1e-7: EU M2 round-off 3e-8 to 1.6e-7
+
+    starts = np.exp(np.linspace(-2.0, 2.0, 81))
+    fits = [fit_noise_mle(noisy, [NoiseParameter("c", float(c), 1e-3, 1e3)]) for c in starts]
+    assert any("ABNORMAL" in f.message for f in fits)  # otherwise the test does not contain the case
+    sigma = math.sqrt(2.0 / 500.0)
+    for f in fits:
+        assert f.converged
+        # 0.02 sigma is the limit of the test; 0.002 sigma allows the gradient error 1e-4 * sigma^2 and the
+        # Hessian error 4e-7 / h^2 = 0.4 of 250 (0.2 %)
+        assert abs(math.log(f.estimate["c"])) <= 0.022 * sigma
+
+
+def test_convergence_check_measures_the_distance_to_the_optimum():
+    sigma = math.sqrt(2.0 / 500.0)
+    fn = lambda th: _scale_log_likelihood(math.log(th["c"]))  # noqa: E731
+    for distance, expected in ((0.0, True), (0.019, True), (0.021, False), (0.1, False), (-0.1, False)):
+        check = check_convergence(fn, SCALE, {"c": math.exp(distance * sigma)})
+        assert check.converged is expected
+        # exact Newton step in sigma(u): (1 - exp(u)) * sqrt(M exp(-u) / 2); FD errors are O(h^2) = 1e-6
+        u = distance * sigma
+        assert check.newton_step_sigma["c"] == pytest.approx(-math.expm1(u) * math.exp(-u / 2.0) / sigma, abs=1e-5)
+    early = fit_noise_mle(fn, [NoiseParameter("c", 5.0, 1e-3, 1e3)], ftol=1e-1)
+    assert "CONVERGENCE" in early.message and not early.converged  # the optimiser is satisfied, the test is not
+
+
 def test_invalid_input_fails_closed():
+    with pytest.raises(NoiseLikelihoodError, match="every parameter"):
+        check_convergence(lambda th: 0.0, SCALE, {"q": 1.0})
+    with pytest.raises(NoiseLikelihoodError, match="every parameter"):
+        check_convergence(lambda th: 0.0, SCALE, {"c": -1.0})
     with pytest.raises(NoiseLikelihoodError):
         NoiseParameter("q", 1.0, 0.0, 2.0)
     with pytest.raises(NoiseLikelihoodError):

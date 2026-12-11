@@ -18,6 +18,27 @@
   The first arc, `cold`, `hot` and every SR-UKF mode are unchanged. See
   [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md).
 
+- `lunar_od.kalman_conditioning`: `ekf_conditioning` and `ukf_conditioning` estimate how many digits of its
+  covariance a finished `run_lunar_ekf` or `run_lunar_ukf` run lost to round-off and name the degraded updates;
+  `kalman_conditioning` does the same for any stored history. No filter is changed (ADR 0001, M7 stage 1).
+
+- `lunar_od.sigma_point_smoother`: `smooth_lunar_ukf` gives the Rauch-Tung-Striebel smoothed history of a
+  finished `run_lunar_ukf` run (Sarkka 2008), for the unscented and both cubature point rules, and
+  `sigma_point_rts_smooth` does the same for any model. The filter is not changed. Options that do not
+  reproduce the filter run raise `SmootherError`, as do K_SRP solve-for, DMC and frozen states (ADR 0001, M6).
+
+- **Breaking:** `noise_mle.fit_noise_mle` sets `converged` from its own test and no longer
+  from the L-BFGS-B flag: the estimate is inside the bounds, the observed information is
+  positive definite and the remaining Newton step is at most 0.02 sigma. A fit on a bound
+  now reports `converged=False`. `NoiseMLEResult` gains `newton_step_sigma`, `message` starts
+  with the reason, and `check_convergence` applies the test to any point. The gradient uses
+  an absolute step in log(theta), so estimates move by about 0.001 sigma.
+- `noise_mle`: the default `ftol` is 1e-9 instead of 1e-12 (above the round-off of the
+  likelihood) and is a keyword of `fit_noise_mle` and `profile_likelihood`. A Wald interval
+  of a parameter with almost no information ends at `inf` instead of raising `OverflowError`.
+- New opt-in module `noise_marginal`: filter solution averaged over the posterior of the
+  process-noise PSD; see the [EU M2b record](validation/eu-m2b-noise-marginal-2026-12-10.md).
+
 - **Breaking:** the library default `UnscentedTransformConfig().alpha` is 0.35 instead of
   1e-3, the same value scenarios and the paired benchmark already used. A direct
   `run_lunar_ukf` / `ukf_predict` / `ukf_update` call without a `config` gives new
@@ -25,6 +46,11 @@
   do not change. Over 500 paired synthetic trials the final-epoch ANEES was 6.19 at 0.35
   and 8.84 at 1e-3 (99 % interval [5.61, 6.41]); see the
   [validation record](validation/f4-ukf-alpha-default-2026-12-10.md).
+
+- DSN tracking-file readers: `lunar_od.trk234` (TRK-2-34 TNF), `lunar_od.tnf_doppler`
+  (two-way counted Doppler from DT17 phase and DT9 ramps) and `lunar_od.odf` (TRK-2-18).
+  The Doppler discontinuity detector of `lunar_od.utdf` moved to
+  `lunar_od.doppler_screening`; its results do not change (WP5.5, REQ-DATA-006).
 
 - Desktop workspace groups run and analysis pages separately from station and orbit tools. The scenario form gains a live summary, and recorded analysis gives the selected diagnostic the full chart area.
 
