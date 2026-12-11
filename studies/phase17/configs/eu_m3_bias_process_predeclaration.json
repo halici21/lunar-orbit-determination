@@ -3,7 +3,7 @@
   "id": "EU_M3_BIAS_PROCESS",
   "declared": "2026-12-11",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-m3-bias-process (EU M3: src/lunar_od/bias_process_fit.py, sigma and correlation time of a measurement bias from post-fit residuals). The module is not written yet; it follows the owner approval.",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M3 (idea: Stats-Lab ADR-0290; no code copied)",
   "question": "Can the sigma and the correlation time tau of a time-correlated measurement error be estimated from the residuals of a finished batch fit, well enough to make the orbit covariance consistent?",
@@ -185,5 +185,9 @@
   ],
   "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": ["plan approved as drafted (6c8f0ff)", "scope B: gates G1, G2, G3 and G4"]
+  }
 }
