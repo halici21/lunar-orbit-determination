@@ -1,0 +1,11 @@
+{"evaluation": 1, "evaluation_kind": "residual", "cost": 92008954938976.98, "k_srp": 0.01, "elapsed_s": 1170.7998418807983}
+{"iteration": 1, "evaluation_kind": "jacobian_linearization", "cost": 92008954938976.98, "rms_m": 153833.85409387216, "k_srp": 0.01, "elapsed_s": 5886.189788579941}
+{"evaluation": 3, "evaluation_kind": "residual", "cost": 11187955880.879295, "k_srp": 0.009981005451697082, "elapsed_s": 6194.710254430771}
+{"iteration": 2, "evaluation_kind": "jacobian_linearization", "cost": 11187955880.879295, "rms_m": 1696.3329208139696, "k_srp": 0.009981005451697082, "elapsed_s": 11916.70350599289}
+{"evaluation": 5, "evaluation_kind": "residual", "cost": 111015973.33306667, "k_srp": 0.0692722052786521, "elapsed_s": 12190.20967245102}
+{"iteration": 3, "evaluation_kind": "jacobian_linearization", "cost": 111015973.33306667, "rms_m": 168.97723361770784, "k_srp": 0.0692722052786521, "elapsed_s": 13789.777044296265}
+{"evaluation": 7, "evaluation_kind": "residual", "cost": 198321.84756057832, "k_srp": 0.0692683313796332, "elapsed_s": 14061.743416309357}
+{"iteration": 4, "evaluation_kind": "jacobian_linearization", "cost": 198321.84756057832, "rms_m": 7.137418427809674, "k_srp": 0.0692683313796332, "elapsed_s": 15701.228823423386}
+{"evaluation": 9, "evaluation_kind": "residual", "cost": 196631.83885397768, "k_srp": 2.5943513885781644e-05, "elapsed_s": 15964.119204759598}
+{"iteration": 5, "evaluation_kind": "jacobian_linearization", "cost": 196631.83885397768, "rms_m": 7.110740679937866, "k_srp": 2.5943513885781644e-05, "elapsed_s": 17615.875105381012}
+{"evaluation": 11, "evaluation_kind": "residual", "cost": 196346.75856636377, "k_srp": 2.5646662936356982e-05, "elapsed_s": 17915.250830173492}
