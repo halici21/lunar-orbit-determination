@@ -162,6 +162,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_light_time_contraction_lean.py": (_A, ""),
     "test_eigen_floor_lean.py": (_A, ""),
     "test_wp4_10_handoff_core.py": (_A, ""),
+    "test_wp4_10i_formal_handoff.py": (_A, ""),
     "test_wp4_10r_map_core.py": (_A, ""),
     "test_k_srp_srukf_solve_for.py": (_C, "spice"),
     "test_kernel_manifest.py": (_C, "spice"),
