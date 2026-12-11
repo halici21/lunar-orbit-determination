@@ -102,6 +102,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_ekf_partials.py": (_D, ""),
     "test_ekf_smoother.py": (_A, ""),
     "test_innovation_likelihood.py": (_A, ""),
+    "test_noise_marginal.py": (_A, ""),
     "test_noise_mle.py": (_A, ""),
     "test_environment_readiness.py": (_C, "qt"),
     "test_ephemeris.py": (_X, "spice"),

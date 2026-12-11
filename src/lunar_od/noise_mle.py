@@ -62,6 +62,11 @@ __all__ = [
     "profile_likelihood",
 ]
 
+# Relative stopping tolerance of L-BFGS-B. It must lie above the round-off of the likelihood, or the line search
+# ends "ABNORMAL" at the optimum: for a 61-epoch lunar arc |l| is 3.4e3 and its round-off 3e-8 to 1.6e-7 (EU M2,
+# docs/validation/eu-m2-noise-mle-2026-12-10.md), so 1e-9 (3.4e-6 absolute) is 20 to 110 times above it. The
+# stopping error is about sqrt(2 * 3.4e-6) = 0.003 sigma.
+_FTOL = 1e-9
 PROFILE_DROP_95 = 1.920729410347062  # chi2_1(0.95) / 2 = 3.841458820694124 / 2 (scipy.stats.chi2.ppf)
 _WALD_Z_95 = 1.959963984540054  # two-sided 95 % standard normal quantile (scipy.stats.norm.ppf(0.975))
 LUNAR_UKF_NOISE_PARAMETERS = ("r_scale", "snc_psd_m2_s3", "dmc_sigma_mps2", "dmc_tau_s")
@@ -135,11 +140,9 @@ class _Objective:
         return -self.log_likelihood(u)
 
 
-def _maximise(objective: _Objective, u0: NDArray[np.float64], bounds: list[tuple[float, float]]):
-    # ftol/gtol: the log-likelihood is O(10^2..10^4); 1e-12 relative leaves the optimiser error far below the
-    # 1.92 profile threshold and below the finite-difference Hessian error.
+def _maximise(objective: _Objective, u0: NDArray[np.float64], bounds: list[tuple[float, float]], ftol: float):
     return minimize(objective, u0, method="L-BFGS-B", jac="3-point", bounds=bounds,
-                    options={"ftol": 1e-12, "gtol": 1e-8, "maxiter": 500})
+                    options={"ftol": ftol, "gtol": 1e-8, "maxiter": 500})
 
 
 def _observed_information(objective: _Objective, u: NDArray[np.float64], step: float) -> NDArray[np.float64]:
@@ -160,12 +163,14 @@ def fit_noise_mle(
     parameters: Sequence[NoiseParameter],
     *,
     hessian_step: float = 1e-3,
+    ftol: float = _FTOL,
 ) -> NoiseMLEResult:
     """Maximise ``log_likelihood(theta)`` over positive ``theta``; return the MLE and its Wald uncertainty.
 
     ``hessian_step`` is the central-difference step in ``log(theta)``; the default 1e-3 (0.1 % in theta)
     keeps the O(step^2) truncation near 1e-7 relative for smooth likelihoods. Hessian points may lie up to
-    ``hessian_step`` outside the bounds, so ``log_likelihood`` must accept any positive ``theta``.
+    ``hessian_step`` outside the bounds, so ``log_likelihood`` must accept any positive ``theta``. ``ftol`` is
+    the relative stopping tolerance on the log-likelihood; keep it above the likelihood's round-off.
     """
     if not parameters or len({p.name for p in parameters}) != len(parameters):
         raise NoiseLikelihoodError("parameters must be a non-empty sequence with unique names.")
@@ -173,7 +178,7 @@ def fit_noise_mle(
     lo = np.log([p.lower for p in parameters])
     hi = np.log([p.upper for p in parameters])
     objective = _Objective(log_likelihood, names, {})
-    opt = _maximise(objective, np.log([p.initial for p in parameters]), list(zip(lo, hi)))
+    opt = _maximise(objective, np.log([p.initial for p in parameters]), list(zip(lo, hi)), ftol)
     u = np.asarray(opt.x, dtype=float)
     at_bound = {n: bool(min(v - a, b - v) < hessian_step) for n, v, a, b in zip(names, u, lo, hi)}
     info = _observed_information(objective, u, hessian_step)
@@ -213,10 +218,12 @@ def profile_likelihood(
     span_log: float = 3.0,
     points_per_side: int = 12,
     flat_tolerance: float = 1e-3,
+    ftol: float = _FTOL,
 ) -> ProfileLikelihood:
     """Profile ``name`` over ``exp(u_hat +/- span_log)`` (clipped to its bounds), re-maximising the others.
 
-    ``flat_tolerance`` is in log-likelihood units; 1e-3 is 0.05 % of the 1.92 threshold.
+    ``flat_tolerance`` is in log-likelihood units; 1e-3 is 0.05 % of the 1.92 threshold. ``ftol``: see
+    ``fit_noise_mle``.
     """
     spec = {p.name: p for p in parameters}
     if name not in spec or tuple(spec) != fit.names or points_per_side < 2 or span_log <= 0.0:
@@ -227,7 +234,7 @@ def profile_likelihood(
     u = np.unique(np.concatenate([np.linspace(lo, u_hat, points_per_side + 1),
                                   np.linspace(u_hat, hi, points_per_side + 1)]))
     others = [p for p in parameters if p.name != name]
-    values = np.array([_profile_point(log_likelihood, others, fit, name, float(math.exp(v))) for v in u])
+    values = np.array([_profile_point(log_likelihood, others, fit, name, float(math.exp(v)), ftol) for v in u])
     drop = fit.log_likelihood - values
     centre = int(np.argmin(np.abs(u - u_hat)))
     lower, upper = _crossing(u, drop, centre, -1), _crossing(u, drop, centre, +1)
@@ -240,13 +247,13 @@ def profile_likelihood(
     return ProfileLikelihood(name, np.exp(u), values, label, (lower, upper))
 
 
-def _profile_point(function, others, fit, name, value) -> float:
+def _profile_point(function, others, fit, name, value, ftol) -> float:
     if not others:
         return float(_Objective(function, (), {name: value}).log_likelihood(np.zeros(0)))
     objective = _Objective(function, [p.name for p in others], {name: value})
     start = np.log([fit.estimate[p.name] for p in others])
     bounds = [(math.log(p.lower), math.log(p.upper)) for p in others]
-    return -float(_maximise(objective, start, bounds).fun)
+    return -float(_maximise(objective, start, bounds, ftol).fun)
 
 
 def _ukf_noise_arguments(theta: Mapping[str, float], pass_geo: Any, ukf_kwargs: Mapping[str, Any]):
