@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `lunar_od.bias_process_fit`: estimates the sigma and the correlation time of a measurement bias, and the white part
+  of the noise, from the post-fit residuals and the partials of a batch solution (`fit_bias_process`). `gls_step`
+  gives the corrected state and covariance for that noise. No estimator and no default is changed (ADR 0001, M3).
 - `lunar_od.kalman_conditioning`: `ekf_conditioning` and `ukf_conditioning` estimate how many digits of its
   covariance a finished `run_lunar_ekf` or `run_lunar_ukf` run lost to round-off and name the degraded updates;
   `kalman_conditioning` does the same for any stored history. No filter is changed (ADR 0001, M7 stage 1).
