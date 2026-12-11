@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Breaking:** `noise_mle.fit_noise_mle` sets `converged` from its own test and no longer
+  from the L-BFGS-B flag: the estimate is inside the bounds, the observed information is
+  positive definite and the remaining Newton step is at most 0.02 sigma. A fit on a bound
+  now reports `converged=False`. `NoiseMLEResult` gains `newton_step_sigma`, `message` starts
+  with the reason, and `check_convergence` applies the test to any point. The gradient uses
+  an absolute step in log(theta), so estimates move by about 0.001 sigma.
+- `noise_mle`: the default `ftol` is 1e-9 instead of 1e-12 (above the round-off of the
+  likelihood) and is a keyword of `fit_noise_mle` and `profile_likelihood`. A Wald interval
+  of a parameter with almost no information ends at `inf` instead of raising `OverflowError`.
+- New opt-in module `noise_marginal`: filter solution averaged over the posterior of the
+  process-noise PSD; see the [EU M2b record](validation/eu-m2b-noise-marginal-2026-12-10.md).
+
 - **Breaking:** the library default `UnscentedTransformConfig().alpha` is 0.35 instead of
   1e-3, the same value scenarios and the paired benchmark already used. A direct
   `run_lunar_ukf` / `ukf_predict` / `ukf_update` call without a `config` gives new
