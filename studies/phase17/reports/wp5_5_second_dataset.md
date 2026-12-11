@@ -77,7 +77,7 @@ Okuyucu yalnız R1'in dosya çerçevesini denetledi.
 Formal σ, beyaz gürültü varsayar. Artıklar beyaz değildir. Bu yüzden σ değerleri gerçek hatayı küçük gösterir.
 
 **A1.** Geçiş ortalamaları −0.73 ile +1.12 mm/s arasında yavaşça kayar. Bu, yay boyunca biriken bir dinamik hatayla uyumludur.
-K_SRP alt sınıra dayandı. S_T önselinden (σ = 1e-8 m/s²) 6.6σ uzaktadır. İki ampirik terim modellenmemiş bir ivmeyi soğurur.
+K_SRP alt sınıra dayandı. S_T önselinden (σ = 1e-8 m/s²) 6.6σ uzaktadır. Bu, ampirik terimlerin modellenmemiş bir ivmeyi soğurduğuna işaret eder; nedenini ayırmadım.
 
 **A2.** İki DSS-24 aralığı (2012-04-09 06:38:40 ve 06:38:50 UTC) −578.6 ve −579.1 m/s sapar.
 Maliyetin neredeyse tamamı bu iki aralıktan gelir: 2 × (579 / 1e-4)² ≈ 6.7e13.
@@ -93,7 +93,7 @@ Dedektör A1 bir koşunun kenarındaki aralıkları sınamaz, bu nedenle ayıkla
 | A1 | 0.321 mm/s | −0.19 … +0.03 mm/s | 0.19–0.65 mm/s |
 | A2, iki bozuk aralık dışında (X1 ayıklaması) | 0.193 mm/s | −0.20 … −0.08 mm/s | 0.14–0.23 mm/s |
 
-- D1, okuyucu ve ölçüm modelini 0.2–0.3 mm/s düzeyinde bağımsız bir yörüngeyle doğrular.
+- D1, okuyucu ve ölçüm modelini 0.2–0.3 mm/s düzeyinde JPL'in kendi yörünge çözümüyle tutarlı bulur.
 - D1'in kendisi de G1 sınırının üstündedir ve beyaz değildir.
 - A1'de ve keşifsel A2_x1'de fit sonrası RMS, D1 RMS'ten büyüktür (0.711'e karşı 0.321 ve 0.347'ye karşı 0.193 mm/s). Fit'in dinamik modeli JPL yörüngesini 0.1 mm/s düzeyinde izleyemez.
 
@@ -113,7 +113,7 @@ X1, her koşunun ilk 60 s'sinde başlayan aralıkları dışlar. Kuralı hiçbir
 
 - X1 de G1 ve G2'yi geçmez. FAIL sonucu yalnız iki bozuk aralıktan kaynaklanmaz.
 - A1_x1, A1'den yalnız 0.001 mm/s farklıdır. A1'in RMS'ini koşu başı aralıkları belirlemez.
-- A2_x1'de DSS-54'ün tek kısa geçişi (13 aralık, yay sonu) +2.55 mm/s ortalama verir. Bu geçiş, önceki geçişin bitişinden yaklaşık 10.6 saat sonradır. Önceki geçişlerden gelen hata bu boşlukta büyür.
+- A2_x1'de DSS-54'ün tek kısa geçişi (13 aralık, yay sonu) +2.55 mm/s ortalama verir. Bu geçiş, önceki geçişin bitişinden yaklaşık 10.6 saat sonradır. Bu, yörünge hatasının gözlemsiz boşlukta büyümesiyle uyumludur.
 
 ## 6. Ön-kayıttaki beklentiler ve sonuç
 
@@ -152,7 +152,7 @@ Gürültü tabanı kapının altındadır: A2_x1'de bir DSS-24 geçişinin (393 
 - **Yeniden başlatma.** Dört fit'i aynı ölçüt, veri ve başlangıç değeriyle 2026-12-10 13:10'da `712d335` koduyla başlattım.
   `33c9678`'den farklar: keşifsel `--x1-run-start` seçeneği ve yalnız yazan bir değerlendirme kaydı.
 - **Tekrarlanabilirlik.** Yeni kayıtlar, kesilen kayıtların 36 satırını (A1 11, A2 17, A1_x1 3, A2_x1 5) geçen süre dışında bit bit tekrarladı.
-- **Değişiklik günlüğü.** [`amendment-log.md`](../../../docs/assurance/amendment-log.md): X1, kesinti, G1/G2 satırları.
+- **Değişiklik günlüğü.** [`amendment-log.md`](../../../docs/assurance/amendment-log.md): X1, kesinti, G1/G2 ve ön-kayıt metni satırları.
 - **LRO hold-out.** Hold-out günlerinin hiçbir dosyasını okumadım.
 
 ## 10. Test ve izlenebilirlik
