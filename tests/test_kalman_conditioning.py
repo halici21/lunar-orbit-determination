@@ -41,18 +41,28 @@ def test_update_loss_is_the_largest_variance_reduction():
     np.testing.assert_allclose(update_loss([s], [r]), [EPS * reduction], rtol=1e-10)
 
 
-def test_running_maximum_lost_noise_and_rejected_updates():
-    p = np.array([np.eye(1)] * 3)
+def test_running_maximum_and_rejected_updates():
     r = np.array([np.eye(1)] * 3)
     s = np.array([[[1e6]], [[1e3]], [[1e17]]])
     downdate = kalman_conditioning(s, r, tolerance=1e-12)
     np.testing.assert_allclose(downdate.loss_estimate, EPS * np.array([1e6, 1e6, 1e17]), rtol=1e-12)  # round-off
-    assert downdate.form == "downdate" and downdate.prediction_loss is None and downdate.degraded_steps == (0, 1, 2)
-    joseph = kalman_conditioning(s, r, p)
-    np.testing.assert_array_equal(joseph.loss_estimate, [EPS, EPS, np.inf])  # eps rho = 22: S has lost R
-    assert joseph.form == "joseph" and joseph.degraded_steps == (2,)
-    gated = kalman_conditioning(s, r, p, accepted=[True, True, False])
+    assert downdate.form == "downdate" and downdate.predicted_loss is None and downdate.updated_loss is None
+    assert downdate.degraded_steps == (0, 1, 2)
+    gated = kalman_conditioning(s, r, accepted=[True, True, False])
     assert gated.degraded_steps == () and gated.update_loss[2] == EPS
+
+
+def test_joseph_estimate_reads_both_covariances_and_not_the_innovation():
+    good, bad = np.eye(2), np.array([[1.0, 1.0 - 1e-13], [1.0 - 1e-13, 1.0]])  # eps / (1 - c^2) = 1e-3
+    s = np.array([1e17 * np.eye(2)] * 3)  # eps rho = 22: S no longer holds R, but P- and P+ are accurate
+    r = np.array([np.eye(2)] * 3)
+    assert kalman_conditioning(s, r, [good] * 3, [good] * 3).degraded_steps == ()
+    in_updated = kalman_conditioning(s, r, [good] * 3, [good, bad, good])
+    in_predicted = kalman_conditioning(s, r, [good, bad, good], [good] * 3)
+    assert in_updated.form == "joseph" and in_updated.degraded_steps == in_predicted.degraded_steps == (1, 2)
+    np.testing.assert_array_equal(in_updated.updated_loss, in_predicted.predicted_loss)
+    last = kalman_conditioning(s, r, [good] * 3, [good, good, bad])
+    assert last.degraded_steps == (2,)  # the loss of the last update is seen
 
 
 def test_malformed_histories_raise():
@@ -66,7 +76,11 @@ def test_malformed_histories_raise():
     with pytest.raises(ConditioningError, match="positive definite"):
         update_loss(good, -good)
     with pytest.raises(ConditioningError, match="one matrix per update"):
-        kalman_conditioning(good, good, good[:1])
+        kalman_conditioning(good, good, good, good[:1])
+    with pytest.raises(ConditioningError, match="needs both"):
+        kalman_conditioning(good, good, good)
+    with pytest.raises(ConditioningError, match="needs both"):
+        kalman_conditioning(good, good, updated_covariances=good)
     with pytest.raises(ConditioningError, match="one entry per"):
         kalman_conditioning(good, good, accepted=[True])
     with pytest.raises(ConditioningError, match="tolerance"):
@@ -102,7 +116,7 @@ def _updated(p0, h, r):
     predicted, points, wm, wc = square_root_ukf_predict(
         SquareRootUKFState(x, np.linalg.cholesky(p0)), lambda v: v.copy(), config=config)
     state, diag_sr = square_root_ukf_update(predicted, points, wm, wc, [0.0], lambda v: h_m @ v, r_m, config=config)
-    return ((p_joseph, kalman_conditioning([diag.innovation_covariance], [r_m], [p0])),
+    return ((p_joseph, kalman_conditioning([diag.innovation_covariance], [r_m], [p0], [p_joseph])),
             (state.p, kalman_conditioning([diag_sr.innovation_covariance], [r_m])))
 
 
@@ -119,10 +133,9 @@ def test_downdate_loss_against_exact_arithmetic(sigma0, flagged):
         assert downdate.loss_estimate[0] / 30.0 < error < 30.0 * downdate.loss_estimate[0]
     else:
         assert error < 30.0 * downdate.loss_estimate[0]
-    # documented limit: the Joseph estimate sees the loss of an update in the next P- only, here in P+ itself
-    assert joseph.degraded_steps == ()
+    # EU M7 read P- only and missed this loss of 3e-4 in the last update
     assert bool(_relative_variance_error(p_joseph, exact, (0.6, 0.8)) > 1e-4) is flagged
-    assert bool(prediction_loss([p_joseph])[0] > 1e-4) is flagged
+    assert bool(joseph.degraded_steps) is flagged
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -156,7 +169,8 @@ def test_adapters_rebuild_the_noise_of_the_run(monkeypatch, measurement_type):
     # S = H P- H^T + R: round-off of the sum
     np.testing.assert_allclose(result.innovation_covariances - r, hph, rtol=0, atol=1e-9 * np.max(np.abs(hph)))
     np.testing.assert_allclose(report.update_loss, update_loss(hph + r, r), rtol=1e-9)
-    np.testing.assert_array_equal(report.prediction_loss, prediction_loss(result.predicted_covariances))
+    np.testing.assert_array_equal(report.predicted_loss, prediction_loss(result.predicted_covariances))
+    np.testing.assert_array_equal(report.updated_loss, prediction_loss(result.covariances))
     ukf = run_lunar_ukf(*args)
     ukf_report = ukf_conditioning(ukf, args[1], args[4])
     # same arc, prior and noise: the two filters reduce the variances by nearly the same factors

@@ -1,11 +1,12 @@
 """How many digits of its covariance a finished Kalman filter run has lost to round-off.
 
 The monitor reads the stored history of a run; it changes nothing in the filters. With ``P-`` the predicted
-covariance, ``S`` the innovation covariance, ``R`` the measurement noise and ``eps = 2^-52``:
+covariance, ``P+`` the updated one, ``S`` the innovation covariance, ``R`` the measurement noise and
+``eps = 2^-52``:
 
-* ``prediction_loss = eps max_i P-_ii (P-^-1)_ii``. A direction whose variance is ``1/nu`` of the diagonal is
-  stored with a relative error of about ``eps nu``; no later step recovers it. The idea is that of ADR-0486 of
-  Stats-Lab (github.com/ayberkdt/Stats-Lab); no code is copied.
+* ``prediction_loss = eps max_i P_ii (P^-1)_ii`` of a stored covariance ``P``. A direction whose variance is ``1/nu``
+  of the diagonal is stored with a relative error of about ``eps nu``; no later step recovers it. The idea is that of
+  ADR-0486 of Stats-Lab (github.com/ayberkdt/Stats-Lab); no code is copied.
 * ``update_loss = eps rho`` with ``rho`` the largest eigenvalue of ``R^-1 S``. From
   ``(P+)^-1 = (P-)^-1 + H^T R^-1 H`` the eigenvalues of ``P- (P+)^-1 = I + P- H^T R^-1 H`` other than 1 are those of
   ``I + R^-1 H P- H^T = R^-1 S``, so ``rho`` is the largest factor by which the update reduces the variance of any
@@ -13,14 +14,13 @@ covariance, ``S`` the innovation covariance, ``R`` the measurement noise and ``e
 
 The loss estimate of a run is the running maximum over its steps of the term that governs its covariance form:
 
-* ``"joseph"`` (``ekf.ekf_update``): ``prediction_loss``; infinite from the first step with ``eps rho >= 1``, where
-  ``S`` no longer holds ``R``. What an update loses shows in the next ``P-``, so the last update of a run is not
-  covered; ``prediction_loss`` of its updated covariance gives that part;
+* ``"joseph"`` (``ekf.ekf_update``): the larger ``prediction_loss`` of ``P-`` and ``P+``. ``eps rho >= 1`` means that
+  ``S`` no longer holds ``R``; what that costs shows in ``P+``, so it needs no rule of its own (EU M7 had one, which
+  raised false alarms);
 * ``"downdate"`` (the Cholesky downdates of ``filters.square_root_ukf_update``): ``update_loss``.
 
-An estimate is a relative variance error, dimensionless, and an order of magnitude, not a bound. Study EU M7 is a
-FAIL: no loss was missed in 500 cases, but the infinite-loss rule of the ``"joseph"`` form raised 2 false alarms
-(docs/validation/eu-m7-kalman-conditioning-2026-12-11.md). It covers round-off in the covariance only: not model
+An estimate is a relative variance error, dimensionless, and an order of magnitude, not a bound
+(docs/validation/eu-m7b-kalman-conditioning-2026-12-11.md). It covers round-off in the covariance only: not model
 error, linearisation error or a wrong ``Q`` or ``R``.
 """
 from __future__ import annotations
@@ -44,8 +44,8 @@ __all__ = ["DEGRADED_TOLERANCE", "ConditioningError", "KalmanConditioning", "ekf
 
 _EPS = float(np.finfo(np.float64).eps)
 
-#: A step is degraded above this loss estimate (relative variance error). Predeclared for EU M7
-#: (studies/phase17/configs/eu_m7_kalman_conditioning_predeclaration.json).
+#: A step is degraded above this loss estimate (relative variance error). Predeclared for EU M7 and EU M7b
+#: (studies/phase17/configs/eu_m7b_kalman_conditioning_predeclaration.json).
 DEGRADED_TOLERANCE = 1e-4
 
 
@@ -57,13 +57,14 @@ class ConditioningError(LunarODError, ValueError):
 class KalmanConditioning:
     """Loss estimates of one run, one entry per update.
 
-    ``prediction_loss`` is None for the ``"downdate"`` form, which does not use it. ``loss_estimate`` is the
-    running maximum described in the module docstring and ``degraded_steps`` the updates where it exceeds
-    ``tolerance``.
+    ``predicted_loss`` and ``updated_loss`` are the ``prediction_loss`` of ``P-`` and ``P+``; they are None for the
+    ``"downdate"`` form, which does not use them. ``loss_estimate`` is the running maximum described in the module
+    docstring and ``degraded_steps`` the updates where it exceeds ``tolerance``.
     """
 
     form: Literal["joseph", "downdate"]
-    prediction_loss: NDArray[np.float64] | None
+    predicted_loss: NDArray[np.float64] | None
+    updated_loss: NDArray[np.float64] | None
     update_loss: NDArray[np.float64]
     loss_estimate: NDArray[np.float64]
     tolerance: float
@@ -84,10 +85,10 @@ def _square_history(values, name, shape=None):
     return array
 
 
-def prediction_loss(predicted_covariances: ArrayLike) -> NDArray[np.float64]:
-    """``eps max_i P-_ii (P-^-1)_ii`` per step; infinite where ``P-`` is not numerically positive definite."""
+def prediction_loss(covariances: ArrayLike) -> NDArray[np.float64]:
+    """``eps max_i P_ii (P^-1)_ii`` per step; infinite where ``P`` is not numerically positive definite."""
     out = []
-    for p in _square_history(predicted_covariances, "predicted_covariances"):
+    for p in _square_history(covariances, "covariances"):
         variance = np.diag(p)
         if np.any(variance <= 0.0):
             out.append(np.inf)
@@ -117,15 +118,16 @@ def kalman_conditioning(
     innovation_covariances: ArrayLike,
     measurement_noise: ArrayLike,
     predicted_covariances: ArrayLike | None = None,
+    updated_covariances: ArrayLike | None = None,
     *,
     accepted: ArrayLike | None = None,
     tolerance: float = DEGRADED_TOLERANCE,
 ) -> KalmanConditioning:
     """Loss estimates of one run from its stored history, for any model.
 
-    With ``predicted_covariances`` the run is judged as a Joseph-form filter, without them as a square-root
-    filter that updates by Cholesky downdates. A step with ``accepted`` False changed no covariance, so its
-    ``update_loss`` is that of ``rho = 1``.
+    With ``predicted_covariances`` and ``updated_covariances`` the run is judged as a Joseph-form filter, without
+    both as a square-root filter that updates by Cholesky downdates. A step with ``accepted`` False changed no
+    covariance, so its ``update_loss`` is that of ``rho = 1``.
     """
     if not tolerance > 0.0:
         raise ConditioningError("tolerance must be positive.")
@@ -135,13 +137,15 @@ def kalman_conditioning(
         if used.shape != update.shape:
             raise ConditioningError("accepted needs one entry per update.")
         update = np.where(used, update, _EPS)
+    if (predicted_covariances is None) != (updated_covariances is None):
+        raise ConditioningError("the Joseph form needs both predicted_covariances and updated_covariances.")
     if predicted_covariances is None:
-        return KalmanConditioning("downdate", None, update, np.maximum.accumulate(update), float(tolerance))
-    prediction = prediction_loss(predicted_covariances)
-    if prediction.shape != update.shape:
-        raise ConditioningError("predicted_covariances and innovation_covariances need one matrix per update.")
-    step = np.where(update >= 1.0, np.inf, prediction)
-    return KalmanConditioning("joseph", prediction, update, np.maximum.accumulate(step), float(tolerance))
+        return KalmanConditioning("downdate", None, None, update, np.maximum.accumulate(update), float(tolerance))
+    predicted, updated = prediction_loss(predicted_covariances), prediction_loss(updated_covariances)
+    if predicted.shape != update.shape or updated.shape != update.shape:
+        raise ConditioningError("every history needs one matrix per update.")
+    estimate = np.maximum.accumulate(np.maximum(predicted, updated))
+    return KalmanConditioning("joseph", predicted, updated, update, estimate, float(tolerance))
 
 
 def _measurement_noise(result, obs_data, pass_geo, measurement_type):
@@ -164,7 +168,7 @@ def ekf_conditioning(
 ) -> KalmanConditioning:
     """Loss estimates of a finished ``run_lunar_ekf`` run; pass its observations and geometry again."""
     noise = _measurement_noise(result, obs_data, pass_geo, measurement_type)
-    return kalman_conditioning(result.innovation_covariances, noise, result.predicted_covariances,
+    return kalman_conditioning(result.innovation_covariances, noise, result.predicted_covariances, result.covariances,
                                accepted=result.accepted_updates, tolerance=tolerance)
 
 

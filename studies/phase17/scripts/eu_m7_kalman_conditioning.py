@@ -7,7 +7,8 @@ recursion with the transition matrices, partials and R of the EU M2 arc along it
 Per case, against the same recursion in 100-digit decimal arithmetic: the Joseph EKF and the SR-UKF (production
 update functions), and, for the hypotheses only, a square-root update by one QR factorisation (Arasaratnam & Haykin
 2009, key ``arasaratnam2009``) and an information-form update. The error of a case is the largest relative variance
-error over all directions and all updates.
+error over all directions and all updates. The verdict is a FAIL; the module now uses the corrected EKF estimate of
+EU M7b, so ``ekf_estimate_m7`` keeps the one of this study.
 
 Every finished case is written to ``studies/phase17/generated/eu_m7_kalman_conditioning/<commit>/`` (gitignored); a
 restarted run at the same clean commit reuses those records.
@@ -41,7 +42,7 @@ from lunar_od.filters import (  # noqa: E402
     square_root_ukf_update,
 )
 from lunar_od.kalman_conditioning import (  # noqa: E402
-    DEGRADED_TOLERANCE, ekf_conditioning, kalman_conditioning, ukf_conditioning,
+    DEGRADED_TOLERANCE, ekf_conditioning, kalman_conditioning, prediction_loss, ukf_conditioning, update_loss,
 )
 from lunar_od.run_provenance import package_versions, source_revision  # noqa: E402
 
@@ -75,15 +76,18 @@ def arc_model(kind):
     return [(None if d == 0.0 else phi, d, h, r) for d, phi, (h, r) in zip(dt, run.transition_matrices, captured)]
 
 
-def draw_case(base_seed, stratum, index):
-    rng = np.random.default_rng([base_seed, list(STRATA).index(stratum), index])
-    top = 7.0 if stratum == "wide" else 4.30
+def draw_parameters(rng, index, wide):
+    top = 7.0 if wide else 4.30
     sigma_r = 10.0 ** rng.uniform(1.0, top)
     sigma_v = sigma_r * 10.0 ** rng.uniform(-3.5, -2.5)
-    r_factor = 10.0 ** rng.uniform(-8.0, 2.0) if stratum == "wide" and index % 3 else 1.0
+    r_factor = 10.0 ** rng.uniform(-8.0, 2.0) if wide and index % 3 else 1.0
     q = 0.0 if index % 4 < 2 else 10.0 ** rng.uniform(-12.0, -6.0)
-    return {"stratum": stratum, "case": index, "kind": KINDS[index % 2], "sigma_r_m": sigma_r, "sigma_v_mps": sigma_v,
-            "r_factor": r_factor, "q_m2_s3": q}
+    return {"kind": KINDS[index % 2], "sigma_r_m": sigma_r, "sigma_v_mps": sigma_v, "r_factor": r_factor, "q_m2_s3": q}
+
+
+def draw_case(base_seed, stratum, index):
+    rng = np.random.default_rng([base_seed, list(STRATA).index(stratum), index])
+    return {"stratum": stratum, "case": index} | draw_parameters(rng, index, stratum == "wide")
 
 
 def _q(q, dt):
@@ -223,6 +227,11 @@ def _history(form, steps, p0, q):
     return rows, True
 
 
+def ekf_estimate_m7(predicted, s, r):
+    """The EKF loss estimate of EU M7: ``P-`` only, infinite from the first update with ``eps rho >= 1``."""
+    return np.maximum.accumulate(np.where(update_loss(s, r) >= 1.0, np.inf, prediction_loss(predicted)))
+
+
 def run_case(base_seed, stratum, index):
     getcontext().prec = DIGITS
     clock = time.perf_counter()
@@ -247,8 +256,9 @@ def run_case(base_seed, stratum, index):
                    "error_last": errors[-1] if complete else math.inf, "refactored_updates": len(refactored)}
             if form in ("ekf", "sr_ukf") and rows:
                 s, r = [row[2] for row in rows], [step[3] for step in steps[:len(rows)]]
-                report = kalman_conditioning(s, r, [row[0] for row in rows] if form == "ekf" else None)
-                out |= {"estimate": float(report.loss_estimate[-1]), "flagged": bool(report.degraded_steps)}
+                estimate = (ekf_estimate_m7([row[0] for row in rows], s, r) if form == "ekf"
+                            else kalman_conditioning(s, r).loss_estimate)
+                out |= {"estimate": float(estimate[-1]), "flagged": bool(estimate[-1] > DEGRADED_TOLERANCE)}
             forms[form] = out
     logger.removeHandler(handler)
     return case | {"forms": forms, "wall_s": time.perf_counter() - clock}
