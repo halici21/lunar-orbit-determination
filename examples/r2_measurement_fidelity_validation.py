@@ -1134,6 +1134,20 @@ EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# WP4.10-I (2026-12-11, PR #161; the owner approved the file change with the plan
+# studies/phase17/configs/wp4_10i_formal_handoff_predeclaration.json, the new identity is
+# accepted or rejected with the merge): the batch formal and sqrt_formal handoffs call
+# lunar_od.arc_handoff and the square-root handoff helpers are removed.  Results of batch
+# formal runs change after the first arc; cold, hot and SR-UKF runs do not.
+#
+#   lunar_od/scenarios.py   0197f50b... -> 9bfa4e53...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+WP4_10I_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/scenarios.py":
+        "9bfa4e535ad020d47dd867a414e9fe26b068bf72c25b3a3eb0ad0639466e1c51",
+}
+
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1161,6 +1175,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
         return EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256[relative_path]
+    if relative_path in WP4_10I_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256:
+        return WP4_10I_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256:
         return MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in F4_UKF_ALPHA_DEFAULT_REFROZEN_CURRENT_TREE_SHA256:

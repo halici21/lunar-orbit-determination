@@ -110,7 +110,7 @@ class MapFit:
 
     xi: FloatArray
     rows: FloatArray = field(repr=False)          # whitened design over prior factor, at xi
-    correction: FloatArray                        # undamped step left at xi
+    correction: FloatArray                        # undamped step of the last iteration
     cost: float
     converged: bool
     iterations: int
