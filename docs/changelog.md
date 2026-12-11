@@ -12,6 +12,22 @@
   script's location, so they run from the repository root. The coverage check in
   `lunar_od.ephemeris` is unchanged.
 
+- **Fix: two-way Doppler examples keep their SPICE kernels.**
+  `compare_range_rate_physics.py`, `quick_two_way_spice_campaign.py`,
+  `two_way_doppler_bls_ukf_comparison.py` and `bls_7day_ablation_appendix.py` unloaded the
+  kernels before the two-way Doppler residuals were evaluated, which need the ITRF93 station
+  states, and stopped with `StationStateEvaluationError` (`SPICE(FRAMEDATANOTFOUND)`). They
+  now unload the kernels after the last evaluation. `quick_two_way_spice_campaign.py` and
+  `two_way_doppler_bls_ukf_comparison.py` with `--max-arcs 100` then raised
+  `EphemerisCoverageError`; they now sample the ephemeris one hour past the last truth epoch.
+  Their default-argument summary CSVs do not change.
+- **Fix: examples run from the repository root.** Sixteen examples looked for
+  `python_port/fixtures` and wrote `python_port/results` below the working directory. They
+  now resolve `fixtures/` and `results/` from the script's location. `run_all_experiments.py`
+  runs `<repository>/examples/<script>` from the repository root in a checkout of any name,
+  and lists its expected outputs relative to the repository root. **Breaking:** its
+  `run_experiments` takes `repo_root` instead of `project_root`.
+
 - `lunar_od.kalman_conditioning`: `ekf_conditioning` and `ukf_conditioning` estimate how many digits of its
   covariance a finished `run_lunar_ekf` or `run_lunar_ukf` run lost to round-off and name the degraded updates;
   `kalman_conditioning` does the same for any stored history. No filter is changed (ADR 0001, M7 stage 1).

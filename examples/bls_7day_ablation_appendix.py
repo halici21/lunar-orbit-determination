@@ -39,11 +39,13 @@ from lunar_od import (  # noqa: E402
     write_scenario_summary_csv,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def main() -> None:
     args = _parse_args()
     fixture = json.loads(
-        (Path("python_port") / "fixtures" / "spice_snapshots.json").read_text(encoding="utf-8")
+        (ROOT / "fixtures" / "spice_snapshots.json").read_text(encoding="utf-8")
     )
     initial = fixture["initial_state"]
     constants = fixture["constants"]
@@ -151,40 +153,70 @@ def main() -> None:
                 ),
             ),
         }
-    finally:
-        spice.kclear()
 
-    selected = _select_common_arcs(
-        arc_sets,
-        max_arcs=args.max_arcs,
-        min_duration_s=args.min_arc_duration_min * 60.0,
-    )
-    print("Chronological OD-ready arc IDs:", [arc.arc_id for arc in selected["Position"]])
-    for arc in selected["Position"]:
-        print(
-            f"  arc {arc.arc_id}: "
-            f"{(arc.t_pass_s[-1] - arc.t_pass_s[0]) / 60.0:.1f} min, "
-            f"{arc.t_pass_s.size} epochs, {arc.obs_data.shape[0]} observations"
+        selected = _select_common_arcs(
+            arc_sets,
+            max_arcs=args.max_arcs,
+            min_duration_s=args.min_arc_duration_min * 60.0,
         )
-    cold_bank = make_cold_start_bank(
-        len(selected["Position"]),
-        sigma_pos_m=250.0,
-        sigma_vel_mps=0.05,
-        seed=args.seed + 10,
-    )
+        print("Chronological OD-ready arc IDs:", [arc.arc_id for arc in selected["Position"]])
+        for arc in selected["Position"]:
+            print(
+                f"  arc {arc.arc_id}: "
+                f"{(arc.t_pass_s[-1] - arc.t_pass_s[0]) / 60.0:.1f} min, "
+                f"{arc.t_pass_s.size} epochs, {arc.obs_data.shape[0]} observations"
+            )
+        cold_bank = make_cold_start_bank(
+            len(selected["Position"]),
+            sigma_pos_m=250.0,
+            sigma_vel_mps=0.05,
+            seed=args.seed + 10,
+        )
 
-    scenarios = []
-    runtimes: dict[str, float] = {}
-    for model_label, arcs in selected.items():
-        measurement_type = "position" if model_label == "Position" else "range_rate"
-        for start_mode in ("cold", "hot", "formal"):
-            label = f"{model_label} / {start_mode}"
-            print(f"Running {label} over {len(arcs)} arcs...")
+        scenarios = []
+        runtimes: dict[str, float] = {}
+        for model_label, arcs in selected.items():
+            measurement_type = "position" if model_label == "Position" else "range_rate"
+            for start_mode in ("cold", "hot", "formal"):
+                label = f"{model_label} / {start_mode}"
+                print(f"Running {label} over {len(arcs)} arcs...")
+                started = time.perf_counter()
+                scenario = run_batch_arc_sequence(
+                    arcs,
+                    measurement_type,
+                    start_mode,
+                    "bls_lm",
+                    mu_moon,
+                    mu_earth,
+                    mu_sun,
+                    ephemeris.earth_position,
+                    ephemeris.sun_position,
+                    cold_start_bank=cold_bank,
+                    label=label,
+                    max_iter=args.max_iter,
+                    tol_cost_stability=1e-8,
+                    rtol=1e-10,
+                    atol=1e-11,
+                )
+                runtimes[label] = time.perf_counter() - started
+                scenarios.append(scenario)
+
+        contaminated = _inject_outliers(
+            selected["Geometric RR"],
+            station_names=station_names,
+            outlier_fraction=args.outlier_fraction,
+            outlier_sigma=args.outlier_amplitude_sigma,
+            seed=args.seed + 20,
+        )
+        robust_scenarios = []
+        for robust in (False, True):
+            label = "Outlier standard" if not robust else "Outlier robust rejection"
+            print(f"Running {label}...")
             started = time.perf_counter()
             scenario = run_batch_arc_sequence(
-                arcs,
-                measurement_type,
-                start_mode,
+                contaminated,
+                "range_rate",
+                "cold",
                 "bls_lm",
                 mu_moon,
                 mu_earth,
@@ -197,44 +229,14 @@ def main() -> None:
                 tol_cost_stability=1e-8,
                 rtol=1e-10,
                 atol=1e-11,
+                robust_outlier_rejection=robust,
             )
             runtimes[label] = time.perf_counter() - started
-            scenarios.append(scenario)
+            robust_scenarios.append(scenario)
+    finally:
+        spice.kclear()
 
-    contaminated = _inject_outliers(
-        selected["Geometric RR"],
-        station_names=station_names,
-        outlier_fraction=args.outlier_fraction,
-        outlier_sigma=args.outlier_amplitude_sigma,
-        seed=args.seed + 20,
-    )
-    robust_scenarios = []
-    for robust in (False, True):
-        label = "Outlier standard" if not robust else "Outlier robust rejection"
-        print(f"Running {label}...")
-        started = time.perf_counter()
-        scenario = run_batch_arc_sequence(
-            contaminated,
-            "range_rate",
-            "cold",
-            "bls_lm",
-            mu_moon,
-            mu_earth,
-            mu_sun,
-            ephemeris.earth_position,
-            ephemeris.sun_position,
-            cold_start_bank=cold_bank,
-            label=label,
-            max_iter=args.max_iter,
-            tol_cost_stability=1e-8,
-            rtol=1e-10,
-            atol=1e-11,
-            robust_outlier_rejection=robust,
-        )
-        runtimes[label] = time.perf_counter() - started
-        robust_scenarios.append(scenario)
-
-    out_dir = Path("python_port") / "results" / "bls_3day_ablation"
+    out_dir = ROOT / "results" / "bls_3day_ablation"
     out_dir.mkdir(parents=True, exist_ok=True)
     all_scenarios = scenarios + robust_scenarios
     detail_csv = write_scenario_summary_csv(all_scenarios, out_dir / "bls_3day_ablation_detail.csv")

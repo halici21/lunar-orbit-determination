@@ -6,9 +6,9 @@ This report answers two campaign-level questions for the ITU Ayazaga station:
 - On representative ITU-only arcs, how do clean geometric RR SRIF errors and
   conditioning behave for cold and hot starts?
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/campaign_28day_itu_report.py
+    python examples/campaign_28day_itu_report.py
 """
 
 from __future__ import annotations
@@ -39,9 +39,11 @@ from lunar_od import (  # noqa: E402
     write_visibility_summary_csv,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def main() -> None:
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     if not fixture_path.is_file():
         raise FileNotFoundError(f"Fixture not found: {fixture_path}")
 
@@ -108,7 +110,7 @@ def main() -> None:
             net_vis_filled,
             seg_starts,
             seg_ends,
-            Path("python_port") / "results",
+            ROOT / "results",
         )
         print(_visibility_line(visibility_row))
 
@@ -167,7 +169,7 @@ def main() -> None:
         ),
     ]
 
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     detail_csv = write_scenario_summary_csv(scenarios, out_dir / "campaign_28day_itu_rr_od_summary.csv")
     comparison_png = plot_scenario_comparison(
         scenarios,

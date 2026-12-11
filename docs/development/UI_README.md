@@ -1,6 +1,8 @@
 # Lunar OD Python Port - Arayüz Tasarım README
 
 > Historical design / implementation brief. Current application: [README](../../README.md), [desktop workflow](../../desktop_app/RESULT_WORKFLOW.md). See [legacy status](../legacy-tools.md).
+>
+> Komutları depo kökünden çalıştırın. Örnek betikler çıktılarını depo kökündeki `results/` klasörüne yazar.
 
 Bu doküman, Lunar OD Python portu için geliştirilecek bir kullanıcı arayüzünün
 hangi proje bileşenlerini göstermesi, hangi ayarları kullanıcıya açması ve hangi
@@ -23,7 +25,7 @@ research-grade synthetic OD sandbox arayüzü olmalıdır.
 Python tarafındaki ana paket:
 
 ```text
-python_port/lunar_od/
+src/lunar_od/
 ```
 
 Ana modüller:
@@ -69,10 +71,10 @@ Göstergeler:
 Okunacak dosyalar:
 
 ```text
-python_port/results/*.csv
-python_port/results/*.png
-python_port/results/run_all_experiments_summary.csv
-python_port/results/run_all_experiments_summary.json
+results/*.csv
+results/*.png
+results/run_all_experiments_summary.csv
+results/run_all_experiments_summary.json
 ```
 
 Önerilen kartlar:
@@ -116,8 +118,8 @@ Cross-field kuralları:
 CLI karşılığı:
 
 ```powershell
-python python_port/examples/scenario_config_cli.py --schema
-python python_port/examples/scenario_config_cli.py scenario.json --write-normalized python_port/results/scenario.normalized.json
+python examples/scenario_config_cli.py --schema
+python examples/scenario_config_cli.py scenario.json --write-normalized results/scenario.normalized.json
 ```
 
 Not: Mevcut `scenario_config.py` config doğruluyor; henüz config dosyasından
@@ -275,10 +277,10 @@ campaign_diagnostic_plots.py
 Örnek çıktı dosyaları:
 
 ```text
-python_port/results/campaign_28day_itu_visibility_analysis.png
-python_port/results/campaign_28day_itu_visibility_summary.csv
-python_port/results/campaign_28day_itu_all_visibility_arcs.png
-python_port/results/campaign_28day_itu_all_visibility_arcs.csv
+results/campaign_28day_itu_visibility_analysis.png
+results/campaign_28day_itu_visibility_summary.csv
+results/campaign_28day_itu_all_visibility_arcs.png
+results/campaign_28day_itu_all_visibility_arcs.csv
 ```
 
 ### 2.6 Measurement Model Panel
@@ -467,10 +469,10 @@ Amaç: Mevcut example scriptlerini tek panelden koşturmak.
 Mevcut orchestrator:
 
 ```powershell
-python python_port/examples/run_all_experiments.py --quick
-python python_port/examples/run_all_experiments.py --full
-python python_port/examples/run_all_experiments.py --full --list
-python python_port/examples/run_all_experiments.py --full --dry-run
+python examples/run_all_experiments.py --quick
+python examples/run_all_experiments.py --full
+python examples/run_all_experiments.py --full --list
+python examples/run_all_experiments.py --full --dry-run
 ```
 
 Orchestrator özellikleri:
@@ -498,8 +500,8 @@ Arayüz kontrolleri:
 Çıktılar:
 
 ```text
-python_port/results/run_all_experiments_summary.csv
-python_port/results/run_all_experiments_summary.json
+results/run_all_experiments_summary.csv
+results/run_all_experiments_summary.json
 ```
 
 ## 3. Önemli Example Raporları
@@ -509,14 +511,14 @@ python_port/results/run_all_experiments_summary.json
 Komut:
 
 ```powershell
-python python_port/examples/synthetic_hot_start_report.py
+python examples/synthetic_hot_start_report.py
 ```
 
 Çıktılar:
 
 ```text
-python_port/results/synthetic_hot_start_comparison.png
-python_port/results/synthetic_hot_start_summary.csv
+results/synthetic_hot_start_comparison.png
+results/synthetic_hot_start_summary.csv
 ```
 
 Arayüzde:
@@ -530,16 +532,16 @@ Arayüzde:
 Komut:
 
 ```powershell
-python python_port/examples/visibility_report_from_fixture.py
+python examples/visibility_report_from_fixture.py
 ```
 
 Çıktılar:
 
 ```text
-python_port/results/visibility_single_analysis.png
-python_port/results/visibility_single_summary.csv
-python_port/results/visibility_multi_analysis.png
-python_port/results/visibility_multi_summary.csv
+results/visibility_single_analysis.png
+results/visibility_single_summary.csv
+results/visibility_multi_analysis.png
+results/visibility_multi_summary.csv
 ```
 
 ### 3.3 Two-way Doppler karşılaştırması
@@ -547,24 +549,24 @@ python_port/results/visibility_multi_summary.csv
 Komut:
 
 ```powershell
-python python_port/examples/compare_range_rate_physics.py
+python examples/compare_range_rate_physics.py
 ```
 
 Bias örneği:
 
 ```powershell
-python python_port/examples/compare_range_rate_physics.py --bias-rr-mps 0.01 --output-prefix range_rate_physics_bias_rr_0p01
+python examples/compare_range_rate_physics.py --bias-rr-mps 0.01 --output-prefix range_rate_physics_bias_rr_0p01
 ```
 
 Çıktılar:
 
 ```text
-python_port/results/range_rate_physics_comparison.png
-python_port/results/range_rate_physics_comparison.csv
-python_port/results/range_rate_physics_residual_mismatch.csv
-python_port/results/range_rate_physics_comparison_summary.csv
-python_port/results/range_rate_physics_bias_rr_0p01_comparison.png
-python_port/results/range_rate_physics_bias_rr_0p01_comparison_summary.csv
+results/range_rate_physics_comparison.png
+results/range_rate_physics_comparison.csv
+results/range_rate_physics_residual_mismatch.csv
+results/range_rate_physics_comparison_summary.csv
+results/range_rate_physics_bias_rr_0p01_comparison.png
+results/range_rate_physics_bias_rr_0p01_comparison_summary.csv
 ```
 
 Arayüzde:
@@ -581,17 +583,17 @@ Arayüzde:
 Komut:
 
 ```powershell
-python python_port/examples/campaign_4day_visibility_rr_report.py
+python examples/campaign_4day_visibility_rr_report.py
 ```
 
 Başlıca çıktılar:
 
 ```text
-python_port/results/campaign_4day_summary.csv
-python_port/results/campaign_4day_rr_od_summary.csv
-python_port/results/campaign_4day_rr_od_comparison.png
-python_port/results/campaign_4day_multi_dsn_itu_visibility_analysis.png
-python_port/results/campaign_4day_multi_dsn_itu_visibility_summary.csv
+results/campaign_4day_summary.csv
+results/campaign_4day_rr_od_summary.csv
+results/campaign_4day_rr_od_comparison.png
+results/campaign_4day_multi_dsn_itu_visibility_analysis.png
+results/campaign_4day_multi_dsn_itu_visibility_summary.csv
 ```
 
 Son kayıtlı önemli metrikler:
@@ -607,18 +609,18 @@ Multi extended visibility: 60.00 h, fraction 0.624, 50 arc
 Komut:
 
 ```powershell
-python python_port/examples/campaign_28day_itu_report.py
+python examples/campaign_28day_itu_report.py
 ```
 
 Çıktılar:
 
 ```text
-python_port/results/campaign_28day_itu_summary.csv
-python_port/results/campaign_28day_itu_selected_arcs.csv
-python_port/results/campaign_28day_itu_rr_od_summary.csv
-python_port/results/campaign_28day_itu_rr_od_comparison.png
-python_port/results/campaign_28day_itu_visibility_analysis.png
-python_port/results/campaign_28day_itu_visibility_summary.csv
+results/campaign_28day_itu_summary.csv
+results/campaign_28day_itu_selected_arcs.csv
+results/campaign_28day_itu_rr_od_summary.csv
+results/campaign_28day_itu_rr_od_comparison.png
+results/campaign_28day_itu_visibility_analysis.png
+results/campaign_28day_itu_visibility_summary.csv
 ```
 
 Son kayıtlı metrikler:
@@ -637,16 +639,16 @@ Max arc span: 13.00 h
 Komut:
 
 ```powershell
-python python_port/examples/campaign_28day_itu_all_arc_hot_report.py --max-iter 20 --rtol 1e-10 --atol 1e-11
+python examples/campaign_28day_itu_all_arc_hot_report.py --max-iter 20 --rtol 1e-10 --atol 1e-11
 ```
 
 Çıktılar:
 
 ```text
-python_port/results/campaign_28day_itu_all_arc_hot_maxiter20_aggregate.csv
-python_port/results/campaign_28day_itu_all_arc_hot_maxiter20_errors.csv
-python_port/results/campaign_28day_itu_all_arc_hot_maxiter20_rr_od_summary.csv
-python_port/results/campaign_28day_itu_all_arc_hot_maxiter20_errors.png
+results/campaign_28day_itu_all_arc_hot_maxiter20_aggregate.csv
+results/campaign_28day_itu_all_arc_hot_maxiter20_errors.csv
+results/campaign_28day_itu_all_arc_hot_maxiter20_rr_od_summary.csv
+results/campaign_28day_itu_all_arc_hot_maxiter20_errors.png
 ```
 
 Son kayıtlı metrikler:
@@ -666,15 +668,15 @@ P90 condition number: 1.16e5
 Komut:
 
 ```powershell
-python python_port/examples/thesis_factorial_report.py
+python examples/thesis_factorial_report.py
 ```
 
 Çıktılar:
 
 ```text
-python_port/results/thesis_factorial_summary.png
-python_port/results/thesis_factorial_aggregate.csv
-python_port/results/thesis_factorial_detail.csv
+results/thesis_factorial_summary.png
+results/thesis_factorial_aggregate.csv
+results/thesis_factorial_detail.csv
 ```
 
 Canonical matrix:
@@ -692,24 +694,24 @@ case count: 16
 Komutlar:
 
 ```powershell
-python python_port/examples/formal_handoff_report.py
-python python_port/examples/formal_handoff_process_noise_report.py
-python python_port/examples/formal_bias_handoff_report.py
+python examples/formal_handoff_report.py
+python examples/formal_handoff_process_noise_report.py
+python examples/formal_bias_handoff_report.py
 ```
 
 Çıktılar:
 
 ```text
-python_port/results/formal_handoff_comparison.png
-python_port/results/formal_handoff_covariance.png
-python_port/results/formal_handoff_summary.csv
-python_port/results/formal_handoff_process_noise_comparison.png
-python_port/results/formal_handoff_process_noise_covariance.png
-python_port/results/formal_handoff_process_noise_summary.csv
-python_port/results/formal_bias_handoff_comparison.png
-python_port/results/formal_bias_handoff_bias_recovery.png
-python_port/results/formal_bias_handoff_summary.csv
-python_port/results/formal_bias_handoff_bias_recovery.csv
+results/formal_handoff_comparison.png
+results/formal_handoff_covariance.png
+results/formal_handoff_summary.csv
+results/formal_handoff_process_noise_comparison.png
+results/formal_handoff_process_noise_covariance.png
+results/formal_handoff_process_noise_summary.csv
+results/formal_bias_handoff_comparison.png
+results/formal_bias_handoff_bias_recovery.png
+results/formal_bias_handoff_summary.csv
+results/formal_bias_handoff_bias_recovery.csv
 ```
 
 Arayüzde:
@@ -732,7 +734,7 @@ Arayüzde temel input grupları şöyle olabilir.
 | Truth sample step | number | `600 s` |
 | Ephemeris sample step | number | `3600 s` |
 | Start epoch | string | fixture epoch |
-| Output directory | path | `python_port/results` |
+| Output directory | path | `results` |
 
 ### 4.2 Visibility ayarları
 
@@ -793,8 +795,8 @@ Her arayüz koşusu bir run objesi üretmeli:
   "started_at": "2026-06-08T12:00:00+03:00",
   "ended_at": "2026-06-08T12:04:20+03:00",
   "status": "success",
-  "command": "python python_port/examples/...",
-  "output_dir": "python_port/results"
+  "command": "python examples/...",
+  "output_dir": "results"
 }
 ```
 
@@ -887,7 +889,7 @@ eklenebilir.
 Önerilen run klasör yapısı:
 
 ```text
-python_port/results/ui_runs/
+results/ui_runs/
   run_20260608_120000_itu_28day/
     config.json
     run_summary.json
@@ -920,7 +922,7 @@ Kullanıcı yanlış yorumlamasın diye bu uyarılar görünür olmalı:
 Arayüz geliştirmeden önce temel test:
 
 ```powershell
-python -m unittest discover -s python_port/tests -t python_port
+python -m pytest tests
 ```
 
 Son kayıtlı sonuç:
@@ -932,11 +934,11 @@ Son kayıtlı sonuç:
 Dar testler:
 
 ```powershell
-python -m unittest discover -s python_port/tests -t python_port -p test_measurements.py
-python -m unittest discover -s python_port/tests -t python_port -p test_od_contracts.py
-python -m unittest discover -s python_port/tests -t python_port -p test_q_tuning.py
-python -m unittest discover -s python_port/tests -t python_port -p test_observability.py
-python -m unittest discover -s python_port/tests -t python_port -p test_diagnostics.py
+python -m pytest tests/test_measurements.py
+python -m pytest tests/test_od_contracts.py
+python -m pytest tests/test_q_tuning.py
+python -m pytest tests/test_observability.py
+python -m pytest tests/test_diagnostics.py
 ```
 
 Arayüz backend'i bu testleri bozmamalıdır.

@@ -1,8 +1,8 @@
 """Build visibility/error diagnostic plots from saved campaign CSV outputs.
 
-Run from the project root after the campaign reports have been generated:
+Run from the repository root after the campaign reports have been generated:
 
-    python python_port/examples/campaign_diagnostic_plots.py
+    python examples/campaign_diagnostic_plots.py
 """
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-
-RESULTS_DIR = Path("python_port") / "results"
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS_DIR = ROOT / "results"
 
 
 def main() -> None:

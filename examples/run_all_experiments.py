@@ -1,9 +1,9 @@
 """Run Python Lunar OD example reports from one manifest.
 
-Run from the project root:
+Run from any directory; scripts run with the repository root as working directory:
 
-    python python_port/examples/run_all_experiments.py --quick
-    python python_port/examples/run_all_experiments.py --full
+    python examples/run_all_experiments.py --quick
+    python examples/run_all_experiments.py --full
 """
 
 from __future__ import annotations
@@ -19,15 +19,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Sequence
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 @dataclass(frozen=True)
 class Experiment:
     experiment_id: str
+    #: File name below ``<repository>/examples``.
     script: str
     description: str
     quick: bool
     requires_spice: bool
     long_running: bool
+    #: Paths relative to the repository root.
     expected_outputs: tuple[str, ...]
 
 
@@ -57,8 +61,8 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=False,
         long_running=False,
         expected_outputs=(
-            "python_port/results/synthetic_hot_start_comparison.png",
-            "python_port/results/synthetic_hot_start_summary.csv",
+            "results/synthetic_hot_start_comparison.png",
+            "results/synthetic_hot_start_summary.csv",
         ),
     ),
     Experiment(
@@ -69,10 +73,10 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=False,
         long_running=False,
         expected_outputs=(
-            "python_port/results/visibility_single_analysis.png",
-            "python_port/results/visibility_single_summary.csv",
-            "python_port/results/visibility_multi_analysis.png",
-            "python_port/results/visibility_multi_summary.csv",
+            "results/visibility_single_analysis.png",
+            "results/visibility_single_summary.csv",
+            "results/visibility_multi_analysis.png",
+            "results/visibility_multi_summary.csv",
         ),
     ),
     Experiment(
@@ -83,9 +87,9 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=False,
         expected_outputs=(
-            "python_port/results/formal_handoff_comparison.png",
-            "python_port/results/formal_handoff_covariance.png",
-            "python_port/results/formal_handoff_summary.csv",
+            "results/formal_handoff_comparison.png",
+            "results/formal_handoff_covariance.png",
+            "results/formal_handoff_summary.csv",
         ),
     ),
     Experiment(
@@ -96,10 +100,10 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=False,
         expected_outputs=(
-            "python_port/results/quick_two_way_spice_summary.csv",
-            "python_port/results/quick_two_way_spice_od_summary.csv",
-            "python_port/results/quick_two_way_spice_od_comparison.png",
-            "python_port/results/quick_two_way_spice_visibility_summary.csv",
+            "results/quick_two_way_spice_summary.csv",
+            "results/quick_two_way_spice_od_summary.csv",
+            "results/quick_two_way_spice_od_comparison.png",
+            "results/quick_two_way_spice_visibility_summary.csv",
         ),
     ),
     Experiment(
@@ -110,9 +114,9 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=False,
         expected_outputs=(
-            "python_port/results/formal_handoff_process_noise_comparison.png",
-            "python_port/results/formal_handoff_process_noise_covariance.png",
-            "python_port/results/formal_handoff_process_noise_summary.csv",
+            "results/formal_handoff_process_noise_comparison.png",
+            "results/formal_handoff_process_noise_covariance.png",
+            "results/formal_handoff_process_noise_summary.csv",
         ),
     ),
     Experiment(
@@ -123,10 +127,10 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=False,
         expected_outputs=(
-            "python_port/results/formal_bias_handoff_comparison.png",
-            "python_port/results/formal_bias_handoff_bias_recovery.png",
-            "python_port/results/formal_bias_handoff_summary.csv",
-            "python_port/results/formal_bias_handoff_bias_recovery.csv",
+            "results/formal_bias_handoff_comparison.png",
+            "results/formal_bias_handoff_bias_recovery.png",
+            "results/formal_bias_handoff_summary.csv",
+            "results/formal_bias_handoff_bias_recovery.csv",
         ),
     ),
     Experiment(
@@ -137,9 +141,9 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=False,
         expected_outputs=(
-            "python_port/results/thesis_factorial_summary.png",
-            "python_port/results/thesis_factorial_aggregate.csv",
-            "python_port/results/thesis_factorial_detail.csv",
+            "results/thesis_factorial_summary.png",
+            "results/thesis_factorial_aggregate.csv",
+            "results/thesis_factorial_detail.csv",
         ),
     ),
     Experiment(
@@ -150,8 +154,8 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=True,
         expected_outputs=(
-            "python_port/results/visibility_gst_vs_spice_comparison.png",
-            "python_port/results/visibility_gst_vs_spice_summary.csv",
+            "results/visibility_gst_vs_spice_comparison.png",
+            "results/visibility_gst_vs_spice_summary.csv",
         ),
     ),
     Experiment(
@@ -162,12 +166,12 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=True,
         expected_outputs=(
-            "python_port/results/long_single_canberra_visibility_analysis.png",
-            "python_port/results/long_single_canberra_visibility_summary.csv",
-            "python_port/results/long_multi_dsn_itu_visibility_analysis.png",
-            "python_port/results/long_multi_dsn_itu_visibility_summary.csv",
-            "python_port/results/long_multi_extended_visibility_analysis.png",
-            "python_port/results/long_multi_extended_visibility_summary.csv",
+            "results/long_single_canberra_visibility_analysis.png",
+            "results/long_single_canberra_visibility_summary.csv",
+            "results/long_multi_dsn_itu_visibility_analysis.png",
+            "results/long_multi_dsn_itu_visibility_summary.csv",
+            "results/long_multi_extended_visibility_analysis.png",
+            "results/long_multi_extended_visibility_summary.csv",
         ),
     ),
     Experiment(
@@ -178,8 +182,8 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=True,
         expected_outputs=(
-            "python_port/results/long_visibility_position_od_comparison.png",
-            "python_port/results/long_visibility_position_od_summary.csv",
+            "results/long_visibility_position_od_comparison.png",
+            "results/long_visibility_position_od_summary.csv",
         ),
     ),
     Experiment(
@@ -190,8 +194,8 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=True,
         expected_outputs=(
-            "python_port/results/long_visibility_rr_od_comparison.png",
-            "python_port/results/long_visibility_rr_od_summary.csv",
+            "results/long_visibility_rr_od_comparison.png",
+            "results/long_visibility_rr_od_summary.csv",
         ),
     ),
     Experiment(
@@ -202,10 +206,10 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=True,
         expected_outputs=(
-            "python_port/results/long_visibility_rr_noise_bias_comparison.png",
-            "python_port/results/long_visibility_rr_noise_bias_summary.csv",
-            "python_port/results/long_visibility_rr_noise_bias_recovery.png",
-            "python_port/results/long_visibility_rr_noise_bias_recovery.csv",
+            "results/long_visibility_rr_noise_bias_comparison.png",
+            "results/long_visibility_rr_noise_bias_summary.csv",
+            "results/long_visibility_rr_noise_bias_recovery.png",
+            "results/long_visibility_rr_noise_bias_recovery.csv",
         ),
     ),
     Experiment(
@@ -216,15 +220,15 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=True,
         expected_outputs=(
-            "python_port/results/campaign_4day_summary.csv",
-            "python_port/results/campaign_4day_rr_od_summary.csv",
-            "python_port/results/campaign_4day_rr_od_comparison.png",
-            "python_port/results/campaign_4day_single_canberra_visibility_analysis.png",
-            "python_port/results/campaign_4day_single_canberra_visibility_summary.csv",
-            "python_port/results/campaign_4day_multi_dsn_itu_visibility_analysis.png",
-            "python_port/results/campaign_4day_multi_dsn_itu_visibility_summary.csv",
-            "python_port/results/campaign_4day_multi_extended_visibility_analysis.png",
-            "python_port/results/campaign_4day_multi_extended_visibility_summary.csv",
+            "results/campaign_4day_summary.csv",
+            "results/campaign_4day_rr_od_summary.csv",
+            "results/campaign_4day_rr_od_comparison.png",
+            "results/campaign_4day_single_canberra_visibility_analysis.png",
+            "results/campaign_4day_single_canberra_visibility_summary.csv",
+            "results/campaign_4day_multi_dsn_itu_visibility_analysis.png",
+            "results/campaign_4day_multi_dsn_itu_visibility_summary.csv",
+            "results/campaign_4day_multi_extended_visibility_analysis.png",
+            "results/campaign_4day_multi_extended_visibility_summary.csv",
         ),
     ),
     Experiment(
@@ -235,12 +239,12 @@ EXPERIMENTS: tuple[Experiment, ...] = (
         requires_spice=True,
         long_running=True,
         expected_outputs=(
-            "python_port/results/campaign_28day_itu_summary.csv",
-            "python_port/results/campaign_28day_itu_selected_arcs.csv",
-            "python_port/results/campaign_28day_itu_rr_od_summary.csv",
-            "python_port/results/campaign_28day_itu_rr_od_comparison.png",
-            "python_port/results/campaign_28day_itu_visibility_analysis.png",
-            "python_port/results/campaign_28day_itu_visibility_summary.csv",
+            "results/campaign_28day_itu_summary.csv",
+            "results/campaign_28day_itu_selected_arcs.csv",
+            "results/campaign_28day_itu_rr_od_summary.csv",
+            "results/campaign_28day_itu_rr_od_comparison.png",
+            "results/campaign_28day_itu_visibility_analysis.png",
+            "results/campaign_28day_itu_visibility_summary.csv",
         ),
     ),
 )
@@ -261,7 +265,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         stop_on_fail=args.stop_on_fail,
         timeout_s=args.timeout_s,
         python_executable=args.python_executable,
-        project_root=_project_root(),
+        repo_root=ROOT,
     )
     csv_path, json_path = write_run_summaries(runs, args.summary_dir)
     _print_run_summary(runs, csv_path, json_path)
@@ -295,9 +299,9 @@ def run_experiments(
     stop_on_fail: bool,
     timeout_s: float | None,
     python_executable: str,
-    project_root: Path,
+    repo_root: Path,
 ) -> tuple[ExperimentRun, ...]:
-    """Run selected experiments as subprocesses and collect status rows."""
+    """Run ``repo_root/examples/<script>`` for each experiment, with ``repo_root`` as working directory."""
     runs: list[ExperimentRun] = []
     for index, experiment in enumerate(experiments, start=1):
         print(f"[{index}/{len(experiments)}] {experiment.experiment_id}: {experiment.script}")
@@ -310,7 +314,7 @@ def run_experiments(
             mode=mode,
             timeout_s=timeout_s,
             python_executable=python_executable,
-            project_root=project_root,
+            repo_root=repo_root,
         )
         runs.append(run)
         if stop_on_fail and run.status == "failed":
@@ -387,15 +391,15 @@ def _run_one_experiment(
     mode: str,
     timeout_s: float | None,
     python_executable: str,
-    project_root: Path,
+    repo_root: Path,
 ) -> ExperimentRun:
     started = _utc_now()
     t0 = time.perf_counter()
-    script_path = project_root / "python_port" / "examples" / experiment.script
+    script_path = repo_root / "examples" / experiment.script
     try:
         completed = subprocess.run(
             [python_executable, str(script_path)],
-            cwd=project_root,
+            cwd=repo_root,
             text=True,
             capture_output=True,
             timeout=timeout_s,
@@ -456,7 +460,7 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true", help="Write planned summary rows without running scripts.")
     parser.add_argument("--only", default="", help="Comma-separated experiment ids or script stems to run.")
     parser.add_argument("--skip", default="", help="Comma-separated experiment ids or script stems to skip.")
-    parser.add_argument("--summary-dir", default=str(Path("python_port") / "results"), help="Directory for CSV/JSON run summaries.")
+    parser.add_argument("--summary-dir", default=str(ROOT / "results"), help="Directory for CSV/JSON run summaries.")
     parser.add_argument("--timeout-s", type=float, default=None, help="Optional timeout in seconds per experiment.")
     parser.add_argument("--stop-on-fail", action="store_true", help="Stop after the first failed experiment.")
     parser.add_argument("--python-executable", default=sys.executable, help="Python executable used for child scripts.")
@@ -470,10 +474,6 @@ def _split_csv_arg(value: str) -> tuple[str, ...]:
 def _matches_any(experiment: Experiment, selectors: Sequence[str]) -> bool:
     names = {experiment.experiment_id, Path(experiment.script).stem, experiment.script}
     return any(selector in names for selector in selectors)
-
-
-def _project_root() -> Path:
-    return Path(__file__).resolve().parents[2]
 
 
 def _utc_now() -> str:
