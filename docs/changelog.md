@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `lunar_od.sigma_point_smoother`: `smooth_lunar_ukf` gives the Rauch-Tung-Striebel smoothed history of a
+  finished `run_lunar_ukf` run (Sarkka 2008), for the unscented and both cubature point rules, and
+  `sigma_point_rts_smooth` does the same for any model. The filter is not changed. Options that do not
+  reproduce the filter run raise `SmootherError`, as do K_SRP solve-for, DMC and frozen states (ADR 0001, M6).
+
 - **Breaking:** the library default `UnscentedTransformConfig().alpha` is 0.35 instead of
   1e-3, the same value scenarios and the paired benchmark already used. A direct
   `run_lunar_ukf` / `ukf_predict` / `ukf_update` call without a `config` gives new
