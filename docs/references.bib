@@ -14,6 +14,138 @@
                  src/lunar_od/ccsds_odm.py and src/lunar_od/ccsds_ocm.py.},
 }
 
+@techreport{dsn820013trk234,
+  author      = {{Jet Propulsion Laboratory}},
+  title       = {{TRK-2-34} {DSN} Tracking System Data Archival Format},
+  type        = {DSN External Interface Specification},
+  number      = {820-013, module TRK-2-34, Revision J-1},
+  institution = {Jet Propulsion Laboratory, California Institute of Technology},
+  address     = {Pasadena, CA},
+  year        = {2008},
+  month       = feb,
+  note        = {Archived as document/tnfsis.txt in PDS volume GRAIL-L-RSS-2-EDR-V1.0
+                 (https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/document/).
+                 Tables 3-1 to 3-23, Appendix A notes 8, 33, 36, Appendix B. Cited by
+                 src/lunar_od/trk234.py and src/lunar_od/tnf_doppler.py.},
+}
+
+@techreport{dsn820013trk218,
+  author      = {{Jet Propulsion Laboratory}},
+  title       = {{TRK-2-18} Orbit Data File Interface},
+  type        = {DSN External Interface Specification},
+  number      = {820-013, module TRK-2-18, Change 3},
+  institution = {Jet Propulsion Laboratory, California Institute of Technology},
+  address     = {Pasadena, CA},
+  note        = {Archived as document/nav023_odf_2_18_rev3.htm in PDS volume GRAIL-L-RSS-2-EDR-V1.0.
+                 Tables 3-1 to 3-8 and Appendix A. Issue year UNVERIFIED. Cited by src/lunar_od/odf.py.},
+}
+
+@book{moyer2000descanso2,
+  author      = {Moyer, Theodore D.},
+  title       = {Formulation for Observed and Computed Values of Deep Space Network Data Types
+                 for Navigation},
+  series      = {JPL Deep-Space Communications and Navigation Series (DESCANSO), Monograph 2},
+  publisher   = {Jet Propulsion Laboratory; John Wiley \& Sons (2003)},
+  year        = {2000},
+  doi         = {10.1002/0471728470},
+  note        = {Chapter 13, Doppler observables. Cited by src/lunar_od/tnf_doppler.py.},
+}
+
+@article{schweppe1965,
+  author  = {Schweppe, F. C.},
+  title   = {Evaluation of likelihood functions for {Gaussian} signals},
+  journal = {IEEE Transactions on Information Theory},
+  volume  = {11},
+  number  = {1},
+  pages   = {61--70},
+  year    = {1965},
+  doi     = {10.1109/TIT.1965.1053737},
+  note    = {Prediction-error (innovation) decomposition of the Gaussian log-likelihood. Metadata checked
+             against Crossref 2026-12-09. Cited by src/lunar_od/innovation_likelihood.py.},
+}
+
+@article{arasaratnam2009,
+  author  = {Arasaratnam, I. and Haykin, S.},
+  title   = {Cubature {Kalman} Filters},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {54},
+  number  = {6},
+  pages   = {1254--1269},
+  year    = {2009},
+  doi     = {10.1109/TAC.2009.2019800},
+  note    = {Third-degree spherical-radial cubature rule, 2n points. Metadata checked against Crossref
+             2026-12-09. Cited by src/lunar_od/cubature_rules.py.},
+}
+
+@article{jia2013,
+  author  = {Jia, B. and Xin, M. and Cheng, Y.},
+  title   = {High-degree cubature {Kalman} filter},
+  journal = {Automatica},
+  volume  = {49},
+  number  = {2},
+  pages   = {510--518},
+  year    = {2013},
+  doi     = {10.1016/j.automatica.2012.11.014},
+  note    = {Fifth-degree spherical-radial cubature, 2n^2+1 points. Metadata checked against Crossref
+             2026-12-09; the weights in src/lunar_od/cubature_rules.py were derived from the moment
+             equations there and verified by tests/test_cubature_rules.py.},
+}
+
+@article{shumway1982,
+  author  = {Shumway, R. H. and Stoffer, D. S.},
+  title   = {An approach to time series smoothing and forecasting using the {EM} algorithm},
+  journal = {Journal of Time Series Analysis},
+  volume  = {3},
+  number  = {4},
+  pages   = {253--264},
+  year    = {1982},
+  doi     = {10.1111/j.1467-9892.1982.tb00349.x},
+  note    = {EM for state-space noise parameters. Metadata checked against Crossref 2026-12-09.
+             Oracle of tests/test_noise_mle.py.},
+}
+
+@article{raue2009,
+  author  = {Raue, A. and Kreutz, C. and Maiwald, T. and Bachmann, J. and Schilling, M. and
+             Klingm{\"u}ller, U. and Timmer, J.},
+  title   = {Structural and practical identifiability analysis of partially observed dynamical models by
+             exploiting the profile likelihood},
+  journal = {Bioinformatics},
+  volume  = {25},
+  number  = {15},
+  pages   = {1923--1929},
+  year    = {2009},
+  doi     = {10.1093/bioinformatics/btp358},
+  note    = {Profile-likelihood identifiability labels. Metadata checked against Crossref 2026-12-09.
+             Cited by src/lunar_od/noise_mle.py.},
+}
+
+@article{magill1965,
+  author  = {Magill, D. T.},
+  title   = {Optimal adaptive estimation of sampled stochastic processes},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {10},
+  number  = {4},
+  pages   = {434--439},
+  year    = {1965},
+  doi     = {10.1109/TAC.1965.1098191},
+  note    = {Static multiple-model estimator. Metadata checked against Crossref 2026-12-10.
+             Cited by src/lunar_od/noise_marginal.py.},
+}
+
+@article{gelman2006,
+  author  = {Gelman, A.},
+  title   = {Prior distributions for variance parameters in hierarchical models (comment on article by
+             {Browne} and {Draper})},
+  journal = {Bayesian Analysis},
+  volume  = {1},
+  number  = {3},
+  pages   = {515--534},
+  year    = {2006},
+  doi     = {10.1214/06-BA117A},
+  note    = {Uniform prior on the standard deviation. Metadata checked against Crossref 2026-12-10.
+             Cited by src/lunar_od/noise_marginal.py.},
+}
+
 @book{tapley2004sod,
   author    = {Tapley, Byron D. and Schutz, Bob E. and Born, George H.},
   title     = {Statistical Orbit Determination},
@@ -23,6 +155,7 @@
   isbn      = {978-0-12-683630-1},
   note      = {Partitioned information matrix and marginal covariance; section
                number UNVERIFIED. Cited by tests/test_k_variance_projection_bridge.py.},
+}
 
 @misc{sofa_time_scales,
   author       = {{IAU SOFA Board}},
@@ -89,4 +222,405 @@
                   {GGGRX\_1200A\_SHA} ({GRGM1200A}, GSFC) and {JGGRX\_1800F\_SHA} ({GL1800F}, JPL)},
   howpublished = {https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1.0/grail_1001/shadr/},
   note         = {SHA-256 pinned in tools/fetch_gravity.py. Cited by tests/test_wp5_2_gravity_vs_pyshtools.py.},
+}
+
+@article{zanetti2012,
+  author  = {Zanetti, R.},
+  title   = {Recursive Update Filtering for Nonlinear Estimation},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {57},
+  number  = {6},
+  pages   = {1481--1490},
+  year    = {2012},
+  doi     = {10.1109/TAC.2011.2178334},
+  note    = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{garciafernandez2015,
+  author  = {Garc{\'\i}a-Fern{\'a}ndez, {\'A}. F. and Svensson, L. and Morelande, M. R. and S{\"a}rkk{\"a}, S.},
+  title   = {Posterior Linearization Filter: Principles and Implementation Using Sigma Points},
+  journal = {IEEE Transactions on Signal Processing},
+  volume  = {63},
+  number  = {20},
+  pages   = {5561--5573},
+  year    = {2015},
+  doi     = {10.1109/TSP.2015.2454485},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{lindqvist2021,
+  author        = {Lindqvist, J. and S{\"a}rkk{\"a}, S. and Garc{\'\i}a-Fern{\'a}ndez, {\'A}. F. and Raitoharju, M. and Svensson, L.},
+  title         = {Posterior linearisation smoothing with robust iterations},
+  year          = {2021},
+  eprint        = {2112.03969},
+  archivePrefix = {arXiv},
+  howpublished  = {https://arxiv.org/abs/2112.03969},
+  note          = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{yang2023,
+  author        = {Yang, Y.},
+  title         = {Square-Root Higher-Order Unscented Estimators for Robust Orbit Determination},
+  year          = {2023},
+  eprint        = {2311.10452},
+  archivePrefix = {arXiv},
+  howpublished  = {https://arxiv.org/abs/2311.10452},
+  note          = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{park2007,
+  author  = {Park, R. S. and Scheeres, D. J.},
+  title   = {Nonlinear Semi-Analytic Methods for Trajectory Estimation},
+  journal = {Journal of Guidance, Control, and Dynamics},
+  volume  = {30},
+  number  = {6},
+  pages   = {1668--1676},
+  year    = {2007},
+  doi     = {10.2514/1.29106},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{zhou2025,
+  author  = {Zhou, X. and Qiao, D. and Macdonald, M. and Li, X.},
+  title   = {Efficient Orbit Determination Using Measurement-Directional State Transition Tensor},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume  = {61},
+  number  = {3},
+  pages   = {8014--8027},
+  year    = {2025},
+  doi     = {10.1109/TAES.2025.3527410},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{servadio2020,
+  author  = {Servadio, S. and Zanetti, R.},
+  title   = {Recursive Polynomial Minimum Mean-Square Error Estimation with Applications to Orbit Determination},
+  journal = {Journal of Guidance, Control, and Dynamics},
+  volume  = {43},
+  number  = {5},
+  pages   = {939--954},
+  year    = {2020},
+  doi     = {10.2514/1.G004544},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@techreport{carpenter2025,
+  author       = {Carpenter, J. R. and D'Souza, C. N. (eds.)},
+  title        = {Navigation Filter Best Practices, Second Edition},
+  institution  = {NASA},
+  number       = {NASA/TP-2018-219822/Revision},
+  year         = {2025},
+  howpublished = {https://ntrs.nasa.gov/citations/20250002787},
+  note         = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{myers1976,
+  author  = {Myers, K. and Tapley, B.},
+  title   = {Adaptive sequential estimation with unknown noise statistics},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {21},
+  number  = {4},
+  pages   = {520--523},
+  year    = {1976},
+  doi     = {10.1109/TAC.1976.1101260},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{stacey2021,
+  author        = {Stacey, N. and D'Amico, S.},
+  title         = {Adaptive and Dynamically Constrained Process Noise Estimation for Orbit Determination},
+  journal       = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume = {57},
+  number = {5},
+  pages = {2920--2937},
+  year          = {2021},
+  doi           = {10.1109/TAES.2021.3074205},
+  eprint        = {1909.07921},
+  archivePrefix = {arXiv},
+  note          = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{kruger2024,
+  author        = {Kruger, J. and Hwang, S. S. and D'Amico, S.},
+  title         = {Starling Formation-Flying Optical Experiment: Initial Operations and Flight Results},
+  year          = {2024},
+  eprint        = {2406.06748},
+  archivePrefix = {arXiv},
+  howpublished  = {https://arxiv.org/abs/2406.06748},
+  note          = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{sarkka2009,
+  author  = {S{\"a}rkk{\"a}, S. and Nummenmaa, A.},
+  title   = {Recursive Noise Adaptive {Kalman} Filtering by Variational {Bayesian} Approximations},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {54},
+  number  = {3},
+  pages   = {596--600},
+  year    = {2009},
+  doi     = {10.1109/TAC.2008.2008348},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{olson2017,
+  author       = {Olson, C. G. and Russell, R. P. and Carpenter, J. R.},
+  title        = {Precomputing Process Noise Covariance for Onboard Sequential Filters},
+  journal      = {Journal of Guidance, Control, and Dynamics},
+  volume       = {40},
+  number       = {8},
+  year         = {2017},
+  howpublished = {https://ntrs.nasa.gov/citations/20180002107},
+  note         = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{slojkowski2015,
+  author       = {Slojkowski, S. and Lowe, J. and Woodburn, J.},
+  title        = {Orbit Determination for the {Lunar Reconnaissance Orbiter} Using an Extended {Kalman} Filter},
+  year         = {2015},
+  howpublished = {https://ntrs.nasa.gov/citations/20150019754},
+  note         = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{woodburn2008,
+  author       = {Woodburn, J. and Seago, J. H.},
+  title        = {Orbit Determination of Satellites in Lunar Orbit Using an Optimal Sequential Filter},
+  number       = {AAS 08-103},
+  year         = {2008},
+  howpublished = {Analytical Graphics, Inc., https://www.agi.com},
+  note         = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{almuhaihi2026,
+  author        = {Almuhaihi, M. and Bernstein, D.},
+  title         = {An Adaptive {Kalman} Filter that Learns the Coloring Dynamics of the Process Noise},
+  year          = {2026},
+  eprint        = {2604.21644},
+  archivePrefix = {arXiv},
+  howpublished  = {https://arxiv.org/abs/2604.21644},
+  note          = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{karlgaard2007,
+  author  = {Karlgaard, C. D. and Schaub, H.},
+  title   = {{Huber}-Based Divided Difference Filtering},
+  journal = {Journal of Guidance, Control, and Dynamics},
+  volume  = {30},
+  number  = {3},
+  pages   = {885--891},
+  year    = {2007},
+  doi     = {10.2514/1.27968},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@inproceedings{roth2013,
+  author    = {Roth, M. and {\"O}zkan, E. and Gustafsson, F.},
+  title     = {A {Student's} t filter for heavy tailed process and measurement noise},
+  booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing},
+  pages     = {5770--5774},
+  year      = {2013},
+  doi       = {10.1109/ICASSP.2013.6638770},
+  note      = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{li2025,
+  author        = {Li, S. and Shi, D. and Yu, H. and Shi, L.},
+  title         = {Variational Robust {Kalman} Filters: A Unified Framework},
+  year          = {2025},
+  eprint        = {2512.15419},
+  archivePrefix = {arXiv},
+  howpublished  = {https://arxiv.org/abs/2512.15419},
+  note          = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{huang2022,
+  author  = {Huang, H. and Zhang, H.},
+  title   = {{Student's} t-Kernel-Based Maximum Correntropy {Kalman} Filter},
+  journal = {Sensors},
+  volume  = {22},
+  number  = {4},
+  pages   = {1683},
+  year    = {2022},
+  doi     = {10.3390/s22041683},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@inproceedings{woodbury2010,
+  author    = {Woodbury, D. and Junkins, J.},
+  title     = {On the Consider {Kalman} Filter},
+  booktitle = {AIAA Guidance, Navigation, and Control Conference},
+  year      = {2010},
+  doi       = {10.2514/6.2010-7752},
+  note      = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{durant2024,
+  author        = {Durant, D. and Popov, A. A. and Zanetti, R.},
+  title         = {What are You Weighting For? Improved Weights for {Gaussian} Mixture Filtering With Application to Cislunar Orbit Determination},
+  year          = {2024},
+  eprint        = {2405.11081},
+  archivePrefix = {arXiv},
+  howpublished  = {https://arxiv.org/abs/2405.11081},
+  note          = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{paranjape2026,
+  author        = {Paranjape, I. and Hejmadi, T. and Mishra, U. R. and Chakravorty, S.},
+  title         = {A Hybrid Particle {Gaussian} Mixture Filtering Method for Cislunar Orbit Determination Under Extreme Uncertainty},
+  year          = {2026},
+  eprint        = {2603.01428},
+  archivePrefix = {arXiv},
+  howpublished  = {https://arxiv.org/abs/2603.01428},
+  note          = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{hanson2025,
+  author        = {Hanson, B. L. and Ely, T. A. and Bewley, T. R. and Rosengren, A. J.},
+  title         = {A {Bayesian} Benchmarking of {GBEES} Applied to Outer Planet Orbiter Estimation},
+  year          = {2025},
+  eprint        = {2508.08453},
+  archivePrefix = {arXiv},
+  howpublished  = {https://arxiv.org/abs/2508.08453},
+  note          = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{wen2021,
+  author  = {Wen, W. and Pfeifer, T. and Bai, X. and Hsu, L.-T.},
+  title   = {Factor graph optimization for {GNSS/INS} integration: A comparison with the extended {Kalman} filter},
+  journal = {NAVIGATION},
+  volume  = {68},
+  number  = {2},
+  pages   = {315--331},
+  year    = {2021},
+  doi     = {10.1002/navi.421},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{revach2022,
+  author  = {Revach, G. and Shlezinger, N. and Ni, X. and Escoriza, A. L. and van Sloun, R. J. G. and Eldar, Y. C.},
+  title   = {{KalmanNet}: Neural Network Aided {Kalman} Filtering for Partially Known Dynamics},
+  journal = {IEEE Transactions on Signal Processing},
+  volume  = {70},
+  pages   = {1532--1547},
+  year    = {2022},
+  doi     = {10.1109/TSP.2022.3158588},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{sarkka2008,
+  author  = {S{\"a}rkk{\"a}, S.},
+  title   = {Unscented {Rauch--Tung--Striebel} Smoother},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {53},
+  number  = {3},
+  pages   = {845--849},
+  year    = {2008},
+  doi     = {10.1109/TAC.2008.919531},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{mazarico2018,
+  author  = {Mazarico, E. and Neumann, G. A. and Barker, M. K. and Goossens, S. and Smith, D. E. and Zuber, M. T.},
+  title   = {Orbit determination of the {Lunar Reconnaissance Orbiter}: Status after seven years},
+  journal = {Planetary and Space Science},
+  volume  = {162},
+  pages   = {2--19},
+  year    = {2018},
+  doi     = {10.1016/j.pss.2017.10.004},
+  note    = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{bertone2021,
+  author  = {Bertone, S. and Arnold, D. and Girardin, V. and Lasser, M. and Meyer, U. and J{\"a}ggi, A.},
+  title   = {Assessing Reduced-Dynamic Parametrizations for {GRAIL} Orbit Determination and the Recovery of Independent Lunar Gravity Field Solutions},
+  journal = {Earth and Space Science},
+  volume  = {8},
+  number  = {6},
+  year    = {2021},
+  doi     = {10.1029/2020EA001454},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{lilly2017,
+  author       = {Lilly-Salkowski, T. B.},
+  title        = {Filter Tuning Using the Chi-Squared Statistic},
+  year         = {2017},
+  howpublished = {https://ntrs.nasa.gov/citations/20170003685},
+  note         = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@inproceedings{li2006,
+  author    = {Li, X. R. and Zhao, Z.},
+  title     = {Measuring Estimator's Credibility: Noncredibility Index},
+  booktitle = {9th International Conference on Information Fusion},
+  year      = {2006},
+  doi       = {10.1109/ICIF.2006.301770},
+  note      = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{li2012,
+  author  = {Li, X. R. and Zhao, Z. and Li, X.-B.},
+  title   = {Evaluation of Estimation Algorithms: Credibility Tests},
+  journal = {IEEE Transactions on Systems, Man, and Cybernetics - Part A},
+  volume  = {42},
+  number  = {1},
+  pages   = {147--163},
+  year    = {2012},
+  doi     = {10.1109/TSMCA.2011.2158095},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{yan2025,
+  author        = {Yan, P. and Zhan, X. and Sun, R. and Hsu, L.-T.},
+  title         = {Credible Uncertainty Quantification under Noise and System Model Mismatch},
+  year          = {2025},
+  eprint        = {2509.03311},
+  archivePrefix = {arXiv},
+  howpublished  = {https://arxiv.org/abs/2509.03311},
+  note          = {Full text (relevant sections) read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{gneiting2007,
+  author  = {Gneiting, T. and Raftery, A. E.},
+  title   = {Strictly Proper Scoring Rules, Prediction, and Estimation},
+  journal = {Journal of the American Statistical Association},
+  volume = {102},
+  number = {477},
+  pages = {359--378},
+  year    = {2007},
+  doi     = {10.1198/016214506000001437},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@article{tichavsky1998,
+  author  = {Tichavsk{\'y}, P. and Muravchik, C. H. and Nehorai, A.},
+  title   = {Posterior {Cram{\'e}r-Rao} bounds for discrete-time nonlinear filtering},
+  journal = {IEEE Transactions on Signal Processing},
+  volume  = {46},
+  number  = {5},
+  pages   = {1386--1396},
+  year    = {1998},
+  doi     = {10.1109/78.668800},
+  note    = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@inproceedings{chen2018,
+  author        = {Chen, Z. and Heckman, C. and Julier, S. and Ahmed, N.},
+  title         = {Weak in the {NEES}?: Auto-Tuning {Kalman} Filters with {Bayesian} Optimization},
+  booktitle     = {21st International Conference on Information Fusion},
+  pages         = {1072--1079},
+  year          = {2018},
+  doi           = {10.23919/ICIF.2018.8454982},
+  eprint        = {1807.08855},
+  archivePrefix = {arXiv},
+  note          = {Abstract read 2026-12-11. Cited by docs/estimation/filter-review-2026-12.md.},
+}
+
+@misc{sola_2018,
+  author        = {Sol{\`a}, J. and Deray, J. and Atchuthan, D.},
+  title         = {A micro {Lie} theory for state estimation in robotics},
+  year          = {2018},
+  eprint        = {1812.01537},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.RO},
+  note          = {Left Jacobian of SO(3). Cited by studies/phase17/scripts/wp4_10r_map_core.py.},
 }

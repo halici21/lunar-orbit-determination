@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
-import numpy as np
+from lunar_od.doppler_screening import flag_rate_discontinuities
 
 RECORD_BYTES = 75
 FIXED_BYTES = b"\x0d\x0a\x01"
@@ -370,52 +370,14 @@ def check_doppler_counts(records, *, max_gap_s: float = 60.0, max_range_rate_mps
     return _flag_discontinuities(out, tai, discontinuity_mps, window, min_neighbours)
 
 
-def _mean_design(ta, tb, mid, scale_s=60.0, degree=3):
-    """Rows: the mean of t^p (t = (time - mid) / scale_s) over each span [ta, tb], p = 0..degree."""
-    a, b = (ta - mid) / scale_s, (tb - mid) / scale_s
-    return np.column_stack([(b ** (p + 1) - a ** (p + 1)) / ((p + 1) * (b - a)) for p in range(degree + 1)])
-
-
 def _flag_discontinuities(out, tai, threshold, window, min_neighbours):
-    runs, cur = [], []
-    for j, iv in enumerate(out):
-        if iv.codes or not math.isfinite(iv.range_rate_mps):
-            if cur:
-                runs.append(cur)
-            cur = []
-        else:
-            cur.append(j)
-    if cur:
-        runs.append(cur)
+    """Detector A1 (:func:`lunar_od.doppler_screening.flag_rate_discontinuities`) on the UTDF intervals."""
     t0 = next(iter(tai.values()), 0)
-    dev = {}
-    flagged = {}
-    for run in runs:
-        ta = np.array([(tai[out[j].index_a] - t0) / 1e6 for j in run])
-        tb = np.array([(tai[out[j].index_b] - t0) / 1e6 for j in run])
-        y = np.array([out[j].range_rate_mps for j in run])
-        active = list(range(len(run)))
-        while True:
-            best, best_d = None, 0.0
-            for p, q in enumerate(active):
-                nb = active[max(0, p - window):p] + active[p + 1:p + 1 + window]
-                if len(nb) < min_neighbours:
-                    dev.pop(run[q], None)
-                    continue
-                # each interval's range rate is the average of the instantaneous one over its span, so the
-                # cubic r(t) is fitted to and evaluated as interval means (amendment A1: a point fit at the
-                # mid-times mistakes the third-derivative term T^2/24 of a 50 s interval for a jump)
-                mid = 0.5 * (ta[q] + tb[q])
-                coef = np.linalg.lstsq(_mean_design(ta[nb], tb[nb], mid), y[nb], rcond=None)[0]
-                d = float(y[q] - (_mean_design(ta[[q]], tb[[q]], mid) @ coef)[0])
-                dev[run[q]] = d
-                if abs(d) > threshold and abs(d) > abs(best_d):
-                    best, best_d = q, d
-            if best is None:
-                break
-            flagged[run[best]] = best_d
-            dev.pop(run[best], None)
-            active.remove(best)
+    clean = [not iv.codes and math.isfinite(iv.range_rate_mps) for iv in out]
+    flagged, dev = flag_rate_discontinuities([(tai[iv.index_a] - t0) / 1e6 for iv in out],
+                                             [(tai[iv.index_b] - t0) / 1e6 for iv in out],
+                                             [iv.range_rate_mps for iv in out], clean, threshold=threshold,
+                                             window=window, min_neighbours=min_neighbours)
     result = []
     for j, iv in enumerate(out):
         if j in flagged:

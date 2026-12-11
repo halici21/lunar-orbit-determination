@@ -7,7 +7,7 @@ no LRO tracking data is read.
 Modes (run from the repository root with the package installed):
 
 * ``--mc``: G3 (UKF alpha 0.35, the WP4.7b configuration) and G3b (UKF at the
-  default ``UnscentedTransformConfig()`` alpha) over 100 common-random-number trials,
+  then library default alpha 1e-3) over 100 common-random-number trials,
   base seed 20261206.  The trial set replicates
   ``tests/test_mc_consistency_wp4_7b.py`` exactly except for the base seed.
 * ``--score``: reads the G1 benchmark summary and the MC record, applies the
@@ -78,7 +78,7 @@ def run_mc() -> dict:
     logging.getLogger("lunar_od.filters").addHandler(counter)
     x0, t, truth, geo, clean = _arc("position", duration_s=3601.0)
     variants = {"G3_alpha_0.35": UnscentedTransformConfig(alpha=0.35),
-                "G3b_default_alpha": UnscentedTransformConfig()}
+                "G3b_default_alpha": UnscentedTransformConfig(alpha=1e-3)}  # the library default until 2026-12-10
     rec = {"base_seed": BASE_SEED, "trials": TRIALS, "bls": [],
            "ukf": {name: {"alpha": cfg.alpha, "trials": [], "nis_sum": 0.0, "nis_count": 0, "fallback_warnings": 0}
                    for name, cfg in variants.items()}}
