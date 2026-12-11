@@ -222,6 +222,11 @@ Koşu, GRAIL fitleri bittikten sonra başlar. Makine şebekeye bağlı olmalıd�
 Onaydan sonraki her tasarım değişikliği önce [amendment-log.md](../../../docs/assurance/amendment-log.md) dosyasına yazılır.
 Sonuç görüldükten sonra değişen ölçüt, o hücreyi keşifsel yapar. Başarısız sonuç hesaplandığı gibi yazılır.
 
+**A1 (2026-12-11, doğrulama koşusundan önce):** REF iki başlangıçtan iki çözüm üretir. Maliyetleri 0.5'ten az ayrılırsa
+son adımı küçük olan tutulur; daha büyük farkta düşük maliyetli olan tutulur. Tutulan çözüm yakınsamadıysa, sönümsüz bir
+Gauss–Newton adımından sonra yeniden başlatılır (en çok 3 kez). Neden: 24 sa'lik yayda yuvarlama hatası maliyeti
+0.007–0.043 oynatır, oysa çözümler 0.01 σ içinde aynıdır (42001 tabanı, 12 deneme). Hiçbir eşik değişmedi.
+
 ## Sahip onayı
 
 Sahip 2026-12-11 tarihinde taslağı (`bbe1536`) onayladı. Yanıtı "Onayla, K1–K4 = A" idi. Eşikler ve tasarım taslaktaki ile aynıdır.
