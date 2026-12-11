@@ -1,0 +1,108 @@
+{
+ "study": "F5 WP5.2: external-oracle L2 tests with pyerfa, pyshtools and SPICE (docs/assurance/vv-program.md, F5 table)",
+ "date": "2026-12-09",
+ "written": "2026-12-09, before any WP5.2 test, expected value or oracle value was written or computed. Read before writing: docs/assurance/vv-program.md (WP5.2 row), tests/levels.py, tests/conftest.py (gravity/spice fail-closed hooks), tools/run_tier.py (TIERS), .github/workflows/scientific-tiers.yml (kernel and gravity caches of the PR tier), tools/fetch_gravity.py, src/lunar_od/project_paths.py (GRAVITY_FIELD_FILES), src/lunar_od/station_time.py, src/lunar_od/_erfa_dtdb_table.py, tests/test_station_time.py, studies/phase17/scripts/phase_c2i_station_time_gates.py, src/lunar_od/gravity_harmonics.py (spherical_harmonic_acceleration, _pines_acceleration_bf), src/lunar_od/accelerated.py (pines_accel_bf_fast), src/lunar_od/gravity_model_loader.py (load_lunar_gravity_model signature), src/lunar_od/dsn_stations.py, requirements/*.txt, the PyPI metadata of pyerfa and pyshtools (versions, licences, wheel list, requires_dist), and the pyshtools 4.14 MakeGravGridPoint documentation and Fortran source (src/MakeGravGridPoint.f95 at tag v4.14.1). Neither pyerfa nor pyshtools is installed in any environment of this worktree; no oracle value exists yet",
+ "base": "branch f5/wp5-2-external-l2 from main dfb24c1 (merge of PR #148)",
+ "question": "Do the production UTC -> TAI -> TT -> TDB chain (lunar_od.station_time.utc_to_tdb_seconds, with the leap-second table of the loaded naif0012 kernel) and the production spherical-harmonic gravity engines (Python Pines and its Numba twin) agree with independent external implementations (ERFA via pyerfa, SPICE str2et/unitim, SHTOOLS via pyshtools) to the programme's tolerances, 1 ns for time and 1e-12 relative for a GRAIL 100x100 field, on a CI path that has the kernel and gravity caches?",
+ "what_is_tested_and_what_is_not": {
+  "time": "Independent parts: the leap-second table (naif0012 DELTET/DELTA_AT, read through SPICE gdpool, vs ERFA's compiled eraDat table), the calendar-to-day arithmetic (station_time._mjd and the two-part day split vs eraDtf2d/eraUtctai/eraTaitt), the TT -> TDB step (the Python port station_time.dtdb vs the compiled eraDtdb/eraTttdb). Not independent: the port's coefficient table was generated from the ERFA 2.0.1 C source (lunar_od._erfa_dtdb_table header), so the TDB - TT comparison verifies the port's fidelity, not the Fairhead-Bretagnon series itself. ERFA and naif0012 both end at the 2017-01-01 step; after it both hold TAI - UTC = 37 s, so 2017-2050 compares implementations, not future UTC",
+  "gravity": "Test G_ACC feeds the SAME coefficient arrays (from lunar_od's loader) to both engines, so it isolates the evaluation algorithm: Pines direction-cosine recursion (Pines 1973) vs SHTOOLS' classical spherical-gradient evaluation with PlmBar_d1 Legendre functions. Test G_COEF separately compares lunar_od's loader with pyshtools' own reader of the same PDS file"
+ },
+ "tests": {
+  "T_LEAP": {
+   "name": "tests/test_wp5_2_time_chain_vs_erfa.py::test_tai_minus_utc_vs_erfa_dat_1972_2050",
+   "oracle": "erfa.dat(iy, im, id, fd) (ERFA eraDat, pyerfa 2.0.1.5 built-in leap table; erfa.leap_seconds is not updated or modified by the test, and its table and expiry are recorded in the report)",
+   "measured": "station_time.tai_minus_utc(UTC calendar seconds past J2000) after load_spice_kernels (naif0012.tls of lunar_od.kernel_manifest)",
+   "grid": "every tag of grid G_TIME (below)",
+   "gate": "exact equality, |difference| == 0 s at every tag (both are integers of seconds stored exactly in float64)",
+   "note": "eraDat returns status +1 (dubious year, ErfaWarning) for years after its release year + 5; this warning is expected, captured and counted, not an error. Status < 0 is a FAIL"
+  },
+  "T_CHAIN": {
+   "name": "tests/test_wp5_2_time_chain_vs_erfa.py::test_utc_tt_tdb_chain_vs_erfa_1972_2050",
+   "oracle": "pyerfa: (u1, u2) = erfa.dtf2d('UTC', y, m, d, hh, mm, ss) (u1 = JD of 0h of the UTC day, u2 = fraction of the day; on a leap-second day ERFA divides by 86401 s); (a1, a2) = erfa.utctai(u1, u2); (t1, t2) = erfa.taitt(a1, a2); dtr = erfa.dtdb(t1, t2, u2, elong, u, v), i.e. ut = ERFA's own UTC fraction of the day; (b1, b2) = erfa.tttdb(t1, t2, dtr). Expected TDB seconds past et0 = ((b1 - 2451545.0) * 86400 - et0) + b2 * 86400, formed in that order. station_time uses ut = seconds_of_day / 86400 clipped below 1; on a leap-second day the two ut values differ by < 1.2e-5 day, which moves the topocentric term by < 2e-10 s (amplitude ~2e-6 s x 2 pi per day), inside the 1 ns gate; the difference is reported",
+   "measured": "station_time.utc_to_tdb_seconds([tag], et0, site) with et0 = the UTC-calendar midnight of the tag's day in seconds past J2000 ((mjd - 51544.5) * 86400, exactly representable), one call per tag and site, so the returned value is < 1 day and float64 resolution is ~1e-11 s",
+   "sites": "geocentric (site None; ERFA elong = u = v = 0) and DSS-14, DSS-43, DSS-63 from lunar_od.dsn_stations via station_time.Site.from_itrf_m; ERFA receives the same Site's elong_rad, u_km, v_km",
+   "grid": "G_TIME",
+   "gate": "max over tags and sites of |measured - expected| <= 1.0e-9 s (programme value, 1 ns, unchanged)",
+   "expectation_not_gate": "about 1e-11 s (two-part JD rounding of ERFA, ~1 ulp of 86400 s x 1e-16; the C2-I record phase_c2i_g2_g3.json had the dtdb port within 1e-15 s of eraDtdb)"
+  },
+  "T_SPICE_TT": {
+   "name": "tests/test_wp5_2_time_chain_vs_erfa.py::test_utc_tt_chain_vs_spice_str2et_1972_2050",
+   "purpose": "the SPICE-called side of WP5.2: SPICE's own UTC parsing and leap-second handling against ERFA",
+   "oracle": "ERFA TT from T_CHAIN: TT seconds past J2000 = (t1 - 2451545.0) * 86400 + t2 * 86400",
+   "measured": "spice.unitim(spice.str2et(tag_string + ' UTC'), 'TDB', 'TDT') (TT seconds past J2000 via SPICE's leapseconds and DELTET; str2et accepts 23:59:60.x on a leap-second day)",
+   "grid": "G_TIME, geocentric only",
+   "gate": "max |measured - expected| <= 1.0e-6 s",
+   "tolerance_reason": "SPICE carries the epoch as one float64 of seconds past J2000; at |ET| <= 1.6e9 s (2050) one ulp is 2.4e-7 s, so 1 ns is not reachable in this representation. 1e-6 s = 4 ulp (str2et rounding + the TDB->TDT inversion). This is a separate SPICE test, not a loosening of the 1 ns T_CHAIN gate"
+  },
+  "G_COEF": {
+   "name": "tests/test_wp5_2_gravity_vs_pyshtools.py::test_grail_coefficients_vs_pyshtools_reader",
+   "oracle": "pyshtools.SHGravCoeffs.from_file(path, lmax=100, format='shtools', header=True, header_units='km', r0_index=0, gm_index=1, errors=True) on the same PDS file",
+   "measured": "lunar_od.gravity_model_loader.load_lunar_gravity_model(path, nmax=100, mmax=100, frame='MOON_PA_DE440')",
+   "fields": "GRGM1200A and GL1800F (lunar_od.project_paths.gravity_field_path)",
+   "gate": "every Cbar_nm and Sbar_nm, 0 <= m <= n <= 100, equal bit for bit (both parse the same decimal strings to the nearest double); GM and reference radius within 1 ulp relative (2.3e-16), because the km -> m conversion may be done in a different order",
+   "note": "if pyshtools cannot read the PDS SHADR layout with these arguments, G_COEF is reported as FAIL as computed with the exception text; G_ACC does not depend on it"
+  },
+  "G_ACC": {
+   "name": "tests/test_wp5_2_gravity_vs_pyshtools.py::test_grail_100x100_accel_vs_pyshtools",
+   "parametrize": "field in (GRGM1200A, GL1800F) x engine in (python: gravity_harmonics.spherical_harmonic_acceleration with c_inertial_to_bf=None; numba: accelerated.pines_accel_bf_fast(r_bf, mu, r_ref, cbar, sbar, 100, 100))",
+   "field_setup": "load_lunar_gravity_model(path, nmax=100, mmax=100, frame='MOON_PA_DE440'); the model's own GM and reference radius; degrees n = 2..100, orders m = 0..n",
+   "oracle": "pyshtools.gravmag.MakeGravGridPoint(cilm, gm, r0, r, lat_deg, lon_deg, lmax=100, omega=0.0) with cilm[0, n, m] = Cbar_nm, cilm[1, n, m] = Sbar_nm for n >= 2 and cilm[:, 0:2, :] = 0 (degree 0 and 1 zeroed, so the oracle returns the n >= 2 perturbation directly, with no subtraction of the central term). Returned (g_r, g_theta, g_phi) [m/s^2] are rotated to body-fixed Cartesian with r_hat = (cos(lat)cos(lon), cos(lat)sin(lon), sin(lat)), theta_hat = (sin(lat)cos(lon), sin(lat)sin(lon), -cos(lat)) (colatitude, southward), phi_hat = (-sin(lon), cos(lon), 0) (east); per the Fortran source g_r < 0 for an attracting monopole and coefficients are 4-pi normalized without the Condon-Shortley phase, the GRAIL convention",
+   "measured_position": "r_bf = r * (cos(lat)cos(lon), cos(lat)sin(lon), sin(lat)) with lat, lon in radians = degrees * pi / 180",
+   "points": "grid G_GRAV (below)",
+   "metric": "per point rel = ||a_measured - a_oracle|| / ||a_oracle||, both the n >= 2 perturbation",
+   "gate": "max rel over all points < 1.0e-12 (programme value, unchanged) for each field x engine",
+   "also_reported_not_gated": "the total-field relative error ||Delta a|| / ||a_oracle + a_central|| with a_central = -GM r / |r|^3 (the weaker reading of the programme's 'rel'; implied by the gate since |a_central| >> |a_perturbation|), and the near-pole diagnostic set G_GRAV_POLAR",
+   "expectation_not_gate": "max rel about 1e-14 to 1e-13 (round-off of ~5150 terms and of the Legendre recursions to degree 100)"
+  }
+ },
+ "grids": {
+  "G_TIME": {
+   "regular": "every 7 days from 1972-01-01 to 2050-12-31 inclusive of the first day (k = 0, 1, ...; day = 1972-01-01 + 7k while <= 2050-12-31), time of day sod_k = (k * 3637.123456) mod 86400 s, formatted to 6 decimals in the tag string; about 4120 tags",
+   "leap_seconds": "for each of the 27 positive leap seconds in naif0012 (1972-06-30 ... 2016-12-31, the last second of the day before each DELTET/DELTA_AT step after 1972-01-01): 23:59:59.000, 23:59:59.999, 23:59:60.000, 23:59:60.500, 23:59:60.999 of that day and 00:00:00.000, 00:00:00.001 of the next day (189 tags); plus 1972-01-01T00:00:00.000 and 2050-12-31T23:59:59.999",
+   "tag_form": "ISO string YYYY-MM-DDTHH:MM:SS.ffffff, passed unchanged to station_time (string parser), to SPICE str2et (+' UTC') and split into (y, m, d, hh, mm, ss) for erfa.dtf2d",
+   "excluded": "dates before 1972-01-01 (station_time rejects them by design: no integral TAI - UTC)"
+  },
+  "G_GRAV": {
+   "radii": "r = r_ref + h with h in {0, 10, 50, 100, 1000, 5000} km (r_ref = the field's own reference radius, 1738.0 km for both GRAIL files)",
+   "directions": "N = 60 Fibonacci-lattice directions, lat_i = asin(1 - 2(i + 0.5)/N) in degrees, lon_i = (i * 137.50776405003785) mod 360 deg, i = 0..59, of which those with |lat_i| <= 80 deg are kept (gated set), plus the 8 fixed directions (lat, lon) = (0, 0), (0, 90), (0, 180), (0, -90), (45, 30), (-45, 210), (80, 0), (-80, 270); the exact count of the gated set (about 67 directions x 6 radii = about 400 points per field and engine) is recorded in the report",
+   "why_lat_80": "the oracle evaluates Legendre functions at x = sin(lat); the rounding of x (eps = 1.1e-16 absolute) is a latitude error of eps / cos(lat) rad. At degree 100 near r_ref the perturbation varies on the scale r_ref / 100, so this input error alone gives rel ~ (eps / cos(lat)) * 100 >= 6e-12 at lat = 89.9 deg but ~6e-14 at 80 deg. Beyond 80 deg the oracle's own input conditioning, not the engine under test, would decide the 1e-12 gate. Exact poles are excluded because MakeGravGridPoint sets g_phi = 0 at |lat| = 90 (classical-formulation singularity); Pines pole behaviour is already covered at L0 (tests/test_gravity_harmonics.py)",
+   "G_GRAV_POLAR": "reported, not gated: lat in {85, 89, 89.9, -89.9} deg x lon in {0, 123} deg at h in {0, 100} km"
+  }
+ },
+ "dependencies": {
+  "new_profile": "requirements/oracle.txt: pyerfa==2.0.1.5 (BSD-3-Clause; abi3 win_amd64 wheel; the ERFA version from which lunar_od._erfa_dtdb_table was generated) and pyshtools==4.14.1 (BSD-3-Clause; cp313 win_amd64 wheel on PyPI). pyshtools requires numpy>=1.23.5, scipy, matplotlib (already pinned), astropy, xarray, requests, pooch, tqdm, boule; their versions resolved at install are pinned in requirements/oracle.txt and listed in the report. Compatibility of the pyshtools 4.14.1 wheel with numpy 2.4.3: BILINMIYOR until installed; an import failure stops WP5.2 and is reported",
+  "where_installed": "OWNER DECISION D1. Option A (recommended): requirements/windows.txt adds '-r oracle.txt', so every job and local reference environment that collects the L2 tests (PR, nightly, random, release tiers, the commit tier's install step) has the oracles and none fails on import. Option B: oracle.txt is installed only by the PR tier job and the nightly workflow; local reference runs need a manual extra install, otherwise the L2 tests fail (never skip). Option C: neither; WP5.2 stops",
+  "not_a_library_dependency": "pyproject.toml [project].dependencies and requirements.txt do not change: lunar_od does not import pyerfa or pyshtools; only the two new test files do",
+  "licences": "pyerfa and pyshtools and their dependencies are test-time tools, not redistributed; no code is copied into the repository, so LICENSES/ and THIRD_PARTY_NOTICES.md do not change (the existing LICENSES/ERFA.txt covers the generated dtdb table)",
+  "import_policy": "the test modules import pyerfa and pyshtools at module level without importorskip: a missing oracle is a collection error, i.e. a failed tier, never a skip (REQ-SW-003 spirit)"
+ },
+ "levels_and_ci": {
+  "tests/levels.py": "FILE_LEVELS rows: 'test_wp5_2_time_chain_vs_erfa.py': (external_oracle, 'spice'); 'test_wp5_2_gravity_vs_pyshtools.py': (external_oracle, 'gravity numba')",
+  "fail_closed": "spice at L2 is in KERNEL_FAIL_CLOSED_LEVELS (conftest fails on missing kernels); gravity fails on a missing or wrong-SHA file (conftest + tools/fetch_gravity.py)",
+  "tier": "PR tier of tools/run_tier.py (external_oracle, not slow), which runs in .github/workflows/scientific-tiers.yml job 'pr' after the SPICE kernel cache (outputs/kernels, fetch_kernels.py verification) and the gravity cache (outputs/gravity, fetch_gravity.py SHA-256 verification); also nightly and random tiers. Not in the commit tier (kernel-free)",
+  "runtime_budget": "both files together <= 120 s on the CI runner; if over, the slow marker is NOT added silently (it would drop them from the PR tier); the time is reported and the owner decides"
+ },
+ "citations": "docs/references.bib gains: SOFA/ERFA (IAU SOFA Board, SOFA Time Scale and Calendar Tools; ERFA 2.0.1, https://github.com/liberfa/erfa), Fairhead and Bretagnon 1990 (A&A 229, 240-247) for TDB - TT, Wieczorek and Meschede 2018 (SHTools, G3 19(8), 2574-2592, doi:10.1029/2018GC007529), Pines 1973 (AIAA J. 11(11), 1508-1511, doi:10.2514/3.50631), NAIF naif0012.tls and the SPICE Time Required Reading, and the PDS GRAIL SHADR products (GRAIL-L-LGRS-5-RDR-V1.0). A source not verified at writing is marked UNVERIFIED",
+ "reject_if": "a gate that fails is reported as computed; the test is then marked xfail(strict=True) only with an amendment-log row, or left failing if the owner prefers; no tolerance, grid or point set changes after a result except as an exploratory, labelled amendment",
+ "verification_matrix": "docs/assurance/verification-matrix.csv: the test files are added to the evidence of AC-3 (external cross-validation, already carrying WP5.1) with WP5.2 in its work_package field; status text states the computed result",
+ "agent_decisions": "flagged for the owner: (1) the 1e-12 'rel' is read strictly, on the n >= 2 perturbation; (2) the gated gravity points stop at |lat| <= 80 deg for the oracle-conditioning reason above, near-pole points reported only; (3) a third, SPICE str2et/unitim TT test at 1e-6 s, justified by float64 ET resolution, added to make the 'SPICE-called' part explicit; (4) both GRAIL fields and both production engines (Python and Numba) are tested; (5) the new dependency profile and where it is installed (D1)",
+ "owner_decisions_requested": {
+  "D1": "approve the new test-only dependencies pyerfa==2.0.1.5 and pyshtools==4.14.1 (with their transitive set) and choose where they are installed: A (windows.txt includes oracle.txt; recommended), B (PR and nightly jobs only), C (stop)",
+  "D2": "approve the gates as declared: T_LEAP exact, T_CHAIN 1 ns, T_SPICE_TT 1 us, G_COEF bit-exact, G_ACC rel < 1e-12 on the perturbation with |lat| <= 80 deg"
+ },
+ "outputs": {
+  "tests": "tests/test_wp5_2_time_chain_vs_erfa.py, tests/test_wp5_2_gravity_vs_pyshtools.py",
+  "registry": "tests/levels.py",
+  "dependencies": "requirements/oracle.txt, requirements/windows.txt (option A), requirements/README.md",
+  "records": "docs/assurance/verification-matrix.csv, docs/assurance/amendment-log.md (only if a gate fails or an amendment is needed), docs/references.bib",
+  "report": "studies/phase17/reports/wp5_2_external_l2.md (Turkish), with the computed maxima per gate and the oracle environment (pip freeze of the oracle packages)"
+ },
+ "owner_approval": {
+  "date": "2026-12-09",
+  "by": "owner, in the WP5.2 session after predeclaration commit 419eaab",
+  "D1": "A: requirements/windows.txt includes requirements/oracle.txt",
+  "D2": "gates approved as declared",
+  "computed_before_approval": "nothing"
+ }
+}

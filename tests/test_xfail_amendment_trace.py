@@ -53,6 +53,8 @@ STRICT_XFAIL_TRACE: dict[str, str] = {
     "tests/test_doppler_model_review.py::R4FourEventDerivativeQualification::"
     "test_p12_richardson_gate_fails_as_computed_at_the_shortest_count_interval":
         "2026-12-06 | WP7.3 (T7, R4-P12 Richardson)",
+    "tests/test_wp5_2_gravity_vs_pyshtools.py::test_grail_coefficients_vs_pyshtools_reader":
+        "2026-12-09 | WP5.2 (G_COEF)",
     # Rows added 2026-12-09 for the five strict xfails the F3 gate reported without a row.
     "tests/test_external_oracle.py::test_o_l_production_propagator_equals_the_aligned_force_model[D2-50]":
         "2026-12-09 | F7 xfail izi (WP5.1 O_L D2-50)",
@@ -64,6 +66,8 @@ STRICT_XFAIL_TRACE: dict[str, str] = {
         "2026-12-09 | F7 xfail izi (EST-01 1e-10-1e-11)",
     "tests/test_assessment_evidence.py::test_est01_six_and_augmented_paths_agree_at_estimator_tolerance[1e-08-1e-10]":
         "2026-12-09 | F7 xfail izi (EST-01 1e-08-1e-10)",
+    "tests/test_grail_real_doppler_residual_rms.py::test_grail_real_doppler_residual_rms":
+        "2026-12-11 | WP5.5 (G1, G2)",
 }
 
 _DUMP_PLUGIN = '''

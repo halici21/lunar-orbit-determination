@@ -160,6 +160,7 @@ Gürültü tabanı kapının altındadır: A2_x1'de bir DSS-24 geçişinin (393 
 - `tests/test_grail_real_doppler_residual_rms.py` (L5) artık serilerinden RMS ve Ljung–Box p değerini yeniden hesaplar.
   Kabul testi `xfail(strict=True)` durumundadır. Kayıt–test eşitliğini sınayan ikinci test geçer.
 - `docs/assurance/verification-matrix.csv`: REQ-DATA-006 durumu `open`.
+- WP6.3 aynı TRK-2-34 okuyucusunu kullanır. WP6.3'ün istediği gerçek kayıt fixture'ı depoda yok; sahibin ayrı onayını bekler.
 
 ## 11. Sahip kararı bekleyen maddeler
 

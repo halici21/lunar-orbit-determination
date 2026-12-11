@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Breaking:** the library default `UnscentedTransformConfig().alpha` is 0.35 instead of
+  1e-3, the same value scenarios and the paired benchmark already used. A direct
+  `run_lunar_ukf` / `ukf_predict` / `ukf_update` call without a `config` gives new
+  numbers; pass `UnscentedTransformConfig(alpha=1e-3)` for the old ones. Scenario runs
+  do not change. Over 500 paired synthetic trials the final-epoch ANEES was 6.19 at 0.35
+  and 8.84 at 1e-3 (99 % interval [5.61, 6.41]); see the
+  [validation record](validation/f4-ukf-alpha-default-2026-12-10.md).
+
+- DSN tracking-file readers: `lunar_od.trk234` (TRK-2-34 TNF), `lunar_od.tnf_doppler`
+  (two-way counted Doppler from DT17 phase and DT9 ramps) and `lunar_od.odf` (TRK-2-18).
+  The Doppler discontinuity detector of `lunar_od.utdf` moved to
+  `lunar_od.doppler_screening`; its results do not change (WP5.5, REQ-DATA-006).
+
 - Desktop workspace groups run and analysis pages separately from station and orbit tools. The scenario form gains a live summary, and recorded analysis gives the selected diagnostic the full chart area.
 
 - Desktop recorded analysis links PyQtGraph diagnostics, the record table and orbit

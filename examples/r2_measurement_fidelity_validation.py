@@ -1093,6 +1093,47 @@ F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# EU M5 (estimation and uncertainty programme, docs/adr/0001; owner-authorized
+# 2026-12-09): additive UnscentedTransformConfig.point_rule field.  "cubature3" and
+# "cubature5" dispatch sigma_points and _sigma_points_from_sqrt to
+# lunar_od.cubature_rules; the default "unscented" path is unchanged, so no
+# frozen result changes.
+#
+#   lunar_od/filters.py   cb70043b... -> 7d925cd0...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/filters.py":
+        "7d925cd0102dd9b1935e3d173c45407fa7944439db6e6f17da3622900243162f",
+}
+
+
+# F4 SR-UKF default alpha (2026-12-10, owner-authorized for this one change on a PASS of
+# studies/phase17/configs/f4_ukf_alpha_default_predeclaration.json): the library default
+# UnscentedTransformConfig.alpha goes from 1e-3 to 0.35 (already the scenario default)
+# and its docstring says why.  Results of callers that pass an explicit alpha or use a
+# scenario do not change; a caller that relied on the library default gets new numbers.
+#
+#   lunar_od/filters.py   cb70043b... -> 1e36958c...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+F4_UKF_ALPHA_DEFAULT_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/filters.py":
+        "1e36958c89ebf1cfea5d9bd96f7c1feaa4fe798b0c0f4699a315a8866b3a6763",
+}
+
+
+# Merge of main into the EU M5 branch (2026-12-10, PR #147, owner-authorized).  EU M5
+# and the F4 default-alpha change were re-frozen separately from cb70043b...; the merged
+# file is the union of those two authorized changes and has a new identity.  No new edits:
+# the conflict was only in the UnscentedTransformConfig docstring.
+#
+#   lunar_od/filters.py   EU M5 7d925cd0... + F4 alpha 1e36958c... -> 1b5a0c48...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/filters.py":
+        "1b5a0c4894d784cedc42f36b048694502a1e5c90f970aef0bc12233099e91420",
+}
+
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1116,8 +1157,14 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256:
+        return EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256[relative_path]
+    if relative_path in EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256:
+        return EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256:
         return MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256[relative_path]
+    if relative_path in F4_UKF_ALPHA_DEFAULT_REFROZEN_CURRENT_TREE_SHA256:
+        return F4_UKF_ALPHA_DEFAULT_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256:
         return F4_WP4_4_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in F3_WP3_2_S4_REFROZEN_CURRENT_TREE_SHA256:

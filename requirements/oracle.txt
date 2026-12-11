@@ -1,0 +1,22 @@
+# WP5.2 external-oracle profile: test-time tools for the L2 tests only (owner decision D1 = A,
+# 2026-12-09). lunar_od itself does not import them; requirements.txt and pyproject.toml are unchanged.
+# Predeclaration: studies/phase17/configs/wp5_2_external_l2_predeclaration.json
+# pyerfa: ERFA 2.0.1, the version lunar_od._erfa_dtdb_table was generated from (BSD-3-Clause).
+pyerfa==2.0.1.5
+# pyshtools: SHTOOLS gravity evaluation and SHADR reader (BSD-3-Clause).
+pyshtools==4.14.1
+# Transitive set of the two packages above as resolved on 2026-12-09 (CPython 3.13.2, Windows x86_64),
+# pinned so the oracle environment is reproducible.
+astropy==8.0.3
+astropy-iers-data==0.2026.12.7.0.34.41
+boule==0.7.0
+xarray==2026.12.0
+pooch==1.9.0
+platformdirs==4.14.10
+requests==2.34.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.21
+urllib3==2.8.0
+tqdm==4.70.1
+PyYAML==6.0.4

@@ -50,3 +50,159 @@
   doi         = {10.1002/0471728470},
   note        = {Chapter 13, Doppler observables. Cited by src/lunar_od/tnf_doppler.py.},
 }
+
+@article{schweppe1965,
+  author  = {Schweppe, F. C.},
+  title   = {Evaluation of likelihood functions for {Gaussian} signals},
+  journal = {IEEE Transactions on Information Theory},
+  volume  = {11},
+  number  = {1},
+  pages   = {61--70},
+  year    = {1965},
+  doi     = {10.1109/TIT.1965.1053737},
+  note    = {Prediction-error (innovation) decomposition of the Gaussian log-likelihood. Metadata checked
+             against Crossref 2026-12-09. Cited by src/lunar_od/innovation_likelihood.py.},
+}
+
+@article{arasaratnam2009,
+  author  = {Arasaratnam, I. and Haykin, S.},
+  title   = {Cubature {Kalman} Filters},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {54},
+  number  = {6},
+  pages   = {1254--1269},
+  year    = {2009},
+  doi     = {10.1109/TAC.2009.2019800},
+  note    = {Third-degree spherical-radial cubature rule, 2n points. Metadata checked against Crossref
+             2026-12-09. Cited by src/lunar_od/cubature_rules.py.},
+}
+
+@article{jia2013,
+  author  = {Jia, B. and Xin, M. and Cheng, Y.},
+  title   = {High-degree cubature {Kalman} filter},
+  journal = {Automatica},
+  volume  = {49},
+  number  = {2},
+  pages   = {510--518},
+  year    = {2013},
+  doi     = {10.1016/j.automatica.2012.11.014},
+  note    = {Fifth-degree spherical-radial cubature, 2n^2+1 points. Metadata checked against Crossref
+             2026-12-09; the weights in src/lunar_od/cubature_rules.py were derived from the moment
+             equations there and verified by tests/test_cubature_rules.py.},
+}
+
+@article{shumway1982,
+  author  = {Shumway, R. H. and Stoffer, D. S.},
+  title   = {An approach to time series smoothing and forecasting using the {EM} algorithm},
+  journal = {Journal of Time Series Analysis},
+  volume  = {3},
+  number  = {4},
+  pages   = {253--264},
+  year    = {1982},
+  doi     = {10.1111/j.1467-9892.1982.tb00349.x},
+  note    = {EM for state-space noise parameters. Metadata checked against Crossref 2026-12-09.
+             Oracle of tests/test_noise_mle.py.},
+}
+
+@article{raue2009,
+  author  = {Raue, A. and Kreutz, C. and Maiwald, T. and Bachmann, J. and Schilling, M. and
+             Klingm{\"u}ller, U. and Timmer, J.},
+  title   = {Structural and practical identifiability analysis of partially observed dynamical models by
+             exploiting the profile likelihood},
+  journal = {Bioinformatics},
+  volume  = {25},
+  number  = {15},
+  pages   = {1923--1929},
+  year    = {2009},
+  doi     = {10.1093/bioinformatics/btp358},
+  note    = {Profile-likelihood identifiability labels. Metadata checked against Crossref 2026-12-09.
+             Cited by src/lunar_od/noise_mle.py.},
+}
+
+@book{tapley2004sod,
+  author    = {Tapley, Byron D. and Schutz, Bob E. and Born, George H.},
+  title     = {Statistical Orbit Determination},
+  publisher = {Elsevier Academic Press},
+  address   = {Burlington, MA},
+  year      = {2004},
+  isbn      = {978-0-12-683630-1},
+  note      = {Partitioned information matrix and marginal covariance; section
+               number UNVERIFIED. Cited by tests/test_k_variance_projection_bridge.py.},
+}
+
+@misc{sofa_time_scales,
+  author       = {{IAU SOFA Board}},
+  title        = {{SOFA} Time Scale and Calendar Tools},
+  howpublished = {International Astronomical Union, Standards of Fundamental Astronomy, http://www.iausofa.org},
+  note         = {Document revision and year UNVERIFIED at writing. Algorithms of eraDat, eraDtf2d,
+                  eraUtctai, eraTaitt, eraDtdb, eraTttdb. Cited by tests/test_wp5_2_time_chain_vs_erfa.py.},
+}
+
+@misc{erfa_2_0_1,
+  author       = {{ERFA developers}},
+  title        = {{ERFA} (Essential Routines for Fundamental Astronomy) 2.0.1, via pyerfa 2.0.1.5},
+  howpublished = {https://github.com/liberfa/erfa ; https://pypi.org/project/pyerfa/2.0.1.5/},
+  note         = {BSD-3-Clause, derived from IAU SOFA. Source of src/lunar_od/_erfa_dtdb_table.py and the
+                  WP5.2 time oracle. Cited by tests/test_wp5_2_time_chain_vs_erfa.py.},
+}
+
+@article{fairhead_bretagnon_1990,
+  author  = {Fairhead, L. and Bretagnon, P.},
+  title   = {An analytical formula for the time transformation {TB-TT}},
+  journal = {Astronomy and Astrophysics},
+  volume  = {229},
+  pages   = {240--247},
+  year    = {1990},
+  note    = {The TDB - TT series behind eraDtdb. Cited by tests/test_wp5_2_time_chain_vs_erfa.py.},
+}
+
+@misc{naif_time_required_reading,
+  author       = {{NAIF}},
+  title        = {{SPICE} Time Required Reading (time.req) and leapseconds kernel naif0012.tls},
+  howpublished = {NASA Jet Propulsion Laboratory, Navigation and Ancillary Information Facility,
+                  https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/time.html},
+  note         = {str2et, unitim, DELTET/DELTA_AT. Cited by tests/test_wp5_2_time_chain_vs_erfa.py.},
+}
+
+@article{pines_1973,
+  author  = {Pines, S.},
+  title   = {Uniform representation of the gravitational potential and its derivatives},
+  journal = {AIAA Journal},
+  volume  = {11},
+  number  = {11},
+  pages   = {1508--1511},
+  year    = {1973},
+  doi     = {10.2514/3.50631},
+  note    = {Engine under test in tests/test_wp5_2_gravity_vs_pyshtools.py.},
+}
+
+@article{wieczorek_meschede_2018,
+  author  = {Wieczorek, M. A. and Meschede, M.},
+  title   = {{SHTools}: Tools for working with spherical harmonics},
+  journal = {Geochemistry, Geophysics, Geosystems},
+  volume  = {19},
+  number  = {8},
+  pages   = {2574--2592},
+  year    = {2018},
+  doi     = {10.1029/2018GC007529},
+  note    = {pyshtools 4.14.1, MakeGravGridPoint and SHGravCoeffs.from_file are the WP5.2 gravity oracle.
+             Cited by tests/test_wp5_2_gravity_vs_pyshtools.py.},
+}
+
+@misc{grail_pds_shadr,
+  author       = {{NASA Planetary Data System, Geosciences Node}},
+  title        = {{GRAIL} Level-2 {SHADR} gravity products {GRAIL-L-LGRS-5-RDR-V1.0}:
+                  {GGGRX\_1200A\_SHA} ({GRGM1200A}, GSFC) and {JGGRX\_1800F\_SHA} ({GL1800F}, JPL)},
+  howpublished = {https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1.0/grail_1001/shadr/},
+  note         = {SHA-256 pinned in tools/fetch_gravity.py. Cited by tests/test_wp5_2_gravity_vs_pyshtools.py.},
+}
+
+@misc{sola_2018,
+  author        = {Sol{\`a}, J. and Deray, J. and Atchuthan, D.},
+  title         = {A micro {Lie} theory for state estimation in robotics},
+  year          = {2018},
+  eprint        = {1812.01537},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.RO},
+  note          = {Left Jacobian of SO(3). Cited by studies/phase17/scripts/wp4_10r_map_core.py.},
+}

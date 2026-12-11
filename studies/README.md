@@ -71,6 +71,15 @@ Files are named `wp3_<n>_*`. Exploratory amendments are listed in the
 | F3 phase gate | WP3.1–WP3.4 rescored against the predeclared gates G1–G7 (no new campaign) plus targeted, reference and nightly regression | **FAIL** as computed: G3 (no error-budget rows for tide, albedo/IR, Earth shadow, SRP light time; owner decision D1 A); G1, G4(a), G5, G6 PASS; oracle items and REQ-DYN-006, REQ-DATA-003, AC-3 open | [F3 gate](../docs/validation/f3-phase-gate-2026-12-07.md) |
 | WP3.5 | Error-budget rows for the WP3.2 terms (tide, albedo/IR, Earth shadow, SRP light time), generated from the S5/A2 and S1–S4 records; closes the F3 G3 finding for future gates | PASS as predeclared: 52 `TERM_*` rows (32 DIAGNOSTIC omission, 13 PASS / 3 FAIL implementation as recorded: L_G6, E_G6, LT_G4; 4 Orekit NOT_ATTEMPTED); the recorded F3 verdict stays FAIL | [WP3.5](phase17/reports/wp3_5_error_budget.md) |
 
+## V&V programme F4 (estimators)
+
+| Study | Topic | Outcome | Report |
+|---|---|---|---|
+| F4 phase gate | WP4.1–WP4.8 against the predeclared gates G1–G6 | PARTIAL: G1–G5 PASS, 5 of 10 REQ-EST rows open | [F4 gate](../docs/validation/f4-phase-gate-2026-12-06.md) |
+| SR-UKF default alpha | Is alpha 0.35 chi-square consistent and less optimistic than the library default 1e-3 (500 paired trials, new seed)? | PASS as predeclared: ANEES 6.191 vs 8.835 (99 % interval [5.608, 6.407]), paired z = 7.47; library default changed to 0.35 | [alpha default](../docs/validation/f4-ukf-alpha-default-2026-12-10.md) |
+| WP4.10 | Covariance handoff between arcs (`formal`, `sqrt_formal`): eigenvalue floor, process noise and orbit-frame priors; SRIF, 2 scenarios, 100 trials of 12 arcs | `INVALID_SETUP` as computed (V0 arc-1 NEES/6 1.160 > 1.155 in S1); no candidate passes every gate in both scenarios, production unchanged; today's handoff reaches NEES/6 23 (range rate) and 4497 (position) | [WP4.10](phase17/reports/wp4_10_formal_handoff.md) |
+| WP4.10-R | Repeat of WP4.10 with one step-controlled MAP fit in orbit-frame coordinates; 3 scenarios incl. a held-out orbit, 200 trials of 12 arcs | `QUALIFIED_M2_MAP_QSMALL` as computed: largest NEES/6 1.00 / 0.87 / 0.98; thin margins in G3 S3 (1.0486, limit 1.05) and V0 S1 (1.1492, limit 1.15). M1 (no process noise) FAILS G1 in S3 (11.5); exploratory cause: integration error at 1e-12. Production unchanged | [WP4.10-R](phase17/reports/wp4_10r_formal_handoff.md) |
+
 ## V&V programme F5 (validation, real data)
 
 Files are named `wp5_<n>_*`. Exploratory amendments are listed in the
@@ -78,4 +87,15 @@ Files are named `wp5_<n>_*`. Exploratory amendments are listed in the
 
 | Work package | Topic | Outcome | Report |
 |---|---|---|---|
+| WP5.2 | External-oracle L2 tests in the PR tier: UTC->TT->TDB chain vs ERFA (pyerfa) and SPICE str2et 1972-2050, GRAIL 100x100 Pines (Python and Numba) vs SHTOOLS (pyshtools) | T_LEAP exact, T_CHAIN 1.46e-10 s <= 1 ns, T_SPICE_TT 2.4e-7 s <= 1 us, G_ACC max rel 3.95e-13 < 1e-12 PASS; G_COEF FAIL as computed (C00 0 vs 1, the files have no degree-0 record; n >= 1 bit-exact), strict xfail | [WP5.2](phase17/reports/wp5_2_external_l2.md) |
 | WP5.6 | UTDF reader hardening: count/rollover/discontinuity reason codes, pad_xmit == pad_rcv, TAI interval time across leap seconds, record-derived f_T/K/M, real archived fixtures (RD-11, REQ-DATA-005) | U_G1 (file-name time clause) and U_G7(b) (2 real 48-bit rollovers) FAIL as computed, all other gates PASS; 963 frozen-counter intervals with the Doppler-valid flag set on days 261/263; no study result moves (the F2e 3000 m/s filter drops exactly the count-coded intervals); exploratory A1 interval-mean discontinuity predictor removes 23 false alarms | [WP5.6](phase17/reports/wp5_6_utdf_hardening.md) |
+
+## Estimation and uncertainty programme (EU, ADR 0001)
+
+Files are named `eu_m<n>_*`; the package list is in
+[ADR 0001](../docs/adr/0001-estimation-uncertainty-programme.md).
+
+| Package | Topic | Outcome | Report |
+|---|---|---|---|
+| EU M5 | Cubature ladder: SR-UKF chi-square consistency of UT (alpha 1e-3, 0.35), third-degree (CKF3) and fifth-degree (CKF5) cubature on the F4 G3 problem, 100 common-random-number trials | **PASS** as predeclared: CKF3 ANEES 6.694, CKF5 6.714 (99 % interval [5.145, 6.930]); UT alpha 1e-3 8.518 and alpha 0.35 6.949 outside (report-only); CKF5 - CKF3 median 0.069 sigma; exploratory: CKF5 and CKF3 NEES do not differ, so the alpha 1e-3 optimism is not missing higher-order terms | [EU M5](../docs/validation/eu-m5-cubature-ladder-2026-12-09.md) |
+| EU M2 | Noise-parameter MLE (SNC PSD and measurement-noise scale) from the innovation likelihood of the CKF3 SR-UKF, 100 synthetic trials with known values | **FAIL** as predeclared: G1 50/100 fits report optimiser convergence, G3 ANEES at the MLE 7.897 outside [5.145, 6.930]; G2 PASS, 95 % Wald coverage 93/100 (r_scale) and 95/100 (PSD); report-only: ANEES 5.977 at the true values and 71.5 at the best q_tuning grid case; exploratory: ftol is below the likelihood round-off, and one trial with a 61x too small PSD carries the ANEES | [EU M2](../docs/validation/eu-m2-noise-mle-2026-12-10.md) |
