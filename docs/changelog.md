@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Fix: the scenario runner and desktop bridge run the default SRIF scenario again.**
+  `examples/run_scenario_config.py` sampled the ephemeris only up to the last truth
+  epoch. The estimators' VODE Adams propagation stepped up to 78 s past it, so the
+  default 4 h scenario with SRIF (and UKF, and BLS-LM range-rate cold start) stopped
+  with `EphemerisCoverageError`; one BLS-LM case sometimes wrote results after the
+  error was swallowed inside the integrator. The runner now samples the ephemeris
+  3600 s further and records `ephemeris_tail_s` in its run provenance. Truth and
+  measurements do not change; the last arc's BLS-LM estimate moves by at most 1e-5 m.
+  Owner-authorized re-freeze `511641de...` -> `978c82ce...`. The coverage check in
+  `lunar_od.ephemeris` is unchanged.
+
 - `lunar_od.kalman_conditioning`: `ekf_conditioning` and `ukf_conditioning` estimate how many digits of its
   covariance a finished `run_lunar_ekf` or `run_lunar_ukf` run lost to round-off and name the degraded updates;
   `kalman_conditioning` does the same for any stored history. No filter is changed (ADR 0001, M7 stage 1).

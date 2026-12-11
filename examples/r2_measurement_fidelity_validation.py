@@ -1134,6 +1134,22 @@ EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# Scenario-runner ephemeris tail (2026-12-11, owner-authorized for this one change).
+# run_scenario_config.py sampled the ephemeris only up to the last truth epoch; the
+# estimators' VODE Adams propagation stepped up to 78 s past it and the 10 s coverage
+# margin of MoonCenteredEphemeris stopped the default 4 h SRIF scenario.  The runner now
+# samples EPHEMERIS_TAIL_S = 3600 s further and records the tail in its run provenance.
+# Truth and measurements do not change; the last arc's estimate moves by <= 1e-5 m
+# (Sun PCHIP end slope).  No change to lunar_od.ephemeris.
+#
+#   examples/run_scenario_config.py   511641de... -> 978c82ce...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+RUNNER_EPHEMERIS_TAIL_2026_12_11_REFROZEN_CURRENT_TREE_SHA256 = {
+    "examples/run_scenario_config.py":
+        "978c82ce507f34cda251cea7ca33d37fd760cf283232f7d77460222f8185c0bd",
+}
+
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1157,6 +1173,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in RUNNER_EPHEMERIS_TAIL_2026_12_11_REFROZEN_CURRENT_TREE_SHA256:
+        return RUNNER_EPHEMERIS_TAIL_2026_12_11_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256:

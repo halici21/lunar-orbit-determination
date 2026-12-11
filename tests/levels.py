@@ -240,6 +240,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_reporting.py": (_A, ""),
     "test_result_summary.py": (_C, "qt"),
     "test_rf_link_budget.py": (_A, ""),
+    "test_run_scenario_ephemeris_tail.py": (_C, "spice"),
     "test_run_workspace_resume.py": (_C, "qt"),
     "test_scenario_comparison.py": (_M, ""),
     "test_scenario_config.py": (_C, ""),

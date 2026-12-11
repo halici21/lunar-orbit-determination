@@ -31,7 +31,13 @@ def test_refreeze_keeps_the_historical_record_and_protects_approved_bytes():
     assert campaign.WP1_2_MAIN_SYNC_2026_11_02_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
     assert campaign.F2_WP2_4_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
     assert campaign.F2_WP2_2_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
-    assert campaign.expected_current_tree_sha256(BRIDGE) == campaign.BRANCH_CONSOLIDATION_2026_11_08_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
+    assert campaign.BRANCH_CONSOLIDATION_2026_11_08_REFROZEN_CURRENT_TREE_SHA256[BRIDGE] == (
+        "511641de0a31e35d40092441c9cde40df51918e748407977f20a026cc3d699c4"
+    )
+    # 2026-12-11: the owner-authorized ephemeris tail is the current identity.
+    assert campaign.expected_current_tree_sha256(BRIDGE) == (
+        campaign.RUNNER_EPHEMERIS_TAIL_2026_12_11_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
+    )
     assert campaign.expected_current_tree_sha256(BRIDGE) == hashlib.sha256((ROOT / BRIDGE).read_bytes()).hexdigest()
 
 
