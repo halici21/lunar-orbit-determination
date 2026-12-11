@@ -61,6 +61,12 @@ from lunar_od.thesis_matrix import (  # noqa: E402
     THESIS_MIN_ELEVATION_DEG,
 )
 
+#: Ephemeris table length past the last truth epoch [s]. The estimators propagate with VODE Adams,
+#: which steps past the requested epoch and interpolates back (up to 78 s past it, measured on the
+#: default 4 h SRIF scenario on 2026-12-11), and MoonCenteredEphemeris refuses queries more than
+#: 10 s outside its table. Same tail as the example reports of PR #154.
+EPHEMERIS_TAIL_S = 3600.0
+
 
 def main(argv=None) -> int:
     args = _parse_args(argv)
@@ -193,7 +199,7 @@ def run_configured_scenario(
     t_eval_s = np.arange(0.0, config.duration_h * 3600.0 + config.sample_step_s, config.sample_step_s)
     options = desktop_options or {}
     ephem_step = options.get("ephemeris_step_s", THESIS_EPHEMERIS_STEP_S)
-    t_ephem_s = np.arange(0.0, config.duration_h * 3600.0 + ephem_step, ephem_step)
+    t_ephem_s = np.arange(0.0, config.duration_h * 3600.0 + EPHEMERIS_TAIL_S + ephem_step, ephem_step)
     all_stations_by_name = {station.name: station for station in range_rate_stations()}
     network = thesis_network_by_name(config.network)
     stations = [all_stations_by_name[name] for name in network.station_names]
@@ -356,6 +362,7 @@ def run_configured_scenario(
                 },
                 run_options={
                     "ephemeris_step_s": float(ephem_step),
+                    "ephemeris_tail_s": EPHEMERIS_TAIL_S,
                     "cold_start_scale": float(cold_start_scale),
                     "desktop_options": dict(options),
                     "epoch_utc": epoch_utc,
