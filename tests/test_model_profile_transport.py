@@ -63,7 +63,7 @@ def test_fast_sigma_provider_cannot_silently_override_an_explicit_profile():
             propagation_profile=PropagationProfile(),fast_sigma_propagator=lambda t0,t1,x:x)
 
 
-@pytest.mark.parametrize('mode',['hot','formal','sqrt_formal'])
+@pytest.mark.parametrize('mode',['hot','formal'])
 def test_handoffs_keep_the_same_srp_and_profile(monkeypatch,mode):
     _,x,_,_,earth,sun,srp=fixture();calls=[]
     for name in ['propagate_state','propagate_augmented_state']:
@@ -74,8 +74,7 @@ def test_handoffs_keep_the_same_srp_and_profile(monkeypatch,mode):
     args=(86400.,86410.,4.902800066e12,0.,0.,earth,sun)
     kw=dict(rtol=1e-12,atol=1e-13,srp=srp,propagation_profile=PropagationProfile())
     if mode=='hot':S._propagate_hot_start(x,*args,**kw)
-    elif mode=='formal':S._propagate_formal_handoff(x,np.eye(6),*args,None,**kw)
-    else:S._propagate_sqrt_information_handoff(x,np.eye(6),*args,None,**kw)
+    else:S._propagate_formal_handoff(x,np.eye(6),*args,None,**kw)
     assert calls and all(c.get('srp')==srp and c.get('method')=='DOP853' for c in calls)
 
 

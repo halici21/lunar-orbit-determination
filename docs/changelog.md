@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- **Breaking:** the batch `formal` and `sqrt_formal` start modes use a new arc-to-arc handoff
+  (`lunar_od.arc_handoff`, WP4.10-I). The selected estimator still solves the first arc; one
+  maximum a posteriori fit in orbit-frame coordinates solves every later arc. The former handoff
+  was overconfident by orders of magnitude in NEES (WP4.10). Differences for a caller:
+  - every result of a later arc changes, and `formal` and `sqrt_formal` now give the same numbers;
+  - `process_noise_covariance=None` means 0.1 m and 1e-5 m/s (1 sigma) in these modes; pass a
+    6x6 zero matrix for no process noise;
+  - the handoff and its fit integrate at `min(rtol, 1e-11)` and `min(atol, 1e-12)` and keep their
+    own limit of 40 iterations, whatever `max_iter` says;
+  - a covariance that is not positive definite raises `arc_handoff.ArcHandoffError` with the arc
+    number; the former code raised its small eigenvalues to a floor;
+  - `ScenarioResult.numerical_profile` gains `handoff_model`, `handoff_process_noise_covariance`,
+    `handoff_rtol` and `handoff_atol`.
+  - the first arc handed over is a refit run to convergence (`handoff_first_arc` in the same
+    profile), used when the arc has at least two measurement components per unknown; the reported
+    first-arc result stays the estimator's own, and a refit that does not converge is an error;
+  - with `robust_outlier_rejection=True` one truncated quadratic cost decides fit and rejections
+    (`lunar_od.arc_outliers`, WP4.10-I2), also for `position`; a prior that the arc contradicts is
+    dropped with a warning, and `termination_detail` ends with `PRIOR_DROPPED`;
+  - that option together with `two_way_range` or a measurement bias logs a warning: these two
+    cases are not qualified.
+  The reported first arc, `cold`, `hot` and every SR-UKF mode are unchanged. See
+  [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md).
+
 - `lunar_od.kalman_conditioning`: `ekf_conditioning` and `ukf_conditioning` estimate how many digits of its
   covariance a finished `run_lunar_ekf` or `run_lunar_ukf` run lost to round-off and name the degraded updates;
   `kalman_conditioning` does the same for any stored history. No filter is changed (ADR 0001, M7 stage 1).

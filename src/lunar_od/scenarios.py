@@ -2,10 +2,22 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from .arc_handoff import (
+    HANDOFF_MODEL,
+    ArcHandoffError,
+    HandoffArc,
+    HandoffDynamics,
+    handoff_process_noise,
+    handoff_tolerances,
+    refit_first_arc,
+    solve_handoff_arc,
+    state_sqrt_information,
+)
 from .propagation_contract import model_options, propagator_options, resolve_profile
 from .propagation_contract import numerical_metadata
 
@@ -48,6 +60,8 @@ from .measurement_contracts import (
     require_earth_provider_contract,
 )
 from .two_way_range import TwoWayRangeConfig
+
+_LOGGER = logging.getLogger(__name__)
 
 #: Default UKF initial state sigma (position m, velocity m/s): the thesis cold-start error the
 #: campaigns inject (``thesis_matrix.THESIS_COLD_START_SIGMA_*``), so NEES and the BLS-UKF comparison
@@ -749,9 +763,19 @@ def run_batch_arc_sequence(
     previous_estimate: np.ndarray | None = None
     previous_t0: float | None = None
     previous_covariance: np.ndarray | None = None
-    previous_sqrt_information: np.ndarray | None = None
     process_noise = None if process_noise_covariance is None else np.asarray(process_noise_covariance, dtype=float)
     needs_posterior_handoff = start_mode in {"formal", "sqrt_formal"}
+    map_handoff = needs_posterior_handoff and estimator_type != "ukf"
+    handoff_noise = handoff_process_noise(process_noise) if map_handoff else process_noise
+    handoff_rtol, handoff_atol = handoff_tolerances(rtol, atol) if map_handoff else (rtol, atol)
+    handoff_dynamics, first_arc_refitted = None, False
+    if map_handoff:
+        handoff_dynamics = HandoffDynamics(
+            (mu_moon_m3_s2, mu_earth_m3_s2, mu_sun_m3_s2), get_earth_pos, get_sun_pos,
+            handoff_rtol, handoff_atol, j2_moon, srp, propagation_profile)
+        if robust_outlier_rejection and (measurement_type == "two_way_range" or bias_mode is not None):
+            _LOGGER.warning("outlier rejection with two_way_range or a measurement bias is not qualified in the "
+                            "batch formal modes: WP4.10-I2 found overconfident covariances")
 
     if parallel:
         if start_mode != "cold":
@@ -882,73 +906,25 @@ def run_batch_arc_sequence(
 
         prior_covariance = None
         prior_sqrt_information = None
-        if start_mode == "formal" and previous_estimate is not None and previous_t0 is not None:
-            if previous_covariance is not None:
-                x_dyn0, prior_covariance = _propagate_formal_handoff(
-                    previous_estimate[:6],
-                    previous_covariance,
-                    previous_t0,
-                    float(arc.t_pass_s[0]),
-                    mu_moon_m3_s2,
-                    mu_earth_m3_s2,
-                    mu_sun_m3_s2,
-                    get_earth_pos,
-                    get_sun_pos,
-                    process_noise,
-                    rtol=rtol,
-                    atol=atol,
-                    j2_moon=j2_moon,
-                    **model_options(srp, propagation_profile),
-                )
-            else:
-                x_dyn0 = _propagate_hot_start(
-                    previous_estimate[:6],
-                    previous_t0,
-                    float(arc.t_pass_s[0]),
-                    mu_moon_m3_s2,
-                    mu_earth_m3_s2,
-                    mu_sun_m3_s2,
-                    get_earth_pos,
-                    get_sun_pos,
-                    rtol=rtol,
-                    atol=atol,
-                    j2_moon=j2_moon,
-                    **model_options(srp, propagation_profile),
-                )
-            b0 = previous_estimate[6:] if previous_estimate.size > 6 else bias0
-        elif start_mode == "sqrt_formal" and previous_estimate is not None and previous_t0 is not None:
-            if previous_sqrt_information is not None:
-                x_dyn0, prior_sqrt_information, prior_covariance = _propagate_sqrt_information_handoff(
-                    previous_estimate[:6],
-                    previous_sqrt_information,
-                    previous_t0,
-                    float(arc.t_pass_s[0]),
-                    mu_moon_m3_s2,
-                    mu_earth_m3_s2,
-                    mu_sun_m3_s2,
-                    get_earth_pos,
-                    get_sun_pos,
-                    process_noise,
-                    rtol=rtol,
-                    atol=atol,
-                    j2_moon=j2_moon,
-                    **model_options(srp, propagation_profile),
-                )
-            else:
-                x_dyn0 = _propagate_hot_start(
-                    previous_estimate[:6],
-                    previous_t0,
-                    float(arc.t_pass_s[0]),
-                    mu_moon_m3_s2,
-                    mu_earth_m3_s2,
-                    mu_sun_m3_s2,
-                    get_earth_pos,
-                    get_sun_pos,
-                    rtol=rtol,
-                    atol=atol,
-                    j2_moon=j2_moon,
-                    **model_options(srp, propagation_profile),
-                )
+        if needs_posterior_handoff and previous_estimate is not None and previous_t0 is not None:
+            if previous_covariance is None:
+                raise ArcHandoffError(f"arc {arc.arc_id}: the previous arc has no posterior covariance")
+            x_dyn0, prior_covariance = _propagate_formal_handoff(
+                previous_estimate[:6],
+                previous_covariance,
+                previous_t0,
+                float(arc.t_pass_s[0]),
+                mu_moon_m3_s2,
+                mu_earth_m3_s2,
+                mu_sun_m3_s2,
+                get_earth_pos,
+                get_sun_pos,
+                handoff_noise,
+                rtol=handoff_rtol,
+                atol=handoff_atol,
+                j2_moon=j2_moon,
+                **model_options(srp, propagation_profile),
+            )
             b0 = previous_estimate[6:] if previous_estimate.size > 6 else bias0
         elif start_mode == "hot" and previous_estimate is not None and previous_t0 is not None:
             x_dyn0 = _propagate_hot_start(
@@ -1100,8 +1076,17 @@ def run_batch_arc_sequence(
                 dtype=float,
             )
             handoff_epoch_s = float(final_obs_row[0])
+        elif prior_covariance is not None:
+            x_est, stop_reason, stats, prior_sqrt_information = _solve_map_handoff(
+                arc,
+                HandoffArc(measurement_type, arc.t_pass_s, arc.obs_data, arc.pass_geo, bias_mode,
+                           robust_outlier_rejection),
+                handoff_dynamics,
+                x_nominal,
+                prior_covariance,
+                start_mode,
+            )
         elif measurement_type == "position":
-            station_col = 4
             estimator = estimate_position_srif if estimator_type == "srif" else estimate_position_bls_lm
             _lm_kw = {"lambda0": bls_lambda0} if estimator_type == "bls_lm" else {}
             x_est, stop_reason, stats = estimator(
@@ -1121,36 +1106,10 @@ def run_batch_arc_sequence(
                 j2_moon=j2_moon,
                 bias_mode=bias_mode,
                 **_lm_kw,
-                prior_covariance=None if start_mode == "sqrt_formal" else prior_covariance,
-                prior_sqrt_information=prior_sqrt_information,
                 return_posterior=needs_posterior_handoff,
                 **model_options(srp, propagation_profile),
             )
-            ukf_mean_nis = float("nan")
-            ukf_max_nis = float("nan")
-            ukf_accepted_fraction = float("nan")
-            ukf_final_q_scale = float("nan")
-            ukf_mean_abs_lag1 = float("nan")
-            ukf_max_abs_lag1 = float("nan")
-            ukf_normalized_mean_nis = float("nan")
-            ukf_nis_upper_consistent = None
-            ukf_elapsed_s = float("nan")
-            ukf_process_evaluations = 0
-            ukf_unique_propagations = 0
-            ukf_cache_hits = 0
-            ukf_measurement_evaluations = 0
-            ukf_unique_measurement_evaluations = 0
-            ukf_measurement_cache_hits = 0
-            ukf_frozen_indices = ()
-            ukf_regularized_indices = ()
-            ukf_stability_passed = None
-            ukf_min_covariance_eigenvalue = float("nan")
-            ukf_max_covariance_condition = float("nan")
-            ukf_robust_reweighted_fraction = float("nan")
-            truth_compare_state = x_true0
-            handoff_epoch_s = float(arc.t_pass_s[0])
         elif measurement_type == "two_way_range":
-            station_col = 2
             estimator = (
                 estimate_two_way_range_srif
                 if estimator_type == "srif"
@@ -1175,36 +1134,10 @@ def run_batch_arc_sequence(
                 bias_mode=bias_mode,
                 robust_outlier_rejection=robust_outlier_rejection,
                 **_lm_kw,
-                prior_covariance=None if start_mode == "sqrt_formal" else prior_covariance,
-                prior_sqrt_information=prior_sqrt_information,
                 return_posterior=needs_posterior_handoff,
                 **model_options(srp, propagation_profile),
             )
-            ukf_mean_nis = float("nan")
-            ukf_max_nis = float("nan")
-            ukf_accepted_fraction = float("nan")
-            ukf_final_q_scale = float("nan")
-            ukf_mean_abs_lag1 = float("nan")
-            ukf_max_abs_lag1 = float("nan")
-            ukf_normalized_mean_nis = float("nan")
-            ukf_nis_upper_consistent = None
-            ukf_elapsed_s = float("nan")
-            ukf_process_evaluations = 0
-            ukf_unique_propagations = 0
-            ukf_cache_hits = 0
-            ukf_measurement_evaluations = 0
-            ukf_unique_measurement_evaluations = 0
-            ukf_measurement_cache_hits = 0
-            ukf_frozen_indices = ()
-            ukf_regularized_indices = ()
-            ukf_stability_passed = None
-            ukf_min_covariance_eigenvalue = float("nan")
-            ukf_max_covariance_condition = float("nan")
-            ukf_robust_reweighted_fraction = float("nan")
-            truth_compare_state = x_true0
-            handoff_epoch_s = float(arc.t_pass_s[0])
         else:
-            station_col = 5
             estimator = estimate_range_rate_srif if estimator_type == "srif" else estimate_range_rate_bls_lm
             _lm_kw = {"lambda0": bls_lambda0} if estimator_type == "bls_lm" else {}
             x_est, stop_reason, stats = estimator(
@@ -1225,11 +1158,12 @@ def run_batch_arc_sequence(
                 bias_mode=bias_mode,
                 robust_outlier_rejection=robust_outlier_rejection,
                 **_lm_kw,
-                prior_covariance=None if start_mode == "sqrt_formal" else prior_covariance,
-                prior_sqrt_information=prior_sqrt_information,
                 return_posterior=needs_posterior_handoff,
                 **model_options(srp, propagation_profile),
             )
+
+        if estimator_type != "ukf":
+            station_col = {"position": 4, "range_rate": 5, "two_way_range": 2}[measurement_type]
             ukf_mean_nis = float("nan")
             ukf_max_nis = float("nan")
             ukf_accepted_fraction = float("nan")
@@ -1312,11 +1246,18 @@ def run_batch_arc_sequence(
 
         previous_estimate = x_est.copy()
         previous_t0 = handoff_epoch_s
-        if start_mode == "formal":
+        if needs_posterior_handoff:
             previous_covariance = posterior_covariance
-        elif start_mode == "sqrt_formal":
-            previous_sqrt_information = posterior_sqrt_information
-            previous_covariance = posterior_covariance
+        if map_handoff and prior_covariance is None and len(arcs) > 1:
+            # arc 1 keeps the estimator's result in the report; only the handoff uses the refit
+            previous_estimate, previous_covariance, first_arc_refitted = _refit_first_arc(
+                arc,
+                HandoffArc(measurement_type, arc.t_pass_s, arc.obs_data, arc.pass_geo, bias_mode,
+                           robust_outlier_rejection),
+                handoff_dynamics,
+                previous_estimate,
+                previous_covariance,
+            )
 
     result_rr_physics = RangeRatePhysicsConfig()
     if arcs and measurement_type == "range_rate":
@@ -1332,7 +1273,11 @@ def run_batch_arc_sequence(
         numerical_profile=numerical_metadata(srp,propagation_profile,rtol,atol,fast_sigma=_fast_sigma is not None,
             local_state_model=range_rate_physics_config(arcs[0].pass_geo.range_rate_physics).local_state_model
                 if arcs and measurement_type == 'range_rate' else 'not_applicable',
-            adaptive_tolerances=estimator_type != 'ukf'),
+            adaptive_tolerances=estimator_type != 'ukf')
+            | ({} if not map_handoff else dict(
+                handoff_model=HANDOFF_MODEL, handoff_process_noise_covariance=handoff_noise.tolist(),
+                handoff_rtol=handoff_rtol, handoff_atol=handoff_atol,
+                handoff_first_arc="refit" if first_arc_refitted else "estimator")),
         label=label,
         measurement_type=measurement_type,
         start_mode=start_mode,
@@ -1599,138 +1544,36 @@ def _propagate_formal_handoff(
     return x_aug[-1, :6].copy(), _symmetrize(p_next)
 
 
-def _propagate_sqrt_information_handoff(
-    x_prev: np.ndarray,
-    r_prev: np.ndarray,
-    t_prev_s: float,
-    t_next_s: float,
-    mu_moon_m3_s2: float,
-    mu_earth_m3_s2: float,
-    mu_sun_m3_s2: float,
-    get_earth_pos: Callable[[float], ArrayLike],
-    get_sun_pos: Callable[[float], ArrayLike],
-    process_noise_covariance: np.ndarray | None,
-    *,
-    rtol: float,
-    atol: float,
-    j2_moon: float = 0.0,
-    srp=None,
-    propagation_profile=None,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    r_prev = np.asarray(r_prev, dtype=float)
-    if r_prev.ndim != 2 or r_prev.shape[0] != r_prev.shape[1] or r_prev.shape[0] < 6:
-        raise ValueError("sqrt information handoff factor must be square with at least 6 states.")
-
-    if t_prev_s == t_next_s:
-        x_next = x_prev.copy()
-        transition = np.eye(r_prev.shape[0], dtype=float)
-    else:
-        x_aug0 = np.concatenate([x_prev, np.eye(6).reshape(-1, order="F")])
-        x_aug = propagate_augmented_state(
-            [t_prev_s, t_next_s],
-            x_aug0,
-            mu_moon_m3_s2,
-            mu_earth_m3_s2,
-            mu_sun_m3_s2,
-            get_earth_pos,
-            get_sun_pos,
-            rtol=rtol,
-            atol=atol,
-            j2_moon=j2_moon,
-            **propagator_options(srp, propagation_profile),
-        )
-        phi = x_aug[-1, 6:].reshape((6, 6), order="F")
-        transition = np.eye(r_prev.shape[0], dtype=float)
-        transition[:6, :6] = phi
-        x_next = x_aug[-1, :6].copy()
-
-    if process_noise_covariance is None:
-        propagated_rows = np.linalg.solve(transition.T, r_prev.T).T
-        r_next = _upper_triangular_qr_factor(propagated_rows)
-        p_next = _covariance_from_sqrt_information(r_next)
-        return x_next, r_next, p_next
-
-    r_next = _sqrt_information_time_update(r_prev, transition, process_noise_covariance)
-    p_next = _covariance_from_sqrt_information(r_next)
-    return x_next, r_next, p_next
+def _refit_first_arc(
+    arc: PreparedArc,
+    handoff_arc: HandoffArc,
+    dynamics: HandoffDynamics,
+    estimate: np.ndarray,
+    covariance: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, bool]:
+    """State, covariance and refit flag that the first arc of a batch formal chain hands over."""
+    try:
+        if covariance is None:
+            raise ArcHandoffError("the estimator gave no posterior covariance")
+        return refit_first_arc(handoff_arc, dynamics, estimate, covariance)
+    except ArcHandoffError as exc:
+        raise ArcHandoffError(f"arc {arc.arc_id}: {exc}") from exc
 
 
-def _sqrt_information_time_update(
-    r_prev: np.ndarray,
-    transition: np.ndarray,
-    process_noise_covariance: np.ndarray,
-) -> np.ndarray:
-    r_prev = np.asarray(r_prev, dtype=float)
-    transition = np.asarray(transition, dtype=float)
-    process_noise = np.asarray(process_noise_covariance, dtype=float)
-    n_state = r_prev.shape[0]
-
-    if transition.shape != (n_state, n_state):
-        raise ValueError("transition must match the sqrt information factor size.")
-
-    if process_noise.shape == (n_state, n_state):
-        r_next = _full_sqrt_information_time_update(r_prev, transition, process_noise)
-    elif process_noise.shape == (6, 6) and n_state == 6:
-        r_next = _full_sqrt_information_time_update(r_prev, transition, process_noise)
-    elif process_noise.shape == (6, 6) and n_state > 6:
-        r_next = _state_noise_augmented_sqrt_information_time_update(r_prev, transition, process_noise)
-    else:
-        raise ValueError("process_noise_covariance must be 6x6 or match the handoff covariance size.")
-
-    return r_next
-
-
-def _full_sqrt_information_time_update(
-    r_prev: np.ndarray,
-    transition: np.ndarray,
-    process_noise_covariance: np.ndarray,
-) -> np.ndarray:
-    n_state = r_prev.shape[0]
-    q_sqrt_info = _sqrt_information_from_covariance_strict(process_noise_covariance)
-    rows = np.vstack(
-        [
-            np.hstack([r_prev, np.zeros((n_state, n_state), dtype=float)]),
-            np.hstack([-q_sqrt_info @ transition, q_sqrt_info]),
-        ]
-    )
-    r_joint = _upper_triangular_qr_factor(rows)
-    return _orient_upper_triangular(r_joint[n_state:, n_state:])
-
-
-def _state_noise_augmented_sqrt_information_time_update(
-    r_prev: np.ndarray,
-    transition: np.ndarray,
-    state_process_noise_covariance: np.ndarray,
-) -> np.ndarray:
-    n_aug = r_prev.shape[0]
-    n_dyn = 6
-    n_bias = n_aug - n_dyn
-    if np.linalg.norm(transition[:n_dyn, n_dyn:], ord="fro") > 1e-10:
-        raise ValueError("6x6 state process noise assumes dynamics do not depend on bias states.")
-    if np.linalg.norm(transition[n_dyn:, :n_dyn], ord="fro") > 1e-10:
-        raise ValueError("6x6 state process noise assumes bias states are deterministic.")
-    if not np.allclose(transition[n_dyn:, n_dyn:], np.eye(n_bias), atol=1e-10, rtol=1e-10):
-        raise ValueError("6x6 state process noise assumes identity bias handoff.")
-
-    q_sqrt_info = _sqrt_information_from_covariance_strict(state_process_noise_covariance)
-    phi = transition[:n_dyn, :n_dyn]
-
-    prior_rows = np.hstack(
-        [
-            r_prev[:, :n_dyn],
-            np.zeros((n_aug, n_dyn), dtype=float),
-            r_prev[:, n_dyn:],
-        ]
-    )
-    process_rows = np.hstack(
-        [
-            -q_sqrt_info @ phi,
-            q_sqrt_info,
-            np.zeros((n_dyn, n_bias), dtype=float),
-        ]
-    )
-    r_joint = _upper_triangular_qr_factor(np.vstack([prior_rows, process_rows]))
-    return _orient_upper_triangular(r_joint[n_dyn:, n_dyn:])
+def _solve_map_handoff(
+    arc: PreparedArc,
+    handoff_arc: HandoffArc,
+    dynamics: HandoffDynamics,
+    reference: np.ndarray,
+    prior_covariance: np.ndarray,
+    start_mode: StartMode,
+) -> tuple[np.ndarray, str, EstimatorStats, np.ndarray | None]:
+    """Fit a later arc of a batch formal chain; ``sqrt_formal`` also reports the prior's factor."""
+    try:
+        factor = state_sqrt_information(prior_covariance, reference) if start_mode == "sqrt_formal" else None
+        return (*solve_handoff_arc(handoff_arc, dynamics, reference, prior_covariance), factor)
+    except ArcHandoffError as exc:
+        raise ArcHandoffError(f"arc {arc.arc_id}: {exc}") from exc
 
 
 def _add_process_noise(covariance: np.ndarray, process_noise_covariance: np.ndarray) -> np.ndarray:
@@ -1747,69 +1590,3 @@ def _add_process_noise(covariance: np.ndarray, process_noise_covariance: np.ndar
 
 def _symmetrize(matrix: np.ndarray) -> np.ndarray:
     return 0.5 * (matrix + matrix.T)
-
-
-def _covariance_from_sqrt_information(r_info: np.ndarray) -> np.ndarray:
-    r_info = np.asarray(r_info, dtype=float)
-    identity = np.eye(r_info.shape[0], dtype=float)
-    try:
-        inv_r = np.linalg.solve(r_info, identity)
-        return _symmetrize(inv_r @ inv_r.T)
-    except np.linalg.LinAlgError:
-        info = _symmetrize(r_info.T @ r_info)
-        return _safe_covariance_from_information(info)
-
-
-def _sqrt_information_from_covariance(covariance: np.ndarray) -> np.ndarray:
-    information = _safe_information_from_covariance(covariance)
-    try:
-        return np.linalg.cholesky(information).T
-    except np.linalg.LinAlgError:
-        vals, vecs = np.linalg.eigh(_symmetrize(information))
-        max_val = float(np.max(np.abs(vals))) if vals.size else 1.0
-        floor = max(max_val * 1e-14, np.finfo(float).eps)
-        vals = np.clip(vals, floor, None)
-        return _upper_triangular_qr_factor(np.sqrt(vals)[:, None] * vecs.T)
-
-
-def _sqrt_information_from_covariance_strict(covariance: np.ndarray) -> np.ndarray:
-    covariance = _symmetrize(np.asarray(covariance, dtype=float))
-    try:
-        chol = np.linalg.cholesky(covariance)
-    except np.linalg.LinAlgError as exc:
-        raise ValueError(
-            "sqrt_formal process-noise update requires a positive-definite process-noise covariance. "
-            "Use None for deterministic handoff, or provide a strictly positive covariance."
-        ) from exc
-    identity = np.eye(covariance.shape[0], dtype=float)
-    return np.linalg.solve(chol, identity)
-
-
-def _safe_information_from_covariance(covariance: np.ndarray) -> np.ndarray:
-    cov = _symmetrize(np.asarray(covariance, dtype=float))
-    vals, vecs = np.linalg.eigh(cov)
-    max_val = float(np.max(np.abs(vals))) if vals.size else 1.0
-    floor = max(max_val * 1e-14, np.finfo(float).eps)
-    vals = np.clip(vals, floor, None)
-    return _symmetrize((vecs / vals) @ vecs.T)
-
-
-def _safe_covariance_from_information(information: np.ndarray) -> np.ndarray:
-    info = _symmetrize(np.asarray(information, dtype=float))
-    vals, vecs = np.linalg.eigh(info)
-    max_val = float(np.max(np.abs(vals))) if vals.size else 1.0
-    floor = max(max_val * 1e-14, np.finfo(float).eps)
-    vals = np.clip(vals, floor, None)
-    return _symmetrize((vecs / vals) @ vecs.T)
-
-
-def _upper_triangular_qr_factor(rows: np.ndarray) -> np.ndarray:
-    _, r_factor = np.linalg.qr(np.asarray(rows, dtype=float), mode="reduced")
-    n_cols = rows.shape[1]
-    r_factor = r_factor[:n_cols, :n_cols]
-    return _orient_upper_triangular(r_factor)
-
-
-def _orient_upper_triangular(r_factor: np.ndarray) -> np.ndarray:
-    signs = np.where(np.diag(r_factor) < 0.0, -1.0, 1.0)
-    return signs[:, None] * r_factor

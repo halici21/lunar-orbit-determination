@@ -154,6 +154,26 @@ def test_srif_station_bias_matches_bls(arc):
     assert np.max(np.abs(sig_srif / sig_bls - 1.0)) < 1e-2
 
 
+@pytest.mark.parametrize("mode", ["station_range", "pass_range", "station_time_tag"])
+def test_formal_handoff_fit_recovers_the_biases_and_the_state(arc, mode):
+    """WP4.10-I: the MAP fit of the batch formal modes eliminates the same biases. Oracle: injected values."""
+    from lunar_od import arc_handoff as ah
+
+    prepared, obs = _ssb_arc(arc, INJECTED)
+    eph, reference = arc["eph"], arc["x0"] + X_OFFSET
+    x, reason, stats = ah.solve_handoff_arc(
+        ah.HandoffArc("two_way_range", prepared.t_pass_s, obs, prepared.pass_geo, mode),
+        ah.HandoffDynamics(tuple(arc["gm"]), eph.earth_position, eph.sun_position, 1e-12, 1e-13),
+        reference, np.diag([1e6**2] * 3 + [1e3**2] * 3))
+    sigma = np.sqrt(np.diag(stats.posterior_covariance))
+    # noise-free data and a prior far wider than the data: the stop leaves at most 0.01 sigma
+    assert reason == "Converged" and np.max(np.abs(x - arc["x0"]) / sigma) < 2.0 * ah.STEP_TOL_SIGMA
+    for key, value in stats.station_range_biases_m.items():
+        station = key[0] if isinstance(key, tuple) else key
+        assert abs(value - INJECTED[station]) < 0.05                     # m; sigma_range is 2 m over 121 rows
+    assert (stats.station_time_tag_biases_s is not None) == (mode == "station_time_tag")
+
+
 # ---------------------------------------------------------------------------
 # Slice 2: fixed transponder delay on the barycentric two-way range (X-15 delay part).
 # ---------------------------------------------------------------------------

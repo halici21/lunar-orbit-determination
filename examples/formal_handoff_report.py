@@ -1,9 +1,8 @@
 """Run a compact formal and square-root formal handoff report.
 
-This report compares state hot-start, covariance/information formal handoff,
-and square-root information handoff. The sqrt_formal mode carries the previous
-arc posterior SRIF R factor through the STM without converting to covariance
-when no process noise is applied.
+This report compares the state hot start with the formal handoff. The formal and
+sqrt_formal modes run the same MAP fit on the propagated covariance
+(``lunar_od.arc_handoff``); sqrt_formal also reports the square-root factors.
 
 Run from the project root:
 

@@ -360,8 +360,8 @@ Start mode seçenekleri:
 |---|---|
 | `cold` | Her arc bağımsız/perturbed başlangıç |
 | `hot` | Önceki arc sonucunu sonraki arc'a taşıma |
-| `formal` | Formal covariance/information handoff |
-| `sqrt_formal` | SRIF posterior R faktörüyle square-root handoff |
+| `formal` | Önceki arc kovaryansını sonraki arc'a taşıma. `bls_lm` ve `srif` için seçilen estimator yalnız ilk arc'ı çözer; sonraki arc'ları tek bir MAP uydurması çözer (`lunar_od.arc_handoff`). `ukf` kendi devrini kullanır |
+| `sqrt_formal` | `formal` ile aynı devir; square-root faktörlerini de raporlar (yalnız `srif`) |
 
 Bias mode seçenekleri:
 

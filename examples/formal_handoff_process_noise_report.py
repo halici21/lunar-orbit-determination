@@ -1,10 +1,10 @@
-"""Compare formal and square-root formal handoff process-noise levels.
+"""Compare process-noise levels of the formal and square-root formal handoff.
 
-Formal handoff uses the previous arc posterior covariance as the next arc
-prior after STM propagation. Square-root formal handoff carries the previous
-SRIF R factor and applies the process-noise time update in square-root
-information form. This report adds simple diagonal state process noise at
-each handoff and compares the effect.
+Both modes hand the propagated posterior covariance of an arc to one MAP fit of
+the next arc (``lunar_od.arc_handoff``); sqrt_formal also reports the
+square-root information factors. This report adds simple diagonal state process
+noise at each handoff and compares the effect. Case Q0 passes a zero matrix: no
+argument would select the qualified default, which equals case Qsmall.
 
 Run from the project root:
 
@@ -133,7 +133,8 @@ def main() -> None:
                             ephemeris.earth_position,
                             ephemeris.sun_position,
                             cold_start_bank=cold_bank,
-                            process_noise_covariance=q_case.covariance,
+                            process_noise_covariance=(
+                                np.zeros((6, 6)) if q_case.covariance is None else q_case.covariance),
                             label=label,
                             max_iter=10,
                             rtol=1e-10,
