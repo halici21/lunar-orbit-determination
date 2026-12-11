@@ -379,8 +379,11 @@ def _lower_priority() -> None:
     if sys.platform == "win32":
         import ctypes
 
-        kernel = ctypes.windll.kernel32
-        kernel.SetPriorityClass(kernel.GetCurrentProcess(), 0x00004000)          # BELOW_NORMAL_PRIORITY_CLASS
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p                       # a 64-bit pseudo handle, not an int
+        kernel.SetPriorityClass.argtypes = (ctypes.c_void_p, ctypes.c_ulong)
+        if not kernel.SetPriorityClass(kernel.GetCurrentProcess(), 0x00004000):  # BELOW_NORMAL_PRIORITY_CLASS
+            raise ctypes.WinError(ctypes.get_last_error())
 
 
 def _source_identity() -> str:
