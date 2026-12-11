@@ -1,0 +1,86 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M2C_CONVERGENCE_TEST",
+  "declared": "2026-12-11",
+  "declared_before_any_gate_computation": true,
+  "status": "APPROVED_BY_OWNER",
+  "subject": "feature/eu-m2c-convergence-test (EU M2c: fit_noise_mle reports convergence from the remaining Newton step, not from the optimiser flag). The code is not written yet; it follows the owner approval.",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M2. Predecessor: EU M2b, FAIL as predeclared on the optimiser flag only, 96/100 (docs/validation/eu-m2b-noise-marginal-2026-12-10.md). That verdict and the EU M2 verdict do not change.",
+  "question": "Is the field NoiseMLEResult.converged a correct statement about the distance to the optimum, for every trial?",
+  "defect": {
+    "cause": "L-BFGS-B stops when one step gains less than ftol * |l| (3.4e-6). In the failing fits the last accepted step gained slightly more (5.1e-6 to 2.6e-4), so the optimiser continued, but the gain that was left was below the likelihood round-off (about 1e-7). The line search found no decrease and ended ABNORMAL although the estimate was at the optimum.",
+    "contributing": "SciPy's '3-point' gradient step is relative to u = log(theta), so it falls to about 1e-7 when r_scale is near 1",
+    "consequence": "no choice of ftol or gradient step makes the flag a measure of the distance to the optimum"
+  },
+  "change": {
+    "convergence_test": "converged = True if and only if (a) no estimate lies on a bound, (b) the observed information in log(theta) is positive definite, and (c) every component of the remaining Newton step I^-1 grad(l) is at most 0.02 sigma. The step uses a central-difference gradient with step 1e-3 and the Hessian that the function already computes; the cost is 4 more likelihood evaluations for two parameters.",
+    "fit_on_a_bound": "converged = False, with the reason in the message. Reason: the Wald approximation already gives no interval there, and the Newton step of an interior maximum does not apply. This is a behaviour change: such a fit could report True before.",
+    "limit_0.02_sigma": "the EU M2b G1 limit: 2 % of the standard error of the estimate, which loses at most 0.5 * 2 * 0.02^2 = 4e-4 in log-likelihood for two parameters",
+    "gradient": "central difference with the absolute step 1e-3 in log(theta) for fit_noise_mle and profile_likelihood",
+    "result_fields": "NoiseMLEResult gets newton_step_sigma; message keeps the optimiser text for diagnosis",
+    "unchanged": "L-BFGS-B, ftol 1e-9, gtol 1e-8, maxiter 500, bounds and Hessian step 1e-3. No filter code, protected file or scenario default changes.",
+    "eu_m2_reproducibility": "the recorded EU M2 and EU M2b results keep their commits as provenance. A re-run of their scripts on the new code gives other values of converged and estimates that differ by about 0.001 sigma; no compatibility option is kept (engineering rules)."
+  },
+  "data": {
+    "kind": "synthetic only (Level-0 truth); no LRO data is read",
+    "lro_holdout": "not touched",
+    "problem": "identical to EU M2 and EU M2b (F4 G3 arc, 1 h, 61 epochs, q_true 1e-8 m^2/s^3, r_scale_true 1, CKF3 SR-UKF)",
+    "seeds": "base seed 20261213, trials 0..99, per-trial streams SeedSequence([20261213, trial]).spawn(3). The number is in no file of any remote branch (git grep, 2026-12-11). Seeds already seen (20261212, 20261211, 20261210, 20261209, 20261206, 20261102, 7, 1) are not reused."
+  },
+  "design": {
+    "why_not_only_the_new_flag": "The new flag is the EU M2b criterion G1b. A gate that only counts the flag would be nearly circular, so two checks that do not use the flag's own computation are added: agreement of two independent starts, and rejection of points that are known to be wrong.",
+    "fits_per_trial": "start A: r_scale 0.5, q 1e-10 (as EU M2). Start B: r_scale 2.0, q 1e-6, on the other side of the true values.",
+    "displaced_points_per_trial": "the start A estimate moved by +0.1 sigma and -0.1 sigma along each parameter, 4 points; the convergence test alone is applied there, without the optimiser"
+  },
+  "pilot_before_declaration": {
+    "warning": "Uses the EU M2 and EU M2b gate seeds, whose results were already seen. Exploratory; not evidence for the gate.",
+    "absolute_gradient_step_alone": "150 seen trials (seed 20261210: 0..99, seed 20261212: 50..99): 4 fits still ended ABNORMAL, all within 0.0005 sigma of the optimum. A first draft of this file that changed only the gradient step was therefore dropped before it was committed. The records of seed 20261212, trials 0..49, were lost with the temporary folder at midnight and were not computed again.",
+    "new_test": "seed 20261210, trials 0..99: start B 100/100 within the new limit (largest Newton step 0.0006 sigma), while the optimiser flag failed once (trial 65); starts A and B differ by at most 0.0006 sigma; 400/400 displaced points rejected (smallest Newton step 0.077 sigma; at one point the information was not positive definite). Start A: largest Newton step 0.0006 sigma over the 150 trials above. Over both pilots the optimiser flag failed for 5 of 250 fits."
+  },
+  "gates": {
+    "G1_true_statement_at_the_optimum": {
+      "pass": ["200 of 200 fits (100 trials, starts A and B) report converged = True"],
+      "note": "0 failures in 100 trials bounds the failure rate per trial below 3.0 % at 95 % confidence (1 - 0.05^(1/100)); it does not prove that the rate is zero"
+    },
+    "G2_two_starts_agree": {
+      "pass": ["100 of 100 trials: the A and B estimates differ by at most 0.04 sigma in every parameter"],
+      "limit_source": "two estimates that are each within 0.02 sigma of one optimum differ by at most 0.04 sigma"
+    },
+    "G3_wrong_points_are_rejected": {
+      "pass": ["400 of 400 displaced points (0.1 sigma) give converged = False"],
+      "note": "0.1 sigma is five times the limit of the test, so curvature changes cannot hide it"
+    }
+  },
+  "report_only": [
+    "number of fits that the optimiser flag alone would have called not converged",
+    "95 % Wald coverage of r_scale and snc_psd_m2_s3",
+    "remaining Newton step with the independent gradient step 1e-2 (the EU M2b computation)",
+    "median and largest evaluations and wall time per fit; optimiser messages"
+  ],
+  "hypotheses_stated_before_computation": [
+    "H1: the optimiser flag alone fails for 1 to 10 of the 200 fits, so the gate run contains the case that the change is for."
+  ],
+  "verdict_rule": "PASS if G1, G2 and G3 pass; FAIL otherwise. The hypothesis does not change the verdict.",
+  "implementation_after_approval": {
+    "noise_mle.py": "the convergence test is one function that takes the objective and a point, used by fit_noise_mle and by the gate script",
+    "tests_before_the_gate_run": [
+      "L1: the gradient equals the closed-form derivative of the scale likelihood, l'(log c) = (S/c - M)/2 with S the sum of squared whitened residuals and M their number",
+      "L0: with round-off noise of 1e-7 on a likelihood with a known optimum at theta = 1, the fit reports converged = True and the estimate equals the closed form",
+      "L0: an optimiser that is stopped early (large ftol) reports converged = False; a fit on a bound reports converged = False"
+    ],
+    "script": "studies/phase17/scripts/eu_m2c_convergence_test.py: refuses the gate seed unless this file says APPROVED_BY_OWNER; clean commit, per-trial checkpoints, one BLAS thread per worker"
+  },
+  "outputs": "studies/phase17/results/eu_m2c_convergence_test.json; report docs/validation/eu-m2c-convergence-test-<date>.md",
+  "compute_budget": "about 60 min with 8 workers (estimate: pilot median 192 s per trial for start B and the displaced points, plus about 80 s for start A)",
+  "limits": [
+    "only the convergence statement is tested; the mixture of EU M2b is not run again",
+    "one problem, one true q and one true r_scale; a likelihood with several maxima is not tested"
+  ],
+  "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": ["gates G1-G3, the 0.02 sigma limit, converged = False on a bound, verdict rule, seed and budget approved as drafted (f7ae2d5)"]
+  }
+}
