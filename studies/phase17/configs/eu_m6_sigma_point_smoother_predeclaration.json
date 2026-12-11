@@ -1,0 +1,110 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M6_SIGMA_POINT_SMOOTHER",
+  "declared": "2026-12-11",
+  "declared_before_any_gate_computation": true,
+  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "subject": "feature/eu-m6-sigma-point-smoother (EU M6: Rauch-Tung-Striebel smoother for a finished SR-UKF run, opt-in, no filter change). The production module is not written yet; it follows the owner approval.",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M6. docs/estimation/filter-review-2026-12.md section 7.6 gives M6 low priority, because the iterated EKF smoother (IEKS) already equals the batch solution; the decision rule below answers that point.",
+  "questions": [
+    "Are the smoothed states and covariances of a finished SR-UKF run chi-square consistent along the arc?",
+    "Is this smoother a better choice than the existing IEKS for any of the tested cells?"
+  ],
+  "owner_decision_requested": {
+    "D1_scope": {
+      "A_recommended": "build the module as described here. It gives every SR-UKF run a smoothed solution and makes a filter-smoother consistency check possible for the UKF. It is not expected to replace the IEKS.",
+      "B": "do not build M6; record the pilot and go to the next package (M7)"
+    }
+  },
+  "method": {
+    "forward_pass": "unchanged run_lunar_ukf. The smoother reads state_estimates, covariances, t_update_s and process_noise_scales of LunarUKFResult.",
+    "backward_pass": "for k = N-2 .. 0: redraw the sigma points X_i from (x_k, P_k) with the filter's point rule and propagate them to Y_i at t_(k+1). With x-_(k+1) = sum wm_i Y_i, dX_i = X_i - x_k and dY_i = Y_i - x-_(k+1): P-_(k+1) = sum wc_i dY_i dY_i^T + Q, C = sum wc_i dX_i dY_i^T, D = C (P-_(k+1))^-1 by a linear solve, xs_k = x_k + D (xs_(k+1) - x-_(k+1)). Updates at the same epoch share one smoothed solution.",
+    "covariance_form": "Ps_k = sum wc_i (dX_i - D dY_i)(dX_i - D dY_i)^T + D (Q + Ps_(k+1)) D^T. It equals the standard P_k + D (Ps_(k+1) - P-_(k+1)) D^T algebraically, but it subtracts no covariances, so it stays positive semidefinite for non-negative weights.",
+    "source": "Sarkka (2008), DOI 10.1109/TAC.2008.919531 (key sarkka2008)",
+    "supported": "six dynamic states plus constant bias states; discrete or continuous-white-acceleration Q; all three point rules; the recorded adaptive Q scale and covariance inflation",
+    "refused_in_this_package": "K_SRP solve-for, DMC, frozen or regularised states, fast_sigma_propagator and use_stm_linearization: the call raises an error",
+    "mismatch_guard": "the smoother receives the options of the filter run again. It recomputes the predicted measurement and innovation covariance of one update and raises an error when they differ from the stored values, so that a wrong Q or point rule cannot pass silently."
+  },
+  "data": {
+    "kind": "synthetic only (Level-0 truth); no LRO data is read",
+    "lro_holdout": "not touched",
+    "problem": "arc of EU M2 (tests.test_ekf_smoother._arc, 1 h, 61 epochs, 3 synthetic stations), truth with process noise q = 1e-8 m^2/s^3. Q and R are known to every estimator, so the study isolates the smoother.",
+    "cells": {
+      "pos200": "range, azimuth, elevation; prior 200 m, 0.2 m/s (EU M2)",
+      "pos2000": "same, prior 2 km, 2 m/s",
+      "rr200": "range, range-rate, azimuth, elevation; prior 200 m, 0.2 m/s"
+    },
+    "trials": "400 per cell",
+    "seeds": "base seed 20261214, per-trial streams SeedSequence([20261214, trial]).spawn(3), the same in the three cells. The number is in no file of any remote branch (git grep, 2026-12-11). Seeds already seen (20261213, 20261212, 20261211, 20261210, 20261209, 20261206, 20261102, 7, 1) are not reused."
+  },
+  "design": {
+    "estimators": "SR-UKF (cubature3) filter, M6 smoother on that run, EKF + RTS (single pass), IEKS (run_lunar_iterated_smoother); same truth, data and start per trial, compared as pairs",
+    "epochs": "first epoch, 15 min and 30 min. At the last epoch the smoother equals the filter by construction, so that epoch is not a test of the smoother.",
+    "experimental_unit": "one trial; epochs of one arc are correlated and are not counted as independent trials"
+  },
+  "pilot_before_declaration": {
+    "warning": "Uses the EU M2 gate seed 20261210 (100 trials per cell), whose results were already seen. Exploratory; not evidence for the gate. The limits below come from chi-square and normal quantiles, not from the pilot.",
+    "table_anees_epoch_0_15_30min": {
+      "pos200": {"filter": [6.36, 6.18, 6.55], "m6": [5.65, 6.33, 6.75], "ekf_rts": [12.03, 6.46, 6.77], "ieks": [5.58, 6.34, 6.77]},
+      "pos2000": {"filter": [6.78, 6.19, 6.54], "m6": [5.77, 6.31, 6.75], "ekf_rts": [77649, 460, 62.2], "ieks": [5.58, 6.34, 6.77]},
+      "rr200": {"filter": [6.20, 6.01, 6.08], "m6": [6.36, 6.48, 6.32], "ekf_rts": [7.79, 7.91, 7.45], "ieks": [6.24, 6.36, 6.22]}
+    },
+    "table_rms_position_m_epoch_0_15_30min": {
+      "pos200": {"filter": [1.839, 1.109, 0.822], "m6": [0.896, 0.567, 0.485], "ieks": [0.776, 0.568, 0.485]},
+      "pos2000": {"filter": [2.320, 1.112, 0.822], "m6": [0.952, 0.565, 0.485], "ieks": [0.776, 0.567, 0.485]},
+      "rr200": {"filter": [1.842, 0.516, 0.356], "m6": [0.255, 0.266, 0.267], "ieks": [0.241, 0.250, 0.255]}
+    },
+    "reading": "M6 is consistent where the single-pass EKF + RTS is not. The IEKS is more accurate at the first epoch of every cell and at all three epochs of rr200; IEKS converged in 300 of 300 runs.",
+    "time_median_s": {"filter": 1.3, "m6_in_addition": 0.4, "ekf_rts": 0.2, "ieks": 0.7},
+    "filter_reproduction": "the redrawn points give the predicted mean and covariance that the filter used: equal to 1e-15 for cubature3 and the unscented rule, 5e-9 relative for cubature5 (one arc, position and range-rate)"
+  },
+  "gates": {
+    "G1_consistency": {
+      "pass": ["ANEES of the M6 smoother in [5.4512, 6.5809] at the 3 epochs of the 3 cells (9 tests)"],
+      "limit_source": "chi-square interval for the mean of 400 NEES values with 6 degrees of freedom at level 1 - 0.01/9 (Bonferroni, 99 % for the family)"
+    },
+    "G2_gain_over_the_filter": {
+      "pass": ["paired position error M6 minus filter: mean + 3.059 standard errors below 0 at the 3 epochs of the 3 cells"],
+      "limit_source": "one-sided normal quantile at 0.01/9"
+    },
+    "G3_valid_output": {
+      "pass": ["1200 of 1200 runs finish with finite states, and every smoothed covariance has a Cholesky factor after scaling to unit diagonal"]
+    }
+  },
+  "verdict_rule": "PASS if G1, G2 and G3 pass; FAIL otherwise.",
+  "decision_rule_for_use": {
+    "statement": "separate from the verdict and fixed now: the IEKS stays the recommended smoother for a new solution, unless the paired position error M6 minus IEKS has mean + 3.059 standard errors below 0 at one epoch of one cell at least and is not significantly positive (mean - 3.059 standard errors above 0) at any other. M6 is then described only as the smoother of an existing UKF run.",
+    "expectation": "the pilot predicts that the IEKS stays recommended"
+  },
+  "hypotheses_stated_before_computation": [
+    "H1: the IEKS has the smaller position error at the first epoch in the three cells (paired, 3.059 standard errors).",
+    "H2: the single-pass EKF + RTS is outside the G1 interval at the first epoch in the three cells."
+  ],
+  "report_only": [
+    "ANEES, RMS and median position and velocity error at every epoch for the four estimators",
+    "M6 on the library default point rule (unscented, alpha 0.35): ANEES at the three epochs",
+    "filter-smoother consistency: fraction of components with |x_filter - x_smooth| > 3 sqrt(diag(P_filter - P_smooth)), the false-alarm rate of the check proposed in section 7.5 of the filter review",
+    "largest difference M6 minus IEKS in smoothed sigma; wall time; IEKS status"
+  ],
+  "implementation_after_approval": {
+    "module": "src/lunar_od/sigma_point_smoother.py: a model-free core (states, covariances, propagation function, Q per step, point rule) and one adapter for run_lunar_ukf. filters.py and ekf.py are not changed.",
+    "tests_before_the_gate_run": [
+      "L0: on the linear-Gaussian model of test_ekf_smoother.py the core equals ekf.rts_smooth and the batch MAP solution for the three point rules (1e-9 relative)",
+      "L0: without process noise the smoothed first epoch, propagated forward, stays on the smoothed trajectory of the linear model",
+      "L0: the recomputed predictions equal the ones the filter used, captured from square_root_ukf_predict",
+      "L0: same-epoch updates and the last epoch",
+      "L7: unsupported options and a mismatch of Q or point rule raise an error"
+    ],
+    "script": "studies/phase17/scripts/eu_m6_sigma_point_smoother.py: refuses the gate seed unless this file says APPROVED_BY_OWNER; clean commit, per-trial checkpoints, one BLAS thread per worker"
+  },
+  "outputs": "studies/phase17/results/eu_m6_sigma_point_smoother.json; report docs/validation/eu-m6-sigma-point-smoother-<date>.md",
+  "compute_budget": "about 12 min with 8 workers (estimate: the pilot needed 113 s for 300 runs; plus the unscented variant)",
+  "limits": [
+    "known Q and R and a correct force model; nothing here shows the behaviour with model error, data gaps or real LRO data",
+    "1 h arcs with dense synthetic tracking",
+    "no K_SRP and no DMC"
+  ],
+  "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": null
+}
