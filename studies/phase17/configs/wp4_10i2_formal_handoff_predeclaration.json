@@ -3,8 +3,15 @@
  "id": "WP4.10-I2-FORMAL-HANDOFF-REPAIR",
  "declared": "2026-12-11",
  "declared_before_any_confirmation_run": true,
- "status": "DRAFT, owner approval pending",
- "owner_approval": null,
+ "status": "owner approved, confirmation not yet run",
+ "owner_approval": {
+  "date": "2026-12-11",
+  "approved_draft_commit": "6a8938e",
+  "answer": "Onayla ve uygula",
+  "K1_first_arc_result": "A",
+  "K2_outliers": "A",
+  "K3_outliers_with_little_data": "A"
+ },
  "base_commit": "2a21e5580fb00c1fd80ceb10b4d9efba92eade1c",
  "follows": "WP4.10-I (NOT_QUALIFIED): G1 failed in P3, P5 and P6",
  "requirement": "REQ-EST-003",

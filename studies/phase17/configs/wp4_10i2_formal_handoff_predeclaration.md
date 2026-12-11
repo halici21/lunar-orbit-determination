@@ -1,6 +1,6 @@
 # WP4.10-I2 planı ve ön-kaydı — M2 devrinin onarımı
 
-Durum: **TASLAK, sahip onayı bekliyor.** Üretim kodu değişmedi. Doğrulama koşusu başlamadı.
+Durum: **ONAYLANDI (2026-12-11).** Doğrulama koşusu bu onaydan sonra, dondurulmuş aday commit ile başlar.
 Makine kaydı: [wp4_10i2_formal_handoff_predeclaration.json](wp4_10i2_formal_handoff_predeclaration.json).
 Önceki çalışma: [WP4.10-I raporu](../reports/wp4_10i_formal_handoff.md), hüküm `NOT_QUALIFIED`.
 Geliştirme ölçümleri: [wp4_10i2_exploratory.json](../results/wp4_10i2_exploratory.json).
@@ -156,4 +156,6 @@ Onay, `src/lunar_od/scenarios.py` dosyasının bu paket için eklemeli hash yeni
 
 ## Sahip onayı
 
-Bekliyor. Onaydan önce üretim kodu değişmez ve 41010 tabanı kullanılmaz.
+Sahip 2026-12-11 tarihinde taslağı (`6a8938e`) onayladı. Yanıtı "Onayla ve uygula" idi. Soru, üç karar için A seçeneğini
+öneriyordu: K1 = A, K2 = A, K3 = A. Eşikler ve tasarım taslaktaki ile aynıdır. Bundan sonraki her tasarım değişikliği
+önce `docs/assurance/amendment-log.md` dosyasına yazılır.
