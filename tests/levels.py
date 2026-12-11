@@ -66,6 +66,7 @@ _A, _D, _X, _M, _S, _R, _G, _C = (
 #: file name -> (level, space-separated resource markers).  One row per tests/test_*.py.
 FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_adaptive_tuning.py": (_S, ""),
+    "test_arc_handoff.py": (_A, ""),
     "test_archive_sources.py": (_C, "qt"),
     "test_archived_config_compat.py": (_C, ""),
     "test_assessment_evidence.py": (_X, "spice"),
@@ -196,6 +197,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_od_contracts.py": (_C, ""),
     "test_orbit.py": (_A, ""),
     "test_orbit_designer_guidance.py": (_C, "qt"),
+    "test_orbit_frame.py": (_D, ""),
     "test_packaging_extras.py": (_C, ""),
     "test_paired_benchmark.py": (_G, ""),
     "test_phase13c_harmonics_validation.py": (_C, ""),

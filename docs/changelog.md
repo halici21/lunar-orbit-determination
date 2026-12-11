@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Breaking:** the batch `formal` and `sqrt_formal` start modes use a new arc-to-arc handoff
+  (`lunar_od.arc_handoff`, WP4.10-I). The selected estimator still solves the first arc; one
+  maximum a posteriori fit in orbit-frame coordinates solves every later arc. The former handoff
+  was overconfident by orders of magnitude in NEES (WP4.10). Differences for a caller:
+  - every result of a later arc changes, and `formal` and `sqrt_formal` now give the same numbers;
+  - `process_noise_covariance=None` means 0.1 m and 1e-5 m/s (1 sigma) in these modes; pass a
+    6x6 zero matrix for no process noise;
+  - the handoff and its fit integrate at `min(rtol, 1e-11)` and `min(atol, 1e-12)` and keep their
+    own limit of 40 iterations, whatever `max_iter` says;
+  - a covariance that is not positive definite raises `arc_handoff.ArcHandoffError` with the arc
+    number; the former code raised its small eigenvalues to a floor;
+  - `ScenarioResult.numerical_profile` gains `handoff_model`, `handoff_process_noise_covariance`,
+    `handoff_rtol` and `handoff_atol`.
+  The first arc, `cold`, `hot` and every SR-UKF mode are unchanged. See
+  [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md).
+
 - **Breaking:** the library default `UnscentedTransformConfig().alpha` is 0.35 instead of
   1e-3, the same value scenarios and the paired benchmark already used. A direct
   `run_lunar_ukf` / `ukf_predict` / `ukf_update` call without a `config` gives new
