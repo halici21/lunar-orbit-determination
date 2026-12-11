@@ -20,8 +20,9 @@ negative weights for more than 4 states; a smoothed covariance that is not posit
 
 Units are those of the filter run (SI); times are the TDB seconds of the run's ``t_update_s``. The smoother
 assumes the models of the filter: it cannot see an error in the force model, ``Q`` or ``R``. For a new solution
-``ekf.run_lunar_iterated_smoother`` is the more accurate choice at large initial errors, because it
-relinearises (docs/adr/0001-estimation-uncertainty-programme.md, package M6).
+``ekf.run_lunar_iterated_smoother`` stays the recommended smoother: in no test of the EU M6 study was it
+significantly worse, and it was up to 0.19 m better at the first epoch
+(docs/validation/eu-m6-sigma-point-smoother-2026-12-11.md).
 """
 from __future__ import annotations
 
