@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `run_lunar_iterated_smoother` without process noise no longer reports `Converged` when the smoothed
+  first-epoch covariance is not positive definite. Round-off could make the Gauss-Newton decrement negative,
+  and the stop test accepted it at a wrong solution (seen with a 20 km prior and a 6.5 h arc). Such a pass
+  now goes on to the line search. Runs whose covariance is positive definite do not change.
+
 - `lunar_od.kalman_conditioning`: `ekf_conditioning` and `ukf_conditioning` estimate how many digits of its
   covariance a finished `run_lunar_ekf` or `run_lunar_ukf` run lost to round-off and name the degraded updates;
   `kalman_conditioning` does the same for any stored history. No filter is changed (ADR 0001, M7 stage 1).
