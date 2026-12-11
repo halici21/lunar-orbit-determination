@@ -1,0 +1,517 @@
+{
+ "schema": "lunar_od.predeclaration/1",
+ "id": "WP4.11_FILTER_STRESS_MATRIX",
+ "declared": "2026-12-11",
+ "declared_before_any_confirmation_run": true,
+ "status": "APPROVED_BY_OWNER",
+ "owner_approval": {
+  "date": "2026-12-11",
+  "approved_draft_commit": "bbe1536",
+  "answer": "Onayla, K1–K4 = A",
+  "K1_estimators": "A",
+  "K2_trials": "A",
+  "K3_margin": "A",
+  "K4_stressor_size": "A",
+  "recorded_before_any_confirmation_trial": true
+ },
+ "work_package_number": "WP4.11, entered in docs/assurance/vv-program.md with the approval",
+ "requirement": "REQ-EST-007 (two-sided NIS/NEES), REQ-EST-009 (seeds, common random numbers); motivation: docs/estimation/filter-review-2026-12.md section 7.1",
+ "question": "Under which conditions does each estimator give a covariance that agrees with its real error?",
+ "production_code": "unchanged",
+ "known_beforehand": {
+  "development_base": 42001,
+  "trials_per_cell": "8 (24 h cell: 3; V3: 6)",
+  "status": "not evidence; the numbers selected the centre and the cells; the probe scripts were not committed",
+  "mean_orbit_frame_nees_expected_6": {
+   "prior_20m": {
+    "REF": 6.7,
+    "SRUKF": 6.7,
+    "EKF": 6.6,
+    "BLS_LM": 6.7,
+    "IEKS": 6.7
+   },
+   "prior_200m": {
+    "REF": 6.6,
+    "SRUKF": 32.0,
+    "EKF": 668,
+    "BLS_LM": 6.6,
+    "IEKS": 6.6
+   },
+   "prior_2km": {
+    "REF": 6.5,
+    "SRUKF": 21000.0,
+    "EKF": 2900000.0,
+    "BLS_LM": 250000.0,
+    "IEKS": 6.5
+   },
+   "prior_20km": {
+    "REF": 6.5,
+    "SRUKF": 35000.0,
+    "EKF": 3400000000.0,
+    "BLS_LM": 16000000000.0,
+    "IEKS": 5600000.0
+   },
+   "coloured": {
+    "REF": 68.8,
+    "SRUKF": 70.8,
+    "EKF": 70.8,
+    "linear_theory": 62.8
+   },
+   "outliers": {
+    "REF": 53.6,
+    "SRUKF": 53.6,
+    "EKF": 54.0,
+    "SRUKF_ROBUST": 7.7
+   },
+   "gap": {
+    "REF": 6.6,
+    "SRUKF": 6.7,
+    "EKF": 6.8
+   },
+   "j2_omitted": {
+    "REF": 995000.0,
+    "SRUKF": 974000.0,
+    "EKF": 990000.0,
+    "SRUKF_DMC": 34.5
+   },
+   "srp_omitted_K_0.02": {
+    "REF": 11200.0,
+    "SRUKF": 11000.0,
+    "EKF": 11200.0,
+    "SRUKF_DMC": 2.6
+   },
+   "centre_SRUKF_DMC": 2.6,
+   "arc_24h": {
+    "REF": 8.4,
+    "SRUKF": 35.1,
+    "EKF": 7.9
+   }
+  },
+  "converged_of_8": {
+   "BLS_LM_prior_2km": 0,
+   "BLS_LM_prior_20km": 0,
+   "IEKS_prior_20km": 6
+  },
+  "held_out_orbit_O2": "only the observation count (157), the gap (2940 s) and the radius range (1787.5-2037.4 km) were read; no fit was run"
+ },
+ "design": {
+  "experimental_unit": "one seeded trial",
+  "trials_per_cell": 300,
+  "centre": {
+   "measurement_type": "range_rate",
+   "range_rate_physics": "geometric_instantaneous",
+   "arc_duration_h": 4,
+   "sample_step_s": 60,
+   "prior_sigma_position_m": 20,
+   "prior_sigma_velocity_mps": "1e-3 1/s times the position sigma",
+   "orbit": "O1",
+   "truth": "same dynamics as the estimator",
+   "noise": "white Gaussian, station sigmas"
+  },
+  "geometry": "setup of WP4.10: DE440 ephemeris, network 'multi', elevation mask and lunar occultation",
+  "orbits": {
+   "O1": "fixtures/spice_snapshots.json, 100 km circular polar",
+   "O2": {
+    "note": "S3 of WP4.10-R, 50 x 300 km, 30 deg; held out",
+    "initial_state_mci_m_mps": [
+     -1683117.113,
+     -583048.871,
+     673246.845,
+     190.951122,
+     -1506.017325,
+     -530.225315
+    ]
+   }
+  },
+  "cells": {
+   "C0": {
+    "name": "centre",
+    "changes": {},
+    "kind": "matched"
+   },
+   "C1": {
+    "name": "prior 200 m",
+    "changes": {
+     "prior_sigma_position_m": 200
+    },
+    "kind": "matched"
+   },
+   "C2": {
+    "name": "prior 2 km",
+    "changes": {
+     "prior_sigma_position_m": 2000
+    },
+    "kind": "matched"
+   },
+   "C3": {
+    "name": "prior 20 km",
+    "changes": {
+     "prior_sigma_position_m": 20000
+    },
+    "kind": "matched"
+   },
+   "C4": {
+    "name": "position measurements",
+    "changes": {
+     "measurement_type": "position"
+    },
+    "kind": "matched"
+   },
+   "C5": {
+    "name": "position, prior 2 km",
+    "changes": {
+     "measurement_type": "position",
+     "prior_sigma_position_m": 2000
+    },
+    "kind": "matched"
+   },
+   "C6": {
+    "name": "24 h arc",
+    "changes": {
+     "arc_duration_h": 24
+    },
+    "kind": "matched"
+   },
+   "C7": {
+    "name": "gap",
+    "changes": {
+     "gap_fraction_of_arc": [
+      0.25,
+      0.75
+     ]
+    },
+    "kind": "matched"
+   },
+   "C8": {
+    "name": "gap, prior 2 km",
+    "changes": {
+     "gap_fraction_of_arc": [
+      0.25,
+      0.75
+     ],
+     "prior_sigma_position_m": 2000
+    },
+    "kind": "matched"
+   },
+   "C9": {
+    "name": "coloured noise",
+    "changes": {
+     "gauss_markov_tau_s": 600
+    },
+    "kind": "noise_mismatch"
+   },
+   "C10": {
+    "name": "outliers",
+    "changes": {
+     "outlier_probability": 0.02,
+     "outlier_size_sigma": 20
+    },
+    "kind": "noise_mismatch"
+   },
+   "C11": {
+    "name": "J2 omitted",
+    "changes": {
+     "truth_j2_moon": 2.03e-06
+    },
+    "kind": "dynamics_mismatch"
+   },
+   "C12": {
+    "name": "SRP omitted",
+    "changes": {
+     "truth_k_srp_m2_per_kg": 0.01
+    },
+    "kind": "dynamics_mismatch"
+   },
+   "C13": {
+    "name": "centre, held-out orbit",
+    "changes": {
+     "orbit": "O2"
+    },
+    "kind": "matched"
+   },
+   "C14": {
+    "name": "prior 2 km, held-out orbit",
+    "changes": {
+     "orbit": "O2",
+     "prior_sigma_position_m": 2000
+    },
+    "kind": "matched"
+   }
+  },
+  "reference": {
+   "REF": "wp4_10r_map_core.map_fit on the Cartesian prior; starts at the prior mean and at the truth, lower cost kept; tol_sigma 0.05, max_iter 40; a measuring instrument, not a candidate"
+  },
+  "estimators": {
+   "SRUKF": {
+    "call": "run_lunar_ukf",
+    "alpha": 0.35,
+    "process_noise": null,
+    "cells": [
+     "C0",
+     "C1",
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "C9",
+     "C10",
+     "C11",
+     "C12",
+     "C13",
+     "C14"
+    ]
+   },
+   "EKF": {
+    "call": "run_lunar_ekf",
+    "process_noise": null,
+    "cells": [
+     "C0",
+     "C1",
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "C9",
+     "C10",
+     "C11",
+     "C12",
+     "C13",
+     "C14"
+    ]
+   },
+   "IEKS": {
+    "call": "run_lunar_iterated_smoother",
+    "options": "production defaults",
+    "cells": [
+     "C0",
+     "C1",
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "C9",
+     "C10",
+     "C11",
+     "C12",
+     "C13",
+     "C14"
+    ]
+   },
+   "BLS_LM": {
+    "call": "estimate_range_rate_bls_lm / estimate_position_bls_lm",
+    "damping_schedule": "fixed",
+    "max_iter": 60,
+    "cells": [
+     "C0",
+     "C1",
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "C9",
+     "C10",
+     "C11",
+     "C12",
+     "C13",
+     "C14"
+    ]
+   },
+   "BLS_LM_NIELSEN": {
+    "call": "as BLS_LM",
+    "damping_schedule": "nielsen",
+    "max_iter": 60,
+    "cells": [
+     "C2",
+     "C3",
+     "C5",
+     "C8",
+     "C14"
+    ]
+   },
+   "SRUKF_ROBUST": {
+    "call": "run_lunar_ukf",
+    "alpha": 0.35,
+    "robust_loss": "student_t",
+    "robust_student_t_dof": 5.0,
+    "cells": [
+     "C0",
+     "C10"
+    ]
+   },
+   "SRUKF_DMC": {
+    "call": "run_lunar_ukf",
+    "alpha": 0.35,
+    "dmc_sigma_mps2": 2e-06,
+    "dmc_tau_s": 1800.0,
+    "dmc_initial_sigma_mps2": 2e-06,
+    "cells": [
+     "C0",
+     "C11",
+     "C12"
+    ]
+   }
+  },
+  "gated_pairs": 70,
+  "tolerances": {
+   "rtol": 1e-12,
+   "atol": 1e-12
+  },
+  "comparison_epoch": "last observation epoch of the arc; batch solutions and covariances are mapped there",
+  "seeds": {
+   "scheme": "SeedSequence([base, trial]).spawn(3): noise, initial error, stressor",
+   "development_base": 42001,
+   "confirmation_base": 42002,
+   "bootstrap_seed": 42003
+  },
+  "common_random_numbers": "trial i uses the same normal draws in every cell and for every estimator"
+ },
+ "metric": {
+  "r": "orbit-frame NEES / 6 (wp4_10_handoff_core.orbit_frame_nees)",
+  "exceedance": "fraction of trials with NEES above the chi-square(6) 95 % point 12.5916"
+ },
+ "thresholds": {
+  "family_error": 0.05,
+  "per_bound_error": "0.05/70",
+  "r_low": 0.8,
+  "r_high": 1.25,
+  "exceedance_limit": 0.1216,
+  "exceedance_limit_source": "chi2.sf(12.5916/1.25, 6)",
+  "failed_run_fraction_max": 0.05,
+  "v1_fraction_min": 0.99,
+  "v1_sigma_max": 0.05,
+  "v2_standard_errors_max": 3.0,
+  "v3_r_limits": [
+   0.5,
+   1.7
+  ],
+  "v3_trials": 20,
+  "v4_sigma_max": 0.01,
+  "v5_trials": 3
+ },
+ "labels_first_match": {
+  "NOT_ROBUST": "more than 5 % failed runs: exception, non-finite result, covariance not positive definite, or no convergence",
+  "OPTIMISTIC": "lower t bound of mean r > 1.25, or lower Clopper-Pearson bound of the exceedance > 0.1216",
+  "PESSIMISTIC": "upper t bound of mean r < 0.80",
+  "CONSISTENT": "both t bounds of mean r inside [0.80, 1.25]",
+  "UNRESOLVED": "otherwise"
+ },
+ "operating_characteristics": {
+  "method": "40 000 simulated cells per row of the table in the .md file, N = 300, NEES = r times chi-square(6), numpy default_rng(1); computed before declaration",
+  "CONSISTENT_at_r": {
+   "1.0": 0.9994,
+   "1.05": 0.986,
+   "1.1": 0.784,
+   "1.25": 0.0015
+  },
+  "OPTIMISTIC_at_r": {
+   "1.25": 0.0006,
+   "1.5": 0.98,
+   "2.0": 1.0
+  },
+  "PESSIMISTIC_at_r": {
+   "0.8": 0.0014,
+   "0.6": 1.0
+  }
+ },
+ "validity_controls": {
+  "V0_reference": "REF is CONSISTENT in a matched cell; otherwise that cell is INVALID",
+  "V1_solver": "last REF step <= 0.05 sigma in >= 99 % of the fits; otherwise that cell is INVALID",
+  "V2_known_answer": "C9: mean REF NEES within 3 standard errors of trace(P M), P^-1 = H'WH + P0^-1, M = H'WCWH + P0^-1; otherwise C9 is INVALID",
+  "V3_stressor": "C11 truth with j2_moon = 2.03e-6 given to SRUKF: mean r in [0.5, 1.7] over 20 trials; otherwise C11 is INVALID",
+  "V4_model_identity": "noise-free whitened residual at the truth <= 0.01 sigma in matched cells; otherwise INVALID_SETUP",
+  "V5_repeat": "trials 0-2 of C0 repeat bit for bit; otherwise INVALID_SETUP",
+  "centre": "C0 INVALID gives INVALID_SETUP"
+ },
+ "verdict": {
+  "values": [
+   "MATRIX_COMPLETE",
+   "INVALID_SETUP"
+  ],
+  "domain": "per estimator, the valid cells labelled CONSISTENT; no single filter PASS"
+ },
+ "decisions": {
+  "D1_large_prior_work": {
+   "supported": "SRUKF OPTIMISTIC in C1, C2 or C14",
+   "dropped": "SRUKF CONSISTENT in C1, C2, C3, C5 and C14"
+  },
+  "D2_coloured_noise_work": {
+   "supported": "SRUKF and EKF OPTIMISTIC in C9",
+   "dropped": "both CONSISTENT"
+  },
+  "D3_physical_Q_or_adaptive_DMC": {
+   "supported": "SRUKF_DMC not CONSISTENT in at least two of C0, C11, C12",
+   "dropped": "CONSISTENT in all three"
+  },
+  "D4_robust_default_study": {
+   "supported": "SRUKF_ROBUST CONSISTENT in C0 and C10 and SRUKF OPTIMISTIC in C10",
+   "dropped": "SRUKF_ROBUST not CONSISTENT in C0"
+  },
+  "D5_bls_damping_default_study": {
+   "supported": "BLS_LM NOT_ROBUST and BLS_LM_NIELSEN CONSISTENT in C2",
+   "dropped": "BLS_LM CONSISTENT in C2"
+  },
+  "otherwise": "undecided; a decision only proposes a work package, the owner starts it"
+ },
+ "hypotheses": {
+  "H1": "REF and IEKS are CONSISTENT in C2; SRUKF and EKF are not",
+  "H2": "mean SRUKF NIS per component stays in [0.9, 1.1] in C9",
+  "H3": "Ljung-Box (1 % level, range-rate, longest station pass) rejects in >= 90 % of the C9 trials for SRUKF",
+  "H4": "SRUKF_DMC is not CONSISTENT in both C11 and C12"
+ },
+ "report_only": [
+  "position and velocity error: median, 95 %, maximum, R/T/N",
+  "paired position-error ratio to REF, geometric mean, 95 % bootstrap interval",
+  "efficiency against the REF covariance at the truth (matched cells)",
+  "NEES per epoch, Cartesian NEES",
+  "NCI, logarithmic score, energy score",
+  "NIS and Ljung-Box per component",
+  "NEES and position error after a further 24 h",
+  "run time, iterations, warnings"
+ ],
+ "owner_decisions": {
+  "K1_estimators": {
+   "A_recommended": "list above",
+   "B": "add CKF5 in C0-C3"
+  },
+  "K2_trials": {
+   "A_recommended": 300,
+   "B": 200
+  },
+  "K3_margin": {
+   "A_recommended": [
+    0.8,
+    1.25
+   ],
+   "B": [
+    0.85,
+    1.15
+   ]
+  },
+  "K4_stressor_size": {
+   "A_recommended": "1 % of J2, K = 0.01 m^2/kg",
+   "B": "wait for the 100x100 / 20x20 gravity difference of WP4.9"
+  }
+ },
+ "compute_budget": "estimate 30 CPU-hours, 4-6 h with 8 processes; start after the GRAIL fits; checkpoint after every cell; mains power",
+ "limits": [
+  "one epoch, two orbits, one station network",
+  "dynamics-mismatch errors are almost equal in every trial: 300 trials are not 300 independent pieces of evidence there",
+  "interactions are seen only in C5, C8 and C14",
+  "no counted Doppler",
+  "synthetic measurements only; no LRO data"
+ ],
+ "lro_holdout": "not touched",
+ "amendments": "any change after owner approval is an entry in docs/assurance/amendment-log.md before the affected runs"
+}
