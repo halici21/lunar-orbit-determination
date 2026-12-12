@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Desktop shell (D2): workflow sidebar (Akış, Araçlar, Ayarlar), `Alt+1…8` remapped
+  to the sidebar order, Karşılaştır entry, two-tab Görünürlük with the orbit designer
+  as its own entry, run context bar and the shared "Günlük · Mesajlar · Tanılama"
+  drawer. See `docs/development/desktop-shell-d2_2026-12-12.md`.
+- **Breaking (desktop):** `app._NAV`, `_PRIMARY_NAV`, `_TOOL_NAV`, `_WORKSPACE_NAV`,
+  `_TITLES` and `_VISIBILITY_ROUTES` are removed; the sidebar model is
+  `desktop_app/services/navigation.py`. `VisibilityWorkspaceController.tabs` has two
+  tabs; use `show_tab(2)` and `view_changed` for the orbit designer view.
 - Desktop (design brief D1): `styles/tokens.py` adds the status tokens (glyph, word, colour per palette; every colour
   meets WCAG 2.2 4.5:1 on its palette grounds), the type scale and spacing; `widgets/status_pill.py`,
   `widgets/readouts.py` (`HeroValue`, `MetricTile`), `widgets/states.py` (`EmptyState`, `ErrorPanel`) and

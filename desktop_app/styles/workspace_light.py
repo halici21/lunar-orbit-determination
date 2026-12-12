@@ -183,7 +183,8 @@ QPushButton[role="danger"]:disabled {{ color:{C.TEXT_MUTED}; border-color:{C.BOR
 
 
 def _component_stylesheet():
-    """Roles of the D1 components (widgets.status_pill, readouts, states, time_plot)."""
+    """Roles of the D1 components (status_pill, readouts, states, time_plot) and the D2 shell
+    (context_bar, bottom_drawer)."""
     pills = "".join(
         f'QLabel[role="statusPill"][status="{status.value}"] {{ color:{status_color(status, C.DARK)}; '
         f'border-color:{status_color(status, C.DARK)}; }}\n'
@@ -199,4 +200,9 @@ QLabel[role="readoutContext"] {{ color:{C.TEXT_MUTED}; font-size:{t['caption']}p
 QLabel[role="stateTitle"] {{ color:{C.TEXT_PRIMARY}; font-size:{t['section']}px; font-weight:600; }}
 QLabel[role="stateText"] {{ color:{C.TEXT_SECONDARY}; font-size:{t['body']}px; }}
 QFrame[role="errorPanel"] {{ border:1px solid {status_color("fail", C.DARK)}; border-radius:8px; }}
+QPushButton[role="contextBar"] {{ text-align:left; padding:2px 8px; border:1px solid transparent; border-radius:4px;
+    color:{C.TEXT_SECONDARY}; background:transparent; font-size:{t['caption']}px; min-height:0; }}
+QPushButton[role="contextBar"]:hover {{ border-color:{C.BORDER_MID}; color:{C.TEXT_PRIMARY}; }}
+QPushButton[role="contextBar"]:disabled {{ color:{C.TEXT_MUTED}; }}
+QFrame[role="bottomDrawer"] {{ border-top:1px solid {C.BORDER_MAIN}; background:{C.BG_PANEL}; }}
 """
