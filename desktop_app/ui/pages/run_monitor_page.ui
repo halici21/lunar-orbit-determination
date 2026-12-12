@@ -59,7 +59,7 @@
         </item>
         <item>
          <widget class="QPushButton" name="openConsoleBtn">
-          <property name="text"><string>Sonucu aç</string></property>
+          <property name="text"><string>Çözümü aç</string></property>
           <property name="enabled"><bool>false</bool></property>
          </widget>
         </item>

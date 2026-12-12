@@ -1134,6 +1134,23 @@ EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# Desktop D4 run stages (2026-12-12, owner-authorized 2026-12-12): run_batch_arc_sequence
+# gains an optional arc_callback(arc_index, arc_count, arc_result) after each serial arc
+# (refused with parallel=True), and run_configured_scenario gains optional stage_callback
+# and arc_callback.  Both only observe the run; with the default None every result is
+# bit-identical (tests/test_scenario_progress_callbacks.py).
+#
+#   lunar_od/scenarios.py              0197f50b... -> 8d582805...
+#   examples/run_scenario_config.py    511641de... -> 35aa4787...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/scenarios.py":
+        "8d582805625423fac5e34411de801641e385d8c1a4b2cb22115eb53c1e598d79",
+    "examples/run_scenario_config.py":
+        "35aa4787acdcd3a87e8e7f86b694b41a775254c84264cb75fb9c3b35586b0640",
+}
+
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1157,6 +1174,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256:
+        return DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256:

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Koşu stages and live arc chart (D4): a scenario job prints `LUNAR_OD_STAGE` events
+  (`desktop_app/services/run_stages.py`); the Koşu page shows kernel yükleme → ölçüm
+  üretimi → yay çözümü i/N → rapor and one point per finished arc (BLS-LM and SRIF
+  final cost on a log axis, SR-UKF normalized mean NIS against its expected 1). A
+  failed or cancelled job names the stage it stopped in and lists the files it left;
+  "Sonucu aç" is "Çözümü aç". See `docs/development/desktop-run-stages-d4_2026-12-12.md`.
+- Re-frozen (owner-authorized 2026-12-12): `lunar_od.scenarios.run_batch_arc_sequence`
+  takes an optional `arc_callback(arc_index, arc_count, arc_result)`, called after each
+  serial arc and refused with `parallel=True`; `examples/run_scenario_config.py`
+  `run_configured_scenario` takes optional `stage_callback(stage, arc_count)` and
+  `arc_callback`. Without them every result is bit-identical. New identities in
+  `docs/development/path-migration.json` and the R2 protection gate.
 - Çözüm trust panel (D3): a header with the 3σ position uncertainty and four status
   tiles (residual RMS, convergence, average NIS against its 95 % χ² interval, position
   error), the tabs Artıklar, Tutarlılık, Yakınsama and Ürünler, and a provenance strip.

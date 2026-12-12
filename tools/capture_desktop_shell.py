@@ -6,7 +6,9 @@ bar shows recorded fields, and expands the bottom drawer on its message history.
 Writes ``desktop-d2-shell-<palette>.png`` at 1440 × 900 per palette. ``--view tests``
 instead captures Arşiv › Test koşuları with this checkout's recorded test runs
 (``results/test_runs``) as ``desktop-test-evidence-<palette>.png``; ``--view trust`` and
-``--view lro`` capture the Çözüm trust panel on the tutorial and on the LRO record. Settings go to a
+``--view lro`` capture the Çözüm trust panel on the tutorial and on the LRO record. ``--view run`` and
+``--view run-cancelled`` start a real BLS-LM desktop job of one day and at most five arcs (needs the SPICE kernels) and capture
+the Koşu page after its third arc, still running or just cancelled. Settings go to a
 temporary ini file; the user's own settings are not read or written. Motion is off. Each palette is
 captured in its own process: as in the application, the palette is applied before any
 page module computes its styles.
@@ -50,7 +52,10 @@ def _settle(app: QApplication, until=lambda: True, timeout_s: float = LOAD_TIMEO
 
 
 VIEWS = {"shell": "desktop-d2-shell", "tests": "desktop-test-evidence", "trust": "desktop-d3-trust-tutorial",
-         "lro": "desktop-d3-trust-lro"}
+         "lro": "desktop-d3-trust-lro", "run": "desktop-d4-run-running", "run-cancelled": "desktop-d4-run-cancelled"}
+#: The run captures wait for this many finished arcs of the five-arc job.
+RUN_CAPTURE_ARCS = 3
+RUN_TIMEOUT_S = 600.0
 LRO_RECORD = ROOT / "docs/media/desktop/data/lro_f2p_s1/lro_f2p_s1_arc_solutions.csv"
 
 
@@ -75,6 +80,29 @@ def _capture_trust(app: QApplication, window, path: Path, view: str) -> None:
         raise OSError(f"could not write {path}")
 
 
+def _capture_run(app: QApplication, window, path: Path, view: str, output_dir: Path) -> None:
+    """Koşu page on a real job: stage strip and arc chart come from the job's own events."""
+    from models.scenario_model import ScenarioModel
+    from services.scenario_execution import prepare_desktop_job
+    model = ScenarioModel(name="d4_capture", duration_days=1.0, max_arcs=5, estimator_type="bls_lm",
+                          output_dir=str(output_dir))
+    job, folder, run_id = prepare_desktop_job(model, ROOT)
+    window.run_desktop_job(job, folder, run_id)
+    page = window._pages["run_monitor"]
+    _settle(app, lambda: page._tracker.arcs_done >= RUN_CAPTURE_ARCS or page._last_exit_code is not None,
+            RUN_TIMEOUT_S)
+    if page._tracker.arcs_done < RUN_CAPTURE_ARCS:
+        raise RuntimeError("the capture job ended before its third arc")
+    if view == "run-cancelled":
+        page._cancel()
+        _settle(app, lambda: page._last_exit_code is not None, RUN_TIMEOUT_S)
+    saved = window.grab().save(str(path))
+    page.shutdown()
+    _settle(app, lambda: not page._worker.is_running)
+    if not saved:
+        raise OSError(f"could not write {path}")
+
+
 def _capture_one(app: QApplication, settings_dir: Path, path: Path, view: str = "shell") -> None:
     import app as desktop
     settings = QSettings(str(settings_dir / f"{path.stem}.ini"), QSettings.IniFormat)
@@ -83,7 +111,10 @@ def _capture_one(app: QApplication, settings_dir: Path, path: Path, view: str = 
     window.resize(*SIZE_PX)
     window.show()
     if view != "shell":
-        (_capture_tests(app, window, path) if view == "tests" else _capture_trust(app, window, path, view))
+        if view.startswith("run"):
+            _capture_run(app, window, path, view, settings_dir)
+        else:
+            (_capture_tests(app, window, path) if view == "tests" else _capture_trust(app, window, path, view))
         window.close()
         _settle(app)
         return

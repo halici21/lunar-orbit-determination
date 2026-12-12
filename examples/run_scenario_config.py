@@ -101,7 +101,12 @@ def run_configured_scenario(
     manifest_dir=None,
     desktop_options=None,
     artifact_callback=None,
+    stage_callback=None,
+    arc_callback=None,
 ):
+    # D4: stage_callback(stage, arc_count) marks the kernel, measurement, solve
+    # and report stages; arc_callback goes to run_batch_arc_sequence. Both only
+    # observe the run (desktop Koşu page); None leaves it unchanged.
     # R0A runtime defense-in-depth: directly constructed ScenarioConfig objects
     # bypass loader validation, so the Earth-J2 fail-closed gate must also fire
     # here, before any file access, SPICE load, or propagation call.
@@ -202,8 +207,10 @@ def run_configured_scenario(
 
     # F2 WP2.4: the scenario's Earth-orientation profile (None keeps the process default).
     earth_profile = scenario_earth_orientation_profile(config)
+    _report_stage(stage_callback, "kernels", None)
     load_spice_kernels(earth_orientation=earth_profile)
     try:
+        _report_stage(stage_callback, "measurements", None)
         et0 = float(spice.str2et(epoch_utc))
         earth_span = (et0, et0 + float(t_eval_s[-1]))
         if config.earth_orientation == "measured_only":
@@ -283,6 +290,7 @@ def run_configured_scenario(
             arcs = arcs[:options["max_arcs"]]
         if desktop_options is not None and not arcs:
             raise ValueError("Seçilen zaman, ağ ve yay ayarlarıyla ölçüm yayı oluşmadı.")
+        _report_stage(stage_callback, "solve", len(arcs))
         cold_bank = make_cold_start_bank(
             len(arcs),
             THESIS_COLD_START_SIGMA_POS_M * float(cold_start_scale),
@@ -324,7 +332,9 @@ def run_configured_scenario(
                                      THESIS_COLD_START_SIGMA_VEL_MPS * float(cold_start_scale)),
             j2_moon=_estimator_runtime["j2_moon"],
             **model_options(_estimator_runtime.get('srp'), config.propagation_profile),
+            arc_callback=arc_callback,
         )
+        _report_stage(stage_callback, "report", len(arcs))
         # Persist the canonical side manifest into the scenario output bundle and
         # attach the SAME provenance (fingerprints, manifest SHA from the actual
         # file bytes) to the result. The CSV never carries a manifest SHA that
@@ -369,6 +379,11 @@ def run_configured_scenario(
         return final_result
     finally:
         spice.kclear()
+
+
+def _report_stage(stage_callback, stage: str, arc_count: int | None) -> None:
+    if stage_callback is not None:
+        stage_callback(stage, arc_count)
 
 
 def _ephemeris_identity(ephemeris):
