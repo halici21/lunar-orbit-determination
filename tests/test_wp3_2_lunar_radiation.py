@@ -121,12 +121,12 @@ def test_python_fallback_equals_the_compiled_kernel_and_the_wp3_1_wrapper_is_c6(
     assert worst_py <= 1e-12, worst_py
 
 
-def test_defaults_are_the_c6_model_with_the_s2c_azimuth_count():
+def test_defaults_are_the_c6_model_with_the_s2d_node_counts():
     import phase_c6_lunar_radiation as C6
     m = C6.LunarRadiation()
-    assert (LRP.albedo, LRP.emissivity, LRP.night_temperature_k, LRP.n_theta, LRP.radius_m) == (
-        m.albedo, m.emissivity, m.t_night_k, m.n_theta, m.radius_m)
-    assert (LRP.n_phi, m.n_phi) == (144, 72)                    # S2-C predeclaration
+    assert (LRP.albedo, LRP.emissivity, LRP.night_temperature_k, LRP.radius_m) == (
+        m.albedo, m.emissivity, m.t_night_k, m.radius_m)
+    assert (LRP.n_theta, LRP.n_phi, m.n_theta, m.n_phi) == (120, 144, 60, 72)     # S2-D predeclaration
     assert SB == C6.STEFAN_BOLTZMANN
     assert "K_LRP = K_SRP" in LRP.provenance
 
@@ -287,10 +287,15 @@ def dense_accuracy_errors(options=LRP, samples=None):
     return np.array(out)
 
 
+#: S2-D D_G4(e): a second dense set, drawn after S2-C and never evaluated before the S2-D gate run.
+FRESH_DENSE_SEED = 20261213
+
+
 @slow
-def test_quadrature_error_meets_the_materiality_requirement_on_the_dense_samples():
-    """C_G4(d): 200 samples; the 21-point grid missed S2-B's and C6's worst cases (S2-B report, section 3.1)."""
-    worst = float(dense_accuracy_errors().max())
+@pytest.mark.parametrize("seed", [20261110, FRESH_DENSE_SEED])
+def test_quadrature_error_meets_the_materiality_requirement_on_the_dense_samples(seed):
+    """D_G4(d, e): 200 samples each; the 21-point grid missed S2-B's and C6's worst cases (S2-B report, s.3.1)."""
+    worst = float(dense_accuracy_errors(samples=make_samples(seed=seed)).max())
     assert worst <= 3e-4, worst
 
 

@@ -53,23 +53,23 @@ _SUN_LINE_SIN = 1e-9
 C6_PROVENANCE = (
     "Phase C6 lunar radiation model (studies/phase17/scripts/phase_c6_lunar_radiation.py): uniform Lambertian "
     "sphere, Bond albedo 0.12, emissivity 0.95, radiative-equilibrium dayside, 100 K night floor; found material "
-    "by WP3.1-R (165 sigma); K_LRP = K_SRP. Quadrature: 60 x 144 cap nodes in a Sun-aligned azimuth basis "
-    "(WP3.2 S2-B/S2-C; C6 used 60 x 72 with a fixed seed axis)"
+    "by WP3.1-R (165 sigma); K_LRP = K_SRP. Quadrature: 120 x 144 cap nodes in a Sun-aligned azimuth basis "
+    "(WP3.2 S2-B/S2-C/S2-D; C6 used 60 x 72 with a fixed seed axis)"
 )
 
 
 @dataclass(frozen=True, kw_only=True)
 class LunarRadiationOptions:
-    """Explicit opt-in configuration of the lunar radiation pressure (C6 physics; S2-C node count).
+    """Explicit opt-in configuration of the lunar radiation pressure (C6 physics; S2-D node counts).
 
-    ``n_phi`` defaults to 144 azimuth nodes (S2-C,
-    studies/phase17/configs/wp3_2_s2c_lunar_radiation_144_predeclaration.json); C6 used 72.
+    ``n_theta`` defaults to 120 rings and ``n_phi`` to 144 azimuth nodes (S2-D,
+    studies/phase17/configs/wp3_2_s2d_lunar_radiation_120x144_predeclaration.json); C6 used 60 x 72.
     """
 
     albedo: float = 0.12
     emissivity: float = 0.95
     night_temperature_k: float = 100.0
-    n_theta: int = 60
+    n_theta: int = 120
     n_phi: int = 144
     radius_m: float = R_MOON_M
     provenance: str = C6_PROVENANCE
