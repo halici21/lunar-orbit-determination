@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 from scipy.stats import chi2
 
+from lunar_od.filters import chi_square_nis_gate
 from lunar_od.tail_probability import TailProbabilityError, chi2_log_sf, chi2_quantile_from_sigma
 
 REFERENCE = json.loads((Path(__file__).parent / "fixtures" / "tail_reference.json").read_text(encoding="utf-8"))
@@ -51,3 +52,21 @@ def test_domain():
     for bad in ((0, 3.0), (1.5, 3.0), (2, -1.0), (2, math.nan), (2, 40.0)):
         with pytest.raises(TailProbabilityError):
             chi2_quantile_from_sigma(*bad)
+
+
+def test_nis_gate_uses_the_upper_tail_to_twenty_sigma():
+    """filters.chi_square_nis_gate (sigma path) since the 2026-12-12 fix: same accuracy, no refusal from 8.26 sigma."""
+    errors = [abs(chi_square_nis_gate(r["dof"], sigma=float(r["sigma"])) / float(r["quantile"]) - 1.0)
+              for r in QUANTILE]
+    assert max(errors) <= 1e-13  # G3 limit, as for chi2_quantile_from_sigma; before the fix 5.2e-4 at 8 sigma
+    for r in QUANTILE:  # the sigma path is chi2_quantile_from_sigma itself
+        assert chi_square_nis_gate(r["dof"], sigma=float(r["sigma"])) == chi2_quantile_from_sigma(
+            r["dof"], float(r["sigma"]))
+    assert max(float(r["sigma"]) for r in QUANTILE) == 20.0
+
+
+def test_nis_gate_probability_path_is_unchanged():
+    assert chi_square_nis_gate(3, probability=0.99) == chi2.ppf(0.99, 3)
+    for bad in (0.0, 1.0):
+        with pytest.raises(ValueError):
+            chi_square_nis_gate(3, probability=bad)

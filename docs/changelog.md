@@ -8,6 +8,39 @@
   worst error against the adaptive cap integral falls from 6.8e-4 to 9.0e-5, the 6-, 42- and 48-state paths now
   agree to 3.3e-6 m (L_G6 passes), and a call costs about 4x more (estimate). The acceleration with LRP on changes
   by up to about 7e-4 relative (estimate from the two errors); paths with LRP off do not change (WP3.2 S2-B/S2-D).
+- `filters.py` EU M7 stage 2 (owner-authorised re-freeze `2115361d...` -> `53f6955e...`): new opt-in
+  `UnscentedTransformConfig.covariance_update`. `"downdate"` (default) is bitwise unchanged; `"qr"` forms the SR-UKF
+  posterior factor by one QR of the sigma-point array (`lunar_od.sqrt_update.qr_measurement_update`) instead of `m`
+  rank-one Cholesky downdates. On the 212 EU M7 H1 cases its error is at most 1.2e-4 of the downdate error (median
+  6.4e-6). It raises `SquareRootUpdateError` (a `LunarODError` and `numpy.linalg.LinAlgError`) instead of
+  re-factoring when an intermediate is not positive definite or the sigma points do not reproduce the prior.
+  `ukf_update` (standard form) refuses `"qr"`.
+- `filters.py` EU M8 follow-up (owner-authorised re-freeze `1b5a0c48...` -> `2115361d...`):
+  - `chi_square_nis_gate(dimension, sigma=...)` now takes the quantile from the upper tail `erfc(sigma / sqrt 2)`
+    (`tail_probability.chi2_quantile_from_sigma`): accurate to 20 sigma, no refusal from 8.26 sigma. At 3 sigma the
+    gate moves by 3 to 9 ulp (dimensions 1, 2, 3, 6) and is now within 1.5 ulp of the mpmath value. The
+    `probability=` path is unchanged.
+  - **Behaviour change:** `_cholupdate_lower` raises `numpy.linalg.LinAlgError` for non-finite input and for a zero
+    diagonal of the factor instead of returning NaN or wrong finite values. Inside the SR-UKF such a factor now takes
+    the existing re-factorisation fallback (with its logged warning); a non-finite covariance still ends non-finite,
+    as `assess_ukf_operational_stability` reports. Factors with entries from 1e-300 to 1e300 are rescaled by a power
+    of two (EU M8 D1-D5). Results for finite factors with entries in [2^-500, 2^500] are bitwise unchanged.
+  - New opt-in `UKFAdaptiveConfig.robust_weight_covariance`: `"innovation"` (default, unchanged) normalises the robust
+    weight by `S`, `"measurement"` by `R` (EU M4 finding 3: for range rate `S` is about 57 `R`, so outliers are nearly
+    invisible against `S`). With `"measurement"` inliers are also down-weighted while `S` is much larger than `R`.
+- `docs/assurance/proof-to-code.md` maps seven Kalman update theorems machine-checked in Lean 4 + Mathlib (project
+  `lean_spec`: Joseph form equals the standard form and stays positive semidefinite for any gain, the information
+  form (Woodbury), and convergence of the scalar Riccati recursion) to `ekf.ekf_update` and
+  `information_spectrum.information_spectrum`; `tests/test_kalman_lean.py` checks that the code computes the same
+  expressions (ADR 0001, M9).
+- `estimators._equilibrated_condition` (design or factor input) no longer overflows for columns scaled beyond
+  about 1e154 or loses digits below about 1e-154: such columns are first scaled by a power of two, so designs
+  scaled 1e-300 to 1e300 give the unit-scale condition number instead of `(inf, 0)` (EU M8 defect D6). Other
+  inputs give bit-identical results. `estimators.py` re-frozen `96d7cab7…` -> `d5b51aa6…` (owner-authorized).
+- **Breaking (positional construction only):** `LjungBoxDiagnostics` gains `log_p_value`, the natural-log
+  p-value from `tail_probability.chi2_log_sf`, placed after `p_value`. It stays finite where `p_value` underflows
+  to 0 (AR(1) n 2000, phi 0.99: `p_value` 0, `log_p_value` -9059.6). `p_value` is unchanged bit for bit.
+  `diagnostics.py` re-frozen `56b109e6…` -> `0cb17628…` (owner-authorized).
 - **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
   `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
   `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).
