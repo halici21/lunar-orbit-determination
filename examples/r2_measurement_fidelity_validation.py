@@ -1134,6 +1134,25 @@ EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# EU M8 follow-up (2026-12-12, owner-authorized for exactly these changes: "filters.py duzeltmeleri" in
+# the EU M8 follow-up list; docs/validation/eu-m8-information-spectrum-2026-12-12.md):
+#   1. chi_square_nis_gate(sigma=...) takes the quantile from the upper tail erfc(sigma / sqrt 2)
+#      (tail_probability.chi2_quantile_from_sigma): accurate to 20 sigma, no refusal from 8.26 sigma;
+#      at 3 sigma the gate moves by 3 to 9 ulp (dimensions 1, 2, 3, 6).  The probability= path is unchanged.
+#   2. _cholupdate_lower: power-of-two rescaling outside [2^-500, 2^500] and explicit LinAlgError for a
+#      zero factor diagonal and non-finite input (EU M8 D1-D5); bitwise unchanged inside that range.
+#   3. opt-in UKFAdaptiveConfig.robust_weight_covariance ("innovation" default, unchanged; "measurement"
+#      normalises the robust weight by R; EU M4 finding 3).
+# Default results are bitwise unchanged apart from the documented NIS-gate rounding of change 1.
+#
+#   lunar_od/filters.py   1b5a0c48... -> 2115361d...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+EU_M8_FILTERS_GUARDS_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/filters.py":
+        "2115361d634de54d8ae041355ccb96d67765555049125f8f867860fe30d82a49",
+}
+
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1157,6 +1176,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in EU_M8_FILTERS_GUARDS_REFROZEN_CURRENT_TREE_SHA256:
+        return EU_M8_FILTERS_GUARDS_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256:
