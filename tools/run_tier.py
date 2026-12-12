@@ -17,6 +17,7 @@ LUNAR_OD_KERNEL_DIR (CI: tools/fetch_kernels.py); see docs/assurance/test-levels
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 import os
 from pathlib import Path
 import subprocess
@@ -71,6 +72,24 @@ def command_for(tier: str, extra: list[str] | None = None, junitxml: str | None 
     return command + list(extra or [])
 
 
+def child_environment(tier: str, base: Mapping[str, str]) -> dict[str, str]:
+    """The environment of the pytest child process for ``tier``; ``base`` is not changed.
+
+    PYTHONPATH is set to exactly this checkout's ``src``. An inherited PYTHONPATH can point
+    at another checkout, and with no PYTHONPATH at all ``import lunar_od`` resolves to the
+    checkout that is pip-installed (editable) in the interpreter's environment. In a linked
+    worktree that shares a virtual environment, that is a different checkout, so the tier
+    would test the wrong source.
+    """
+    env = dict(base)
+    env["PYTHONPATH"] = str(ROOT / "src")
+    env.setdefault("MPLBACKEND", "Agg")
+    env.setdefault("QT_QPA_PLATFORM", "offscreen")
+    if TIERS[tier][2]:
+        env["LUNAR_OD_RUN_SLOW_TESTS"] = "1"
+    return env
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("tier", nargs="?", choices=sorted(TIERS))
@@ -84,12 +103,7 @@ def main(argv: list[str] | None = None) -> int:
                   f"  kernels={'required' if kernels else 'none'}  slow={'on' if slow else 'off'}")
         return 0 if args.list else 2
     extra = [a for a in args.pytest_args if a != "--"]
-    env = os.environ.copy()
-    env.pop("PYTHONPATH", None)
-    env.setdefault("MPLBACKEND", "Agg")
-    env.setdefault("QT_QPA_PLATFORM", "offscreen")
-    if TIERS[args.tier][2]:
-        env["LUNAR_OD_RUN_SLOW_TESTS"] = "1"
+    env = child_environment(args.tier, os.environ)
     if args.junitxml:
         Path(args.junitxml).resolve().parent.mkdir(parents=True, exist_ok=True)
     command = command_for(args.tier, extra, args.junitxml)
