@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from styles.theme import C
+from styles.tokens import STATUS_SPECS, TYPE_SCALE_PX, status_color
 
 UI_FONT = "'Segoe UI Variable Text', 'Segoe UI'"
 DISPLAY_FONT = "'Segoe UI Variable Display', 'Segoe UI'"
@@ -178,4 +179,30 @@ QPushButton[role="disclosure"]:hover {{ color:{C.TEXT_PRIMARY}; background:trans
 QPushButton[role="disclosure"]:focus {{ border:0; color:{C.NAV_ACTIVE_FG}; }}
 QPushButton[role="danger"] {{ color:{C.RED}; border-color:{C.RED}; }}
 QPushButton[role="danger"]:disabled {{ color:{C.TEXT_MUTED}; border-color:{C.BORDER_MAIN}; }}
+""" + _component_stylesheet()
+
+
+def _component_stylesheet():
+    """Roles of the D1 components (status_pill, readouts, states, time_plot) and the D2 shell
+    (context_bar, bottom_drawer)."""
+    pills = "".join(
+        f'QLabel[role="statusPill"][status="{status.value}"] {{ color:{status_color(status, C.DARK)}; '
+        f'border-color:{status_color(status, C.DARK)}; }}\n'
+        for status in STATUS_SPECS)
+    t = TYPE_SCALE_PX
+    return f"""
+QLabel[role="statusPill"] {{ border:1px solid {C.BORDER_MID}; border-radius:10px; padding:1px 8px; font-size:{t['caption']}px; }}
+{pills}QLabel[role="readoutLabel"] {{ color:{C.TEXT_MUTED}; font-size:{t['caption']}px; }}
+QLabel[role="heroValue"] {{ color:{C.TEXT_PRIMARY}; font-family:{MONO_FONT}; font-size:{t['hero']}px; }}
+QLabel[role="metricValue"] {{ color:{C.TEXT_PRIMARY}; font-family:{MONO_FONT}; font-size:{t['section']}px; }}
+QLabel[role="readoutUnit"] {{ color:{C.TEXT_SECONDARY}; font-size:{t['body']}px; }}
+QLabel[role="readoutContext"] {{ color:{C.TEXT_MUTED}; font-size:{t['caption']}px; }}
+QLabel[role="stateTitle"] {{ color:{C.TEXT_PRIMARY}; font-size:{t['section']}px; font-weight:600; }}
+QLabel[role="stateText"] {{ color:{C.TEXT_SECONDARY}; font-size:{t['body']}px; }}
+QFrame[role="errorPanel"] {{ border:1px solid {status_color("fail", C.DARK)}; border-radius:8px; }}
+QPushButton[role="contextBar"] {{ text-align:left; padding:2px 8px; border:1px solid transparent; border-radius:4px;
+    color:{C.TEXT_SECONDARY}; background:transparent; font-size:{t['caption']}px; min-height:0; }}
+QPushButton[role="contextBar"]:hover {{ border-color:{C.BORDER_MID}; color:{C.TEXT_PRIMARY}; }}
+QPushButton[role="contextBar"]:disabled {{ color:{C.TEXT_MUTED}; }}
+QFrame[role="bottomDrawer"] {{ border-top:1px solid {C.BORDER_MAIN}; background:{C.BG_PANEL}; }}
 """

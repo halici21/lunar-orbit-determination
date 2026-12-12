@@ -16,7 +16,8 @@ from PyQt5.QtCore import QSettings, Qt, QPoint, QRect
 from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication
 
-from app import MainWindow, _PRIMARY_NAV
+from app import MainWindow
+from services.navigation import ENTRIES
 from controllers.mission_controller import MissionController
 from services.mission_data import recorded_geometry, validate_geometry, orbit_summary, station_catalog
 from services.scenario_artifacts import write_console_bundle
@@ -404,7 +405,7 @@ def test_mission_startup_routing_help_and_restart_revalidate_source(app, tmp_pat
         window = MainWindow()
     try:
         assert set(window._pages) == {"scenario"}
-        assert {"stations", "visibility"} <= {p[0] for p in _PRIMARY_NAV}
+        assert {"stations", "visibility"} <= {entry.page_id for entry in ENTRIES}
         assert not window.pageSubLabel.isHidden()
         window.open_in_mission(path)
         page = window.overview()

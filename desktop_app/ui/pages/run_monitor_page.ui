@@ -85,7 +85,7 @@
        <layout class="QHBoxLayout" name="optionRow">
         <item>
          <widget class="QCheckBox" name="autoConsoleCheck">
-          <property name="text"><string>Bitince sonucu Sonuçlar sayfasında aç</string></property>
+          <property name="text"><string>Bitince sonucu Çözüm sayfasında aç</string></property>
           <property name="checked"><bool>true</bool></property>
          </widget>
         </item>

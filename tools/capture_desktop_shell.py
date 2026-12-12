@@ -1,0 +1,100 @@
+"""Capture the D2 workspace shell on both palettes (real MainWindow, offscreen).
+
+Usage: ``python tools/capture_desktop_shell.py OUTPUT_DIR``. Opens the recorded
+synthetic tutorial run (``docs/media/desktop/data``) on the Çözüm page, so the context
+bar shows recorded fields, and expands the bottom drawer on its message history.
+Writes ``desktop-d2-shell-<palette>.png`` at 1440 × 900 per palette. Settings go to a
+temporary ini file; the user's own settings are not read or written. Each palette is
+captured in its own process: as in the application, the palette is applied before any
+page module computes its styles.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+if os.name == "nt":
+    os.environ.setdefault("QT_QPA_FONTDIR", str(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "desktop_app"), str(ROOT)]
+
+from PyQt5.QtCore import QSettings  # noqa: E402
+from PyQt5.QtGui import QFont  # noqa: E402
+from PyQt5.QtWidgets import QApplication  # noqa: E402
+
+SIZE_PX = (1440, 900)
+RECORD = ROOT / "docs/media/desktop/data/tutorial_seed_41000_ukf_updates.csv"
+LOAD_TIMEOUT_S = 60.0
+
+
+def _settle(app: QApplication, until=lambda: True, timeout_s: float = LOAD_TIMEOUT_S) -> None:
+    deadline = time.monotonic() + timeout_s
+    while not until():
+        if time.monotonic() > deadline:
+            raise TimeoutError("the recorded tutorial run did not load")
+        app.processEvents()
+        time.sleep(0.02)
+    for _ in range(20):
+        app.processEvents()
+
+
+def _capture_one(app: QApplication, settings_dir: Path, path: Path) -> None:
+    import app as desktop
+    settings = QSettings(str(settings_dir / f"{path.stem}.ini"), QSettings.IniFormat)
+    desktop.QSettings = lambda *args, **kwargs: settings
+    window = desktop.MainWindow()
+    window.resize(*SIZE_PX)
+    window.show()
+    window.open_recorded_tutorial(RECORD)
+    console = window._pages["console"]
+    _settle(app, lambda: console.result is not None)
+    window.set_status("Kayıtlı sentetik eğitim açıldı")
+    window.drawer.set_expanded(True)
+    window.drawer.show_tab("Mesajlar")
+    _settle(app)
+    if not window.grab().save(str(path)):
+        raise OSError(f"could not write {path}")
+    window.close()
+    _settle(app)
+
+
+def capture_palette(output: Path, name: str) -> Path:
+    """Capture one palette in this process; call it in a fresh process per palette."""
+    if not RECORD.is_file():
+        raise FileNotFoundError(RECORD)
+    from styles.appearance import apply_palette
+    from styles.workspace_light import workspace_stylesheet
+    apply_palette(name)
+    app = QApplication.instance() or QApplication([])
+    app.setFont(QFont("Segoe UI", 10))
+    app.setStyle("Fusion")
+    app.setStyleSheet(workspace_stylesheet())
+    output.mkdir(parents=True, exist_ok=True)
+    path = output / f"desktop-d2-shell-{name.replace('_', '-')}.png"
+    with tempfile.TemporaryDirectory() as settings_dir:
+        _capture_one(app, Path(settings_dir), path)
+    return path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--palette", help="capture only this palette (used by the per-palette child process)")
+    args = parser.parse_args()
+    if args.palette:
+        print(capture_palette(args.output, args.palette))
+        return 0
+    from styles.appearance import PALETTES
+    for name in PALETTES:
+        subprocess.run([sys.executable, __file__, str(args.output), "--palette", name], check=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

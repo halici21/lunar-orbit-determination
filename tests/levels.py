@@ -87,6 +87,10 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_de440_kernel_contract.py": (_X, "spice"),
     "test_delta_dor.py": (_A, ""),
     "test_desktop_bridge_provenance.py": (_G, ""),
+    "test_desktop_components.py": (_C, "qt"),
+    "test_desktop_design_tokens.py": (_C, ""),
+    "test_desktop_navigation.py": (_C, ""),
+    "test_desktop_shell.py": (_C, "qt"),
     "test_desktop_tutorial.py": (_C, "qt"),
     "test_desktop_workflow.py": (_C, "qt"),
     "test_diagnostics.py": (_A, ""),
@@ -319,6 +323,9 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
 
 #: node-id prefix -> (level, resource markers); refines a file row for single tests or classes.
 NODE_LEVELS: dict[str, tuple[str, str]] = {
+    # Desktop design tokens: closed-form end points of the WCAG 2.2 contrast ratio (L0).
+    "tests/test_desktop_design_tokens.py::test_contrast_ratio_end_points_follow_the_wcag_definition": (_A, ""),
+    "tests/test_desktop_design_tokens.py::test_contrast_ratio_is_symmetric_and_rejects_malformed_colours": (_A, ""),
     # WP7.3: tests that assert on a frozen studies/phase17/results/*.json record (L6 golden).
     "tests/test_harden_boundaries.py::test_range_jacobian_root_cause_evidence_is_consistent": (_G, "spice campaign"),
     "tests/test_harden_boundaries.py::test_historical_cross_measurement_record_and_its_superseded_linear_earth": (_G, "spice campaign"),
