@@ -99,7 +99,7 @@ def run_trial(job: tuple[dict[str, Any], dict[str, Any], int, str]) -> dict[str,
     if VARIANTS[variant] is not None:
         arcs[VARIANTS[variant]].obs_data[:] = clean[VARIANTS[variant]]
         hits[VARIANTS[variant]][:] = False
-    arcs = arcs[:ARCS]
+    arcs, hits = arcs[:ARCS], hits[:ARCS]
     _LOG.clear()
     result = lod.run_batch_arc_sequence(
         arcs, scenario["measurement_type"], "formal", scenario["estimator_type"], *setup["mu"],

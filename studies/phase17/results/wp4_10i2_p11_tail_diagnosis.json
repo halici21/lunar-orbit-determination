@@ -1,0 +1,759 @@
+{
+ "id": "WP4.10-I2-P11-TAIL",
+ "kind": "exploratory, spent seeds, no verdict",
+ "scenario": "P11_POSITION_OUTLIERS",
+ "arcs": 3,
+ "process_noise_sigma_position_m_velocity_mps": [
+  0.01,
+  1e-06
+ ],
+ "predictions": {
+  "written": "2026-12-12, before any run of this script",
+  "H1_first_arc": "the tail starts in the robust refit of arc 1, which has no prior: in the tail trials the refit NEES/6 and the arc-2 prior NEES/6 exceed 5, arc 1 keeps an injected outlier or rejects good components, and CLEAN_ARC1 brings the arc-2 mean NEES/6 to <= 1.2 with no trial above 5",
+  "H2_second_arc": "the tail starts in arc 2: the arc-2 prior NEES/6 is <= 2 in the tail trials, arc 2 keeps an injected outlier, and CLEAN_ARC2 removes the tail",
+  "H3_prior_dropped": "arc 2 drops its prior in the tail trials and its fit alone is overconfident; trial 1 has the same arc-2 NEES/6 (57.6) under every process noise, which points to this",
+  "expected": "H1 for most tail trials, H3 for trial 1; if no hypothesis fits, the cause stays BILINMIYOR"
+ },
+ "tail_threshold_nees_over_6": 5.0,
+ "validity_AS_RUN_reproduces_part2": true,
+ "variants": {
+  "AS_RUN": {
+   "arc_mean_nees_over_6": [
+    7.106,
+    1.611,
+    1.224
+   ],
+   "trials_above_5_per_arc": [
+    54,
+    5,
+    4
+   ],
+   "refit_nees_mean_median": [
+    3.077128304057431,
+    0.9238033744796796
+   ],
+   "trials_refit_above_5": 16,
+   "trials_with_missed_outlier_per_arc": [
+    17,
+    1,
+    1
+   ],
+   "trials_with_good_rejected_per_arc": [
+    34,
+    29,
+    19
+   ],
+   "trials_prior_dropped_per_arc": [
+    0,
+    12,
+    1
+   ],
+   "tail_trials_of_AS_RUN": {
+    "nees": [
+     [
+      52.232,
+      57.635,
+      0.654
+     ],
+     [
+      1.613,
+      5.102,
+      2.202
+     ],
+     [
+      67.53,
+      19.23,
+      15.384
+     ],
+     [
+      7.705,
+      6.847,
+      5.63
+     ],
+     [
+      53.507,
+      28.516,
+      27.135
+     ]
+    ],
+    "position_error_m": [
+     [
+      1536.257,
+      211.347,
+      1326.001
+     ],
+     [
+      68.956,
+      402.258,
+      68.554
+     ],
+     [
+      1913.351,
+      283.335,
+      547.74
+     ],
+     [
+      579.762,
+      464.154,
+      315.922
+     ],
+     [
+      1780.266,
+      333.343,
+      76.871
+     ]
+    ],
+    "refit_nees": [
+     61.897,
+     1.613,
+     7.905,
+     7.705,
+     30.026
+    ],
+    "refit_position_error_m": [
+     743.778,
+     68.956,
+     2142.312,
+     579.762,
+     608.498
+    ],
+    "prior_nees": [
+     [
+      NaN,
+      61.598,
+      57.169
+     ],
+     [
+      NaN,
+      1.612,
+      5.076
+     ],
+     [
+      NaN,
+      19.51,
+      17.912
+     ],
+     [
+      NaN,
+      7.595,
+      6.37
+     ],
+     [
+      NaN,
+      29.755,
+      27.22
+     ]
+    ],
+    "outliers": [
+     [
+      1.0,
+      4.0,
+      0.0
+     ],
+     [
+      0.0,
+      3.0,
+      0.0
+     ],
+     [
+      2.0,
+      2.0,
+      0.0
+     ],
+     [
+      1.0,
+      2.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "missed": [
+     [
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "good_rejected": [
+     [
+      2.0,
+      2.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      2.0,
+      1.0
+     ],
+     [
+      1.0,
+      2.0,
+      2.0
+     ]
+    ],
+    "prior_kept": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "trial": [
+     1,
+     79,
+     81,
+     136,
+     199
+    ]
+   }
+  },
+  "CLEAN_ARC1": {
+   "arc_mean_nees_over_6": [
+    0.963,
+    1.019,
+    0.982
+   ],
+   "trials_above_5_per_arc": [
+    0,
+    1,
+    1
+   ],
+   "refit_nees_mean_median": [
+    0.9744882174123919,
+    0.8720892577876935
+   ],
+   "trials_refit_above_5": 0,
+   "trials_with_missed_outlier_per_arc": [
+    0,
+    0,
+    1
+   ],
+   "trials_with_good_rejected_per_arc": [
+    13,
+    22,
+    16
+   ],
+   "trials_prior_dropped_per_arc": [
+    0,
+    0,
+    0
+   ],
+   "tail_trials_of_AS_RUN": {
+    "nees": [
+     [
+      0.696,
+      1.67,
+      1.338
+     ],
+     [
+      1.613,
+      5.102,
+      2.202
+     ],
+     [
+      0.399,
+      0.263,
+      0.36
+     ],
+     [
+      0.267,
+      1.301,
+      1.205
+     ],
+     [
+      2.596,
+      1.492,
+      1.136
+     ]
+    ],
+    "position_error_m": [
+     [
+      36.572,
+      44.122,
+      112.639
+     ],
+     [
+      68.956,
+      402.258,
+      68.554
+     ],
+     [
+      95.423,
+      115.759,
+      3.444
+     ],
+     [
+      9.418,
+      168.393,
+      65.574
+     ],
+     [
+      172.923,
+      553.517,
+      101.467
+     ]
+    ],
+    "refit_nees": [
+     0.696,
+     1.613,
+     0.399,
+     0.267,
+     2.596
+    ],
+    "refit_position_error_m": [
+     36.572,
+     68.956,
+     95.423,
+     9.418,
+     172.923
+    ],
+    "prior_nees": [
+     [
+      NaN,
+      0.676,
+      1.617
+     ],
+     [
+      NaN,
+      1.612,
+      5.076
+     ],
+     [
+      NaN,
+      0.397,
+      0.262
+     ],
+     [
+      NaN,
+      0.267,
+      1.259
+     ],
+     [
+      NaN,
+      2.592,
+      1.445
+     ]
+    ],
+    "outliers": [
+     [
+      0.0,
+      4.0,
+      0.0
+     ],
+     [
+      0.0,
+      3.0,
+      0.0
+     ],
+     [
+      0.0,
+      2.0,
+      0.0
+     ],
+     [
+      0.0,
+      2.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "missed": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "good_rejected": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "prior_kept": [
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "trial": [
+     1,
+     79,
+     81,
+     136,
+     199
+    ]
+   }
+  },
+  "CLEAN_ARC2": {
+   "arc_mean_nees_over_6": [
+    7.106,
+    1.331,
+    1.229
+   ],
+   "trials_above_5_per_arc": [
+    54,
+    4,
+    4
+   ],
+   "refit_nees_mean_median": [
+    3.077128304057431,
+    0.9238033744796796
+   ],
+   "trials_refit_above_5": 16,
+   "trials_with_missed_outlier_per_arc": [
+    17,
+    0,
+    1
+   ],
+   "trials_with_good_rejected_per_arc": [
+    34,
+    26,
+    19
+   ],
+   "trials_prior_dropped_per_arc": [
+    0,
+    12,
+    0
+   ],
+   "tail_trials_of_AS_RUN": {
+    "nees": [
+     [
+      52.232,
+      1.319,
+      1.219
+     ],
+     [
+      1.613,
+      5.091,
+      2.203
+     ],
+     [
+      67.53,
+      19.222,
+      15.361
+     ],
+     [
+      7.705,
+      6.895,
+      5.609
+     ],
+     [
+      53.507,
+      28.516,
+      27.135
+     ]
+    ],
+    "position_error_m": [
+     [
+      1536.257,
+      138.139,
+      17.059
+     ],
+     [
+      68.956,
+      395.978,
+      69.172
+     ],
+     [
+      1913.351,
+      269.32,
+      546.834
+     ],
+     [
+      579.762,
+      478.136,
+      310.108
+     ],
+     [
+      1780.266,
+      333.343,
+      76.871
+     ]
+    ],
+    "refit_nees": [
+     61.897,
+     1.613,
+     7.905,
+     7.705,
+     30.026
+    ],
+    "refit_position_error_m": [
+     743.778,
+     68.956,
+     2142.312,
+     579.762,
+     608.498
+    ],
+    "prior_nees": [
+     [
+      NaN,
+      61.598,
+      1.318
+     ],
+     [
+      NaN,
+      1.612,
+      5.065
+     ],
+     [
+      NaN,
+      19.51,
+      17.904
+     ],
+     [
+      NaN,
+      7.595,
+      6.417
+     ],
+     [
+      NaN,
+      29.755,
+      27.22
+     ]
+    ],
+    "outliers": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "missed": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "good_rejected": [
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      2.0,
+      1.0
+     ],
+     [
+      1.0,
+      2.0,
+      2.0
+     ]
+    ],
+    "prior_kept": [
+     [
+      1.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "trial": [
+     1,
+     79,
+     81,
+     136,
+     199
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "source": {
+   "git_commit": "9727bb5d9b67f1c348edd402d7ca9eab241bbc7c",
+   "git_dirty": true
+  }
+ }
+}

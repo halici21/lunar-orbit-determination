@@ -146,7 +146,68 @@ koşusunu bit bit yeniden üretti. Başarısız deneme 0'dır; G5 her yerde 1.00
    En kötü deneme çıkınca ortalama 1.33 olur. Yedi denemede bir yay 5'i aşar.
 4. Üretimdeki 0.1 m bu kuyruğu 1.40'ın altına örter. Bu, 1e-14 özdeğer tabanının WP4.10'da yaptığına benzer bir örtmedir.
 5. Sonuç: tek bir sabit Q değeri bu tohumlarda on iki senaryonun hepsinde G1 ve G3'ü birlikte geçmedi. P9'un doğruluk kaybı
-   ve P11'in ilk devir kuyruğu ayrı iki sorundur. P11 kuyruğunun nedeni BİLİNMİYOR.
+   ve P11'in ilk devir kuyruğu ayrı iki sorundur. P11 kuyruğunun nedenini aşağıdaki üçüncü bölüm tanılar.
+
+### Üçüncü bölüm: P11'in 2. yay kuyruğu
+
+Sahip bu tanıyı 2026-12-12 tarihinde istedi. Betik:
+[`wp4_10i2_p11_tail_diagnosis.py`](../scripts/wp4_10i2_p11_tail_diagnosis.py). Tahminleri koşudan önce `9727bb5`
+commit'inde yazdım. Kayıt: [`wp4_10i2_p11_tail_diagnosis.json`](../results/wp4_10i2_p11_tail_diagnosis.json).
+
+Betik P11'in ilk üç yayını aynı 200 harcanmış denemeyle ve 0.01 m / 1e-6 m/s ile yeniden koşar. Devrin içini kaydeder:
+1. yayın yeniden çözümünü, 2. ve 3. yayın önselini, hangi eklenmiş aykırı ölçümün tutulduğunu, hangi iyi bileşenin
+atıldığını ve önselin düşürülüp düşürülmediğini. İki karşı-olgusal koşu, eklenmiş aykırı ölçümleri yalnız 1. yaydan
+(`CLEAN_ARC1`) ya da yalnız 2. yaydan (`CLEAN_ARC2`) çıkarır.
+
+Süreç kaydı: tek denemeli ön sınamada bir sayım hatası buldum. Aykırı ölçüm sayısı on iki yayın hepsini kapsıyordu.
+Tam koşudan önce tek satırlık düzeltmeyi yaptım (`arcs, hits = arcs[:ARCS], hits[:ARCS]`). Kayıttaki `git_dirty: true`
+bu düzeltmeden gelir. Düzeltme tahminleri ve NEES hesabını değiştirmez.
+
+Geçerlilik: `AS_RUN`, ikinci bölümün ilk üç yay NEES değerlerini 200 denemede bit bit yeniden üretti.
+
+| Ölçü (200 deneme) | `AS_RUN` | `CLEAN_ARC1` | `CLEAN_ARC2` |
+|---|---:|---:|---:|
+| 2. yay ortalama NEES/6 | 1.611 | **1.019** | 1.331 |
+| 2. yayda NEES/6 > 5 olan deneme | 5 | 1 | 4 |
+| 1. yay kestirici NEES/6 ortalaması (G1 dışı) | 7.106 | 0.963 | 7.106 |
+| 1. yay yeniden çözümü NEES/6 > 5 olan deneme | 16 | 0 | 16 |
+| 1. yayda aykırı ölçüm tutan deneme | 17 | 0 | 17 |
+| 1. yayda iyi bileşen atan deneme | 34 | 13 | 34 |
+| 2. yayda önselini düşüren deneme | 12 | 0 | 12 |
+
+Kuyruktaki beş deneme (`AS_RUN`, 2. yay NEES/6 > 5):
+
+| Deneme | 1. yay yeniden çözüm NEES/6 | 2. yay önsel NEES/6 | 1. yay: tutulan aykırı / atılan iyi | 2. yay NEES/6: `AS_RUN` → `CLEAN_ARC1` |
+|---:|---:|---:|---|---:|
+| 1 | 61.9 | 61.6 (önsel düşürüldü) | 1 / 2 | 57.6 → 1.67 |
+| 81 | 7.9 | 19.5 | 0 / 4 | 19.2 → 0.26 |
+| 136 | 7.7 | 7.6 | 1 / 0 | 6.8 → 1.30 |
+| 199 | 30.0 | 29.8 | 1 / 1 | 28.5 → 1.49 |
+| 79 | 1.6 | 1.6 | 0 / 0 (1. yayda aykırı yok) | 5.10 → 5.10 |
+
+1. Kuyruk, önselsiz 1. yayın sağlam (robust) çözümünde başlar. Beş denemenin dördünde (1, 81, 136, 199) bu çözüm bir
+   aykırı ölçümü tutar ya da iyi bileşenleri atar. Çözüm yanlış bir duruma çok küçük bir kovaryansla oturur. Devir bu
+   hatayı 2. yayın önseline taşır (önsel NEES/6 7.6–61.6).
+2. 1. yaydaki aykırı ölçümler çıkınca 2. yay ortalaması 1.019 olur. Bu dört denemenin hepsi 1.7'nin altına iner.
+   1. yay kestirici ortalaması da 7.106'dan 0.963'e iner. P11'de 1. yayın yüksek NEES değerinin hepsi aykırı ölçümden gelir.
+3. Deneme 1'de önsel denetimi yanlış önseli doğru olarak düşürdü. Ama 2. yay tek başına çözülünce kendi maskesinde de
+   bir aykırı ölçüm tuttu ve iki iyi bileşen attı. `CLEAN_ARC2` bu denemeyi 57.6'dan 1.32'ye indirir. Bu, deneme 1'in her
+   Q değerinde aynı 57.6'yı vermesini açıklar: önseli düşürülen yayın çözümü Q'ya bağlı değildir.
+4. Diğer üç denemede önsel denetimi yanlış önseli düşürmedi. Kısa bir `position` yayı, önselin zayıf yönlerindeki
+   hatayı çürütecek kadar bilgi taşımaz.
+5. Deneme 79 bu açıklamaya uymaz: 1. yayı temiz, önseli tutarlıdır (1.6), 2. yayda bütün aykırı ölçümler atılmıştır.
+   NEES/6 5.10 eşiğin hemen üstündedir. Nedeni BİLİNMİYOR.
+
+Tahminlerle karşılaştırma:
+- H1 (1. yay) dört denemede doğrulandı. `CLEAN_ARC1` ortalamayı 1.2'nin altına indirdi (1.019), ama tahmindeki "5'in
+  üstünde deneme kalmaz" koşulu deneme 79 yüzünden tutmadı.
+- H2 (2. yayın kendi maskesi) reddedildi: `CLEAN_ARC2` kuyruğu kaldırmaz (5 yerine 4 deneme).
+- H3 (önsel düşürüldü) deneme 1 için doğrulandı. H3'ün gerçek kusuru, önselsiz 2. yayın maske hatasıdır; bu, H1 ile
+  aynı mekanizmadır.
+
+Sonuç: P11'in kuyruğu süreç gürültüsünden gelmez. Kaynak, önselsiz kısa bir yayın aykırı ölçüm maskesidir: maske bazen
+aykırı ölçümü tutar ya da iyi bileşen atar, ve kovaryans bunu göstermez. Üretimdeki 0.1 m bu hatayı örter. Aynı 1. yay
+deseni P6'da (1. yay ortalama 7.40), P10 ve P12'de (3.94) de vardır; bu senaryolarda mekanizmayı sınamadım.
 
 ## Yorum
 
@@ -158,7 +219,8 @@ koşusunu bit bit yeniden üretti. Başarısız deneme 0'dır; G5 her yerde 1.00
 ## Sonraki adım için seçenekler (sahip kararı)
 
 1. Süreç gürültüsü adayını sınayan bir tanı (harcanmış tohumlarla), sonra yeni ön-kayıt ve yeni tohumlar.
-   Tanı yapıldı (yukarıda). Küçük Q, P9'u onarır ama P11'in ilk devir kuyruğunu açığa çıkarır; önce o kuyruk tanılanmalıdır.
+   Tanı yapıldı (yukarıda). Küçük Q, P9'u onarır ama P11'in ilk devir kuyruğunu açığa çıkarır. Üçüncü bölüm bu kuyruğu
+   önselsiz yayın aykırı ölçüm maskesine bağladı. Bir sonraki onarım o maskeyi hedeflemelidir; Q'yu değil.
 2. G3'ü yeniden tanımlamak (örneğin tutarlı bir kovaryansla gelen doğruluk kaybına açık bir sınır). Bu bir gereksinim
    kararıdır ve yalnız sahip verir; bu raporun hükmünü değiştirmez.
 3. `main` dalındaki toplu `formal` ve `sqrt_formal` modlarının durumu: bugünkü devir on iki senaryonun on ikisinde
