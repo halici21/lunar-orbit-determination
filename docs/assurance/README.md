@@ -14,6 +14,7 @@ ECSS-Q-ST-80C kritiklik D'nin hafif bir uyarlaması. Kaynak değerlendirme:
 | [amendment-log.md](amendment-log.md) | Sonuç görüldükten sonra yapılan ön-kayıt değişiklikleri | 7009A girdi soyağacı |
 | [vv-program.md](vv-program.md) | Fazlar, iş paketleri, testler, kabul | ECSS SVVP |
 | [test-levels.md](test-levels.md) | Test seviyeleri (L0–L7), işaretçiler, CI kadansı, kernel kaynağı (WP7.1–7.2) | ECSS SVVP, NPR 7150.2 SWE-066 |
+| [credibility-assessment.md](credibility-assessment.md) | 7009A Ek E faktörlerine göre güvenilirlik seviyeleri, kanıt ve boşluklar (WP8.1) | 7009A §4.3.6, Ek E |
 
 Belgeler yaşayandır: her iş paketi PR'ı ilgili gereksinim satırını, risk durumunu ve doğrulama
 matrisini aynı commit'te günceller.
