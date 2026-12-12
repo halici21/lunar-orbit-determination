@@ -218,7 +218,17 @@ def test_wp3_2_s4_refreeze_is_additive_and_history_is_preserved():
         previous = r2.F3_WP3_2_S3_REFROZEN_CURRENT_TREE_SHA256[path]
         assert previous.startswith(old)
         new = r2.F3_WP3_2_S4_REFROZEN_CURRENT_TREE_SHA256[path]
-        assert r2.expected_current_tree_sha256(path) == new != previous
+        assert new != previous
+        if path == "lunar_od/estimators.py":
+            # EU M8 D6 (2026-12-12) re-froze estimators.py after S4; S4's identity stays in history.
+            current = r2.EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256[path]
+            assert r2.expected_current_tree_sha256(path) == current != new
+            assert hashlib.sha256((ROOT / r2.current_source_path(path)).read_bytes()).hexdigest() == current
+            assert entries[path]["original_sha256"] == current
+            assert entries[path]["refrozen_from_sha256"] == new
+            assert entries[path]["refrozen_history_sha256"][-2:] == [previous, new]
+            continue
+        assert r2.expected_current_tree_sha256(path) == new
         assert hashlib.sha256((ROOT / r2.current_source_path(path)).read_bytes()).hexdigest() == new
         assert entries[path]["original_sha256"] == new
         assert entries[path]["refrozen_from_sha256"] == previous

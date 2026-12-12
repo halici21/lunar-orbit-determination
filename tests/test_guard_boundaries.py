@@ -1,12 +1,13 @@
 """EU M8: boundary behaviour of four guard functions (filters.py, estimators.py).
 
 A guard must give the correct result or an explicit error. The cases where it did neither are the defects D1 to D6
-of the EU M8 report. D1 to D5 (``_cholupdate_lower``) were fixed on 2026-12-12 (owner-authorised filters.py
-re-freeze); their tests now assert the wanted behaviour directly. D6 (``_equilibrated_condition``) is still a strict
-xfail. The oracle is numpy.linalg on the same problem at unit scale. Covariances in this project lie far inside the
-range where ``_cholupdate_lower`` uses the factor as it is (factors 1e-6 to 1e6 in SI units); there the fix is
-bitwise neutral, which ``test_cholesky_update_is_bitwise_unchanged_inside_the_normal_range`` checks against the
-recursion as it was before the fix.
+of the EU M8 report. All six were fixed on 2026-12-12: D1 to D5 (``_cholupdate_lower``, owner-authorised filters.py
+re-freeze) and D6 (``_equilibrated_condition``, owner-authorised estimators.py re-freeze). Their tests now assert
+the wanted behaviour directly. The oracle is numpy.linalg on the same problem at unit scale. Covariances in this
+project lie far inside the range where ``_cholupdate_lower`` uses the factor as it is (factors 1e-6 to 1e6 in SI
+units); there the fix is bitwise neutral, which
+``test_cholesky_update_is_bitwise_unchanged_inside_the_normal_range`` checks against the recursion as it was before
+the fix.
 """
 from __future__ import annotations
 
@@ -193,9 +194,20 @@ def test_equilibrated_condition_reports_rank_loss_and_non_finite_input():
     assert _equilibrated_condition(np.full((2, 2), math.nan), normal=True) == (math.inf, 0)
 
 
-@pytest.mark.xfail(strict=True, reason=_XFAIL.format("D6", "column norms overflow from about 1e154 per entry"))
-def test_d6_equilibrated_condition_of_a_large_design():
+# D6 fixed 2026-12-12 (owner-authorised estimators.py re-freeze): out-of-range columns are scaled by a power of two
+# before the column norm, so 1e-300 to 1e300 give the unit-scale answer without an overflow or underflow warning.
+@pytest.mark.parametrize("scale", [1e300, 1e200, 1e-200, 1e-300])
+def test_d6_equilibrated_condition_of_a_large_design(scale):
     expected = float(np.linalg.cond(A / np.linalg.norm(A, axis=0))) ** 2
-    with np.errstate(all="ignore"):
-        condition, rank = _equilibrated_condition(1e200 * A, normal=False)
+    with np.errstate(all="raise"):
+        condition, rank = _equilibrated_condition(scale * A, normal=False)
     assert condition == pytest.approx(expected, rel=1e-12) and rank == 4
+
+
+def test_equilibrated_condition_of_an_in_range_design_takes_the_unscaled_path_bitwise():
+    """Columns inside [2**-480, 2**480] give exactly the pre-D6-fix formula (no frozen result changes)."""
+    for scale in (1.0, 1e-140, 1e140):
+        design = scale * A
+        col = np.linalg.norm(design, axis=0)
+        old = (float(np.linalg.cond(design / col)) ** 2, int(np.linalg.matrix_rank(design / col)))
+        assert _equilibrated_condition(design, normal=False) == old
