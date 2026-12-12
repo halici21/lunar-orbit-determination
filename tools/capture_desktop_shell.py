@@ -3,7 +3,9 @@
 Usage: ``python tools/capture_desktop_shell.py OUTPUT_DIR``. Opens the recorded
 synthetic tutorial run (``docs/media/desktop/data``) on the Çözüm page, so the context
 bar shows recorded fields, and expands the bottom drawer on its message history.
-Writes ``desktop-d2-shell-<palette>.png`` at 1440 × 900 per palette. Settings go to a
+Writes ``desktop-d2-shell-<palette>.png`` at 1440 × 900 per palette. ``--view tests``
+instead captures Arşiv › Test koşuları with this checkout's recorded test runs
+(``results/test_runs``) as ``desktop-test-evidence-<palette>.png``. Settings go to a
 temporary ini file; the user's own settings are not read or written. Each palette is
 captured in its own process: as in the application, the palette is applied before any
 page module computes its styles.
@@ -44,13 +46,30 @@ def _settle(app: QApplication, until=lambda: True, timeout_s: float = LOAD_TIMEO
         app.processEvents()
 
 
-def _capture_one(app: QApplication, settings_dir: Path, path: Path) -> None:
+VIEWS = {"shell": "desktop-d2-shell", "tests": "desktop-test-evidence"}
+
+
+def _capture_tests(app: QApplication, window, path: Path) -> None:
+    window.navigate("archive")
+    archive = window._pages["archive"]
+    archive.sections.setCurrentWidget(archive.test_runs)
+    _settle(app, lambda: archive.test_runs._loaded)
+    if not window.grab().save(str(path)):
+        raise OSError(f"could not write {path}")
+
+
+def _capture_one(app: QApplication, settings_dir: Path, path: Path, view: str = "shell") -> None:
     import app as desktop
     settings = QSettings(str(settings_dir / f"{path.stem}.ini"), QSettings.IniFormat)
     desktop.QSettings = lambda *args, **kwargs: settings
     window = desktop.MainWindow()
     window.resize(*SIZE_PX)
     window.show()
+    if view == "tests":
+        _capture_tests(app, window, path)
+        window.close()
+        _settle(app)
+        return
     window.open_recorded_tutorial(RECORD)
     console = window._pages["console"]
     _settle(app, lambda: console.result is not None)
@@ -64,7 +83,7 @@ def _capture_one(app: QApplication, settings_dir: Path, path: Path) -> None:
     _settle(app)
 
 
-def capture_palette(output: Path, name: str) -> Path:
+def capture_palette(output: Path, name: str, view: str = "shell") -> Path:
     """Capture one palette in this process; call it in a fresh process per palette."""
     if not RECORD.is_file():
         raise FileNotFoundError(RECORD)
@@ -76,9 +95,9 @@ def capture_palette(output: Path, name: str) -> Path:
     app.setStyle("Fusion")
     app.setStyleSheet(workspace_stylesheet())
     output.mkdir(parents=True, exist_ok=True)
-    path = output / f"desktop-d2-shell-{name.replace('_', '-')}.png"
+    path = output / f"{VIEWS[view]}-{name.replace('_', '-')}.png"
     with tempfile.TemporaryDirectory() as settings_dir:
-        _capture_one(app, Path(settings_dir), path)
+        _capture_one(app, Path(settings_dir), path, view)
     return path
 
 
@@ -86,13 +105,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--palette", help="capture only this palette (used by the per-palette child process)")
+    parser.add_argument("--view", choices=sorted(VIEWS), default="shell")
     args = parser.parse_args()
     if args.palette:
-        print(capture_palette(args.output, args.palette))
+        print(capture_palette(args.output, args.palette, args.view))
         return 0
     from styles.appearance import PALETTES
     for name in PALETTES:
-        subprocess.run([sys.executable, __file__, str(args.output), "--palette", name], check=True)
+        subprocess.run([sys.executable, __file__, str(args.output), "--palette", name, "--view", args.view],
+                       check=True)
     return 0
 
 

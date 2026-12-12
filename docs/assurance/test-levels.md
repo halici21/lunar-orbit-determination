@@ -142,6 +142,7 @@ still skip there. They run in the local kernel-backed full regression.
 | Tier | When | Selection (`-m`) | Kernels | Tests | Workflow |
 |---|---|---|---|---|---|
 | commit | every push and PR | `(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow and not reference_platform and not gravity and not benchmark` | none | 1354 | [Scientific tiers](../../.github/workflows/scientific-tiers.yml) |
+| desktop | manual, before pushing a desktop change | `qt and not slow and not spice and not campaign` | none | 361 (2026-12-12) | none (the same tests run in Public checks) |
 | pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform and not benchmark` | required, plus GL1800F and GRGM1200A | 1075 | Scientific tiers |
 | reference | manual, on the reference platform (recording machine) | `reference_platform` | required | 15 | none (hosted runners are not guaranteed to be the reference platform) |
 | nightly | 01:17 UTC daily, manual | all tests, slow tests on (L3 + L4 + full regression) | required | 2835 | [Scientific nightly](../../.github/workflows/scientific-nightly.yml) |
@@ -153,8 +154,14 @@ required checks (Windows public checks, Documentation build, Library qualificati
 Dependencies review) keep their names and content. The scientific tiers are added
 alongside them and are not required checks.
 
+Every tier passes its name to pytest in `LUNAR_OD_TEST_TIER`; the session record in
+`results/test_runs/` keeps it with the level counts, and the desktop Arşiv › Test koşuları
+tab shows each tier's latest run, flagged `↺ Eski` after three days, on another commit or
+with uncommitted changes.
+
 ```powershell
 python tools/run_tier.py commit
+python tools/run_tier.py desktop
 python tools/run_tier.py pr
 python tools/run_tier.py reference
 python tools/run_tier.py nightly

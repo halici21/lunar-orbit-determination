@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Test evidence: `tools/run_tier.py desktop` (kernel-free offscreen Qt tests); every tier
+  run records its tier and level counts in `results/test_runs/`; the desktop Arşiv ›
+  Test koşuları tab shows each tier's latest verdict (↺ Eski after three days, on another
+  commit or with uncommitted changes) and runs a tier on Koşu. New one- and two-arc record
+  tests. See `docs/development/desktop-test-evidence_2026-12-12.md`.
 - Desktop shell (D2): workflow sidebar (Akış, Araçlar, Ayarlar), `Alt+1…8` remapped
   to the sidebar order, Karşılaştır entry, two-tab Görünürlük with the orbit designer
   as its own entry, run context bar and the shared "Günlük · Mesajlar · Tanılama"

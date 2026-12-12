@@ -6,8 +6,13 @@ from PyQt5.QtGui import QColor, QDesktopServices
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTableView, QSplitter,
     QPlainTextEdit, QHeaderView)
 
-from services.archive_sources import TEST_RUNS_DIR, load_test_runs
+from datetime import datetime, timezone
+
+from services.archive_sources import TEST_RUNS_DIR
+from services.project_paths import PYTHON_PORT
+from services.test_evidence import load_test_evidence, tier_evidence
 from styles.theme import C
+from widgets.tier_evidence_strip import TierEvidenceStrip
 from workers.artifact_task import ArtifactJobs
 
 
@@ -56,7 +61,7 @@ class TestRunModel(QAbstractTableModel):
                   _outcome(run), run.get("passed"), failed if run.get("source") != "ci" else None,
                   run.get("skipped"), f"{run['duration_s']:.0f} s" if run.get("duration_s") is not None else None,
                   run.get("branch"), str(run.get("commit") or "")[:8] + (" *" if run.get("dirty") else ""),
-                  _scope(run.get("args", ())))
+                  f"{run['tier']} kademesi" if run.get("tier") else _scope(run.get("args", ())))
         if role == Qt.DisplayRole:
             value = values[index.column()]
             return "—" if value in (None, "") else str(value)
@@ -80,6 +85,10 @@ class ArchiveTestRuns(ArtifactJobs, QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 14, 0, 0)
         layout.setSpacing(12)
+        self.tiers = TierEvidenceStrip()
+        self.tiers.run_requested.connect(self._run_tier)
+        layout.addWidget(self.tiers)
+        self._requested_tier = None
         bar = QHBoxLayout()
         self.summary = QLabel("")
         self.summary.setObjectName("detailHeading")
@@ -92,7 +101,9 @@ class ArchiveTestRuns(ArtifactJobs, QWidget):
         refresh.clicked.connect(self.refresh)
         bar.addWidget(refresh)
         layout.addLayout(bar)
-        hint = QLabel("Her pytest oturumu bitince buraya bir kayıt düşer (LUNAR_OD_RECORD_TESTS=0 kapatır). "
+        hint = QLabel("Her pytest oturumu bitince buraya bir kayıt düşer (LUNAR_OD_RECORD_TESTS=0 kapatır); "
+                      "tools/run_tier.py kaydın kademesini yazar. Kayıt 3 günden eskiyse, başka bir commit'e "
+                      "aitse ya da commit edilmemiş değişiklikle koşulduysa kademe ↺ Eski görünür. "
                       "CI koşuları tools/import_ci_test_runs.py ile eklenir.")
         hint.setProperty("role", "caption")
         hint.setWordWrap(True)
@@ -120,17 +131,33 @@ class ArchiveTestRuns(ArtifactJobs, QWidget):
         layout.addWidget(splitter, 1)
 
     def on_shown(self):
-        if not self._loaded and not self._jobs:
+        # Records change whenever a pytest session ends, so every visit re-reads them.
+        if self._requested_tier is not None and not self._tier_running():
+            self._requested_tier = None
+            self.tiers.set_running(None)
+        if not self._jobs:
             self.refresh()
 
     def refresh(self):
         self.summary.setText("Test kayıtları okunuyor…")
-        self.start_job(load_test_runs, (TEST_RUNS_DIR,))
+        self.start_job(load_test_evidence, (TEST_RUNS_DIR, PYTHON_PORT))
 
-    def _job_ready(self, generation, runs):
+    def _run_tier(self, tier):
+        window = self.window()
+        if hasattr(window, "run_test_tier") and window.run_test_tier(tier):
+            self._requested_tier = tier
+            self.tiers.set_running(tier)
+
+    def _tier_running(self):
+        runner = getattr(self.window(), "_pages", {}).get("run_monitor")
+        return bool(runner is not None and runner._worker.is_running)
+
+    def _job_ready(self, generation, payload):
         if self._closing or generation != self._generation:
             return
+        runs, head_commit = payload
         self._loaded = True
+        self.tiers.set_evidence(tier_evidence(runs, datetime.now(timezone.utc), head_commit))
         self.model.replace(runs)
         local = [r for r in runs if r.get("source") != "ci"]
         if not runs:

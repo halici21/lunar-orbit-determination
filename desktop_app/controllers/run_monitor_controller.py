@@ -114,7 +114,8 @@ class RunMonitorController(QWidget):
             self._set_status("İptal edildi — kısmi dosyalar korunuyor", C.YELLOW)
         elif exit_code == 0:
             self._log.append_success("İşlem başarıyla bitti (çıkış kodu 0)")
-            self._set_status("Tamamlandı · çözüm durumu Çözüm sayfasında", C.GREEN)
+            self._set_status("Tamamlandı · çözüm durumu Çözüm sayfasında" if self._job_context
+                             else "Tamamlandı (çıkış kodu 0)", C.GREEN)
             if self._pending_result is not None:
                 self._result_path = self._pending_result
                 self.openConsoleBtn.setEnabled(True)
