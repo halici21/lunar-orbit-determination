@@ -85,9 +85,43 @@ Doğrulama tohumlarının `.npz` dizilerinden hesapladım. Yeni koşu yapmadım.
 3. BASE'in kovaryansı aynı yaylarda aşırı güvenlidir (NEES/6 12. yayda 13.6). NEW'inki tutarlıdır (0.76).
 4. Aynı biçim P7'de (oran 1.21) ve P10'un son yaylarında da vardır (NEW 0.28–0.31 m, BASE 0.10–0.17 m).
    P7 için ön-kayıt bu kaybı öngördü ve sınırı 1.5 yaptı (karar I3). P9 için böyle bir sınır yoktur.
-5. **Açıklama adayı (sınanmadı):** M2 devri her yay geçişinde sabit süreç gürültüsü ekler (0.1 m, 1e-5 m/s, 1σ).
-   Bu gürültü, yaylar boyunca biriken bilginin üst sınırını koyar. P9'da yaylar arası adım 8 saattir. Bu adayı ayrı bir
-   tanı sınamalıdır. Neden şimdilik BİLİNMİYOR.
+5. **Açıklama adayı:** M2 devri her yay geçişinde sabit süreç gürültüsü ekler (0.1 m, 1e-5 m/s, 1σ).
+   Bu gürültü, yaylar boyunca biriken bilginin üst sınırını koyar. Aşağıdaki tanı bu adayı sınar.
+
+## Süreç gürültüsü tanısı (2026-12-12, hükümden sonra, hükmü değiştirmez)
+
+Sahip 2026-12-12 tarihinde süreç gürültüsü adayının sınanmasını istedi. Betik:
+`studies/phase17/scripts/wp4_10i2_q_diagnosis.py`. Kayıt:
+[`wp4_10i2_q_diagnosis.json`](../results/wp4_10i2_q_diagnosis.json). Tahminleri koşudan önce `4a25e7a` commit'inde
+yazdım. Onarılmış devri aynı (artık harcanmış) doğrulama denemelerinde beş süreç gürültüsü ile koştum. Bugünkü devrin
+değerleri doğrulama kaydından gelir.
+
+**Geçerlilik:** `Q_DEFAULT` doğrulama koşusundaki NEW hatalarını dört senaryoda bit bit yeniden üretti.
+
+| Senaryo | Q (konum σ, hız σ) | G3 oranı / üst sınır | En büyük NEES/6 | 12. yay ortanca hata (m) |
+|---|---|---:|---:|---:|
+| P9 saklı | bugünkü devir | 1 | 13.6 | 0.095 |
+| P9 saklı | 0.1 m, 1e-5 m/s (üretim) | 1.317 / 1.376 | 0.89 | 0.294 |
+| P9 saklı | 0.1 m, 0 | 1.319 / 1.378 | 0.90 | 0.296 |
+| P9 saklı | 0.1 m, 1e-6 m/s | 1.319 / 1.378 | 0.90 | 0.296 |
+| P9 saklı | 0.01 m, 1e-6 m/s | 0.962 / 0.987 | 0.95 | 0.102 |
+| P9 saklı | 0, 0 | 0.952 / 0.978 | **1.65** | 0.091 |
+| P10 saklı + aykırı | 0.01 m, 1e-6 m/s | 0.701 / 0.768 | 0.95 | 0.102 |
+| P10 saklı + aykırı | 0, 0 | 0.703 / 0.770 | **1.63** | 0.089 |
+| P3 eliptik | 0.01 m, 1e-6 m/s | 0.961 / 0.974 | 0.93 | 0.090 |
+| P3 eliptik | 0, 0 | 0.969 / 0.981 | **397.8** | 0.305 |
+| P1 `range_rate` | 0.01 m, 1e-6 m/s | 0.684 / 0.747 | 0.88 | 1.059 |
+| P1 `range_rate` | 0, 0 | 0.653 / 0.712 | 1.38 | 0.729 |
+
+Bütün varyantlarda başarısız deneme 0'dır; G5 her yerde 1.00'dır.
+
+1. Ön-kayıtlı "neden" tahmini tuttu: `Q_ZERO` P9'da üst sınırı 0.978'e, 12. yay hatasını 0.091 m'ye indirdi.
+2. Kaybın nedeni süreç gürültüsünün **konum** terimidir (0.1 m). Hız terimini 1e-5'ten 0'a indirmek sonucu değiştirmedi.
+3. Süreç gürültüsünü tümüyle kaldırmak G1'i bozar: P9 1.65, P10 1.63, P3 397.8. Bu, WP4.10-R'deki M1 bulgusuyla uyumludur.
+4. 0.01 m ve 1e-6 m/s, sınanan dört senaryoda G1 ve G3'ü birlikte geçti (en büyük NEES/6 0.95, en büyük üst sınır 0.987).
+5. Bu değer harcanmış tohumlarla ve sonuçlara bakarak seçildi. Aykırı ölçümlü P6, P11, P12 ve 112 yaylık P7 sınanmadı.
+   Bu senaryolarda G1 payı zaten dardır (1.35–1.40). Bir nitelik iddiası yeni bir ön-kayıt, yeni tohumlar ve yeni bir
+   saklı yörünge gerektirir.
 
 ## Yorum
 
@@ -99,6 +133,7 @@ Doğrulama tohumlarının `.npz` dizilerinden hesapladım. Yeni koşu yapmadım.
 ## Sonraki adım için seçenekler (sahip kararı)
 
 1. Süreç gürültüsü adayını sınayan bir tanı (harcanmış tohumlarla), sonra yeni ön-kayıt ve yeni tohumlar.
+   Tanı yapıldı (yukarıda); aday desteklendi.
 2. G3'ü yeniden tanımlamak (örneğin tutarlı bir kovaryansla gelen doğruluk kaybına açık bir sınır). Bu bir gereksinim
    kararıdır ve yalnız sahip verir; bu raporun hükmünü değiştirmez.
 3. `main` dalındaki toplu `formal` ve `sqrt_formal` modlarının durumu: bugünkü devir on iki senaryonun on ikisinde
