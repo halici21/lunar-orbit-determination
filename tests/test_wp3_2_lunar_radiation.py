@@ -605,19 +605,10 @@ def path_differences(harmonics, tide):
             float(np.max(np.abs(p6_free[:, 0:3] - p6[:, 0:3]))))
 
 
-#: L_G6 FAILED as predeclared in these three cases (1.56e-5, 1.03e-5, 1.06e-5 m against 1e-5 m; report section 5).
-#: Marked after the result (amendment log 2026-11-21): the assertion is unchanged, and strict=True turns an
-#: unexpected pass into a failure.  The exploratory L_G6-A attributes the excess to the C6 quadrature's floor.
-_L_G6_FAIL = pytest.mark.xfail(strict=True, raises=AssertionError,
-                               reason="L_G6 FAIL as predeclared: C6 quadrature integration floor (WP3.2 S2 report, s.5)")
-
-
-@pytest.mark.parametrize("harmonics, tide", [
-    pytest.param(False, False, marks=_L_G6_FAIL),
-    pytest.param(False, True, marks=_L_G6_FAIL),
-    pytest.param(True, False),
-    pytest.param(True, True, marks=_L_G6_FAIL),
-])
+#: L_G6 FAILED as predeclared on the C6 rule in three cases (1.56e-5, 1.03e-5, 1.06e-5 m against 1e-5 m; S2 report
+#: section 5) and carried strict xfails from 2026-11-21. With the S2-D rule (Sun-aligned, 120 x 144) all four cases
+#: pass (worst 3.3e-6 m); the markers were removed by the S2-B rule fixed in advance (amendment log 2026-12-12).
+@pytest.mark.parametrize("harmonics, tide", [(False, False), (False, True), (True, False), (True, True)])
 def test_six_42_and_48_state_paths_carry_the_same_lrp(harmonics, tide):
     pos, phi, effect = path_differences(harmonics, tide)
     assert max(pos.values()) <= 1e-5, pos

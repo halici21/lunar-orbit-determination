@@ -13,6 +13,7 @@
   - `results/wp3_2_s2b_diagnostic.json`: exploratory, written after the B_G3 and B_G5 results, at `cf01c2a`
     (`src` as `0df4789`). Script `scripts/wp3_2_s2b_diagnostic.py`.
 - **Amendments:** none. No gate or threshold changed after a result.
+- **Outcome (2026-12-12):** S2-B NOT QUALIFIED, S2-C NOT QUALIFIED, **S2-D (120 x 144) QUALIFIED** (section 7).
 
 ## 0. Final status
 
@@ -150,3 +151,48 @@ dense samples, more azimuth nodes do not help once n_theta = 60.
 Options for the owner (none done): (a) 120 x 144 with a new predeclaration (all 200 dense samples gated);
 (b) keep C6 on main and record that C6 misses the 3e-4 requirement on 8 of 200 dense samples (worst 6.75e-4);
 (c) the kink-aware quadrature of section 4, option 4.
+
+## 7. S2-D: 120 rings x 144 azimuth nodes (owner option (a), 2026-12-12)
+
+- **Predeclaration:** `configs/wp3_2_s2d_lunar_radiation_120x144_predeclaration.json`, committed in `7c555bd`
+  before any S2-D change. It records that the S2-C diagnostic had already seen 120 x 144 on 8 samples, so the dense
+  gate also runs on a fresh set (seed 20261213) that no rule had been evaluated on.
+- **Code and tests:** `d07fcc6` (`n_theta` default 60 -> 120; dense test on both sets).
+- **Results:** `results/wp3_2_s2d_gates.json` at `d07fcc6` (clean `src`), script `scripts/wp3_2_s2d_gates.py`.
+
+```text
+S2-D (as predeclared) = QUALIFIED: D_G1-D_G4 PASS; D_G6 see below
+  D_G1 mirror symmetry   = PASS  4.0e-15  (<= 1e-13)
+  D_G2 continuity        = PASS  1.4e-14  (<= 1e-12)
+  D_G3 gradient (L_G4)   = PASS  1.4e-14 / 1.2e-15 / 3.7e-16
+  D_G4 accuracy          = PASS  (a) axis cases <= 1.8e-13, grid OK; (d) seen set worst 8.77e-5, median 8.3e-7;
+                                 (e) fresh set worst 8.99e-5, median 9.5e-7; 0 of 400 samples above 3e-4
+  informational, dense   : S2-C 60 x 144 worst 4.33e-4 / 3.73e-4; C6 worst 6.75e-4 / 4.14e-4 (8 and 5 above 3e-4)
+  informational, cost    : value 345 -> 602 us, value and gradient 869 -> 1828 us against 60 x 144 (x2.1, same run);
+                           about x4 against C6 (estimate, from the S2-C run ratio x1.9)
+  informational, L_G6    : all four within limits, worst 3.3e-6 m (limit 1e-5 m), Phi 5.7e-10 (limit 1e-8)
+  informational, B_G3    : near-line gradient 3.7e-5, unchanged; test stays strict xfail (open owner item)
+```
+
+The expectation (dense worst about 1e-4) held: 9.0e-5 on both sets.
+
+**L_G6 marker rule.** As fixed in the S2-B predeclaration, the three L_G6 cases that had strict xfails since
+2026-11-21 now pass, so their markers were removed and the amendment log records it (2026-12-12). The assertion
+and the 1e-5 m limit did not change.
+
+**D_G6 regression (local, 2026-12-12; venv borrowed from `python_port_wp7_1`, Python 3.13.2, NumPy 2.4.3,
+SciPy 1.17.1, Numba 0.65.1).**
+- `test_wp3_2_lunar_radiation.py` with `LUNAR_OD_RUN_SLOW_TESTS=1`, `_transport`, `test_wp3_2_s5_replication.py`,
+  `test_wp3_1_force_terms.py`, `test_phase_c6_lunar_radiation.py` and the trace-row test: 151 tests, 0 failed,
+  1 strict xfail (the near-line gradient).
+- `test_xfail_amendment_trace.py` strict-xfail collection: fails locally only because its subprocess sets its own
+  `PYTHONPATH` and imports the sibling venv's older `lunar_od`. Run by hand with this tree's `src`: 41 strict xfails,
+  0 untraced; the one stale entry is `test_wp5_2_gravity_vs_pyshtools`, which this venv cannot collect (no
+  `pyshtools`). CI decides this test.
+- Commit tier: 2 failures, both environmental: `test_cold_start_parallel_matches_serial` (fails identically on
+  unchanged main here) and the trace collection above; 14 files not collected for missing `pyqtgraph`, `erfa` and
+  `pyshtools`. None of them touches the LRP.
+- `tools/check_repository.py`: PASS (597 migrated paths, 409 byte identities, 766 links). `git diff --check`: clean.
+
+**Status:** S2-D is QUALIFIED as predeclared and offered for merge in PR #178. The near-Sun-line gradient
+(B_G3 second part) stays an open owner item.
