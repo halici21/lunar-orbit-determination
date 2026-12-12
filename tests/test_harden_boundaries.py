@@ -295,7 +295,7 @@ def test_third_body_is_direct_minus_indirect_at_the_right_epoch(et0):
 # ======================================================================
 def test_common_transmit_event_satisfies_both_light_time_equations():
     from lunar_od.delta_dor import solve_common_transmit_event
-    c = 299792458.0
+    from lunar_od.constants import SPEED_OF_LIGHT_M_S as c
     ra = np.array([3.8e8, 1.0e6, 0.0])
     rb = lambda t: np.array([3.8e8, -4.0e6, 1.0e6]) + np.array([0.0, 300.0, 0.0]) * t  # noqa: E731
     sc = lambda t: np.array([1.8e6, 0.0, 0.0]) + np.array([0.0, 1600.0, 0.0]) * t      # noqa: E731
