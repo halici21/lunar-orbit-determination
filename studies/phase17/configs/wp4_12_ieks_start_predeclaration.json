@@ -1,0 +1,422 @@
+{
+ "schema": "lunar_od.predeclaration/1",
+ "id": "WP4.12_IEKS_START",
+ "declared": "2026-12-11",
+ "declared_before_any_confirmation_run": true,
+ "status": "APPROVED_BY_OWNER",
+ "owner_approval": {
+  "date": "2026-12-11",
+  "approved_draft_commit": "6501375",
+  "answer": "Onayla, K1–K4 = A",
+  "K1_targets": "A",
+  "K2_trials": "A",
+  "K3_nu_max": "A",
+  "K4_20km_cell": "A"
+ },
+ "requirement": "REQ-EST-007, REQ-EST-009; motivation: WP4.11 decision D1 and docs/estimation/filter-review-2026-12.md section 7.3 (a)",
+ "question": "With a large prior, does an IEKS solution of the first data followed by a filter give a credible filter covariance?",
+ "production_code": "unchanged",
+ "known_beforehand": {
+  "development_base": 43001,
+  "trials_per_cell": "14-28",
+  "status": "not evidence; it chose the rule, its limits and the cells; the probe scripts were not committed",
+  "fixed_short_window": "IEKS windows of 10-120 min in a 4 h arc, then SR-UKF: mean r 3.5-12 (prior 200 m) and 120-690 (prior 2 km) although r was about 1 at the handover",
+  "rejected_rule_versions": [
+   "horizon of 4 h instead of 150 observations: blind across the gap, EKF r 4763",
+   "no cost limit: false IEKS convergence accepted with a 20 km prior, r about 1e9"
+  ],
+  "mean_r_final_rule_28_trials": {
+   "W0": {
+    "handover_min": 30,
+    "REF": 1.075,
+    "SRUKF": 1.473,
+    "EKF": 1.095,
+    "WARM_SRUKF": 1.4,
+    "WARM_EKF": 1.095
+   },
+   "W1_previous_rule_version": {
+    "handover_min": 240,
+    "REF": 1.074,
+    "SRUKF": 1.538,
+    "EKF": 71.3,
+    "WARM_SRUKF": 1.336,
+    "WARM_EKF": 1.079
+   },
+   "W2": {
+    "handover_min": 240,
+    "REF": 1.074,
+    "SRUKF": 65.8,
+    "EKF": 123000.0,
+    "WARM_SRUKF": 1.418,
+    "WARM_EKF": 1.077
+   },
+   "W3": {
+    "handover_min": "240-390, one trial without handover",
+    "REF": 1.074,
+    "SRUKF": 15300.0,
+    "EKF": 2000000000.0,
+    "WARM_SRUKF": 1.339,
+    "WARM_EKF": 1.027
+   },
+   "W4": {
+    "handover_min": 390,
+    "REF": 0.805,
+    "SRUKF": 1.392,
+    "EKF": 27.3,
+    "WARM_SRUKF": 0.812,
+    "WARM_EKF": 0.813
+   },
+   "W5": {
+    "handover_min": 570,
+    "REF": 0.978,
+    "SRUKF": 103,
+    "EKF": 1000000.0,
+    "WARM_SRUKF": 1.006,
+    "WARM_EKF": 0.977
+   }
+  },
+  "nu_at_handover_median": {
+   "W0": 0.163,
+   "W2": 0.024,
+   "W3": 0.024,
+   "W4": 0.03,
+   "W5": 0.009
+  },
+  "smallest_nu_of_a_rejected_window": 0.56,
+  "expectation": "WARM_EKF qualifies; WARM_SRUKF probably does not, because the SR-UKF is optimistic on a 12 h range-rate arc even with a 20 m prior (cause unknown)",
+  "held_out_orbit_O3": "only the observation count (772), the gaps (34-38 min), the radius range (1797.3-2237.5 km) and the noise-free residual at the truth were read; no estimator was run"
+ },
+ "design": {
+  "experimental_unit": "one seeded trial",
+  "trials_per_cell": 300,
+  "centre": {
+   "measurement_type": "range_rate",
+   "range_rate_physics": "geometric_instantaneous",
+   "arc_duration_h": 12,
+   "sample_step_s": 60,
+   "prior_sigma_position_m": 20,
+   "prior_sigma_velocity_mps": "1e-3 1/s times the position sigma",
+   "orbit": "O1",
+   "truth": "same dynamics as the estimator",
+   "noise": "white Gaussian, station sigmas"
+  },
+  "geometry": "setup of WP4.10: DE440 ephemeris, network 'multi', elevation mask and lunar occultation",
+  "orbits": {
+   "O1": "fixtures/spice_snapshots.json, 100 km circular polar",
+   "O3": {
+    "note": "60 x 500 km, 75 deg inclination, node 40 deg, argument of periapsis 110 deg, at periapsis; held out",
+    "initial_state_mci_m_mps": [
+     -751915.738,
+     -60278.282,
+     1631452.117,
+     -1153.064554,
+     -1168.523743,
+     -574.607112
+    ]
+   }
+  },
+  "cells": {
+   "W0": {
+    "name": "prior 20 m",
+    "changes": {
+     "prior_sigma_position_m": 20
+    },
+    "kind": "matched",
+    "in_verdict": true
+   },
+   "W1": {
+    "name": "prior 200 m",
+    "changes": {
+     "prior_sigma_position_m": 200
+    },
+    "kind": "matched",
+    "in_verdict": true
+   },
+   "W2": {
+    "name": "prior 2 km",
+    "changes": {
+     "prior_sigma_position_m": 2000
+    },
+    "kind": "matched",
+    "in_verdict": true
+   },
+   "W3": {
+    "name": "prior 20 km",
+    "changes": {
+     "prior_sigma_position_m": 20000
+    },
+    "kind": "matched",
+    "in_verdict": false
+   },
+   "W4": {
+    "name": "position, prior 2 km",
+    "changes": {
+     "prior_sigma_position_m": 2000,
+     "measurement_type": "position"
+    },
+    "kind": "matched",
+    "in_verdict": true
+   },
+   "W5": {
+    "name": "gap, prior 2 km",
+    "changes": {
+     "prior_sigma_position_m": 2000,
+     "gap_fraction_of_arc": [
+      0.25,
+      0.75
+     ]
+    },
+    "kind": "matched",
+    "in_verdict": true
+   },
+   "W6": {
+    "name": "prior 2 km, held-out orbit",
+    "changes": {
+     "prior_sigma_position_m": 2000,
+     "orbit": "O3"
+    },
+    "kind": "matched",
+    "in_verdict": true
+   },
+   "W7": {
+    "name": "position, prior 2 km, held-out orbit",
+    "changes": {
+     "prior_sigma_position_m": 2000,
+     "orbit": "O3",
+     "measurement_type": "position"
+    },
+    "kind": "matched",
+    "in_verdict": true
+   }
+  },
+  "reference": {
+   "REF": "as WP4.11 with its amendment A1"
+  },
+  "handover_rule": {
+   "solver": "run_lunar_iterated_smoother, production defaults, original prior, window from the first observation",
+   "window_step_min": 30,
+   "skip_window_without_new_observations": true,
+   "accept_when_all": {
+    "status": "Converged",
+    "map_cost_max": "chi2.isf(1e-6, number of scalar measurements in the window)",
+    "covariance": "finite and positive definite after scaling to unit diagonal",
+    "nu_max": 0.3
+   },
+   "observations_left_min": 60,
+   "no_handover": "failed trial",
+   "filter_input": "state and covariance at the last epoch of the window; the filter uses later observations only",
+   "nu": {
+    "schedule": "the next 150 observations after the handover, fewer when the schedule ends; their values and the truth are not used",
+    "directions": "d_i = sigma * sqrt(lambda_i) v_i, (lambda, v) the eigenpairs of the handover correlation matrix",
+    "second_order_term": "s_i = (z(x + d_i) + z(x - d_i)) / 2 - z(x), z the whitened predicted measurements",
+    "value": "max_i |Q1' s_i|, Q1 the measurement rows of the thin Q of [H; P^(-1/2)]; posterior sigmas",
+    "source": "adapted from bates1980 (docs/references.bib); the limit was chosen in development"
+   }
+  },
+  "estimators": {
+   "WARM_EKF": {
+    "start": "handover_rule",
+    "filter": "run_lunar_ekf",
+    "process_noise": null,
+    "role": "candidate"
+   },
+   "WARM_SRUKF": {
+    "start": "handover_rule",
+    "filter": "run_lunar_ukf",
+    "alpha": 0.35,
+    "process_noise": null,
+    "role": "candidate"
+   },
+   "SRUKF": {
+    "start": "direct",
+    "filter": "run_lunar_ukf",
+    "alpha": 0.35,
+    "process_noise": null,
+    "role": "comparison"
+   },
+   "EKF": {
+    "start": "direct",
+    "filter": "run_lunar_ekf",
+    "process_noise": null,
+    "role": "comparison"
+   },
+   "SHORT_SRUKF": {
+    "start": "IEKS on the first 60 min, no acceptance test",
+    "filter": "run_lunar_ukf",
+    "alpha": 0.35,
+    "process_noise": null,
+    "role": "comparison"
+   }
+  },
+  "gated_pairs": 16,
+  "tolerances": {
+   "rtol": 1e-12,
+   "atol": 1e-12
+  },
+  "comparison_epoch": "last observation epoch of the arc",
+  "seeds": {
+   "scheme": "SeedSequence([base, trial]).spawn(3): noise, initial error, stressor",
+   "development_base": 43001,
+   "confirmation_base": 43002,
+   "bootstrap_seed": 43003
+  },
+  "common_random_numbers": "trial i uses the same normal draws in every cell and for every estimator"
+ },
+ "metric": {
+  "r": "orbit-frame NEES / 6 (wp4_10_handoff_core.orbit_frame_nees)",
+  "exceedance": "fraction of trials with NEES above the chi-square(6) 95 % point 12.5916"
+ },
+ "thresholds": {
+  "family_error": 0.05,
+  "per_bound_error": "0.05/16",
+  "r_low": 0.8,
+  "r_high": 1.25,
+  "exceedance_limit": 0.1216,
+  "exceedance_limit_source": "chi2.sf(12.5916/1.25, 6)",
+  "failed_run_fraction_max": 0.05,
+  "g2_rms_ratio_max": 1.1,
+  "v1_fraction_min": 0.99,
+  "v1_sigma_max": 0.05,
+  "v2_restart_sigma_max": 1e-06,
+  "v4_sigma_max": 0.01,
+  "control_trials": 3
+ },
+ "labels_first_match": {
+  "NOT_ROBUST": "more than 5 % failed runs: exception, non-finite result, covariance not positive definite, or no convergence",
+  "OPTIMISTIC": "lower t bound of mean r > 1.25, or lower Clopper-Pearson bound of the exceedance > 0.1216",
+  "PESSIMISTIC": "upper t bound of mean r < 0.80",
+  "CONSISTENT": "both t bounds of mean r inside [0.80, 1.25]",
+  "UNRESOLVED": "otherwise"
+ },
+ "gates": {
+  "G1": "label CONSISTENT",
+  "G2": "RMS position error over that of REF, same trials: 97.5 % upper bound of a paired bootstrap (10000 resamples) <= 1.10",
+  "scope": "a candidate passes when both gates hold in every cell with in_verdict = true"
+ },
+ "operating_characteristics": {
+  "method": "40 000 simulated cells per row, NEES = r times chi-square(6), numpy default_rng(1), one candidate-cell pair; computed before declaration",
+  "N300": {
+   "CONSISTENT": {
+    "1.0": 0.9999,
+    "1.05": 0.9961,
+    "1.1": 0.8889,
+    "1.25": 0.0053,
+    "0.8": 0.0017
+   },
+   "OPTIMISTIC": {
+    "1.25": 0.0034,
+    "1.4": 0.7145,
+    "1.5": 0.9948
+   }
+  },
+  "N200": {
+   "CONSISTENT": {
+    "1.0": 0.9911,
+    "1.05": 0.9526,
+    "1.1": 0.705,
+    "1.25": 0.0063,
+    "0.8": 0.0017
+   },
+   "OPTIMISTIC": {
+    "1.25": 0.0035,
+    "1.4": 0.4712,
+    "1.5": 0.9399
+   }
+  }
+ },
+ "validity_controls": {
+  "V0_reference": "REF is CONSISTENT in every cell",
+  "V1_solver": "last REF step <= 0.05 sigma in >= 99 % of the fits",
+  "V2_restart": "W0 and W2, trials 0-2: an EKF cut at the handover epoch and restarted from its own state differs from the uninterrupted EKF by <= 1e-6 sigma",
+  "V3_problem_exists": "SRUKF is OPTIMISTIC in W2",
+  "V4_model_identity": "noise-free whitened residual at the truth <= 0.01 sigma",
+  "V5_repeat": "trials 0-2 of W0 repeat bit for bit",
+  "failure": "INVALID_SETUP; a failure in W3 alone makes only W3 INVALID"
+ },
+ "verdict": {
+  "QUALIFIED_BOTH": "both candidates pass",
+  "QUALIFIED_EKF": "only WARM_EKF passes",
+  "QUALIFIED_SRUKF": "only WARM_SRUKF passes",
+  "NOT_QUALIFIED": "none passes",
+  "INVALID_SETUP": "a validity control fails"
+ },
+ "consequences": {
+  "WARM_EKF passes": "propose a separate production package for an opt-in IEKS start; no default changes",
+  "WARM_SRUKF fails": "propose a diagnosis of the SR-UKF long-arc optimism; the SR-UKF is not recommended with a large prior",
+  "NOT_QUALIFIED": "return to the other candidates of section 7.3; the rule is not tuned again on this data",
+  "W3": "the domain grows to a 20 km prior when WARM_EKF passes both gates in W3, otherwise it ends at 2 km"
+ },
+ "hypotheses": {
+  "H1": "WARM_EKF passes both gates in all seven verdict cells",
+  "H2": "WARM_SRUKF is not CONSISTENT in at least one range-rate cell",
+  "H3": "SHORT_SRUKF is OPTIMISTIC in W2"
+ },
+ "report_only": [
+  "handover time, nu and IEKS status of every window",
+  "converged solutions rejected by the cost limit",
+  "r at the handover and per epoch",
+  "position error",
+  "NIS and Ljung-Box",
+  "24 h prediction",
+  "run time"
+ ],
+ "owner_decisions": {
+  "K1_targets": {
+   "A_recommended": "EKF and SR-UKF",
+   "B": "SR-UKF only"
+  },
+  "K2_trials": {
+   "A_recommended": 300,
+   "B": 200
+  },
+  "K3_nu_max": {
+   "A_recommended": 0.3,
+   "B": 0.2
+  },
+  "K4_20km_cell": {
+   "A_recommended": "outside the verdict, extends the domain",
+   "B": "inside the verdict"
+  }
+ },
+ "known_production_defect": "run_lunar_iterated_smoother accepts a negative Gauss-Newton decrement as converged (src/lunar_od/ekf.py); seen in 6 of 28 development trials with a 20 km prior and a 390 min window; the cost limit rejected all of them; its repair is not part of this package",
+ "compute_budget": "estimate 30 CPU-hours, 4-5 h with 8 processes; checkpoint after every cell; mains power",
+ "limits": [
+  "one epoch, two orbits, one station network, six states, synthetic measurements only",
+  "correct model and white noise: no coloured noise, outliers or force-model error",
+  "with outliers the cost limit prevents a handover; real data needs its own limit",
+  "the limits of the rule were chosen on O1; only O3 tests their generality",
+  "cells share random numbers"
+ ],
+ "lro_holdout": "not touched",
+ "amendments": {
+  "rule": "any change after owner approval is an entry in docs/assurance/amendment-log.md before the affected runs",
+  "entries": [
+   {
+    "id": "A1",
+    "date": "2026-12-11",
+    "before_any_confirmation_trial": true,
+    "change": "Correction of development numbers only. The rule, its limits, the cells, the gates and the seeds are unchanged.",
+    "reason": "the development probe computed nu with the station geometry of the arc start instead of that of each observation; the filter results of the probe did not use that geometry",
+    "nu_at_handover_median": {
+     "W0": 0.163,
+     "W1": 0.029,
+     "W2": 0.03,
+     "W3": 0.03,
+     "W4": 0.027,
+     "W5": 0.009
+    },
+    "smallest_nu_of_a_rejected_window": 0.59,
+    "effect": "28 development trials in each of W0-W5 with the study driver (base 43001): same handover times and same mean r as in known_beforehand",
+    "W1_final_rule": {
+     "handover_min": 240,
+     "REF": 1.074,
+     "SRUKF": 1.538,
+     "EKF": 71.3,
+     "WARM_SRUKF": 1.336,
+     "WARM_EKF": 1.079
+    },
+    "compute_estimate": "6-10 h with 8 processes instead of 4-5 h"
+   }
+  ]
+ }
+}
