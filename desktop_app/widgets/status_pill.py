@@ -8,6 +8,7 @@ from __future__ import annotations
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QLabel, QSizePolicy, QWidget
 
+from styles.motion import start_pulse, stop_pulse
 from styles.tokens import STATUS_SPECS, Status
 from styles.workspace_light import set_role
 
@@ -43,3 +44,8 @@ class StatusPill(QLabel):
         # Re-polish so the [status=...] selector of the stylesheet applies the new colour.
         self.style().unpolish(self)
         self.style().polish(self)
+        # A running job breathes; the glyph and word already say it, so motion adds nothing new.
+        if self.status is Status.RUNNING:
+            start_pulse(self)
+        else:
+            stop_pulse(self)
