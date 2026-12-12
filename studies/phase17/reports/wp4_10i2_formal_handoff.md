@@ -1,0 +1,116 @@
+# WP4.10-I2 — WP4.10-I yay devrinin onarımı
+
+Tarih: 2026-12-12. Dal: `f4/formal-handoff-i`, [PR #161](https://github.com/halici21/lunar-orbit-determination/pull/161).
+Ön-kayıt: [`wp4_10i2_formal_handoff_predeclaration.md`](../configs/wp4_10i2_formal_handoff_predeclaration.md)
+(sahip onayı 2026-12-11: K1 = A, K2 = A, K3 = A). Önceki çalışma: [WP4.10-I](wp4_10i_formal_handoff.md).
+
+## Özet
+
+- Hüküm, hesaplandığı gibi: **`NOT_QUALIFIED`**. Ön-kayda göre hiçbir şey birleştirilmez; `main` değişmez.
+- Tek başarısız kapı G3'tür (doğruluk). Saklı P9 yörüngesinde NEW, BASE'ten daha büyük konum hatası verdi.
+  Geometrik ortalama oran 1.317, %95 üst sınır 1.376; sınır 1.05.
+- G1 (aşırı güven) on iki senaryonun on ikisinde geçti. WP4.10-I'deki P3, P5 ve P6 düşüşleri onarıldı:
+  en büyük NEES/6 P3'te 0.96, P5'te 0.99, P6'da 1.35.
+- Diğer bütün geçerlilik kontrolleri ve kapılar (V1, V2, G2, G4, G5, G6, G7) geçti.
+- Bugünkü üretim devri aynı koşuda on iki senaryonun on ikisinde G1 sınırını aştı (en büyük NEES/6: 10.8 – 1 393 000).
+
+## Koşu
+
+Aday `2eb863c`, taban `2a21e55`; iki ağaç da temizdi. Tohum tabanı 41010 (yeni). P6 ve P10'da 400, P7'de 100 deneme
+ve 112 yay, diğer senaryolarda 200 deneme ve 12 yay. Kayıt:
+[`wp4_10i2_formal_handoff_confirmation.json`](../results/wp4_10i2_formal_handoff_confirmation.json) ve aynı adlı `.npz`.
+
+**Süreç kaydı:** Koşu 2026-12-12'de P6 BASE'in 80. parçasından sonra durdu. Neden, koşuyu başlatan Bash kabuğunun yeni
+süreç açamamasıydı (`fork: Resource temporarily unavailable`, çıkış kodu 4). Python kodu hata vermedi ve o ana kadar
+hiçbir kapı sonucu yazılmamıştı. Koşuyu aynı commit, aynı tohumlar ve aynı tasarımla PowerShell'den yeniden başlattım.
+Sürücü diske yazılmış 178 parçayı yeniden kullandı. İşçi sayısını 10'dan 8'e indirdim; işçi sayısı sonucu değiştirmez.
+
+## Geçerlilik kontrolleri
+
+| Kontrol | Sonuç | Sınır |
+|---|---|---|
+| V1, 1. yay NEW ile BASE | on iki senaryoda bit bit aynı | bit bit aynı |
+| V2, WP4.10-R çözücüsü / prototip ile fark | 0.0037 σ / 0 σ | 0.05 σ |
+| V3, bugünkü kusur | on iki senaryoda görüldü | en az birinde |
+| Reddedilen deneme (P1–P12) | 0 | ≤ %1 |
+
+## Kapılar
+
+| Senaryo | Deneme | G1 en büyük NEES/6 (≤ 1.5) | G2 ortalama (≥ 0.5) | G3 BASE oranı / üst sınır (≤ 1.05; P7 ≤ 1.5) | G3 HOT üst sınırı (≤ 1.05) | G4 (≤ 1e-4) | G5 (≥ 0.95) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| P1 `range_rate` | 200 | 0.97 | 0.88 | 0.781 / 0.858 | 0.024 | 3.9e-9 | 1.00 |
+| P2 `position` | 200 | 0.89 | 0.85 | 0.324 / 0.367 | 0.085 | 3.0e-9 | 1.00 |
+| P3 eliptik | 200 | 0.96 | 0.85 | 1.010 / 1.038 | 0.008 | 1.0e-10 | 1.00 |
+| P4 `two_way_range` | 200 | 0.87 | 0.84 | 0.287 / 0.339 | 0.037 | 1.2e-6 | 1.00 |
+| P5 `global_full` sapma | 200 | 0.99 | 0.88 | 0.558 / 0.632 | 0.012 | 7.9e-9 | 1.00 |
+| P6 aykırı ölçüm | 400 | 1.35 | 1.04 | 0.117 / 0.139 | 0.013 | 6.3e-9 | 1.00 |
+| P7 28 gün, BLS-LM | 100 | 1.00 | 0.74 | 1.213 / 1.272 | 0.023 | 3.3e-9 | 1.00 |
+| P8 200 km (harcanmış) | 200 | 0.91 | 0.81 | 0.884 / 0.944 | 0.004 | 1.0e-8 | 1.00 |
+| **P9 saklı yörünge** | 200 | 0.89 | 0.79 | **1.317 / 1.376 FAIL** | 0.019 | 6.4e-10 | 1.00 |
+| P10 saklı + aykırı ölçüm | 400 | 1.01 | 0.80 | 0.925 / 1.009 | 0.014 | 2.9e-8 | 1.00 |
+| P11 `position` + aykırı ölçüm | 200 | 1.40 | 0.96 | 0.130 / 0.152 | 0.046 | 5.1e-7 | 1.00 |
+| P12 eliptik + aykırı ölçüm | 200 | 1.32 | 0.91 | 0.825 / 0.959 | 0.008 | 3.4e-9 | 1.00 |
+
+Önsel denetimi önseli P6'da 19, P10'da 41, P11'de 15, P12'de 13 kez düşürdü. Aykırı ölçüm olmayan senaryolarda hiç düşürmedi.
+
+**G6 PASS:** değişmeyen modların 14 karşılaştırması bit bit aynıdır.
+
+**G7 PASS** (`633e20d`, yerel, `-n 8`): `commit` 1777 test, `pr` 1137 test, `nightly` 3906 test; hata 0. Değişen test
+beklentileri [`wp4_10i2_formal_handoff_tests.json`](../results/wp4_10i2_formal_handoff_tests.json) içindedir.
+
+## Tanı senaryoları (kapı dışı)
+
+| Senaryo | Deneme | Reddedilen | G1 en büyük NEES/6 | Not |
+|---|---:|---:|---:|---|
+| D1 `two_way_range` + aykırı ölçüm | 192 | 8 (iki ağaçta da) | 2.02 | Ön-kayıt G1 düşüşünü bekliyordu |
+| D2 sapma + aykırı ölçüm | 199 | 1 (yalnız NEW) | hesaplanamadı | NEW'de 2 deneme başarısız |
+
+D2'deki iki başarısız deneme `ArcHandoffError('arc 1: the refit of the first arc did not converge (MaxIter)')` verdi.
+Kod tasarıma uygun olarak kapalı durdu. Sürücü başarısız denemeyi NaN ile yazar; bu yüzden D2 özetinde değerler NaN'dir.
+K3 = A bu iki birleşimi "yeterliliği gösterilmedi" diye işaretler; bu sonuç o işareti destekler.
+
+## Keşifsel tanı (hükümden sonra, hükmü değiştirmez)
+
+Doğrulama tohumlarının `.npz` dizilerinden hesapladım. Yeni koşu yapmadım.
+
+1. P9'da NEW, 200 denemenin 156'sında (%78) BASE'ten daha büyük RMS konum hatası verdi.
+2. Yay başına ortanca konum hatası (m):
+
+   | Yay | 2 | 4 | 6 | 8 | 10 | 12 |
+   |---|---:|---:|---:|---:|---:|---:|
+   | NEW | 0.93 | 0.56 | 0.28 | 0.22 | 0.28 | 0.29 |
+   | BASE | 0.90 | 0.43 | 0.21 | 0.14 | 0.12 | 0.09 |
+
+   NEW'in hatası 6. yaydan sonra yaklaşık 0.25 m'de durur. BASE'in hatası düşmeyi sürdürür.
+3. BASE'in kovaryansı aynı yaylarda aşırı güvenlidir (NEES/6 12. yayda 13.6). NEW'inki tutarlıdır (0.76).
+4. Aynı biçim P7'de (oran 1.21) ve P10'un son yaylarında da vardır (NEW 0.28–0.31 m, BASE 0.10–0.17 m).
+   P7 için ön-kayıt bu kaybı öngördü ve sınırı 1.5 yaptı (karar I3). P9 için böyle bir sınır yoktur.
+5. **Açıklama adayı (sınanmadı):** M2 devri her yay geçişinde sabit süreç gürültüsü ekler (0.1 m, 1e-5 m/s, 1σ).
+   Bu gürültü, yaylar boyunca biriken bilginin üst sınırını koyar. P9'da yaylar arası adım 8 saattir. Bu adayı ayrı bir
+   tanı sınamalıdır. Neden şimdilik BİLİNMİYOR.
+
+## Yorum
+
+- Onarım, WP4.10-I'nin hedeflediği kusuru kapattı: yeni tohumlarda ve saklı yörüngede G1 her yerde geçti.
+- Kalan sorun bir doğruluk ödünleşimidir. NEW tutarlı kovaryans verir, ama aykırı ölçüm olmayan uzun zincirlerde
+  BASE'ten daha az doğru olabilir. BASE'in bu üstünlüğü, kovaryansı aşırı güvenli iken gelir.
+- G3 "NEW, BASE'ten kötü olmaz" der. P9 bunu gizli bir yörüngede çürüttü. Sınırı geriye dönük değiştirmiyorum.
+
+## Sonraki adım için seçenekler (sahip kararı)
+
+1. Süreç gürültüsü adayını sınayan bir tanı (harcanmış tohumlarla), sonra yeni ön-kayıt ve yeni tohumlar.
+2. G3'ü yeniden tanımlamak (örneğin tutarlı bir kovaryansla gelen doğruluk kaybına açık bir sınır). Bu bir gereksinim
+   kararıdır ve yalnız sahip verir; bu raporun hükmünü değiştirmez.
+3. `main` dalındaki toplu `formal` ve `sqrt_formal` modlarının durumu: bugünkü devir on iki senaryonun on ikisinde
+   aşırı güvenlidir. Ön-kayda göre rapor modların geri çekilmesi konusunda bir öneri verir: bu modlar belgede
+   "kovaryansı aşırı güvenli" diye işaretlenmeli, ya da bir onarım nitelikli olana kadar kullanıcıya uyarı yazmalıdır.
+
+## Sınırlar
+
+- Onarımı başarısız bir doğrulamadan sonra ve harcanmış tohumlarla tasarladım. Hükmü yeni tohumlar ve saklı P9 ile P10 korudu.
+- Çok büyük bir aykırı ölçüm (örneğin 50 km) doğrusallaştırmayı bozar. Kod o zaman bütün bileşenleri tutar ve uyarı yazar.
+- D1 ve D2 nitelikli değildir.
+- Gerçek ve kestirimci aynı kuvvet modelini kullanır. Önsel denetimi bir kuvvet modeli sınaması değildir.
+- Yalnız sentetik veri vardır. LRO verisi ve mühürlü günler okunmadı.
+- Değişiklik kaydı: A1 (maske aramasının başlangıcı, `position` için aykırı ölçüm ayıklaması, prototip eşliği), sonuçtan
+  önce [`amendment-log.md`](../../../docs/assurance/amendment-log.md) içine yazıldı.

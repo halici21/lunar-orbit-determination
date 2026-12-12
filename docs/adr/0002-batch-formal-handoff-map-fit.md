@@ -1,7 +1,8 @@
 # ADR 0002 — Batch formal handoff by one orbit-frame MAP fit
 
-- Status: Proposed. The owner approved the plan on 2026-12-11; the confirmation run gave `NOT_QUALIFIED`
-  ([report](../../studies/phase17/reports/wp4_10i_formal_handoff.md)), so this is not on `main`
+- Status: Proposed, not on `main`. The owner approved both plans on 2026-12-11. Both confirmation runs gave
+  `NOT_QUALIFIED`: WP4.10-I on G1 ([report](../../studies/phase17/reports/wp4_10i_formal_handoff.md)), the
+  repair WP4.10-I2 on G3 in the held-out P9 orbit only ([report](../../studies/phase17/reports/wp4_10i2_formal_handoff.md))
 - Date: 2026-12-11
 - Plans: [WP4.10-I](../../studies/phase17/configs/wp4_10i_formal_handoff_predeclaration.md) and its repair
   [WP4.10-I2](../../studies/phase17/configs/wp4_10i2_formal_handoff_predeclaration.md)
