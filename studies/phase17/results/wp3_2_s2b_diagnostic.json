@@ -1,0 +1,209 @@
+{
+ "status": "exploratory, after the B_G3 and B_G5 results",
+ "commit": "cf01c2abc2cab7838dc1c4bdc31207f42e4c3dac",
+ "c6_distance": {
+  "count_above_3e-4": 12,
+  "count_above_1e-4": 33,
+  "n": 200,
+  "worst": [
+   {
+    "sample": 41,
+    "altitude_km": 2064.881111071758,
+    "sun_nadir_deg": 128.42615976738438,
+    "new_vs_c6": 0.0007071217361972126,
+    "new_vs_reference": 0.0004925672918781863,
+    "c6_vs_reference": 0.00021457542639975158
+   },
+   {
+    "sample": 17,
+    "altitude_km": 1877.851134161273,
+    "sun_nadir_deg": 89.87664219696823,
+    "new_vs_c6": 0.0006386870873150008,
+    "new_vs_reference": 0.000273716620191079,
+    "c6_vs_reference": 0.00036647684957146447
+   },
+   {
+    "sample": 145,
+    "altitude_km": 2054.9067173023554,
+    "sun_nadir_deg": 126.2098410011907,
+    "new_vs_c6": 0.000516981775177109,
+    "new_vs_reference": 0.00036260169748667214,
+    "c6_vs_reference": 0.0001562170743531645
+   },
+   {
+    "sample": 186,
+    "altitude_km": 2050.451051041131,
+    "sun_nadir_deg": 128.3786275653317,
+    "new_vs_c6": 0.0005079297765386622,
+    "new_vs_reference": 0.0005001190654558263,
+    "c6_vs_reference": 1.3660505643245188e-05
+   },
+   {
+    "sample": 44,
+    "altitude_km": 417.73066465547635,
+    "sun_nadir_deg": 108.58153066953449,
+    "new_vs_c6": 0.0004740103913413501,
+    "new_vs_reference": 9.796376983261763e-05,
+    "c6_vs_reference": 0.00037696158575819915
+   },
+   {
+    "sample": 167,
+    "altitude_km": 2243.9607843091026,
+    "sun_nadir_deg": 89.83697844234749,
+    "new_vs_c6": 0.0004380987006027027,
+    "new_vs_reference": 0.0002866389249018654,
+    "c6_vs_reference": 0.00015360629552890038
+   },
+   {
+    "sample": 103,
+    "altitude_km": 2019.5162372834948,
+    "sun_nadir_deg": 129.15047776971454,
+    "new_vs_c6": 0.0004132370635221484,
+    "new_vs_reference": 0.0002350207071278364,
+    "c6_vs_reference": 0.00017836659249337547
+   },
+   {
+    "sample": 159,
+    "altitude_km": 1182.1324156662502,
+    "sun_nadir_deg": 118.1188680560553,
+    "new_vs_c6": 0.0004077679826701768,
+    "new_vs_reference": 0.0001952030413822573,
+    "c6_vs_reference": 0.00021295710986460946
+   },
+   {
+    "sample": 120,
+    "altitude_km": 2678.9324838510574,
+    "sun_nadir_deg": 120.96682703433956,
+    "new_vs_c6": 0.00040141210626976894,
+    "new_vs_reference": 0.00013084994051043548,
+    "c6_vs_reference": 0.0002706944206921414
+   },
+   {
+    "sample": 184,
+    "altitude_km": 1617.9570434234183,
+    "sun_nadir_deg": 89.40206621978928,
+    "new_vs_c6": 0.00038041344034806445,
+    "new_vs_reference": 0.00018761449960639777,
+    "c6_vs_reference": 0.0001927869633677067
+   },
+   {
+    "sample": 48,
+    "altitude_km": 2429.3948438492002,
+    "sun_nadir_deg": 124.96562890025984,
+    "new_vs_c6": 0.00037579475321905786,
+    "new_vs_reference": 0.0005310594979277981,
+    "c6_vs_reference": 0.00016331110386463566
+   },
+   {
+    "sample": 5,
+    "altitude_km": 1718.9393524845914,
+    "sun_nadir_deg": 112.12082803974226,
+    "new_vs_c6": 0.00036095165538302707,
+    "new_vs_reference": 8.937173773674342e-05,
+    "c6_vs_reference": 0.00027187954045732103
+   }
+  ]
+ },
+ "near_line_gradient": [
+  {
+   "angle_rad": 1.0805140131881345e-06,
+   "sunward": true,
+   "production_vs_complex_step": 3.680089912708554e-05
+  },
+  {
+   "angle_rad": 1.5231290267922726e-06,
+   "sunward": true,
+   "production_vs_complex_step": 2.13052047713663e-05
+  },
+  {
+   "angle_rad": 3.7618866078483325e-06,
+   "sunward": false,
+   "production_vs_complex_step": 4.258266824682203e-07
+  },
+  {
+   "angle_rad": 4.8389556484648566e-06,
+   "sunward": false,
+   "production_vs_complex_step": 1.0737725611999945e-06
+  },
+  {
+   "angle_rad": 5.482878160880517e-06,
+   "sunward": false,
+   "production_vs_complex_step": 1.4503573245097372e-07
+  },
+  {
+   "angle_rad": 5.643528328689088e-06,
+   "sunward": true,
+   "production_vs_complex_step": 2.960360360584374e-07
+  },
+  {
+   "angle_rad": 1.1472907116846737e-05,
+   "sunward": true,
+   "production_vs_complex_step": 1.4437884491291556e-07
+  },
+  {
+   "angle_rad": 1.3519936134808647e-05,
+   "sunward": true,
+   "production_vs_complex_step": 7.76366554576007e-08
+  },
+  {
+   "angle_rad": 1.4591273042133589e-05,
+   "sunward": true,
+   "production_vs_complex_step": 3.868706338855724e-07
+  },
+  {
+   "angle_rad": 2.7193418895206132e-05,
+   "sunward": false,
+   "production_vs_complex_step": 2.245583184239685e-08
+  },
+  {
+   "angle_rad": 5.2812338892714274e-05,
+   "sunward": true,
+   "production_vs_complex_step": 8.509242187173193e-09
+  },
+  {
+   "angle_rad": 5.780973423254213e-05,
+   "sunward": false,
+   "production_vs_complex_step": 1.422391056920525e-09
+  },
+  {
+   "angle_rad": 9.734864518105163e-05,
+   "sunward": false,
+   "production_vs_complex_step": 1.1674784759033037e-09
+  },
+  {
+   "angle_rad": 0.00011657317171571033,
+   "sunward": true,
+   "production_vs_complex_step": 2.8119850653575395e-09
+  },
+  {
+   "angle_rad": 0.00018891559080136153,
+   "sunward": false,
+   "production_vs_complex_step": 9.650959177167689e-12
+  },
+  {
+   "angle_rad": 0.0013862238104255195,
+   "sunward": false,
+   "production_vs_complex_step": 2.982089960545988e-11
+  },
+  {
+   "angle_rad": 0.0019082037520597392,
+   "sunward": true,
+   "production_vs_complex_step": 3.8480933083102614e-12
+  },
+  {
+   "angle_rad": 0.0022325688278737243,
+   "sunward": true,
+   "production_vs_complex_step": 6.814598582518738e-12
+  },
+  {
+   "angle_rad": 0.0029496466362067928,
+   "sunward": false,
+   "production_vs_complex_step": 3.0850094139388185e-12
+  },
+  {
+   "angle_rad": 0.006289478464314594,
+   "sunward": false,
+   "production_vs_complex_step": 1.2217125760887518e-12
+  }
+ ]
+}
