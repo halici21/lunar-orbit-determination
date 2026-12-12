@@ -1134,6 +1134,20 @@ EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# EU M8 follow-up D6 (2026-12-12, owner-authorized for this one change in the EU M8
+# follow-up list "estimators/diagnostics"): _equilibrated_condition scales a design column
+# whose largest |entry| is outside [2**-480, 2**480] by a power of two before its norm, so
+# designs scaled 1e-300 to 1e300 no longer return (inf, 0).  Every other input takes the
+# unchanged path, bit for bit, so no frozen result changes.
+#
+#   lunar_od/estimators.py   96d7cab7... -> d5b51aa6...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/estimators.py":
+        "d5b51aa6cd5cdd15f7ffc91685fe2d2e051f2f1e09c13172492eb38f44b84a77",
+}
+
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1157,6 +1171,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256:
+        return EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256:

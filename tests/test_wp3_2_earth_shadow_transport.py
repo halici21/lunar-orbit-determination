@@ -204,8 +204,11 @@ def test_wp3_2_s3_refreeze_is_additive_and_history_is_preserved():
         new = r2.F3_WP3_2_S3_REFROZEN_CURRENT_TREE_SHA256[path]
         assert new != previous
         # WP3.2 S4 (opt-in SRP light-time package) re-froze both files after S3; S3's identity stays in history.
-        current = r2.F3_WP3_2_S4_REFROZEN_CURRENT_TREE_SHA256[path]
+        s4 = r2.F3_WP3_2_S4_REFROZEN_CURRENT_TREE_SHA256[path]
+        # EU M8 D6 (2026-12-12) re-froze estimators.py after S4; S4's identity stays in history.
+        later = [s4] if path in r2.EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256 else []
+        current = r2.EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256.get(path, s4)
         assert r2.expected_current_tree_sha256(path) == current != new
         assert hashlib.sha256((ROOT / r2.current_source_path(path)).read_bytes()).hexdigest() == current
         assert entries[path]["original_sha256"] == current
-        assert entries[path]["refrozen_history_sha256"][-2:] == [previous, new]
+        assert entries[path]["refrozen_history_sha256"][-2 - len(later):] == [previous, new, *later]

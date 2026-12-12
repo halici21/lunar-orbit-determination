@@ -74,7 +74,6 @@ STRICT_XFAIL_TRACE: dict[str, str] = {
     "tests/test_guard_boundaries.py::test_d3_cholesky_update_is_not_refused_at_small_scale": _EU_M8,
     "tests/test_guard_boundaries.py::test_d4_cholesky_update_with_a_zero_diagonal": _EU_M8,
     "tests/test_guard_boundaries.py::test_d5_cholesky_update_refuses_non_finite_input": _EU_M8,
-    "tests/test_guard_boundaries.py::test_d6_equilibrated_condition_of_a_large_design": _EU_M8,
 }
 
 _DUMP_PLUGIN = '''
