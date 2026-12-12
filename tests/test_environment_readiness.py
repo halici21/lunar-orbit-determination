@@ -80,6 +80,15 @@ def test_empty_kernel_and_directory_named_as_kernel_block_spice(tmp_path, file_o
     assert calls == []
 
 
+def test_missing_kernel_file_is_reported_without_repeating_the_folder_path(tmp_path, file_only):
+    folder = tmp_path / "kernels"
+    folder.mkdir()
+    report = readiness.inspect_environment(kernel_dir=folder)
+    assert report["checks"][0] == {"name": "Kernel klasörü", "status": "ok", "detail": str(folder.resolve())}
+    assert [row["detail"] for row in report["kernels"]] == ["Dosya eksik"] * len(REQUIRED_KERNELS)
+    assert report["ready"] is False
+
+
 def test_import_failure_retains_complete_kernel_inventory(tmp_path, monkeypatch):
     folder = make_kernels(tmp_path / "kernels")
     monkeypatch.setattr(readiness, "_runtime_checks", lambda: [

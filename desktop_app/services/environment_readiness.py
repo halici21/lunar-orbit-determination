@@ -105,6 +105,9 @@ def inspect_environment(*, kernel_dir=None, duration_h=None, state_step_s=600.0,
                         raise ValueError("Dosya boş")
                 size = path.stat().st_size
                 item.update(status="ok", detail=f"{size:,} bayt · okunabilir", size_bytes=size)
+            except FileNotFoundError:
+                # The "Kernel klasörü" row names the folder; the OS text would repeat its full path.
+                item["detail"] = "Dosya eksik"
             except (OSError, ValueError) as exc:
                 item["detail"] = str(exc)
         files.append(item)
