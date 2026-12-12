@@ -119,10 +119,11 @@ def ljung_box_rows():
 
 
 def guard_record():
-    run = subprocess.run([sys.executable, "-m", "pytest", "tests/test_guard_boundaries.py", "-q", "-rxX",
+    run = subprocess.run([sys.executable, "-m", "pytest", "tests/test_guard_boundaries.py", "-rxX",
                           "-p", "no:cacheprovider", "-p", "no:randomly"], cwd=ROOT, capture_output=True, text=True)
     tail = run.stdout.strip().splitlines()
-    summary = next((line for line in reversed(tail) if " passed" in line or " failed" in line), "")
+    # the project configuration is quiet: without -q the tally line ("N passed, M xfailed ...") is printed
+    summary = next((line.strip("= ") for line in reversed(tail) if " passed" in line or " failed" in line), "")
     xfailed = [line.split(" - ")[0].removeprefix("XFAIL ") for line in tail if line.startswith("XFAIL")]
     return {"exit_code": run.returncode, "summary": summary, "xfailed": xfailed,
             "pass": run.returncode == 0 and "failed" not in summary and "xpassed" not in summary}
