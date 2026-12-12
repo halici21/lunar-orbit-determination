@@ -13,6 +13,7 @@ import numpy as np
 
 sys.path.insert(0, "tests")
 import test_wp2_6_delta_dor_ssb as T  # noqa: E402
+from lunar_od.constants import SPEED_OF_LIGHT_M_S  # noqa: E402
 from lunar_od.delta_dor import QuasarDirection, delta_dor_observable_s, quasar_differential_delay_s, \
     solve_common_transmit_event  # noqa: E402
 from lunar_od.station_time import tdb_minus_tt  # noqa: E402
@@ -20,7 +21,7 @@ from lunar_od.station_time import tdb_minus_tt  # noqa: E402
 
 def main():
     a = inspect.unwrap(T.arc)()
-    R, eph, C = a["R"], a["eph"], T.C
+    R, eph, C = a["R"], a["eph"], SPEED_OF_LIGHT_M_S
     out = {"arc": "2027-03-02T16:00 TDB + 1 h, 100 km lunar orbit, quasar 3 deg from the spacecraft"}
 
     g7 = {}

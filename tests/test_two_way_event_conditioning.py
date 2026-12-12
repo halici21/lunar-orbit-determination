@@ -51,7 +51,7 @@ def _legacy_lunar_j2_model():
 
 pytest.importorskip("spiceypy")
 
-C_LIGHT = 299792458.0
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT
 
 #: Arc-relative receive epochs. 6000 s and 9600 s straddle the 8192 s binade
 #: boundary where the old quantum doubled.
