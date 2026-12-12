@@ -17,7 +17,16 @@ WP4.10-I2); no production code is changed and there is no verdict. It is compare
 WP4.10-I2 handoff at 0.01 m / 1e-6 m/s (Q diagnosis checkpoints) and with today's handoff
 (BASE of the WP4.10-I2 confirmation). The predictions and the rule were committed first.
 
+Variant C2W (asked by the owner after C2, ``PREDICTIONS_W``): C2 failed two P3 trials because
+the joint refit stopped at the damping limit near its minimum from the cold-start guess. In
+C2W the joint fit starts at the batch estimate of arc 1 alone: a start point, not a prior.
+C2W runs on base 41010 (all twelve scenarios) and, if its rule holds there, on the spent
+base 41008 in the six scenarios of the WP4.10-I2 development record, which holds today's
+handoff (BASE) and the WP4.10-I2 candidate at 0.1 m (NEW) for the same trials.
+
     python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8
+    python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2W --seed-base 41010
+    python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2W --seed-base 41008
 
 Units: m, m/s, s; NEES is in orbit-frame coordinates, divided by 6.
 """
@@ -47,9 +56,15 @@ Q = "Q_SMALL"
 SCENARIOS = ("P11_POSITION_OUTLIERS", "P6_OUTLIERS", "P10_HELD_OUT_OUTLIERS", "P12_ELLIPTIC_OUTLIERS",
              "P9_HELD_OUT", "P1_RANGE_RATE", "P2_POSITION", "P3_ELLIPTIC", "P4_TWO_WAY_RANGE",
              "P5_GLOBAL_BIAS", "P8_200_KM", "P7_28_DAY_BLS")
-CHECKPOINTS = ROOT / "results/wp4_10i3_c2"
+#: (variant, seed base) -> (checkpoint folder under results/, record under studies/phase17/results/)
+RUNS = {("C2", 41010): ("wp4_10i3_c2", "wp4_10i3_c2_development.json"),
+        ("C2W", 41010): ("wp4_10i3_c2w_41010", "wp4_10i3_c2w_41010.json"),
+        ("C2W", 41008): ("wp4_10i3_c2w_41008", "wp4_10i3_c2w_41008.json")}
+SCENARIOS_41008 = ("P11_POSITION_OUTLIERS", "P6_OUTLIERS", "P12_ELLIPTIC_OUTLIERS", "P3_ELLIPTIC",
+                   "P4_TWO_WAY_RANGE", "P5_GLOBAL_BIAS")
+TRIALS_41008 = 200
+DEVELOPMENT_41008 = ROOT / "results/wp4_10i2_checkpoints/development_2580fe80d9cb"
 CONFIRMATION = ROOT / "studies/phase17/results/wp4_10i2_formal_handoff_confirmation.npz"
-OUTPUT = ROOT / "studies/phase17/results/wp4_10i3_c2_development.json"
 PREDICTIONS = {
     "written": "2026-12-13, before any run of this script",
     "supports_C2": "on base 41010 C2 keeps, in all twelve scenarios, G1 (arc-wise mean NEES/6 <= 1.5 after arc 1), "
@@ -61,6 +76,20 @@ PREDICTIONS = {
     "risks": "P4 (two-way range: the refit of a first arc made P4 worse in WP4.10-I2, F5), P3 and P12 (the cold "
              "start must now converge over an 8 h span of an elliptic orbit), and the arc-2 NEES of P6 and P10, "
              "which is now a no-prior fit",
+}
+PREDICTIONS_W = {
+    "written": "2026-12-13, after the C2 result and before any run of variant C2W",
+    "rule_41010": "in all twelve scenarios of base 41010: G1 (arc-wise mean NEES/6 <= 1.5 after arc 1), G3 (upper "
+                  "bound <= 1.05 against today's handoff; P7 <= 1.5), G5 (>= 0.95 converged) and no more failed "
+                  "trials than the WP4.10-I2 handoff at 0.01 m",
+    "rule_41008": "run only if rule_41010 holds; in P3, P4, P5, P6, P11 and P12 of base 41008 (200 trials each): G1, "
+                  "G3 against today's handoff, G5, and no more failed trials than the WP4.10-I2 candidate at 0.1 m "
+                  "(NEW of its development record) on the same trials",
+    "expected": "on 41010 P3 has no failed trial, and every gate value stays within 0.02 of C2 (the start point "
+                "changes, not the minimum); the single P6 arc-2 trial with NEES/6 106 remains",
+    "risks": "the arc-2 tail of P6 on new trials; a warm start from an arc-1 estimate pulled by outliers may lead "
+             "the joint fit to another local minimum than the cold start",
+    "then": "if both rules hold, a predeclaration draft follows for a second owner approval",
 }
 
 
@@ -102,9 +131,9 @@ def _refit(*args: Any) -> Any:
 scenarios.refit_first_arc = _refit
 
 
-def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int]) -> dict[str, np.ndarray]:
-    """One C2 chain: arcs 1+2 joined, then the production handoff from arc 3 on."""
-    name, scenario, settings, seed = job
+def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int, str]) -> dict[str, np.ndarray]:
+    """One C2 or C2W chain: arcs 1+2 joined, then the production handoff from arc 3 on."""
+    name, scenario, settings, seed, variant = job
     n = scenario["arcs"]
     try:
         setup = base._setup(name, scenario)
@@ -116,13 +145,20 @@ def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int]) -> dict[str,
         joined = (merge(setup, scenario, arcs[0], arcs[1]),) + tuple(arcs[2:])
         options = {} if "bias_mode" not in scenario else {
             "bias_mode": scenario["bias_mode"], "initial_bias": np.zeros(len(scenario["true_bias_sigma"]))}
+        common = dict(robust_outlier_rejection=robust, max_iter=settings["max_iter"], rtol=settings["rtol"],
+                      atol=settings["atol"], process_noise_covariance=qdiag._covariance(qdiag.VARIANTS[Q]),
+                      **options)
+        start = base._cold_start(seed)
+        if variant == "C2W":                 # one arc: the batch estimate of arc 1, no refit, no handoff
+            alone = lod.run_batch_arc_sequence(
+                arcs[:1], scenario["measurement_type"], "formal", scenario["estimator_type"], *setup["mu"],
+                eph.earth_position, eph.sun_position, cold_start_bank=[start], **common)
+            start = alone.arc_results[0].estimated_state - arcs[0].truth_state_history_mci[0, :6]
         _REFIT.clear()
         result = lod.run_batch_arc_sequence(
             joined, scenario["measurement_type"], "formal", scenario["estimator_type"], *setup["mu"],
-            eph.earth_position, eph.sun_position, robust_outlier_rejection=robust,
-            cold_start_bank=[base._cold_start(seed)] + [np.zeros(6)] * (len(joined) - 1),
-            max_iter=settings["max_iter"], rtol=settings["rtol"], atol=settings["atol"],
-            process_noise_covariance=qdiag._covariance(qdiag.VARIANTS[Q]), **options)
+            eph.earth_position, eph.sun_position,
+            cold_start_bank=[start] + [np.zeros(6)] * (len(joined) - 1), **common)
         rtol, atol = handoff_tolerances(settings["rtol"], settings["atol"])
         x2, p2 = scenarios._propagate_formal_handoff(
             _REFIT["estimate"], _REFIT["covariance"], float(arcs[0].t_pass_s[0]), float(arcs[1].t_pass_s[0]),
@@ -141,48 +177,72 @@ def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int]) -> dict[str,
 
 
 def _records(name: str, scenario: dict[str, Any], settings: dict[str, Any], seeds: list[int],
-             pool: ProcessPoolExecutor) -> dict[str, np.ndarray]:
-    out = CHECKPOINTS / f"{name}.npz"
+             pool: ProcessPoolExecutor, variant: str, folder: str) -> dict[str, np.ndarray]:
+    out = ROOT / "results" / folder / f"{name}.npz"
     if not out.exists():
-        rows = list(pool.map(run_trial, [(name, scenario, settings, s) for s in seeds]))
+        rows = list(pool.map(run_trial, [(name, scenario, settings, s, variant) for s in seeds]))
         out.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(out, **{k: np.stack([r[k] for r in rows]) for k in rows[0]})
     with np.load(out) as data:
         return {k: data[k] for k in data.files}
 
 
+def _development_41008(name: str, variant: str) -> dict[str, np.ndarray]:
+    """BASE or NEW (WP4.10-I2 candidate at 0.1 m) of the WP4.10-I2 development record, base 41008."""
+    chunks = [np.load(DEVELOPMENT_41008 / f"41008_{name}_{variant}_{i:03d}.npz") for i in range(0, TRIALS_41008, 20)]
+    return {k: np.concatenate([c[k] for c in chunks]) for k in ("error", "nees", "converged")}
+
+
+def _references(name: str, seed_base: int) -> tuple[dict[str, np.ndarray], str, dict[str, np.ndarray]]:
+    """Today's handoff, and the WP4.10-I2 handoff the failed trials are compared with (label, record)."""
+    if seed_base == 41008:
+        return _development_41008(name, "BASE"), "I2_NEW_Q_0.1_m", _development_41008(name, "NEW")
+    with np.load(CONFIRMATION) as confirmation:
+        reference = {k: confirmation[f"{name}/BASE/{k}"] for k in ("error", "nees", "converged")}
+    with np.load(qdiag.CHECKPOINTS / f"{name}_{Q}.npz") as data:
+        return reference, "I2_Q_SMALL", {k: data[k] for k in data.files}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--variant", choices=("C2", "C2W"), default="C2")
+    parser.add_argument("--seed-base", type=int, choices=(41010, 41008), default=41010)
     args = parser.parse_args(argv)
+    if (args.variant, args.seed_base) not in RUNS:
+        parser.error(f"no run {args.variant} on base {args.seed_base}")
+    folder, record = RUNS[args.variant, args.seed_base]
     spec = i2.load_spec()
     design, limits = spec["design"], spec["thresholds"]
+    if args.seed_base == design["seeds"]["confirmation_base"]:
+        names, trials = SCENARIOS, None
+    else:
+        names, trials = SCENARIOS_41008, TRIALS_41008
     boot = dict(seed=design["seeds"]["bootstrap_seed"], resamples=limits["bootstrap_resamples"],
                 confidence=limits["bootstrap_confidence"])
-    confirmation = np.load(CONFIRMATION)
     summary: dict[str, Any] = {}
     with ProcessPoolExecutor(args.workers) as pool:
-        for name in SCENARIOS:
+        for name in names:
             scenario = design["scenarios"][name]
-            seeds = [t.seed for t in make_trial_specs(scenario["trials"], design["seeds"]["confirmation_base"])]
-            reference = {k: confirmation[f"{name}/BASE/{k}"] for k in ("error", "nees", "converged")}
-            with np.load(qdiag.CHECKPOINTS / f"{name}_{Q}.npz") as data:
-                i2_small = {k: data[k] for k in data.files}
-            c2 = _records(name, scenario, design["settings"], seeds, pool)
-            summary[name] = {"I2_Q_SMALL": qdiag.summarise(i2_small, reference, boot),
-                             "C2": qdiag.summarise(c2, reference, boot)}
-            s = summary[name]["C2"]
+            seeds = [t.seed for t in make_trial_specs(trials or scenario["trials"], args.seed_base)]
+            reference, label, handoff = _references(name, args.seed_base)
+            candidate = _records(name, scenario, design["settings"], seeds, pool, args.variant, folder)
+            summary[name] = {label: qdiag.summarise(handoff, reference, boot),
+                             args.variant: qdiag.summarise(candidate, reference, boot)}
+            s = summary[name][args.variant]
             print("done", name, "ratio %.3f / %.3f" % tuple(s["ratio_and_upper_bound_vs_BASE"]),
                   "NEES/6 max %.3f" % s["anees_over_6_max"], "failed", s["failed_trials"], flush=True)
-    OUTPUT.write_text(json.dumps({
-        "id": "WP4.10-I3-C2-DEVELOPMENT", "kind": "exploratory development, spent seeds, no verdict",
-        "seed_base": design["seeds"]["confirmation_base"],
-        "process_noise_sigma_position_m_velocity_mps": qdiag.VARIANTS[Q], "predictions": PREDICTIONS,
+    output = ROOT / "studies/phase17/results" / record
+    output.write_text(json.dumps({
+        "id": f"WP4.10-I3-{args.variant}-DEVELOPMENT", "kind": "exploratory development, spent seeds, no verdict",
+        "variant": args.variant, "seed_base": args.seed_base,
+        "process_noise_sigma_position_m_velocity_mps": qdiag.VARIANTS[Q],
+        "predictions": PREDICTIONS if args.variant == "C2" else PREDICTIONS_W,
         "limits": {k: limits[k] for k in ("anees_over_6_per_arc_max", "accuracy_ratio_upper_max",
                                           "accuracy_ratio_upper_max_P7_vs_BASE", "converged_fraction_min")},
         "scenarios": summary, "provenance": {"source": source_revision(ROOT)},
     }, indent=1), encoding="utf-8")
-    print(OUTPUT)
+    print(output)
     return 0
 
 
