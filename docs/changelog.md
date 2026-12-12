@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `filters.py` EU M7 stage 2 (owner-authorised re-freeze `2115361d...` -> `53f6955e...`): new opt-in
+  `UnscentedTransformConfig.covariance_update`. `"downdate"` (default) is bitwise unchanged; `"qr"` forms the SR-UKF
+  posterior factor by one QR of the sigma-point array (`lunar_od.sqrt_update.qr_measurement_update`) instead of `m`
+  rank-one Cholesky downdates. On the 212 EU M7 H1 cases its error is at most 1.2e-4 of the downdate error (median
+  6.4e-6). It raises `SquareRootUpdateError` (a `LunarODError` and `numpy.linalg.LinAlgError`) instead of
+  re-factoring when an intermediate is not positive definite or the sigma points do not reproduce the prior.
+  `ukf_update` (standard form) refuses `"qr"`.
 - `filters.py` EU M8 follow-up (owner-authorised re-freeze `1b5a0c48...` -> `2115361d...`):
   - `chi_square_nis_gate(dimension, sigma=...)` now takes the quantile from the upper tail `erfc(sigma / sqrt 2)`
     (`tail_probability.chi2_quantile_from_sigma`): accurate to 20 sigma, no refusal from 8.26 sigma. At 3 sigma the
