@@ -3,7 +3,7 @@
   "id": "EU_M8_INFORMATION_SPECTRUM",
   "declared": "2026-12-12",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER_APPROVAL",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-m8-information-spectrum (EU M8: src/lunar_od/information_spectrum.py, tail-accuracy and guard-branch checks). No module is written yet; it follows the owner approval.",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M8 (ideas: Stats-Lab ADR-0438 and ADR-0497; no code copied)",
   "questions": [
@@ -168,5 +168,12 @@
   ],
   "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-12",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "plan approved as drafted (4019525)",
+      "scope A"
+    ]
+  }
 }
