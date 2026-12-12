@@ -1,0 +1,42 @@
+{
+  "study": "F3 WP3.2 S2-B: Sun-aligned tangent basis for the lunar radiation (LRP) cap quadrature",
+  "date": "2026-12-12",
+  "written": "2026-12-12, before any S2-B code change, test change or number. Read before writing: src/lunar_od/lunar_radiation.py (_kernel, _nodes), tests/test_wp3_2_lunar_radiation.py (L_G2-L_G6, _adaptive_reference, _complex_rule), the S2 predeclaration and report, docs/assurance/amendment-log.md rows 2026-11-11 and 2026-11-21 (L_G6, L_G6-A), docs/assurance/assumptions-and-limits.md item 15",
+  "base": "branch fix/lunar-radiation-sun-basis from origin/main 005fd8c",
+  "scope_decision": "owner request 2026-12-12 (chat): fix the seed-axis switch named by the external audit of 2026-12-04 (section 3.1, lunar_radiation.py)",
+  "question": "Does a Sun-aligned tangent basis remove the |z_x| = 0.9 seed-axis switch of the C6 cap quadrature, make the discrete sum mirror-symmetric about the plane of the spacecraft and Sun directions, keep the exact forward-mode gradient and the qualified accuracy, and how much of the L_G6 path floor does it remove?",
+  "physics": {
+    "defect": "_kernel builds the azimuth basis as e1 = z x seed / |z x seed|, seed = x-hat if |z_x| < 0.9 else y-hat. When the spacecraft crosses the cone |z_x| = 0.9, e1 turns by a finite angle and all 72 azimuth nodes jump, so the discrete sum (and its gradient) is discontinuous there at the size of the azimuth quadrature error. The basis also has no relation to the Sun, so the nodes cut the terminator and the radiance kinks asymmetrically.",
+    "change": "e1 = c / |c| with c = s_hat - (s_hat . z) z (the Sun direction projected on the tangent plane at the nadir), e2 = z x e1 unchanged. The exact integrand is mirror-symmetric about the plane span(z, s_hat); C6's azimuth nodes phi_j = 2 pi (j + 1/2) / n_phi are symmetric about phi = 0, so with e1 in that plane every node has a mirror node and the out-of-plane component of the sum cancels. Gradient: dc/dr = -[(s_hat . z) I + z s_hat^T] dz/dr (s_hat does not depend on r_sc), de1/dr = (I - e1 e1^T) / |c| dc/dr, de2/dr as before.",
+    "degenerate": "when |c| < 1e-9 (the spacecraft within 1e-9 rad of the Sun line, about 2 mm at 2000 km) the C6 seed basis is kept. There the integrand is axisymmetric to 1e-9, so the basis choice changes the sum by at most ~1e-9 times the azimuth quadrature error; the threshold avoids the 1/|c| amplification of rounding in c. The test's adaptive reference already uses the same Sun-aligned construction with a seed fallback (1e-12).",
+    "unchanged": "radiance model, Gauss-Legendre rings, node counts (60 x 72), C6 defaults, LunarRadiationOptions, all call sites; LRP stays opt-in, so every path without lunar_radiation is unchanged by construction"
+  },
+  "design": {
+    "code": "src/lunar_od/lunar_radiation.py _kernel only: basis and its derivative; module docstring updated",
+    "tests": "tests/test_wp3_2_lunar_radiation.py: the in-test complex-safe reference (_complex_rule) moves to the same Sun-aligned basis (written independently); L_G2 compares production with C6 under B_G5 instead of 1e-12; new tests for B_G1, B_G2, B_G3 near-alignment cases",
+    "measurement": "studies/phase17/scripts/wp3_2_s2b_basis_gates.py writes studies/phase17/results/wp3_2_s2b_basis_gates.json with every gate value and the informational C6 values"
+  },
+  "gates": {
+    "B_G1_MIRROR_SYMMETRY": "on the L_G2 samples (200, seed 20261110): |g . m| <= 1e-13 |g| for the production kernel, m = z x s_hat / |z x s_hat| (mirror-paired nodes cancel in exact arithmetic; 1e-13 covers float64 summation over 4320 nodes)",
+    "B_G2_SWITCH_CONTINUITY": "50 positions on the old switch cone |z_x| = 0.9 (seed 20261212; radius uniform in [R_MOON + 20 km, R_MOON + 3000 km]; Sun isotropic at 1 AU); r_pm = r0 +- 1 mm along the tangent direction that increases |z_x|: || g(r_+) - g(r_-) - G(r0) (r_+ - r_-) || <= 1e-12 || g(r0) || (second-order term ~1e-19, rounding ~1e-14)",
+    "B_G3_GRADIENT": "L_G4 unchanged on the new rule: production gradient vs complex-step Jacobian (h = 1e-30 m) of the in-test complex-safe reference <= 1e-10 relative (Frobenius), the reference value vs production <= 1e-12, numba vs py_func <= 1e-12; plus 20 near-aligned cases (angle between z and +-s_hat log-uniform in [1e-6, 1e-2] rad, seed 20261212) under the same 1e-10",
+    "B_G4_ACCURACY": "L_G3 unchanged: axis cases (night and subsolar closed forms <= 1e-10, subsolar transverse <= 1e-12) and the accuracy grid against the adaptive reference <= 3e-4",
+    "B_G5_C6_DISTANCE": "on the L_G2 samples: || g_new - g_C6 || <= 3e-4 || g_C6 || (the change stays inside the accuracy the C6 rule is qualified to, L_G3(c)); this replaces the L_G2 1e-12 parity with the C6 study kernel (amendment log)",
+    "B_G6_REGRESSION": "tests/test_wp3_2_lunar_radiation.py, tests/test_wp3_2_lunar_radiation_transport.py, tests/test_wp3_2_s5_replication.py, tests/test_xfail_amendment_trace.py and the commit tier pass; tools/check_repository.py passes"
+  },
+  "informational": {
+    "C6_values": "the same B_G1 and B_G2 quantities for the C6 rule (the size of the removed defect)",
+    "L_G6": "the four L_G6 cases re-run unchanged (positions 1e-5 m, Phi 1e-8). Rule fixed now: a case that passes on the new rule loses its xfail(strict) marker and the amendment log records it; a case that still fails keeps it. No gate of S2 changes because of this measurement"
+  },
+  "expectations": "stated before the run, not gates: B_G1 ~1e-16..1e-15 (C6: ~1e-7..1e-4); B_G2 ~1e-14 (C6 jump ~1e-7..1e-4); B_G3 ~1e-13; B_G4 values close to S2's (the subsolar and antisolar axis cases use the seed fallback and stay bit-identical); B_G5 ~1e-7..1e-4. L_G6: no confident prediction; the terminator and night-floor kinks remain, and L_G6-A put the floor on the whole discrete rule, so some cases may still fail",
+  "out_of_scope": "kink-aware or adaptive quadrature, node counts, the radiance model (separate albedo and IR coefficients), the C6 study script (historical record, unchanged)",
+  "reject_if": "if B_G1-B_G6 do not all pass, the change is reported as computed and not offered for merge",
+  "outputs": {
+    "module": "src/lunar_od/lunar_radiation.py",
+    "tests": "tests/test_wp3_2_lunar_radiation.py",
+    "script": "studies/phase17/scripts/wp3_2_s2b_basis_gates.py",
+    "results": "studies/phase17/results/wp3_2_s2b_basis_gates.json",
+    "report": "studies/phase17/reports/wp3_2_s2b_lunar_radiation_basis.md",
+    "records": "docs/assurance/amendment-log.md (L_G2 replaced by B_G5; any L_G6 marker change), docs/assurance/assumptions-and-limits.md item 15, docs/changelog.md"
+  }
+}
