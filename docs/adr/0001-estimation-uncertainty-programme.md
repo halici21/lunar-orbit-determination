@@ -31,7 +31,7 @@ Work packages, each a separate pull request to `main`:
 | M4 | `student_t_dof.py`: degrees of freedom of the robust update | ADR-0202 |
 | M5 | `cubature_rules.py` + `point_rule` hook in `UnscentedTransformConfig` | ADR-0208, ADR-0225 |
 | M6 | `sigma_point_smoother.py`: post-hoc unscented/cubature RTS | ADR-0202, ADR-0208 |
-| M7 | `kalman_conditioning.py`: R_ii/S_ii, digit-loss estimate, information-form update | ADR-0486 |
+| M7 | `kalman_conditioning.py`: R_ii/S_ii, digit-loss estimate, information-form update (dropped, see below) | ADR-0486 |
 | M8 | `information_spectrum.py` + tail-accuracy and guard-branch checks | ADR-0438, ADR-0497 |
 | M9 | Lean 4 proofs of the Kalman update (outside the repository, `lean_spec`) | `formal/KalmanUpdate.lean` |
 
@@ -51,5 +51,27 @@ Rules for every package:
   and coverage studies possible without changing the filters.
 - The UKF stores `S` after adaptive or robust inflation; such runs give a quasi-likelihood and are flagged
   (`InnovationLikelihood.exact_gaussian`). Noise identification runs with those options off.
-- Owner decisions remain for the M5 hook in `filters.py` and for an in-loop information-form update in
-  `ekf_update` (M7 stage 2).
+- The owner decisions this plan left open were taken later; see the next section.
+
+## Decisions after acceptance
+
+The decision table above is the plan of 2026-12-09. These later owner decisions change it:
+
+- **M5 hook (2026-12-09).** The owner approved the `point_rule` field of `UnscentedTransformConfig` with a
+  `filters.py` re-freeze (`docs/assurance/amendment-log.md`, EU M5 row). Merged with PR #147 (`426cd9d`).
+- **M7 information-form update dropped (2026-12-11).** The M7 predeclaration offered option A (monitor
+  only) or B (also a separate `information_form_update`). The owner chose A (decision D1, approval
+  `8af8f37`): in the pilot the information form was not more accurate than the Joseph form of the EKF.
+  The gate run supported this (hypothesis H2): median variance error 8.6e-10 for the information form,
+  4.4e-10 for the Joseph form (484 cases), and the information form gave no result in 16 cases
+  (`docs/validation/eu-m7-kalman-conditioning-2026-12-11.md`). The plan's in-loop information-form update in
+  `ekf_update` is therefore not pursued, and the plan's expectation that the information form keeps a
+  very small `R` that the Joseph form loses was not confirmed. The function is not in `src/lunar_od`; the
+  information-form recursion exists only in the M7 study script, as a comparison.
+- **M7 stage 2 (2026-12-12).** In its place the owner chose the opt-in QR measurement update of the
+  SR-UKF (`UnscentedTransformConfig.covariance_update="qr"`, `filters.py` re-freeze, amendment-log EU M7
+  stage 2 row; `docs/validation/eu-m7-stage2-srukf-qr-2026-12-12.md`). Merged with PR #189 (`7701561`). The
+  round-off monitor reads that form since PR #193 (`07781d1`,
+  `docs/validation/eu-m7-qr-conditioning-2026-12-13.md`).
+
+Still open: the use of real F2 LRO residuals in the M2-M4 noise studies.
