@@ -106,7 +106,10 @@ class ResidualsView(_EvidenceView):
         super().__init__("Artık kaydı yok", "Bu koşu ölçüm artığı kaydetmedi. Koşu klasöründe "
                          f"<ad>{PASS_RESIDUALS_SUFFIX} olursa geçiş başına artık burada görünür.", parent)
         layout = QVBoxLayout(self.content)
-        self.plot = _plot("Artık RMS", "Geçiş")
+        self.plot = _plot("Artık", "Geçiş")
+        key = QLabel("Çubuk: geçiş RMS · ◆: geçiş ortalaması")
+        set_role(key, "caption")
+        layout.addWidget(key)
         self.table = _table(("Geçiş", "İstasyon", "Ölçüm", "N", "Ortalama", "RMS", "Birim", "σ"))
         layout.addWidget(self.plot, 1)
         layout.addWidget(self.table, 1)
@@ -118,7 +121,7 @@ class ResidualsView(_EvidenceView):
             return
         unit = passes[0].unit
         same = [p for p in passes if p.unit == unit]
-        self.plot.setLabel("left", f"Artık ({unit}) · çubuk RMS, ◆ ortalama")
+        self.plot.setLabel("left", f"Artık ({unit})")
         x = np.array([p.pass_id for p in same], dtype=float)
         self.plot.addItem(pg.BarGraphItem(x=x, height=[p.rms for p in same], width=0.6,
                                           brush=pg.mkBrush(C.NAV_ACTIVE), pen=pg.mkPen(None)))
