@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `lunar_od.information_spectrum`: `information_spectrum` gives the singular values of the prior-whitened design
+  `W^1/2 H L` (`P0 = L L^T`), the directions in which the data dominate the prior, the posterior covariance (by SVD,
+  never the normal matrix) and the posterior/prior standard-deviation ratio per parameter (ADR 0001, M8).
+- `lunar_od.tail_probability`: `chi2_log_sf` gives the log chi-square survival also below 1e-308, where
+  `scipy.stats.chi2.logsf` returns `-inf`; `chi2_quantile_from_sigma` gives the NIS gate quantile from
+  `erfc(sigma / sqrt 2)`, accurate to 20 sigma. `filters.chi_square_nis_gate` is not changed: it loses accuracy from
+  7 sigma and refuses from about 8.3 sigma (ADR 0001, M8; the fix is a separate decision on a protected file).
+- `tests/test_guard_boundaries.py` records the boundary behaviour of `_cholupdate_lower`, `_ensure_psd`,
+  `_refactorize_signed_covariance` and `_equilibrated_condition`; defects D1 to D6 are strict xfail tests (ADR 0001,
+  M8). `tests/fixtures/tail_reference.json` holds mpmath reference values made by `tools/make_tail_reference.py`.
 - `lunar_od.student_t_dof`: `fit_student_t_dof` estimates the degrees of freedom and the scale of heavy-tailed
   measurement noise from the innovations of a finished `run_lunar_ukf` run, with likelihood-ratio intervals and a
   test for heavy tails. The likelihood convolves the Gaussian prediction error with the t noise.
