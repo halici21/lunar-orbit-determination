@@ -74,7 +74,7 @@
   year    = {2009},
   doi     = {10.1109/TAC.2009.2019800},
   note    = {Third-degree spherical-radial cubature rule, 2n points. Metadata checked against Crossref
-             2026-12-09. Cited by src/lunar_od/cubature_rules.py.},
+             2026-12-09. Cited by src/lunar_od/cubature_rules.py and src/lunar_od/sqrt_update.py.},
 }
 
 @article{jia2013,
@@ -717,4 +717,31 @@
   year    = {1986},
   doi     = {10.1016/0021-9991(86)90046-X},
   note    = {Modified Lentz algorithm for continued fractions. Cited by src/lunar_od/tail_probability.py.},
+}
+
+@inproceedings{vandermerwe2001,
+  author    = {Van der Merwe, R. and Wan, E. A.},
+  title     = {The square-root unscented {Kalman} filter for state and parameter-estimation},
+  booktitle = {2001 IEEE International Conference on Acoustics, Speech, and Signal Processing. Proceedings},
+  volume    = {6},
+  pages     = {3461--3464},
+  year      = {2001},
+  doi       = {10.1109/ICASSP.2001.940586},
+  note      = {Square-root UKF: QR of the weighted sigma-point deviations and rank-one Cholesky updates and
+               downdates of the factor. Metadata checked against Crossref 2026-12-12 (Crossref lists no issue
+               year; 2001 is the conference year). Cited by src/lunar_od/sqrt_update.py.},
+}
+
+@article{park1995,
+  author  = {Park, P. and Kailath, T.},
+  title   = {New square-root algorithms for {Kalman} filtering},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {40},
+  number  = {5},
+  pages   = {895--899},
+  year    = {1995},
+  doi     = {10.1109/9.384225},
+  note    = {Array (pre-array / post-array) form of the square-root Kalman update by one orthogonal
+             triangularisation. Metadata checked against Crossref 2026-12-12; the equation numbers of the array
+             are UNVERIFIED. Cited by src/lunar_od/sqrt_update.py.},
 }
