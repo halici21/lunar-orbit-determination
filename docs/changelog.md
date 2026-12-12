@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `estimators._equilibrated_condition` (design or factor input) no longer overflows for columns scaled beyond
+  about 1e154 or loses digits below about 1e-154: such columns are first scaled by a power of two, so designs
+  scaled 1e-300 to 1e300 give the unit-scale condition number instead of `(inf, 0)` (EU M8 defect D6). Other
+  inputs give bit-identical results. `estimators.py` re-frozen `96d7cab7…` -> `d5b51aa6…` (owner-authorized).
+- **Breaking (positional construction only):** `LjungBoxDiagnostics` gains `log_p_value`, the natural-log
+  p-value from `tail_probability.chi2_log_sf`, placed after `p_value`. It stays finite where `p_value` underflows
+  to 0 (AR(1) n 2000, phi 0.99: `p_value` 0, `log_p_value` -9059.6). `p_value` is unchanged bit for bit.
+  `diagnostics.py` re-frozen `56b109e6…` -> `0cb17628…` (owner-authorized).
 - `lunar_od.information_spectrum`: `information_spectrum` gives the singular values of the prior-whitened design
   `W^1/2 H L` (`P0 = L L^T`), the directions in which the data dominate the prior, the posterior covariance (by SVD,
   never the normal matrix) and the posterior/prior standard-deviation ratio per parameter (ADR 0001, M8).
