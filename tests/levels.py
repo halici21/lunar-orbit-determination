@@ -353,6 +353,8 @@ NODE_LEVELS: dict[str, tuple[str, str]] = {
     "tests/test_estimators.py::EstimatorTests::test_range_rate_srif_reduces_cost_on_spice_fixture_arc": (_X, "spice"),
     "tests/test_measurements.py::MeasurementTests::test_position_measurement_generation_and_clean_residual_closure": (_X, "spice"),
     "tests/test_measurements.py::MeasurementTests::test_range_rate_measurement_generation_and_clean_residual_closure": (_X, "spice"),
+    # D5: the desktop preflight against the installed kernels; a positive check the mocked probe tests lacked.
+    "tests/test_environment_readiness.py::test_real_probe_accepts_the_installed_kernels_with_their_manifest_check": (_C, "qt spice"),
     # SIMD-sensitive gate replays: their recorded verdicts hold on the reference platform only
     # (tests/reference_platform.py; measured in studies/phase17/results/wp7_1_platform_gate_values/).
     "tests/test_wp3_2_lunar_tide.py::test_tide_stm_matches_repropagation_and_omitting_its_gradient_does_not": (_A, "reference_platform"),

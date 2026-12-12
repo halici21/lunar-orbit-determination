@@ -124,7 +124,12 @@ def inspect_environment(*, kernel_dir=None, duration_h=None, state_step_s=600.0,
             if (duration_h is not None and (not math.isfinite(duration_h) or duration_h <= 0)) or any(
                     not math.isfinite(s) or s <= 0 for s in (state_step_s, ephemeris_step_s)):
                 raise ValueError("Süre ve örnek adımları sonlu ve pozitif olmalı.")
-            checks.append(_check_spice(loader, directory, duration_h, state_step_s, ephemeris_step_s))
+            # Every dependency imported above, so the package loads here. The run's own loader
+            # checks each kernel against the SHA-256 manifest first (WP7.4); that step imports
+            # lunar_od.kernel_manifest and cannot run from the path-loaded copy above.
+            from lunar_od import spice_loader
+            checks.append(_check_spice({"load_spice_kernels": spice_loader.load_spice_kernels},
+                                       directory, duration_h, state_step_s, ephemeris_step_s))
         except Exception as exc:
             checks.append({"name": "SPICE yükleme / örnek epoklar", "status": "error", "detail": str(exc)})
     else:

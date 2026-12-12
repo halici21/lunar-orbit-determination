@@ -183,6 +183,33 @@ def test_real_probe_rejects_corrupt_kernels_without_blocking_event_loop(tmp_path
         worker._proc.waitForFinished(2000)
 
 
+def test_real_probe_accepts_the_installed_kernels_with_their_manifest_check():
+    """The preflight must pass where the run's own loader passes (defect found in D5).
+
+    Since WP7.4 ``load_spice_kernels`` imports ``lunar_od.kernel_manifest``; the probe ran it
+    from a path-loaded copy, so every real check failed with a relative-import error and the
+    Senaryo start button never launched a run. The probe now calls the package loader.
+    """
+    import subprocess
+    from lunar_od import spice_loader
+    try:
+        kernel_dir = spice_loader.resolve_kernel_dir(spice_loader.default_kernel_candidates())
+        spice_loader.required_kernel_paths(kernel_dir)
+    except OSError as exc:
+        pytest.skip(f"SPICE kernels unavailable: {exc}")
+    completed = subprocess.run(
+        [sys.executable, "-u", str(readiness.ROOT / "desktop_app/environment_probe.py"),
+         "--kernel-dir", str(kernel_dir), "--duration-h", "24"],
+        capture_output=True, text=True, encoding="utf-8", timeout=120,
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    reports = [json.loads(line.removeprefix("LUNAR_OD_ENVIRONMENT ")) for line in completed.stdout.splitlines()
+               if line.startswith("LUNAR_OD_ENVIRONMENT ")]
+    assert completed.returncode == 0 and len(reports) == 1, completed.stderr[-2000:]
+    spice_row = next(row for row in reports[0]["checks"] if row["name"] == "SPICE yükleme / örnek epoklar")
+    assert spice_row["status"] == "ok", spice_row["detail"]
+    assert reports[0]["ready"] is True
+
+
 @pytest.mark.parametrize("ready", [False, True])
 def test_scenario_launch_is_deferred_until_preflight_and_no_failed_job_is_created(tmp_path, monkeypatch, app, ready):
     import app as desktop
