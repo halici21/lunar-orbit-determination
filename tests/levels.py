@@ -112,6 +112,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_robust_weight_covariance.py": (_A, ""),
     "test_sqrt_update.py": (_A, ""),
     "test_sqrt_update_contract.py": (_C, ""),
+    "test_kalman_lean.py": (_A, ""),
     "test_sigma_point_smoother.py": (_A, ""),
     "test_noise_marginal.py": (_A, ""),
     "test_noise_mle.py": (_A, ""),
