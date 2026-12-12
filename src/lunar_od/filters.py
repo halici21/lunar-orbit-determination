@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from math import erf, sqrt
+from math import frexp
 from time import perf_counter
 from typing import Literal
 
@@ -13,6 +13,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from lunar_od.cubature_rules import CUBATURE_RULE_NAMES, cubature_points
+from lunar_od.tail_probability import chi2_quantile_from_sigma
 
 from .dmc import DMC_SIZE, DMCOptions, dmc_process_noise, propagate_dmc_state
 from .dynamics import PropagationProfile, dynamics_jacobian_a_matrix, f3body_moon, propagate_augmented_state, propagate_state
@@ -20,6 +21,11 @@ from .propagation_contract import resolve_profile, numerical_metadata
 
 _IDENTITY_6_COL: np.ndarray = np.eye(6).reshape(-1, order="F")
 _LOGGER = logging.getLogger(__name__)
+# _cholupdate_lower uses the factor as it is while its largest entry lies in [2^-500, 2^500]: the squares (at most
+# 2^1000, sums of two below 2^1002) stay below the float64 maximum 2^1024 and above the smallest normal 2^-1022, so
+# entries down to 2^-11 of the largest still have normal squares. Outside it the entries are rescaled (EU M8 D1-D3).
+_CHOLUPDATE_MAX_ABS = 2.0**500
+_CHOLUPDATE_MIN_ABS = 2.0**-500
 from .geometry import ecef2razel_sez, wrap_to_pi
 from .history_domain import normalize_supported_epoch, require_supported_epoch
 from .measurements import PassGeometry, _range_rate_companion_observable, normalize_companion_geometry
@@ -136,7 +142,13 @@ class UKFStabilityDiagnostics:
 
 @dataclass(frozen=True)
 class UKFAdaptiveConfig:
-    """Optional consistency and covariance tuning controls for UKF updates."""
+    """Optional consistency and covariance tuning controls for UKF updates.
+
+    ``robust_weight_covariance`` selects the variance that normalises each innovation component in the robust
+    weight (Student-t or Huber): ``"innovation"`` (default) uses the diagonal of the innovation covariance ``S``,
+    ``"measurement"`` (opt-in) uses the diagonal of the measurement covariance ``R`` of the update. See
+    ``_robust_measurement_covariance``.
+    """
 
     covariance_inflation: float = 1.0
     adaptive_process_noise: bool = False
@@ -154,6 +166,7 @@ class UKFAdaptiveConfig:
     robust_student_t_dof: float = 5.0
     robust_huber_threshold: float = 3.0
     robust_min_component_weight: float = 0.05
+    robust_weight_covariance: Literal["innovation", "measurement"] = "innovation"
 
     def __post_init__(self) -> None:
         if self.covariance_inflation < 1.0:
@@ -184,6 +197,8 @@ class UKFAdaptiveConfig:
             raise ValueError("robust_huber_threshold must be positive.")
         if not (0.0 < self.robust_min_component_weight <= 1.0):
             raise ValueError("robust_min_component_weight must be in (0, 1].")
+        if self.robust_weight_covariance not in {"innovation", "measurement"}:
+            raise ValueError("robust_weight_covariance must be 'innovation' or 'measurement'.")
 
 
 @dataclass(frozen=True)
@@ -288,13 +303,20 @@ def chi_square_nis_gate(dimension: int, *, sigma: float = 3.0, probability: floa
     inside ``+/- sigma`` is mapped to a chi-square quantile with ``dimension``
     degrees of freedom. For example, ``sigma=3`` corresponds to about
     99.73 percent probability.
+
+    The ``sigma`` path works from the upper tail ``erfc(sigma / sqrt 2)``
+    (``lunar_od.tail_probability.chi2_quantile_from_sigma``), so it stays accurate
+    to 20 sigma. Forming ``erf(sigma / sqrt 2)`` first lost the tail to round-off
+    and refused from 8.26 sigma (EU M8,
+    docs/validation/eu-m8-information-spectrum-2026-12-12.md). The
+    ``probability`` path is unchanged.
     """
     if dimension <= 0:
         raise ValueError("dimension must be positive.")
     if sigma <= 0.0:
         raise ValueError("sigma must be positive.")
     if probability is None:
-        probability = erf(float(sigma) / sqrt(2.0))
+        return chi2_quantile_from_sigma(int(dimension), float(sigma))
     if not (0.0 < float(probability) < 1.0):
         raise ValueError("probability must be in (0, 1).")
     from scipy.stats import chi2
@@ -1375,6 +1397,23 @@ def _robust_measurement_covariance(
     adaptive: UKFAdaptiveConfig,
     jitter: float,
 ) -> tuple[np.ndarray, np.ndarray]:
+    """Per-component robust weights ``w_i`` and the inflated measurement covariance ``R_ij / sqrt(w_i w_j)``.
+
+    Student-t: ``w_i = (nu + 1) / (nu + d_i^2)`` with ``d_i^2 = e_i^2 / V_ii``, the EM/IRLS weight of a t model
+    with one degree of freedom per component (Lange, Little & Taylor 1989, key ``lange1989``; section number
+    UNVERIFIED). Huber: ``w_i = min(1, k / |d_i|)``. Weights are clipped to ``[robust_min_component_weight, 1]``.
+    ``V`` is set by ``adaptive.robust_weight_covariance``:
+
+    * ``"innovation"`` (default): ``V = S``, the innovation covariance, as in the Student-t filter, which
+      normalises the innovation by its predicted covariance (Roth, Ozkan & Gustafsson 2013, key ``roth2013``;
+      UNVERIFIED beyond the abstract).
+    * ``"measurement"`` (opt-in): ``V = R``, the measurement covariance passed in (after any adaptive R scale).
+      In ``lange1989`` the distance is taken against the scale of the noise itself. Where ``S`` is much larger
+      than ``R`` (range rate: median ``S/R`` about 57 after 30 updates, EU M4,
+      docs/validation/eu-m4-student-t-dof-2026-12-12.md, finding 3) an outlier is nearly invisible against ``S``.
+      Against ``R`` it is visible, but an inlier also has ``E[d^2] = S_ii / R_ii``, so while the prediction
+      variance dominates every component is down-weighted, not only the outlier.
+    """
     residual = np.asarray(innovation, dtype=float).reshape(-1)
     s_cov = _symmetrize(np.asarray(innovation_covariance, dtype=float))
     r_cov = _symmetrize(np.asarray(measurement_covariance, dtype=float))
@@ -1383,7 +1422,8 @@ def _robust_measurement_covariance(
     if residual.size == 0:
         return r_cov.copy(), np.ones(0, dtype=float)
 
-    variance = np.clip(np.diag(s_cov), jitter, None)
+    reference = s_cov if adaptive.robust_weight_covariance == "innovation" else r_cov
+    variance = np.clip(np.diag(reference), jitter, None)
     statistic = residual**2 / variance
     if adaptive.robust_loss == "student_t":
         dof = float(adaptive.robust_student_t_dof)
@@ -1487,14 +1527,42 @@ def _symmetrize(matrix: np.ndarray) -> np.ndarray:
     return 0.5 * (matrix + matrix.T)
 
 
+def _cholupdate_rescale_exponent(lower: np.ndarray, vector: np.ndarray) -> int:
+    """Power-of-two exponent that brings the largest entry into [0.5, 1); 0 when no rescaling is needed.
+
+    The recursion squares entries. Inside [_CHOLUPDATE_MIN_ABS, _CHOLUPDATE_MAX_ABS] the squares and their sums stay
+    finite and normal, so the factor is used as it is and the result is bitwise the unscaled one. Outside it (EU M8
+    D1-D3) the entries are scaled by a power of two, which is exact, and the result is scaled back.
+    """
+    max_abs = max(float(np.max(np.abs(lower), initial=0.0)), float(np.max(np.abs(vector), initial=0.0)))
+    if max_abs == 0.0 or _CHOLUPDATE_MIN_ABS <= max_abs <= _CHOLUPDATE_MAX_ABS:
+        return 0
+    return frexp(max_abs)[1]
+
+
 def _cholupdate_lower(lower: np.ndarray, vector: ArrayLike, *, sign: int) -> np.ndarray:
-    """Rank-one update or downdate of a lower Cholesky factor."""
+    """Rank-one update or downdate of a lower Cholesky factor.
+
+    Returns the lower factor of ``L L^T + sign v v^T``. Fails closed with ``np.linalg.LinAlgError`` when ``lower``
+    or ``vector`` is not finite, when ``lower`` has a zero diagonal (the recursion divides by it), and when the
+    downdate is not positive definite. Factors with entries from about 1e-300 to 1e300 are rescaled by a power of
+    two so the squares neither overflow nor become subnormal (EU M8 D1-D5,
+    docs/validation/eu-m8-information-spectrum-2026-12-12.md).
+    """
     if sign not in {-1, 1}:
         raise ValueError("sign must be +1 or -1.")
     result = np.asarray(lower, dtype=float).copy()
     x = np.asarray(vector, dtype=float).reshape(-1).copy()
     if result.shape != (x.size, x.size):
         raise ValueError("lower shape must match vector size.")
+    if not (np.all(np.isfinite(result)) and np.all(np.isfinite(x))):
+        raise np.linalg.LinAlgError("Cholesky update input is not finite.")
+    if np.any(np.diag(result) == 0.0):
+        raise np.linalg.LinAlgError("Cholesky factor has a zero diagonal; the rank-one update is not defined.")
+    exponent = _cholupdate_rescale_exponent(result, x)
+    if exponent != 0:
+        result = np.ldexp(result, -exponent)
+        x = np.ldexp(x, -exponent)
     for idx in range(x.size):
         diagonal_sq = result[idx, idx] ** 2 + sign * x[idx] ** 2
         if diagonal_sq <= 0.0:
@@ -1507,6 +1575,11 @@ def _cholupdate_lower(lower: np.ndarray, vector: ArrayLike, *, sign: int) -> np.
             column = result[idx + 1 :, idx].copy()
             result[idx + 1 :, idx] = (column + sign * s * x[idx + 1 :]) / c
             x[idx + 1 :] = c * x[idx + 1 :] - s * result[idx + 1 :, idx]
+    if exponent == 0:
+        return result
+    result = np.ldexp(result, exponent)
+    if not np.all(np.isfinite(result)):
+        raise np.linalg.LinAlgError("Cholesky update result overflows float64.")
     return result
 
 

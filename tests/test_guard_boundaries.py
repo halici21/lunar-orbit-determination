@@ -1,9 +1,12 @@
-"""EU M8: boundary behaviour of four guard functions (filters.py, estimators.py), recorded before any fix.
+"""EU M8: boundary behaviour of four guard functions (filters.py, estimators.py).
 
-A guard must give the correct result or an explicit error. The cases where it does neither are the defects D1 to D6
-of the EU M8 report; each is a strict xfail that asserts the wanted behaviour, so a fix turns it into an XPASS and the
-test must then be changed. The oracle is numpy.linalg on the same problem at unit scale. Covariances in this project lie
-far inside the safe range (factors 1e-6 to 1e6 in SI units); no reported result depends on D1 to D6.
+A guard must give the correct result or an explicit error. The cases where it did neither are the defects D1 to D6
+of the EU M8 report. D1 to D5 (``_cholupdate_lower``) were fixed on 2026-12-12 (owner-authorised filters.py
+re-freeze); their tests now assert the wanted behaviour directly. D6 (``_equilibrated_condition``) is still a strict
+xfail. The oracle is numpy.linalg on the same problem at unit scale. Covariances in this project lie far inside the
+range where ``_cholupdate_lower`` uses the factor as it is (factors 1e-6 to 1e6 in SI units); there the fix is
+bitwise neutral, which ``test_cholesky_update_is_bitwise_unchanged_inside_the_normal_range`` checks against the
+recursion as it was before the fix.
 """
 from __future__ import annotations
 
@@ -53,30 +56,27 @@ def test_cholesky_downdate_to_a_singular_matrix_raises():
 _XFAIL = "EU M8 defect {}: {}; fix is a separate owner decision (filters.py / estimators.py)"
 
 
-@pytest.mark.xfail(strict=True, reason=_XFAIL.format("D1", "squares overflow from scale 1e154"))
 def test_d1_cholesky_update_at_large_scale():
     assert _correct_or_explicit(lambda: _cholupdate_lower(1e160 * L, 1e160 * V, sign=1), UPDATED, 1e160)
 
 
-@pytest.mark.xfail(strict=True, reason=_XFAIL.format("D2", "subnormal squares below scale 1e-154"))
 def test_d2_cholesky_update_at_small_scale():
     assert _correct_or_explicit(lambda: _cholupdate_lower(1e-160 * L, 1e-160 * V, sign=1), UPDATED, 1e-160)
 
 
-@pytest.mark.xfail(strict=True, reason=_XFAIL.format("D3", "a positive-definite update is refused at scale 1e-170"))
 def test_d3_cholesky_update_is_not_refused_at_small_scale():
     out = _cholupdate_lower(1e-170 * L, 1e-170 * V, sign=1)
     np.testing.assert_allclose(out / 1e-170, UPDATED, rtol=1e-6)
 
 
-@pytest.mark.xfail(strict=True, reason=_XFAIL.format("D4", "division by a zero diagonal of the factor"))
 def test_d4_cholesky_update_with_a_zero_diagonal():
     base, vector = np.diag([1.0, 0.0, 1.0]), np.array([0.1, 0.2, 0.3])
     reference = np.linalg.cholesky(base + np.outer(vector, vector))
     assert _correct_or_explicit(lambda: _cholupdate_lower(base, vector, sign=1), reference)
+    with pytest.raises(np.linalg.LinAlgError, match="zero diagonal"):  # the explicit error, not a wrong value
+        _cholupdate_lower(base, vector, sign=1)
 
 
-@pytest.mark.xfail(strict=True, reason=_XFAIL.format("D5", "non-finite input propagates without an error"))
 @pytest.mark.parametrize("where", ["vector_nan", "vector_inf", "factor_nan"])
 def test_d5_cholesky_update_refuses_non_finite_input(where):
     factor, vector = L.copy(), V.copy()
@@ -84,8 +84,67 @@ def test_d5_cholesky_update_refuses_non_finite_input(where):
         factor[2, 2] = math.nan
     else:
         vector[0] = math.nan if where == "vector_nan" else math.inf
-    with np.errstate(all="ignore"), pytest.raises((np.linalg.LinAlgError, ValueError)):
+    with pytest.raises(np.linalg.LinAlgError, match="not finite"):
         _cholupdate_lower(factor, vector, sign=1)
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+@pytest.mark.parametrize("scale", [1e-300, 1e-250, 1e-200, 1e-170, 1e-160, 1e160, 1e200, 1e250, 1e300])
+def test_cholesky_update_is_correct_from_1e_minus_300_to_1e300(sign, scale):
+    reference = np.linalg.cholesky(P + sign * np.outer(V, V))
+    out = _cholupdate_lower(scale * L, scale * V, sign=sign)
+    assert np.all(np.isfinite(out))
+    np.testing.assert_allclose(out / scale, reference, rtol=RTOL)
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+@pytest.mark.parametrize("exponent", [-1000, -600, -501, 501, 600, 1000])
+def test_cholesky_update_rescaling_is_exact(sign, exponent):
+    """Outside [2^-500, 2^500] the factor is rescaled by a power of two: the result is the unit-scale one, bit for bit."""
+    unit = _cholupdate_lower(L, V, sign=sign)
+    out = _cholupdate_lower(np.ldexp(L, exponent), np.ldexp(V, exponent), sign=sign)
+    np.testing.assert_array_equal(np.ldexp(out, -exponent), unit)
+
+
+def _cholupdate_before_the_eu_m8_fix(lower, vector, sign):
+    """The recursion of ``filters._cholupdate_lower`` as it was at 005fd8c (before the D1-D5 fix), verbatim."""
+    result = np.asarray(lower, dtype=float).copy()
+    x = np.asarray(vector, dtype=float).reshape(-1).copy()
+    for idx in range(x.size):
+        diagonal_sq = result[idx, idx] ** 2 + sign * x[idx] ** 2
+        if diagonal_sq <= 0.0:
+            raise np.linalg.LinAlgError("Cholesky downdate is not positive definite.")
+        r = np.sqrt(diagonal_sq)
+        c = r / result[idx, idx]
+        s = x[idx] / result[idx, idx]
+        result[idx, idx] = r
+        if idx + 1 < x.size:
+            column = result[idx + 1 :, idx].copy()
+            result[idx + 1 :, idx] = (column + sign * s * x[idx + 1 :]) / c
+            x[idx + 1 :] = c * x[idx + 1 :] - s * result[idx + 1 :, idx]
+    return result
+
+
+def test_cholesky_update_is_bitwise_unchanged_inside_the_normal_range():
+    """Finite factors with no zero diagonal and entries in [2^-500, 2^500] give the pre-fix result bit for bit."""
+    rng = np.random.default_rng(20261212)
+    compared = 0
+    for _ in range(400):
+        n = int(rng.integers(1, 9))
+        a = rng.standard_normal((n, n))
+        lower = np.linalg.cholesky(a @ a.T + n * np.eye(n))
+        vector = 0.4 * rng.standard_normal(n)
+        scale = 10.0 ** rng.uniform(-145.0, 145.0)  # 2^500 is about 3.3e150
+        for sign in (1, -1):
+            try:
+                expected = _cholupdate_before_the_eu_m8_fix(scale * lower, scale * vector, sign)
+            except np.linalg.LinAlgError:
+                with pytest.raises(np.linalg.LinAlgError):
+                    _cholupdate_lower(scale * lower, scale * vector, sign=sign)
+                continue
+            np.testing.assert_array_equal(_cholupdate_lower(scale * lower, scale * vector, sign=sign), expected)
+            compared += 1
+    assert compared >= 700  # nearly every downdate of a 0.4-scaled vector stays positive definite
 
 
 @pytest.mark.parametrize("scale", [1.0, 1e150, 1e-150])

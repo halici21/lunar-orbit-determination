@@ -69,11 +69,6 @@ STRICT_XFAIL_TRACE: dict[str, str] = {
         "2026-12-09 | F7 xfail izi (EST-01 1e-08-1e-10)",
     "tests/test_grail_real_doppler_residual_rms.py::test_grail_real_doppler_residual_rms":
         "2026-12-11 | WP5.5 (G1, G2)",
-    "tests/test_guard_boundaries.py::test_d1_cholesky_update_at_large_scale": _EU_M8,
-    "tests/test_guard_boundaries.py::test_d2_cholesky_update_at_small_scale": _EU_M8,
-    "tests/test_guard_boundaries.py::test_d3_cholesky_update_is_not_refused_at_small_scale": _EU_M8,
-    "tests/test_guard_boundaries.py::test_d4_cholesky_update_with_a_zero_diagonal": _EU_M8,
-    "tests/test_guard_boundaries.py::test_d5_cholesky_update_refuses_non_finite_input": _EU_M8,
     "tests/test_guard_boundaries.py::test_d6_equilibrated_condition_of_a_large_design": _EU_M8,
 }
 
