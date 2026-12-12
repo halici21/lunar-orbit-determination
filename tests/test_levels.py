@@ -115,6 +115,18 @@ def test_tier_expressions_use_registered_markers_and_commit_tier_is_kernel_free(
     assert "--reference-platform" not in run_tier.command_for("commit")
 
 
+def test_nightly_workflow_checks_out_the_full_history_the_provenance_tests_read():
+    """The nightly tier runs every golden test; the R2 and desktop-bridge provenance tests
+    read recorded commits (git show / cat-file --filters / diff).  A depth-1 checkout lacks
+    them: nightly runs 48306425973, 48580419147 and 48825568811 failed 5 tests and errored
+    10 at setup only for that reason.  ``fetch-depth: 0`` checks out every commit."""
+    workflow = (ROOT / ".github" / "workflows" / "scientific-nightly.yml").read_text(encoding="utf-8")
+    # the step's own lines: indented deeper than its "- uses:" line
+    checkouts = re.findall(r"^( *)- uses: actions/checkout@\S+\n((?:\1 {2,}\S.*\n)+)", workflow, re.MULTILINE)
+    assert len(checkouts) == 1, checkouts
+    assert re.search(r"^ +fetch-depth: 0$", checkouts[0][1], re.MULTILINE), checkouts[0][1]
+
+
 _DUMP_PLUGIN = '''
 import json, os
 LEVELS = {levels!r}
