@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Desktop (design brief D1): `styles/tokens.py` adds the status tokens (glyph, word, colour per palette; every colour
+  meets WCAG 2.2 4.5:1 on its palette grounds), the type scale and spacing; `widgets/status_pill.py`,
+  `widgets/readouts.py` (`HeroValue`, `MetricTile`), `widgets/states.py` (`EmptyState`, `ErrorPanel`) and
+  `widgets/time_plot.py` (`TimePlot` on a UTC axis with a ±n·σ band, rejected-point markers and a shared
+  `TimeCursorGroup`). No page uses them yet; D3–D5 adopt them.
+- **Breaking (desktop):** the `modern`, `gece` and `orchid` palettes are retired (decision K2); `workspace` (dark,
+  default) and `workspace_light` remain. A saved retired choice loads the default and the Settings page says so.
+  `styles.appearance.apply_palette` now raises `ValueError` for an unknown palette name instead of falling back.
 - **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
   `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
   `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).

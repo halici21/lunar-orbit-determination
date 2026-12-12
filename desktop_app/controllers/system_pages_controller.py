@@ -82,7 +82,7 @@ class SettingsController(QWidget):
         folder_form.addRow("Konum", row)
         lay.addWidget(folder_box)
 
-        from styles.appearance import THEMES, THEME_KEY, DEFAULT_THEME
+        from styles.appearance import THEMES, THEME_KEY, DEFAULT_THEME, THEME_NOTICE
         appearance_box = QGroupBox("Görünüm")
         appearance_form = QFormLayout(appearance_box)
         self._theme_combo = QComboBox()
@@ -92,7 +92,7 @@ class SettingsController(QWidget):
         self._theme_combo.setCurrentIndex(max(0, self._theme_combo.findData(stored)))
         self._theme_combo.currentIndexChanged.connect(self._save_theme)
         appearance_form.addRow("Renk paleti", self._theme_combo)
-        self._saved = _muted("Uygulamayı yeniden açınca uygulanır.")
+        self._saved = _muted(THEME_NOTICE or "Uygulamayı yeniden açınca uygulanır.")
         appearance_form.addRow(self._saved)
         lay.addWidget(appearance_box)
         lay.addStretch()

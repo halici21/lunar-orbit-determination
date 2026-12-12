@@ -17,6 +17,8 @@ read the dated files as history, not as current instructions.
 
 ## Desktop application
 
+- [Desktop design brief](desktop-design-brief.md) (2026-12-12, accepted): audit, design rules and work
+  packages D1–D7 for the next desktop iteration.
 - [Desktop result workflow](../../desktop_app/RESULT_WORKFLOW.md): the six pages and how earlier page names map to them.
 - Design briefs from the first desktop iterations: [PyQt5 brief](PYQT5_DESKTOP_APP_BRIEF.md),
   [desktop app brief](PYQT5_DESKTOP_APP_README.md), [interface design notes (Türkçe)](UI_README.md).
@@ -28,6 +30,7 @@ with the commands, screenshots and checks that verified it.
 
 | Date | Area | Record |
 |---|---|---|
+| 2026-12-12 | Design system | [Design foundation D1: tokens, components, two palettes](desktop-foundation-d1_2026-12-12.md) |
 | 2026-10-26 | Orbit preview | [Resume rotation from the inspected view](orbit-camera-resume_2026-10-26.md) |
 | 2026-10-25 | Orbit preview | [Pause the orbit camera for inspection](orbit-camera-control_2026-10-25.md) |
 | 2026-10-23 | Orbit preview | [Skip camera frames outside the viewport](orbit-preview-visibility_2026-10-23.md) |
