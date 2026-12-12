@@ -108,3 +108,45 @@ compares the reference with production (not with C6). Its recorded results were 
 valid; re-running it on this branch would mislabel that value. `docs/changelog.md`,
 `docs/assurance/amendment-log.md` and `assumptions-and-limits.md` item 15 are unchanged, because S2-B is not
 merged.
+
+## 6. S2-C: 144 azimuth nodes (owner option 2, 2026-12-12)
+
+- **Predeclaration:** `configs/wp3_2_s2c_lunar_radiation_144_predeclaration.json`, committed in `f01eee4` before
+  any S2-C code or number, with the amendment-log row of 2026-12-12 (B_G5 dropped, near-line gradient an open item).
+- **Code and tests:** `85e16fa` (`n_phi` default 72 -> 144; slow dense test C_G4(d); near-line gradient test
+  marked strict xfail with its trace row).
+- **Results:** `results/wp3_2_s2c_gates.json` at `85e16fa` (clean `src`), script `scripts/wp3_2_s2c_gates.py`;
+  exploratory `results/wp3_2_s2c_diagnostic.json`, written after the C_G4 result, script
+  `scripts/wp3_2_s2c_diagnostic.py`.
+
+```text
+S2-C (as predeclared) = NOT QUALIFIED: C_G4 FAIL; C_G1, C_G2, C_G3 PASS; C_G6 not run
+  C_G1 mirror symmetry   = PASS  3.8e-15  (<= 1e-13)
+  C_G2 continuity        = PASS  6.4e-15  (<= 1e-12)
+  C_G3 gradient (L_G4)   = PASS  1.3e-14 / 1.1e-15 / 3.7e-16
+  C_G4 accuracy          = FAIL  (a) axis cases <= 1.8e-13, grid 1.33e-4 PASS; (d) dense worst 4.33e-4 (> 3e-4),
+                                 6 of 200 samples above 3e-4, median 3.8e-6
+  informational, dense   : S2-B 60 x 72 worst 8.0e-4 (12 above), C6 worst 6.75e-4 (8 above)
+  informational, cost    : value 470 -> 890 us, value and gradient 1084 -> 2100 us (x1.9)
+  informational, L_G6    : all four within limits (worst 9.2e-6 m, Phi 7.3e-10)
+  informational, B_G3    : near-line gradient 3.7e-5, unchanged (as expected)
+```
+
+The expectation "dense worst ~1e-4..2e-4" was wrong. The exploratory diagnostic gives the reason: on the 8 worst
+dense samples, more azimuth nodes do not help once n_theta = 60.
+
+| sample | alt km | Sun–nadir deg | 60x72 | 60x144 | 60x288 | 60x576 | 120x144 | 120x288 | 240x576 |
+|---|---|---|---|---|---|---|---|---|---|
+| 122 | 2412 | 135.9 | 2.8e-4 | 4.3e-4 | 4.7e-4 | 4.5e-4 | 8.8e-5 | 6.3e-5 | 1.2e-5 |
+| 22 | 2589 | 130.1 | 8.0e-4 | 4.0e-4 | 4.3e-4 | 4.3e-4 | 1.4e-5 | 5.1e-5 | 1.0e-5 |
+| 48 | 2429 | 125.0 | 5.3e-4 | 3.7e-4 | 3.1e-4 | 3.3e-4 | 4.0e-5 | 2.6e-5 | 5.4e-6 |
+| 165 | 2045 | 125.8 | 6.9e-4 | 3.4e-4 | 4.0e-4 | 4.0e-4 | 4.3e-5 | 4.5e-5 | 2.4e-6 |
+
+- With 60 rings the error stays at 2–5e-4 for every azimuth count: it is the ring (θ) error, where the
+  terminator crosses the outer rings at large altitude and Sun–nadir angles of 125–145°.
+- With 120 rings and 144 azimuth nodes the worst of these 8 samples is 8.8e-5. This was not a gate and covers
+  8 samples only; a 120 x 144 rule would cost about 2x the S2-C rule (about 4x C6, estimate).
+
+Options for the owner (none done): (a) 120 x 144 with a new predeclaration (all 200 dense samples gated);
+(b) keep C6 on main and record that C6 misses the 3e-4 requirement on 8 of 200 dense samples (worst 6.75e-4);
+(c) the kink-aware quadrature of section 4, option 4.
