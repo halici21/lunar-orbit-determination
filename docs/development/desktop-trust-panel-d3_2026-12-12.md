@@ -18,6 +18,17 @@
 | Evidence files | `services/trust_records.py` reads two optional files beside a run: `<run>_convergence.csv` (iteration, cost, rms_m, lam, pos_step_m) and `<run>_pass_residuals.csv` (pass_id, station_id, measurement, n, mean, rms, unit, optional sigma). A malformed file is an error, not an empty view. |
 | LRO record | `tools/export_lro_console_record.py` copies the F2p three-day LRO fit (2009-260…262, run S1, BLS-LM on PDS two-way range and Doppler) into `docs/media/desktop/data/lro_f2p_s1/`. It computes nothing. |
 
+## Captures
+
+Tutorial record on Tutarlılık, and LRO record on Artıklar (1440 × 900, motion off):
+
+![Trust panel, tutorial, dark](../images/desktop-d3-trust-tutorial-workspace.png)
+![Trust panel, LRO, light](../images/desktop-d3-trust-lro-workspace-light.png)
+
+The light tutorial and dark LRO captures are
+[desktop-d3-trust-tutorial-workspace-light.png](../images/desktop-d3-trust-tutorial-workspace-light.png) and
+[desktop-d3-trust-lro-workspace.png](../images/desktop-d3-trust-lro-workspace.png).
+
 ## What each record shows
 
 | | Tutorial (SR-UKF, synthetic) | LRO F2p S1 (BLS-LM, real data) |
