@@ -43,8 +43,8 @@ def c6_distance(n_worst=12):
         rows.append(dict(sample=int(i), altitude_km=float((np.linalg.norm(r[i]) - M.R_MOON_M) / 1e3),
                          sun_nadir_deg=math.degrees(math.acos(float(z @ s_hat))), new_vs_c6=float(d[i]),
                          new_vs_reference=_rel(new[i], ref), c6_vs_reference=_rel(old[i], ref)))
-    return dict(count_above_3e-4=int((d > 3e-4).sum()), count_above_1e-4=int((d > 1e-4).sum()), n=int(d.size),
-                worst=rows)
+    return {"count_above_3e-4": int((d > 3e-4).sum()), "count_above_1e-4": int((d > 1e-4).sum()), "n": int(d.size),
+            "worst": rows}
 
 
 def near_line_gradient():
