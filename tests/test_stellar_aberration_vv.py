@@ -32,7 +32,7 @@ from lunar_od.measurements import (
     apply_stellar_aberration,
 )
 
-C_LIGHT = 299792458.0
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT
 FIXTURES_DIR = Path(__file__).resolve().parents[1] / "fixtures"
 
 

@@ -20,8 +20,8 @@ import unittest
 import numpy as np
 
 from lunar_od.config import Station
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT_MPS
 from lunar_od.radiometrics import (
-    C_LIGHT_MPS,
     LEGACY_INTERPOLATED_STATION_METHOD,
     RangeRatePhysicsConfig,
     _interp_matrix,
