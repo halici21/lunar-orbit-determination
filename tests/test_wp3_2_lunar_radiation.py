@@ -1,9 +1,11 @@
 """F3 WP3.2 S2: the opt-in lunar albedo/IR radiation pressure in production (gates L_G1(a), L_G2-L_G8).
 
 Predeclaration: studies/phase17/configs/wp3_2_s2_lunar_radiation_predeclaration.json (da5a4a0).
+S2-B (Sun-aligned azimuth basis): studies/phase17/configs/wp3_2_s2b_lunar_radiation_basis_predeclaration.json
+(b434013); gates B_G1-B_G5. L_G2's 1e-12 parity with C6 is replaced by B_G5 (amendment log 2026-12-12).
 
 Oracles never use the code under test:
-- the C6 study kernel, the term WP3.1 measured (L_G2);
+- the C6 study kernel, the term WP3.1 measured (L_G2 / B_G5: within the rule's qualified accuracy);
 - closed forms, a 1-D quadrature and an independent adaptive cap integral in a Sun-aligned frame (L_G3);
 - complex-step derivatives of a complex-safe re-implementation of the discrete rule (L_G4);
 - a fixed-step RK4 re-propagation of the PRODUCTION LRP-on RHS, with the identical step sequence for every
@@ -105,14 +107,16 @@ def c6_parity(samples, n_fallback=40):
         worst = max(worst, float(np.linalg.norm(got - want) / np.linalg.norm(want)))
         if i < n_fallback:          # the Python fallback is slow
             fallback = _production(r[i], s[i], python=True)[0]
-            worst_py = max(worst_py, float(np.linalg.norm(fallback - want) / np.linalg.norm(want)))
+            worst_py = max(worst_py, float(np.linalg.norm(fallback - got) / np.linalg.norm(got)))
         np.testing.assert_array_equal(W.lrp_acceleration(r[i], s[i]), W.K_LRP_M2_PER_KG * want)
     return worst, worst_py
 
 
-def test_production_equals_the_c6_study_kernel_and_the_wp3_1_term(samples):
+def test_production_stays_within_the_c6_accuracy_of_the_c6_study_kernel(samples):
+    """B_G5 (replaces L_G2's 1e-12 parity): the Sun-aligned basis moves the sum by less than the C6 rule's
+    qualified accuracy (L_G3(c), 3e-4); numba and the Python fallback are the same code (1e-12, round-off)."""
     worst, worst_py = c6_parity(samples)
-    assert worst <= 1e-12, worst
+    assert worst <= 3e-4, worst
     assert worst_py <= 1e-12, worst_py
 
 
@@ -274,14 +278,18 @@ def test_quadrature_error_stays_below_the_materiality_requirement():
 # L_G4: forward-mode gradient against complex step of an independent re-implementation
 # ----------------------------------------------------------------------
 def _complex_rule(r_sc, r_sun, o=LRP):
-    """C6's discrete rule, complex-safe (branches chosen on real parts), written independently."""
+    """The production discrete rule (C6 nodes, S2-B basis), complex-safe (branches chosen on real parts), written
+    independently: e1 is built as (z x s) x z, normalized, instead of s - (s.z) z."""
     x, wx = np.polynomial.legendre.leggauss(o.n_theta)
     x, wx = 0.5 * (x + 1.0), 0.5 * wx
     phi = 2.0 * np.pi * (np.arange(o.n_phi) + 0.5) / o.n_phi
     r = np.sqrt(np.sum(r_sc * r_sc))
     z = r_sc / r
-    seed = np.array([1.0, 0.0, 0.0]) if abs(z[0].real) < 0.9 else np.array([0.0, 1.0, 0.0])
-    e1 = np.cross(z, seed)
+    s_unit = np.asarray(r_sun, float) / np.linalg.norm(r_sun)
+    e1 = np.cross(np.cross(z, s_unit), z)
+    if np.sqrt(np.sum(e1 * e1)).real < 1e-9:                         # the predeclared degenerate limit
+        seed = np.array([1.0, 0.0, 0.0]) if abs(z[0].real) < 0.9 else np.array([0.0, 1.0, 0.0])
+        e1 = np.cross(z, seed)
     e1 = e1 / np.sqrt(np.sum(e1 * e1))
     e2 = np.cross(z, e1)
     big_r = o.radius_m
@@ -317,7 +325,6 @@ def _complex_step_jacobian(r_sc, r_sun, h=1e-30):
 
 
 def gradient_errors(samples, n_fallback=40):
-    import phase_c6_lunar_radiation as C6
     r, s = samples
     worst_cs = worst_ref = worst_py = 0.0
     for i in range(r.shape[0]):
@@ -325,8 +332,7 @@ def gradient_errors(samples, n_fallback=40):
         cs = _complex_step_jacobian(r[i], s[i])
         worst_cs = max(worst_cs, float(np.linalg.norm(g - cs) / np.linalg.norm(cs)))
         ref = _complex_rule(np.asarray(r[i], complex), s[i]).real
-        c6 = C6.acceleration_kernel(r[i], s[i])[0]
-        worst_ref = max(worst_ref, float(np.linalg.norm(ref - c6) / np.linalg.norm(c6)))
+        worst_ref = max(worst_ref, float(np.linalg.norm(ref - a) / np.linalg.norm(a)))
         np.testing.assert_array_equal(a, lr.lunar_radiation_acceleration_per_k(r[i], s[i], LRP))
         if hasattr(lr._kernel, "py_func") and i < n_fallback:
             g_py = _production(r[i], s[i], gradient=True, python=True)[1]
@@ -339,6 +345,97 @@ def test_gradient_is_the_exact_derivative_of_the_discrete_rule(samples):
     assert worst_cs <= 1e-10, worst_cs
     assert worst_ref <= 1e-12, worst_ref
     assert worst_py <= 1e-12, worst_py
+
+
+# ----------------------------------------------------------------------
+# S2-B gates B_G1-B_G3: the Sun-aligned azimuth basis
+# ----------------------------------------------------------------------
+def _mirror_normal(r_sc, r_sun):
+    m = np.cross(np.asarray(r_sc, float), np.asarray(r_sun, float))
+    return m / np.linalg.norm(m)
+
+
+def mirror_residuals(samples):
+    """|g . m| / |g| per sample, m normal to the plane of the spacecraft and Sun directions."""
+    r, s = samples
+    out = []
+    for i in range(r.shape[0]):
+        g = lr.lunar_radiation_acceleration_per_k(r[i], s[i], LRP)
+        out.append(abs(g @ _mirror_normal(r[i], s[i])) / np.linalg.norm(g))
+    return np.array(out)
+
+
+def test_sum_is_mirror_symmetric_about_the_spacecraft_sun_plane(samples):
+    """B_G1: mirror-paired nodes cancel the out-of-plane part; 1e-13 covers summation over 4320 nodes."""
+    worst = float(mirror_residuals(samples).max())
+    assert worst <= 1e-13, worst
+
+
+def make_switch_cone_cases(n=50, seed=20261212):
+    """Positions on C6's old seed switch |z_x| = 0.9, with the unit tangent that increases |z_x|."""
+    rng = np.random.default_rng(seed)
+    cases = []
+    for _ in range(n):
+        az = rng.uniform(0.0, 2.0 * math.pi)
+        sign = 1.0 if rng.uniform() < 0.5 else -1.0
+        z = np.array([sign * 0.9, math.sqrt(1.0 - 0.81) * math.cos(az), math.sqrt(1.0 - 0.81) * math.sin(az)])
+        radius = rng.uniform(R_MOON_M + 20e3, R_MOON_M + 3000e3)
+        x_hat = np.array([sign, 0.0, 0.0])
+        t = x_hat - (x_hat @ z) * z
+        t /= np.linalg.norm(t)
+        s = G._unit(rng, 1)[0] * AU_M
+        cases.append((z * radius, t, s))
+    return cases
+
+
+def switch_jumps(step_m=1e-3):
+    """|| g(r+) - g(r-) - G(r0)(r+ - r-) || / || g(r0) || across |z_x| = 0.9 (r+- = r0 +- step along t)."""
+    out = []
+    for r0, t, s in make_switch_cone_cases():
+        g0, grad = lr.lunar_radiation_acceleration_and_gradient_per_k(r0, s, LRP)
+        rp, rm = r0 + step_m * t, r0 - step_m * t
+        assert abs(rp[0]) / np.linalg.norm(rp) > 0.9 > abs(rm[0]) / np.linalg.norm(rm)   # really straddles
+        gp = lr.lunar_radiation_acceleration_per_k(rp, s, LRP)
+        gm = lr.lunar_radiation_acceleration_per_k(rm, s, LRP)
+        out.append(float(np.linalg.norm(gp - gm - grad @ (rp - rm)) / np.linalg.norm(g0)))
+    return np.array(out)
+
+
+def test_sum_is_continuous_across_the_old_seed_switch():
+    """B_G2: second-order term ~1e-19 at 1 mm, rounding ~1e-14; C6 jumped by its azimuth quadrature error."""
+    worst = float(switch_jumps().max())
+    assert worst <= 1e-12, worst
+
+
+def make_near_aligned_cases(n=20, seed=20261212):
+    """Spacecraft within 1e-6..1e-2 rad (log-uniform) of the Sun line, on either side of the Moon."""
+    rng = np.random.default_rng(seed)
+    cases = []
+    for _ in range(n):
+        s_hat = G._unit(rng, 1)[0]
+        a = np.cross(s_hat, G._unit(rng, 1)[0])
+        a /= np.linalg.norm(a)
+        angle = 10.0 ** rng.uniform(-6.0, -2.0)
+        side = 1.0 if rng.uniform() < 0.5 else -1.0
+        z = side * (math.cos(angle) * s_hat + math.sin(angle) * a)
+        radius = rng.uniform(R_MOON_M + 20e3, R_MOON_M + 3000e3)
+        cases.append((z * radius, s_hat * AU_M))
+    return cases
+
+
+def near_aligned_gradient_errors():
+    out = []
+    for r, s in make_near_aligned_cases():
+        g = lr.lunar_radiation_gradient_per_k(r, s, LRP)
+        cs = _complex_step_jacobian(r, s)
+        out.append(float(np.linalg.norm(g - cs) / np.linalg.norm(cs)))
+    return np.array(out)
+
+
+def test_gradient_is_exact_near_the_sun_line():
+    """B_G3 (near-aligned part): the basis derivative grows like 1/sin(angle) there; same 1e-10 as L_G4."""
+    worst = float(near_aligned_gradient_errors().max())
+    assert worst <= 1e-10, worst
 
 
 # ----------------------------------------------------------------------

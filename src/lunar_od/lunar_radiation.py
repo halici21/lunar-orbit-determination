@@ -13,12 +13,20 @@ equals the term WP3.1-R found material (165 sigma on 1-day 100 km arcs):
   ``a = K / c * sum L cos(e) dA / d^2 * u``, u the unit vector from the element to the spacecraft.
 
 The cap is integrated by C6's rule: Gauss-Legendre rings in x with ``theta = theta_max x^2`` around the nadir,
-times uniform azimuth sectors, in C6's nadir frame. K is K_SRP (one cannonball), so the acceleration is K times
-the kernel ``g(r, r_sun)`` that these functions return, and ``d a / dK = g``.
+times uniform azimuth sectors. K is K_SRP (one cannonball), so the acceleration is K times the kernel
+``g(r, r_sun)`` that these functions return, and ``d a / dK = g``.
+
+Azimuth basis (WP3.2 S2-B, studies/phase17/configs/wp3_2_s2b_lunar_radiation_basis_predeclaration.json): the
+first tangent axis is the Sun direction projected on the tangent plane at the nadir, ``e1 ~ s - (s.z) z``. The
+exact integrand is mirror-symmetric about the plane of z and s, and the azimuth nodes are symmetric about e1, so
+the discrete sum has no out-of-plane component and is continuous in the spacecraft position. C6 used a fixed seed
+axis (x if ``|z_x| < 0.9``, else y), whose switch made the sum jump by the azimuth quadrature error; that seed is
+kept only within ``_SUN_LINE_SIN`` of the Sun line, where the integrand is axisymmetric. Production therefore
+differs from the C6 study kernel by less than the rule's qualified accuracy (gate B_G5), not bit for bit.
 
 The gradient is the exact derivative of the discrete sum, by forward-mode differentiation through the node
-geometry. The frame seed and the active radiance branches are piecewise constant, so their derivative is zero.
-The gradient is not symmetric, because the radiation force is not conservative.
+geometry, including the basis. The active radiance branches (and the degenerate seed) are piecewise constant, so
+their derivative is zero. The gradient is not symmetric, because the radiation force is not conservative.
 
 Moon-centred inertial axes, SI units. The kernels are loops compiled by numba when it is installed; otherwise the
 same code runs as Python (correct, and slow).
@@ -37,6 +45,10 @@ from .srp import solar_pressure_at
 
 #: W m^-2 K^-4, CODATA 2018 (exact); the value C6 uses.
 STEFAN_BOLTZMANN_W_M2_K4 = 5.670374419e-8
+
+#: |s_hat - (s_hat . z) z| below which the quadrature keeps C6's seed basis (S2-B predeclaration, "degenerate"):
+#: the integrand is axisymmetric to this order there, and the limit avoids the 1/|c| growth of rounding in c.
+_SUN_LINE_SIN = 1e-9
 
 C6_PROVENANCE = (
     "Phase C6 lunar radiation model (studies/phase17/scripts/phase_c6_lunar_radiation.py): uniform Lambertian "
@@ -126,13 +138,21 @@ def _kernel(r_sc, s_hat, flux, albedo, emissivity, t_night, radius, x, wx, cphi,
     grad = np.zeros((3, 3))
     r = math.sqrt(r_sc[0] * r_sc[0] + r_sc[1] * r_sc[1] + r_sc[2] * r_sc[2])
     z = r_sc / r
-    seed = np.zeros(3)
-    if abs(z[0]) < 0.9:
-        seed[0] = 1.0
-    else:
-        seed[1] = 1.0
-    c = np.array([z[1] * seed[2] - z[2] * seed[1], z[2] * seed[0] - z[0] * seed[2], z[0] * seed[1] - z[1] * seed[0]])
+    # S2-B: e1 is the Sun direction projected on the tangent plane, so the azimuth nodes are mirror-symmetric
+    # about the plane of z and s_hat; within _SUN_LINE_SIN of the Sun line the C6 seed basis is kept.
+    sz = s_hat[0] * z[0] + s_hat[1] * z[1] + s_hat[2] * z[2]
+    c = s_hat - sz * z
     c_norm = math.sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2])
+    sun_aligned = c_norm >= _SUN_LINE_SIN
+    seed = np.zeros(3)
+    if not sun_aligned:
+        if abs(z[0]) < 0.9:
+            seed[0] = 1.0
+        else:
+            seed[1] = 1.0
+        c = np.array([z[1] * seed[2] - z[2] * seed[1], z[2] * seed[0] - z[0] * seed[2],
+                      z[0] * seed[1] - z[1] * seed[0]])
+        c_norm = math.sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2])
     e1 = c / c_norm
     e2 = np.array([z[1] * e1[2] - z[2] * e1[1], z[2] * e1[0] - z[0] * e1[2], z[0] * e1[1] - z[1] * e1[0]])
     theta_max = math.acos(radius / r)
@@ -149,7 +169,14 @@ def _kernel(r_sc, s_hat, flux, albedo, emissivity, t_night, radius, x, wx, cphi,
         for a in range(3):
             for b in range(3):
                 dz[a, b] = ((1.0 if a == b else 0.0) - z[a] * z[b]) / r
-        dc = -_matmul3(_cross_matrix(seed), dz)            # c = z x seed = -[seed]x z
+        if sun_aligned:                                    # c = s - (s.z) z: dc = -[(s.z) I + z s^T] dz
+            ds = np.zeros((3, 3))
+            for a in range(3):
+                for b in range(3):
+                    ds[a, b] = -((sz if a == b else 0.0) + z[a] * s_hat[b])
+            dc = _matmul3(ds, dz)
+        else:
+            dc = -_matmul3(_cross_matrix(seed), dz)        # c = z x seed = -[seed]x z
         proj = np.zeros((3, 3))
         for a in range(3):
             for b in range(3):
