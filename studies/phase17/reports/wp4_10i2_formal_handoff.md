@@ -123,6 +123,31 @@ Bütün varyantlarda başarısız deneme 0'dır; G5 her yerde 1.00'dır.
    Bu senaryolarda G1 payı zaten dardır (1.35–1.40). Bir nitelik iddiası yeni bir ön-kayıt, yeni tohumlar ve yeni bir
    saklı yörünge gerektirir.
 
+### İkinci bölüm: kalan sekiz senaryo
+
+Sahip ikinci bölümü 2026-12-12 tarihinde istedi. Tahminleri koşudan önce `7db0602` commit'inde yazdım. Kayıt:
+[`wp4_10i2_q_diagnosis_part2.json`](../results/wp4_10i2_q_diagnosis_part2.json). `Q_DEFAULT` sekiz senaryoda doğrulama
+koşusunu bit bit yeniden üretti. Başarısız deneme 0'dır; G5 her yerde 1.00'dır.
+
+| Senaryo | En büyük NEES/6: 0.1 m / 1e-5 (üretim) | 0.03 m / 1e-6 | 0.01 m / 1e-6 | G3 üst sınırı: üretim | 0.03 m | 0.01 m |
+|---|---:|---:|---:|---:|---:|---:|
+| P2 `position` | 0.89 | 0.97 | 1.01 | 0.367 | 0.362 | 0.358 |
+| P4 `two_way_range` | 0.87 | 0.97 | 1.02 | 0.339 | 0.335 | 0.333 |
+| P5 sapma | 0.99 | 0.95 | 0.91 | 0.632 | 0.599 | 0.555 |
+| P6 aykırı ölçüm | 1.35 | 1.08 | 1.10 | 0.139 | 0.126 | 0.118 |
+| P7 28 gün (sınır 1.5) | 1.00 | 0.96 | 0.92 | 1.272 | 1.083 | 0.979 |
+| P8 200 km | 0.91 | 0.96 | 0.94 | 0.944 | 0.894 | 0.876 |
+| **P11 `position` + aykırı** | 1.40 | **1.56** | **1.61** | 0.152 | 0.149 | 0.148 |
+| P12 eliptik + aykırı | 1.32 | 1.01 | 0.96 | 0.959 | 0.963 | 0.962 |
+
+1. Ön-kayıtlı "aday desteklenir" tahmini tutmadı: 0.01 m / 1e-6 m/s, P11'de G1'i aştı (1.61). Yedek 0.03 m da aştı (1.56).
+2. P11'de aşım 2. yaydadır, yani ilk devirde. Üç sınanan değerin üçünde de en kötü yay 2. yaydır.
+3. Aşım birkaç denemeden gelir. 0.01 m'de 2. yayın en büyük NEES/6 değerleri 57.6, 28.5 ve 19.2'dir; ortanca 0.97'dir.
+   En kötü deneme çıkınca ortalama 1.33 olur. Yedi denemede bir yay 5'i aşar.
+4. Üretimdeki 0.1 m bu kuyruğu 1.40'ın altına örter. Bu, 1e-14 özdeğer tabanının WP4.10'da yaptığına benzer bir örtmedir.
+5. Sonuç: tek bir sabit Q değeri bu tohumlarda on iki senaryonun hepsinde G1 ve G3'ü birlikte geçmedi. P9'un doğruluk kaybı
+   ve P11'in ilk devir kuyruğu ayrı iki sorundur. P11 kuyruğunun nedeni BİLİNMİYOR.
+
 ## Yorum
 
 - Onarım, WP4.10-I'nin hedeflediği kusuru kapattı: yeni tohumlarda ve saklı yörüngede G1 her yerde geçti.
@@ -133,7 +158,7 @@ Bütün varyantlarda başarısız deneme 0'dır; G5 her yerde 1.00'dır.
 ## Sonraki adım için seçenekler (sahip kararı)
 
 1. Süreç gürültüsü adayını sınayan bir tanı (harcanmış tohumlarla), sonra yeni ön-kayıt ve yeni tohumlar.
-   Tanı yapıldı (yukarıda); aday desteklendi.
+   Tanı yapıldı (yukarıda). Küçük Q, P9'u onarır ama P11'in ilk devir kuyruğunu açığa çıkarır; önce o kuyruk tanılanmalıdır.
 2. G3'ü yeniden tanımlamak (örneğin tutarlı bir kovaryansla gelen doğruluk kaybına açık bir sınır). Bu bir gereksinim
    kararıdır ve yalnız sahip verir; bu raporun hükmünü değiştirmez.
 3. `main` dalındaki toplu `formal` ve `sqrt_formal` modlarının durumu: bugünkü devir on iki senaryonun on ikisinde
