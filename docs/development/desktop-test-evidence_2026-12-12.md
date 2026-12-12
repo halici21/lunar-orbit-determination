@@ -17,6 +17,12 @@
 | Archive | Arşiv › Test koşuları shows one row per tier (`widgets/tier_evidence_strip.py`) with the pill, age, counts and commit; "Çalıştır" runs `tools/run_tier.py <tier>` on the Koşu page (non-blocking `QProcess`), and the tab re-reads the records on every visit. The table's Kapsam column names the tier. |
 | Koşu | A script run without a scenario job now ends with "Tamamlandı (çıkış kodu 0)" instead of pointing to Çözüm. |
 
+## Captures
+
+![Arşiv › Test koşuları, dark palette](../images/desktop-test-evidence-workspace.png)
+
+![Arşiv › Test koşuları, light palette](../images/desktop-test-evidence-workspace-light.png)
+
 ## Few arcs
 
 `tests/test_few_arc_records.py` writes one- and two-arc arc-solution records through the
