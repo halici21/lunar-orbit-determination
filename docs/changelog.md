@@ -15,7 +15,6 @@
   - New opt-in `UKFAdaptiveConfig.robust_weight_covariance`: `"innovation"` (default, unchanged) normalises the robust
     weight by `S`, `"measurement"` by `R` (EU M4 finding 3: for range rate `S` is about 57 `R`, so outliers are nearly
     invisible against `S`). With `"measurement"` inliers are also down-weighted while `S` is much larger than `R`.
-
 - **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
   `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
   `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).
