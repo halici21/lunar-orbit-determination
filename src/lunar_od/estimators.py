@@ -1945,6 +1945,12 @@ def _square_root_covariance_from_design(
 # matrix, identical in exact arithmetic), so the test is invariant to the units and the
 # same for every estimator.  The 1e15 limit is HARDEN-BLS1's (_lm_step_square_root).
 SINGULAR_CONDITION_LIMIT = 1e15
+# EU M8 D6: a column whose largest |entry| lies outside [2**-480, 2**480] has squares that
+# overflow (from about 1e154) or lose digits as subnormals (below about 1e-154) in the column
+# norm.  2**480 leaves 2**64 rows of headroom below the float64 maximum 2**1024, and 2**-960
+# is far above the smallest normal 2**-1022.
+_COLUMN_NORM_SAFE_MAX = 2.0**480
+_COLUMN_NORM_SAFE_MIN = 2.0**-480
 
 
 def _equilibrated_condition(matrix: np.ndarray, *, normal: bool) -> tuple[float, int]:
@@ -1952,7 +1958,9 @@ def _equilibrated_condition(matrix: np.ndarray, *, normal: bool) -> tuple[float,
 
     ``normal=True``: ``matrix`` is a symmetric normal matrix, equilibrated by its
     diagonal.  ``normal=False``: ``matrix`` is a factor or design (R, or [A; ...]),
-    equilibrated by its column norms; the condition number is squared.
+    equilibrated by its column norms; the condition number is squared.  A column whose
+    largest |entry| is outside the safe range is first scaled by a power of two (exact,
+    so the equilibrated matrix is the same); other inputs take the unscaled path (EU M8 D6).
     """
     m = np.asarray(matrix, dtype=float)
     if not np.all(np.isfinite(m)):
@@ -1962,6 +1970,9 @@ def _equilibrated_condition(matrix: np.ndarray, *, normal: bool) -> tuple[float,
         d[d == 0.0] = 1.0
         eq = m / d[:, None] / d[None, :]
         return float(np.linalg.cond(eq)), int(np.linalg.matrix_rank(eq, hermitian=True))
+    peak = np.max(np.abs(m), axis=0, initial=0.0)
+    if np.any(peak > _COLUMN_NORM_SAFE_MAX) or np.any((peak > 0.0) & (peak < _COLUMN_NORM_SAFE_MIN)):
+        m = np.ldexp(m, -np.frexp(peak)[1])
     col = np.linalg.norm(m, axis=0)
     col[col == 0.0] = 1.0
     eq = m / col
