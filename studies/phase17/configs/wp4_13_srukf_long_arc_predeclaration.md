@@ -28,7 +28,7 @@ r = yörünge çerçevesi NEES / 6; beklenen değer 1'dir.
 | α = 1; cubature3; cubature5 | 1.62–1.64 |
 | α = 0.05 | 1.09 (konum hatası %29 büyük) |
 | **STM ile tahmin** (`use_stm_linearization`) | **1.095** |
-| tolerans 1e-11 (üretim varsayılanı); 1e-13; 1e-14 | 1.64; 1.14; 1.11 |
+| tolerans 1e-11; 1e-13; 1e-14 (rtol = atol; üretim varsayılanı rtol 1e-11, atol 1e-12'dir) | 1.64; 1.14; 1.11 |
 | EKF | 1.095 |
 
 24 deneme:
