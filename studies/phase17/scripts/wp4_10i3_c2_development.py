@@ -4,7 +4,11 @@ WP4.10-I3 D0 showed that the truncated quadratic loss of a short arc fitted with
 often prefers a solution that keeps an outlier: 24 to 32 components cannot tell some outliers
 from a state error. C2 gives the no-prior fit more redundancy: arcs 1 and 2 become one
 measurement set (their data are joined, unchanged), the batch estimator and the production
-first-arc refit run on it, and the first handoff goes to arc 3. The arc-2 result is the
+first-arc refit run on it, and the first handoff goes to arc 3. Change after the smoke test,
+before the full run: the first version joined the two arcs' rows and geometry as they were;
+its joint refit did not converge, with a cost near 1e13 even from the true state. Cause: the
+two columns after the station hold the sample index in the arc's own grid and the arc number.
+The joint geometry is now generated over the whole window, and those two columns come from it. The arc-2 result is the
 joint refit propagated to the first epoch of arc 2 (state and covariance, no process noise).
 Every later arc is the production M2 handoff with 0.01 m / 1e-6 m/s (approved K2 = A).
 
@@ -60,26 +64,29 @@ PREDICTIONS = {
 }
 
 
-def merge(first: Any, second: Any) -> Any:
-    """One arc holding the data of two arcs, unchanged and in time order."""
-    n1, n2 = first.t_pass_s.size, second.t_pass_s.size
+def merge(setup: dict[str, Any], scenario: dict[str, Any], first: Any, second: Any) -> Any:
+    """One arc holding the measurements of two arcs, unchanged, on one even time grid.
 
-    def join(a: Any, b: Any, name: str) -> Any:
-        if isinstance(a, np.ndarray) and a.ndim and a.shape[0] == n1 and b.shape[0] == n2:
-            return np.concatenate([a, b])
-        same = np.array_equal(a, b) if isinstance(a, np.ndarray) else a == b
-        if not same:
-            raise ValueError(f"field {name} differs between the two arcs")
-        return a
-
-    geo = dataclasses.replace(first.pass_geo, **{f.name: join(getattr(first.pass_geo, f.name),
-                                                               getattr(second.pass_geo, f.name), f.name)
-                                                 for f in dataclasses.fields(first.pass_geo)})
-    return dataclasses.replace(first, end_idx=second.end_idx, pass_geo=geo,
-                               t_pass_s=np.concatenate([first.t_pass_s, second.t_pass_s]),
-                               obs_data=np.concatenate([first.obs_data, second.obs_data]),
-                               truth_state_history_mci=np.concatenate([first.truth_state_history_mci,
-                                                                       second.truth_state_history_mci]))
+    The geometry (time grid, truth, station and Earth states) is generated without noise over
+    the whole window from the first sample of ``first`` to the last of ``second``, with the
+    samples between the two arcs masked; the measurement rows are those of the two arcs.
+    """
+    eph, mask = setup["ephemeris"], np.array(setup["mask"], dtype=bool)
+    mask[first.end_idx + 1:second.start_idx] = False
+    (window,) = lod.build_measurement_arcs(
+        scenario["measurement_type"], setup["t_s"], setup["truth"], [first.start_idx], [second.end_idx], mask,
+        setup["stations"], eph.earth_position, eph.earth_velocity, setup["et0"], noise=False,
+        rng=np.random.default_rng(0), min_samples=base.MIN_SAMPLES)
+    rows = np.concatenate([first.obs_data, second.obs_data])
+    station = {"position": 4, "range_rate": 5, "two_way_range": 2}[scenario["measurement_type"]]
+    # the columns after the station are the sample index in the arc's grid and the arc number:
+    # they are taken from the window row with the same epoch and station
+    key = {(t, k): i for i, (t, k) in enumerate(window.obs_data[:, [0, station]].tolist())}
+    found = [key.get((t, k)) for t, k in rows[:, [0, station]].tolist()]
+    if None in found:
+        raise ValueError("the joined window misses a measurement epoch of the two arcs")
+    rows[:, station + 1:] = window.obs_data[found, station + 1:]
+    return dataclasses.replace(window, arc_id=first.arc_id, obs_data=rows)
 
 
 _REFIT: dict[str, Any] = {}
@@ -106,7 +113,7 @@ def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int]) -> dict[str,
         prototype.corrupt({"bias": "bias_mode" in scenario}, arcs, seed)
         if robust:
             i2.add_outliers(arcs, scenario["measurement_type"], seed)
-        joined = (merge(arcs[0], arcs[1]),) + tuple(arcs[2:])
+        joined = (merge(setup, scenario, arcs[0], arcs[1]),) + tuple(arcs[2:])
         options = {} if "bias_mode" not in scenario else {
             "bias_mode": scenario["bias_mode"], "initial_bias": np.zeros(len(scenario["true_bias_sigma"]))}
         _REFIT.clear()
