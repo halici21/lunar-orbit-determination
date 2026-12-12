@@ -1,6 +1,6 @@
 # WP4.10-I3 planı — önselsiz yayın aykırı ölçüm maskesi
 
-Durum: **ONAYLANDI (2026-12-13). D0 maliyeti suçladı; K1 = A gereği aşama 2 sahip kararını bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
+Durum: **ONAYLANDI (2026-12-13). D0 maliyeti suçladı; sahip C2'yi seçti. C2 ilk geliştirme ölçümü: kuralın bir koşulu (P3'te 2 başarısız deneme) tutmadı; sahip kararı bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
 ölçümlerinden sonra ayrı bir taslak olarak gelir ve ikinci bir sahip onayı ister.
 Önceki çalışma: [WP4.10-I2 raporu](../reports/wp4_10i2_formal_handoff.md), hüküm `NOT_QUALIFIED`.
 
@@ -99,6 +99,63 @@ ve WP4.10-I2 K1 kuralına dokunur.
 
 Geliştirme ölçüleri: P1–P12 (P7 48 deneme), ilk yaydan sonraki en büyük NEES/6, G3 üst sınırı, ve aykırı ölçümler
 bilindiğinde ulaşılabilir sınır. Bu tablo ön-kaydın "Geliştirme ölçümleri" bölümüne girer.
+
+### C2 geliştirme ölçümü (2026-12-13, taban 41010, harcanmış)
+
+Sahip 2026-12-13 tarihinde "C2'yi ölç" yanıtını verdi. Betik:
+[`wp4_10i3_c2_development.py`](../scripts/wp4_10i3_c2_development.py). Tahminleri ve destek kuralını koşudan önce
+`8b6498c` commit'inde yazdım. Kayıt: [`wp4_10i3_c2_development.json`](../results/wp4_10i3_c2_development.json), kaynak
+`b92dea4`, temiz ağaç.
+
+Prototip: 1. ve 2. yayın ölçümleri değişmeden tek bir ölçüm kümesi olur. Toplu kestirici ve üretimdeki ilk yay yeniden
+çözümü bu küme üzerinde önselsiz çalışır. İlk devir 3. yaya gider. 2. yay sonucu, ortak çözümün 2. yayın ilk anına
+yayılmış durum ve kovaryansıdır. Sonraki her devir üretimdeki M2 devridir, Q 0.01 m / 1e-6 m/s'dir.
+
+Süreç kaydı (tam koşudan önce, duman denemesinde): İlk sürüm iki yayın satırlarını ve geometrisini olduğu gibi birleştirdi.
+Ortak çözüm doğru durumdan başlasa da yakınsamadı (maliyet yaklaşık 1e13). Neden: istasyondan sonraki iki sütun, ölçümün
+yayın kendi zaman ızgarasındaki sıra numarası ve yay numarasıdır. Ortak geometriyi bütün pencere üzerinde gürültüsüz ürettim;
+bu iki sütunu oradan aldım (`b92dea4`). Bu hatanın teşhisinden önce denediğim "sıcak başlangıç" değişikliğini geri aldım;
+tam koşu, üretimdeki gibi soğuk başlangıçla yapıldı. Tahminler değişmedi.
+
+| Senaryo | G1 en büyük NEES/6: I2 0.01 m | C2 | G3 üst sınırı: I2 0.01 m | C2 | Başarısız deneme: I2 | C2 |
+|---|---:|---:|---:|---:|---:|---:|
+| **P11** `position` + aykırı | **1.611** | **1.061** | 0.148 | 0.137 | 0 | 0 |
+| P6 aykırı | 1.097 | 1.292 | 0.118 | 0.113 | 0 | 0 |
+| P10 saklı + aykırı | 0.953 | 1.044 | 0.768 | 0.568 | 0 | 0 |
+| P12 eliptik + aykırı | 0.956 | 0.992 | 0.962 | 0.634 | 0 | 0 |
+| **P9** saklı | 0.953 | 1.004 | **0.987** | **0.988** | 0 | 0 |
+| P1 `range_rate` | 0.883 | 0.991 | 0.747 | 0.737 | 0 | 0 |
+| P2 `position` | 1.005 | 1.008 | 0.358 | 0.358 | 0 | 0 |
+| **P3** eliptik | 0.931 | 0.977 | 0.974 | 0.975 | 0 | **2** |
+| P4 `two_way_range` | 1.019 | 1.008 | 0.333 | 0.331 | 0 | 0 |
+| P5 sapma | 0.906 | 0.973 | 0.555 | 0.542 | 0 | 0 |
+| P8 200 km | 0.944 | 1.006 | 0.876 | 0.870 | 0 | 0 |
+| P7 28 gün (G3 sınırı 1.5) | 0.917 | 1.008 | 0.979 | 0.971 | 0 | 0 |
+
+G5 (yakınsayan çözüm oranı) her senaryoda 1.00'dır; başarısız denemeler bu orana girmez.
+
+1. **Destek kuralı tutmadı.** G1, G3 ve G5 on iki senaryonun hepsinde geçer. Ama kural "I2'den fazla başarısız deneme
+   yok" der; P3'te C2'nin 2 başarısız denemesi var, I2'nin 0. Kural gereği ikinci geliştirme tabanına (41008) geçmedim.
+2. **S2 onarıldı.** P11'de 2. yay NEES/6 ortalaması 1.611'den 1.061'e indi. 5'i aşan deneme sayısı 5'ten 1'e indi.
+   Tahmin (≤ 1.2) tuttu.
+3. **S1 de onarılı kaldı.** P9'da G3 üst sınırı 0.988'dir (0.01 m'lik Q).
+4. **3. yaydan sonra C2 ile I2 hemen aynıdır.** Fark P11 dışında en çok 0.072'dir. P11'de C2 daha iyidir (3. yay
+   1.22 → 1.01). Tahmin ("0.1 içinde") tuttu.
+5. **2. yay artık önselsiz bir çözümdür ve değeri her senaryoda yaklaşık 1'e çıkar** (I2'de 0.79–0.91 idi). P6'da 2. yay
+   ortalaması 1.292'dir. Bunun nedeni tek bir denemedir: NEES/6 106. Bu deneme çıkınca ortalama 1.03 olur. Yeni
+   tohumlarla iki böyle deneme P6'da sınırı aşabilir. Bu bir risktir.
+6. **P3'teki iki başarısız deneme (39 ve 135):** ortak yeniden çözüm `DampingLimit` ile durdu; ölçüm hatası değildir.
+   Sonradan yaptığım bir denetim (tahmine bağlı değil, yalnız bu iki deneme): ortak çözüm 1. yayın tek başına toplu
+   kestirimiyle başlarsa ikisi de 2 yinelemede yakınsar. Soğuk başlangıçta çözüm aynı en küçük değere (maliyet yaklaşık
+   67) ulaşır, ama durma testi geçmeden sönüm sınırına çarpar.
+
+### C2'den sonraki seçenekler (sahip kararı)
+
+| Seçenek | İçerik |
+|---|---|
+| **C2-W** (önerilen) | C2 + sıcak başlangıç: ortak çözüm 1. yayın tek başına toplu kestiriminden başlar (önsel değil, yalnız başlangıç noktası). Taban 41010'u yeniden ölçerim, sonra 41008'i. İkisi de geçerse ön-kayıt taslağı gelir |
+| C2-D | Sönüm sınırının en küçük değere yakın durumunu `map_fit` içinde onarmak. Daha genel, ama üretimdeki çözücüyü değiştirir ve daha çok kanıt ister |
+| Dur | C2 burada kalır; C4 ya da C5'e dönülür |
 
 ## Aşama 3 — Ön-kayıt taslağı (ikinci sahip onayı)
 
