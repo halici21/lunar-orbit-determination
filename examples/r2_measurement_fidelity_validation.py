@@ -1167,6 +1167,19 @@ EU_M8_FILTERS_GUARDS_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# EU M7 stage 2 (2026-12-12, owner-authorized for this change only: "SR-UKF QR guncellemesi";
+# docs/validation/eu-m7-stage2-srukf-qr-2026-12-12.md): opt-in UnscentedTransformConfig.covariance_update
+# ("downdate" default, bitwise unchanged; "qr" forms the SR-UKF posterior factor by one QR of the sigma-point
+# array in lunar_od.sqrt_update and fails closed); ukf_update (standard form) refuses "qr".
+#
+#   lunar_od/filters.py   2115361d... -> 53f6955e...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+EU_M7_SRUKF_QR_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/filters.py":
+        "53f6955e1f7b6de3e09759368c6218ba98e80f0a9d0ebdd8ff0a36d51c12fe16",
+}
+
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1190,6 +1203,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in EU_M7_SRUKF_QR_REFROZEN_CURRENT_TREE_SHA256:
+        return EU_M7_SRUKF_QR_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M8_FILTERS_GUARDS_REFROZEN_CURRENT_TREE_SHA256:

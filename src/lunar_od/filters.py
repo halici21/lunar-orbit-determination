@@ -13,6 +13,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from lunar_od.cubature_rules import CUBATURE_RULE_NAMES, cubature_points
+from lunar_od.sqrt_update import qr_measurement_update
 from lunar_od.tail_probability import chi2_quantile_from_sigma
 
 from .dmc import DMC_SIZE, DMCOptions, dmc_process_noise, propagate_dmc_state
@@ -61,6 +62,15 @@ class UnscentedTransformConfig:
     transform above) or a cubature rule of ``lunar_od.cubature_rules`` (``"cubature3"``,
     ``"cubature5"``), which ignores ``alpha``, ``beta`` and ``kappa``.  ``jitter`` applies
     to every rule.
+
+    ``covariance_update`` selects how ``square_root_ukf_update`` forms the posterior
+    factor: ``"downdate"`` (default) by rank-one Cholesky downdates of ``K S^1/2``,
+    which lose about ``eps rho`` of relative variance (``rho`` = largest eigenvalue of
+    ``R^-1 S``; EU M7, docs/validation/eu-m7-kalman-conditioning-2026-12-11.md), or
+    ``"qr"`` (opt-in) by one QR factorisation of the sigma-point array
+    ``[[R^1/2, Z], [0, X]]`` (``lunar_od.sqrt_update.qr_measurement_update``), which
+    subtracts no nearly equal numbers and fails closed instead of re-factoring.
+    ``ukf_update`` (standard form) accepts only ``"downdate"``.
     """
 
     alpha: float = 0.35
@@ -68,6 +78,7 @@ class UnscentedTransformConfig:
     kappa: float = 0.0
     jitter: float = 1e-12
     point_rule: str = "unscented"
+    covariance_update: Literal["downdate", "qr"] = "downdate"
 
     def __post_init__(self) -> None:
         if self.alpha <= 0.0:
@@ -78,6 +89,8 @@ class UnscentedTransformConfig:
             raise ValueError("jitter must be positive.")
         if self.point_rule != "unscented" and self.point_rule not in CUBATURE_RULE_NAMES:
             raise ValueError(f"point_rule must be 'unscented' or one of {CUBATURE_RULE_NAMES}.")
+        if self.covariance_update not in {"downdate", "qr"}:
+            raise ValueError("covariance_update must be 'downdate' or 'qr'.")
 
 
 @dataclass(frozen=True)
@@ -508,6 +521,8 @@ def ukf_update(
 ) -> tuple[UKFState, UKFUpdateDiagnostics]:
     """Run one UKF measurement update."""
     cfg = config or UnscentedTransformConfig()
+    if cfg.covariance_update != "downdate":
+        raise ValueError("covariance_update='qr' applies to the square-root update only (square_root_ukf_update).")
     adaptive = adaptive_config or UKFAdaptiveConfig()
     x_pred = np.asarray(predicted_state.x, dtype=float).reshape(-1)
     p_pred = _symmetrize(np.asarray(predicted_state.p, dtype=float))
@@ -725,16 +740,21 @@ def square_root_ukf_update(
     gain = np.zeros_like(pxz)
     gain[:, active] = gain_active
     x_upd = x_pred + gain_active @ innovation[active]
-    update_root = gain_active @ _cholesky_psd(s_active, cfg.jitter)
-    sqrt_upd = predicted_state.sqrt_p.copy()
-    try:
-        for col in range(update_root.shape[1]):
-            sqrt_upd = _cholupdate_lower(sqrt_upd, update_root[:, col], sign=-1)
-    except np.linalg.LinAlgError:
-        _LOGGER.warning("SR-UKF measurement-update downdate failed; covariance re-factored "
-                        "from P - K S K^T with the relative eigenvalue floor.")
-        p_upd = predicted_state.p - gain_active @ s_active @ gain_active.T
-        sqrt_upd = _cholesky_psd(_ensure_psd(p_upd, cfg.jitter), cfg.jitter)
+    if cfg.covariance_update == "qr":
+        # EU M7 stage 2 (opt-in): Schur complement of S in the sigma-point array by one QR; fails closed.
+        sqrt_upd = qr_measurement_update(predicted_state.sqrt_p, dx_all, dz_all[:, active], cov_weights_sr,
+                                         r_effective[np.ix_(active, active)])
+    else:
+        update_root = gain_active @ _cholesky_psd(s_active, cfg.jitter)
+        sqrt_upd = predicted_state.sqrt_p.copy()
+        try:
+            for col in range(update_root.shape[1]):
+                sqrt_upd = _cholupdate_lower(sqrt_upd, update_root[:, col], sign=-1)
+        except np.linalg.LinAlgError:
+            _LOGGER.warning("SR-UKF measurement-update downdate failed; covariance re-factored "
+                            "from P - K S K^T with the relative eigenvalue floor.")
+            p_upd = predicted_state.p - gain_active @ s_active @ gain_active.T
+            sqrt_upd = _cholesky_psd(_ensure_psd(p_upd, cfg.jitter), cfg.jitter)
     diagnostics = UKFUpdateDiagnostics(
         innovation=innovation,
         innovation_covariance=s_cov,
