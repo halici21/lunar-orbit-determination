@@ -15,6 +15,7 @@ from PyQt5.QtWidgets import (QAbstractItemView, QFrame, QHBoxLayout, QHeaderView
                              QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem,
                              QTabWidget, QVBoxLayout, QWidget)
 
+from styles.motion import SLOW_MS, animate_value
 from styles.tokens import Status
 from styles.workspace_light import set_role
 from widgets.status_pill import status_text
@@ -104,6 +105,7 @@ class BottomDrawer(QFrame):
         self.tabs.setFixedHeight(DRAWER_HEIGHT_PX)
         layout.addWidget(self.tabs)
         self.log_widget: QWidget | None = None
+        self._animation = None
         self.set_expanded(False)
 
     # ------------------------------------------------------------------
@@ -146,6 +148,25 @@ class BottomDrawer(QFrame):
 
     # ------------------------------------------------------------------
     def _on_toggled(self, expanded: bool) -> None:
-        self.tabs.setVisible(expanded)
         self.toggle.setText(" · ".join(TAB_TITLES) + (" ▾" if expanded else " ▸"))
+        self._slide(expanded)
         self.expanded_changed.emit(expanded)
+
+    def _slide(self, expanded: bool) -> None:
+        """Open or close the tab area; with motion off the height jumps."""
+        if self._animation is not None:
+            self._animation.stop()  # DeleteWhenStopped releases it
+            self._animation = None
+        start = self.tabs.height() if self.tabs.isVisible() else 0
+        self.tabs.setVisible(True)
+        self._animation = animate_value(self, start, DRAWER_HEIGHT_PX if expanded else 0, SLOW_MS,
+                                        self.tabs.setFixedHeight)
+        if self._animation is None:
+            self._settle()
+        else:
+            self._animation.finished.connect(self._settle)
+
+    def _settle(self) -> None:
+        self._animation = None
+        self.tabs.setFixedHeight(DRAWER_HEIGHT_PX)
+        self.tabs.setVisible(self.is_expanded())

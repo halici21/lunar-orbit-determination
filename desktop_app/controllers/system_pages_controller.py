@@ -94,8 +94,31 @@ class SettingsController(QWidget):
         appearance_form.addRow("Renk paleti", self._theme_combo)
         self._saved = _muted(THEME_NOTICE or "Uygulamayı yeniden açınca uygulanır.")
         appearance_form.addRow(self._saved)
+        from styles.motion import MOTION_CHOICES, MOTION_KEY
+        self._motion_combo = QComboBox()
+        for key, label in MOTION_CHOICES.items():
+            self._motion_combo.addItem(label, key)
+        stored_motion = str(self._settings.value(MOTION_KEY, "system"))
+        self._motion_combo.setCurrentIndex(max(0, self._motion_combo.findData(stored_motion)))
+        self._motion_combo.currentIndexChanged.connect(self._save_motion)
+        appearance_form.addRow("Hareket", self._motion_combo)
+        self._motion_state = _muted(self._motion_text())
+        appearance_form.addRow(self._motion_state)
         lay.addWidget(appearance_box)
         lay.addStretch()
+
+    @staticmethod
+    def _motion_text() -> str:
+        from styles.motion import motion_on
+        state = "açık" if motion_on() else "kapalı"
+        return f"Şu an hareketler {state}. Çekmece, kenar çubuğu seçimi ve çalışma göstergesi etkilenir."
+
+    def _save_motion(self) -> None:
+        from styles.motion import MOTION_KEY
+        self._settings.setValue(MOTION_KEY, self._motion_combo.currentData())
+        window = self.window()
+        notice = window.apply_motion_setting() if hasattr(window, "apply_motion_setting") else ""
+        self._motion_state.setText(notice or "Kaydedildi · " + self._motion_text())
 
     def _save_theme(self) -> None:
         from styles.appearance import THEME_KEY

@@ -14,6 +14,7 @@ from typing import Any
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import QPushButton, QSizePolicy, QWidget
 
+from styles.motion import fade_in
 from styles.workspace_light import set_role
 
 __all__ = ["NOT_RECORDED", "NO_RUN_TEXT", "RunContext", "context_from_metadata", "ContextBar"]
@@ -104,6 +105,7 @@ class ContextBar(QPushButton):
         self.set_context(None)
 
     def set_context(self, context: RunContext | None) -> None:
+        changed = context != self.context
         self.context = context
         self._full_text = NO_RUN_TEXT if context is None else context.text()
         self.setEnabled(context is not None)
@@ -111,6 +113,8 @@ class ContextBar(QPushButton):
         self.setToolTip(self._full_text if context is None else
                         "\n".join(f"{k}: {v}" for k, v in context.fields()) + "\n\nAyrıntıları açmak için seçin.")
         self._elide()
+        if changed:
+            fade_in(self)
 
     def full_text(self) -> str:
         return self._full_text

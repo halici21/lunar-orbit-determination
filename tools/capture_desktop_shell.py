@@ -6,7 +6,7 @@ bar shows recorded fields, and expands the bottom drawer on its message history.
 Writes ``desktop-d2-shell-<palette>.png`` at 1440 × 900 per palette. ``--view tests``
 instead captures Arşiv › Test koşuları with this checkout's recorded test runs
 (``results/test_runs``) as ``desktop-test-evidence-<palette>.png``. Settings go to a
-temporary ini file; the user's own settings are not read or written. Each palette is
+temporary ini file; the user's own settings are not read or written. Motion is off. Each palette is
 captured in its own process: as in the application, the palette is applied before any
 page module computes its styles.
 """
@@ -21,6 +21,8 @@ import time
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# Captures show end states: with motion off the drawer and the sidebar bar do not stop mid-way.
+os.environ["LUNAR_OD_MOTION"] = "0"
 if os.name == "nt":
     os.environ.setdefault("QT_QPA_FONTDIR", str(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"))
 ROOT = Path(__file__).resolve().parents[1]

@@ -89,6 +89,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_desktop_bridge_provenance.py": (_G, ""),
     "test_desktop_components.py": (_C, "qt"),
     "test_desktop_design_tokens.py": (_C, ""),
+    "test_desktop_motion.py": (_C, "qt"),
     "test_desktop_navigation.py": (_C, ""),
     "test_desktop_shell.py": (_C, "qt"),
     "test_desktop_test_archive.py": (_C, "qt"),

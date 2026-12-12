@@ -83,6 +83,10 @@ import os  # noqa: E402
 
 import pytest  # noqa: E402
 
+# Desktop motion is off in tests unless a test switches it on (styles.motion), so no
+# assertion depends on animation timing or on the machine's Windows animation setting.
+os.environ.setdefault("LUNAR_OD_MOTION", "0")
+
 
 @pytest.fixture(scope="module")
 def de421_ephemeris():

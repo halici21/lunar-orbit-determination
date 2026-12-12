@@ -65,9 +65,11 @@ class TierEvidenceStrip(QFrame):
                 grid.addWidget(widget, row, column)
             self.pills[tier], self.summaries[tier], self.buttons[tier] = pill, summary, button
         self._running: str | None = None
+        self._evidence: tuple[TierEvidence, ...] = ()
 
     def set_evidence(self, evidence: Iterable[TierEvidence]) -> None:
-        for item in evidence:
+        self._evidence = tuple(evidence)
+        for item in self._evidence:
             reasons = " · ".join(item.reasons)
             self.pills[item.tier].set_status(item.status, rule=reasons or "Güncel commit üzerinde, son 3 gün içinde koşuldu")
             self.summaries[item.tier].setText(evidence_summary(item))
@@ -76,12 +78,17 @@ class TierEvidenceStrip(QFrame):
             button.setProperty("primary", item.status in _NEEDS_RUN)
             button.style().unpolish(button)
             button.style().polish(button)
+        if self._running is not None:
+            self.pills[self._running].set_status(Status.RUNNING, rule="Koşu sayfasında çalışıyor")
 
     def set_running(self, tier: str | None) -> None:
         """Disable every run button while one tier runs; ``None`` enables them again."""
         if tier is not None and tier not in TRACKED_TIERS:
             raise ValueError(f"untracked test tier {tier!r}")
+        if self._running is not None and tier is None:
+            self.pills[self._running].set_status(Status.UNKNOWN)  # until the re-read evidence says more
         self._running = tier
         for name, button in self.buttons.items():
             button.setEnabled(tier is None)
             button.setText("Çalışıyor…" if name == tier else "Çalıştır")
+        self.set_evidence(self._evidence)

@@ -17,6 +17,7 @@ from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
 from workers.process_worker import ProcessWorker
 from widgets.log_console import LogConsole
 from styles.theme import C
+from styles.motion import start_pulse, stop_pulse
 from styles.artifact_workspace import ARTIFACT_STYLE
 
 _LOG = logging.getLogger(__name__)
@@ -104,6 +105,7 @@ class RunMonitorController(QWidget):
         self.openOutputBtn.setEnabled(False)
         self.progressBar.setVisible(True)
         self._set_status("Çalışıyor…", C.YELLOW)
+        start_pulse(self.statusDot)
 
     def _on_finished(self, exit_code: int) -> None:
         self._last_exit_code = exit_code
@@ -132,6 +134,7 @@ class RunMonitorController(QWidget):
         self.elapsedLabel.setText(f"Geçen süre: {mins:02d}:{secs:02d}")
 
     def _set_status(self, text: str, color: str) -> None:
+        stop_pulse(self.statusDot)
         self.statusLabel.setText(text)
         self.statusLabel.setStyleSheet(f"QLabel {{ color: {color}; }}")
         self.statusDot.setStyleSheet(f"QLabel {{ color: {color}; font-size: 16px; }}")

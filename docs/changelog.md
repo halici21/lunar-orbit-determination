@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Desktop motion (M1): the bottom drawer slides, a sidebar bar glides to the highlighted
+  entry, the context bar fades in on a new run, and running states breathe; 150-200 ms,
+  deceleration easing. Ayarlar › Görünüm › Hareket (system / on / off) and
+  `LUNAR_OD_MOTION` switch it; the Windows animation setting is followed and an
+  unreadable setting turns motion off. Softer radii. Tests run with motion off. See
+  `docs/development/desktop-motion-m1_2026-12-12.md`.
 - Test evidence: `tools/run_tier.py desktop` (kernel-free offscreen Qt tests); every tier
   run records its tier and level counts in `results/test_runs/`; the desktop Arşiv ›
   Test koşuları tab shows each tier's latest verdict (↺ Eski after three days, on another

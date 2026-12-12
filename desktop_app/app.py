@@ -16,6 +16,7 @@ from styles.theme import C
 from services.navigation import NAVIGATION, TITLES, WORKFLOW_PAGES, host_page, sidebar_owner
 from widgets.bottom_drawer import BottomDrawer, diagnostics_from_report
 from widgets.context_bar import ContextBar, context_from_metadata
+from widgets.nav_indicator import NavIndicator
 
 DESKTOP_DIR = Path(__file__).resolve().parent
 UI_PATH = DESKTOP_DIR / "ui" / "main_window.ui"
@@ -76,6 +77,7 @@ class MainWindow(QMainWindow):
         parent_layout.addWidget(self.drawer)
 
         self._settings = QSettings("LunarOD", "DesktopApp")
+        self._motion_notice = self.apply_motion_setting()
         from controllers.environment_controller import EnvironmentController
         self.environment = EnvironmentController(self._settings, self)
         from services.workspace_session import read_session
@@ -102,6 +104,8 @@ class MainWindow(QMainWindow):
         self._restore_geometry()
         active = self._workspace_session.get("active", "scenario")
         self.navigate(active if active in ("console", "comparison", "archive") else "scenario")
+        if self._motion_notice:
+            self.set_status(self._motion_notice, C.YELLOW)
         self._startup_timer = QTimer(self)
         self._startup_timer.setSingleShot(True)
         self._startup_timer.timeout.connect(self.environment.refresh)
@@ -148,6 +152,18 @@ class MainWindow(QMainWindow):
                     shortcut = QShortcut(QKeySequence(key), self)
                     shortcut.activated.connect(lambda page=entry.page_id: self._navigate_from_shell(page))
                     self._shortcuts[entry.page_id] = shortcut
+
+        self.navIndicator = NavIndicator(self.navWidget)
+
+    def apply_motion_setting(self) -> str:
+        """Switch motion from the environment, the saved choice or Windows; return a notice."""
+        from styles.motion import configure_motion, motion_enabled
+        try:
+            configure_motion(motion_enabled(self._settings))
+        except ValueError as exc:
+            configure_motion(False)
+            return f"Hareket ayarı okunamadı, hareketler kapalı: {exc}"
+        return ""
 
     def _navigate_from_shell(self, page_id: str) -> None:
         self.navigate(page_id)
@@ -307,6 +323,7 @@ class MainWindow(QMainWindow):
         self.contextBar.setVisible(highlighted in WORKFLOW_PAGES)
         for page_id, button in self._nav_btns.items():
             button.setChecked(page_id == highlighted)
+        self.navIndicator.follow(self._nav_btns.get(highlighted))
 
     def _place_drawer(self, page_id: str) -> None:
         """Koşu opens the drawer on its log; leaving Koşu closes it only if Koşu opened it."""
