@@ -1,6 +1,6 @@
 # WP4.10-I3 planı — önselsiz yayın aykırı ölçüm maskesi
 
-Durum: **ONAYLANDI (2026-12-13).** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
+Durum: **ONAYLANDI (2026-12-13). D0 maliyeti suçladı; K1 = A gereği aşama 2 sahip kararını bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
 ölçümlerinden sonra ayrı bir taslak olarak gelir ve ikinci bir sahip onayı ister.
 Önceki çalışma: [WP4.10-I2 raporu](../reports/wp4_10i2_formal_handoff.md), hüküm `NOT_QUALIFIED`.
 
@@ -42,6 +42,47 @@ Karar kuralı (sonuçtan önce yazıldı):
 | Maliyet yanlış maskeyi tercih ediyor | **C2** (ilk devri iki yaya ertele); K1'e göre önce sahibe dönerim |
 
 Tahmini süre: 30–60 dakika.
+
+### D0 sonucu (2026-12-13)
+
+Betik: [`wp4_10i3_d0_diagnosis.py`](../scripts/wp4_10i3_d0_diagnosis.py). Tahminleri ve karar kuralını koşudan önce
+`6579d91` commit'inde yazdım. Kayıt: [`wp4_10i3_d0_diagnosis.json`](../results/wp4_10i3_d0_diagnosis.json), kaynak
+`6579d91`, temiz ağaç. `AS_RUN` dört senaryoda Q tanısının ilk üç yay NEES değerlerini bit bit yeniden üretti.
+
+"Yanlış çözüm", 1. yay yeniden çözümünün NEES/6 değerinin 5'i aşmasıdır. F, kesik karesel kayıptır.
+
+| Senaryo | Yanlış çözüm | F(kehanet) < F(bulunan): arama hatası | Pay | 1. yay temizken 2. yay NEES/6 (`AS_RUN` → `CLEAN_ARC1`) |
+|---|---:|---:|---:|---:|
+| P11 `position` | 16 / 200 | 7 | 44 % | 1.611 → 1.019 |
+| P6 `range_rate` | 21 / 400 | 6 | 29 % | 1.025 → 0.923 |
+| P10 (saklı yörünge) | 44 / 400 | 14 | 32 % | 0.953 → 0.895 |
+| P12 eliptik | 15 / 200 | 6 | 40 % | 0.830 → 0.800 |
+
+1. **Karar kuralı C1'i vermedi.** Arama hatası payı P11'de %44, P6'da %29'dur; kural ikisinde de %50'nin üstünü ister.
+   Ön-kayıtlı "en az %60 arama hatası" tahmini tutmadı.
+2. Yanlış çözümlerin çoğunda bulunan nokta, kehanet noktasından **daha düşük** kayıp verir (fark çoğunlukla 1–8).
+   Kayıp, aykırı ölçümü tutan çözümü gerçekten tercih eder. Kısa bir yayda aykırı ölçüm, durumun zayıf gözlenen bir
+   yönüne kayabilir. O zaman 6 bilinmeyen onu küçük bir maliyetle emer ve veri iki açıklamayı ayıramaz.
+3. Kehanet maskesinin incelenmesi sonucu değiştirmedi: ham ve incelenmiş kehanet hemen hep aynı yöndedir. Kehanet
+   çözümlerinin hepsi yakınsadı.
+4. Mekanizma geneldir: dört senaryoda da 1. yay temizlenince yeniden çözüm NEES/6 ortalaması 1.15'in altına iner
+   (P11 3.08 → 0.97, P6 2.26 → 1.15, P10 4.12 → 1.04, P12 3.39 → 1.03).
+5. "1. yay kestirici NEES/6 ≤ 1.2" tahmini P6'da tutmadı: temiz 1. yayda 1.541 (8 deneme 5'in üstünde). Bu,
+   devredilen yeniden çözüm değil, kestiricinin kendi raporlanan sonucudur (G1 dışı).
+6. Deneme 79: P2'de (aykırı ölçüm yok) 2 200 deneme-yayının 1'i 5'i aşar; χ²(6) beklentisi 0.09'dur. Tek olay bir
+   karar vermez. Deneme 79'un nedeni BİLİNMİYOR olarak kalır.
+
+Sonuç: S2'nin büyük kısmı arama onarımıyla (C1) giderilemez. Kısa ve önselsiz bir yayın verisi, bazı aykırı ölçümleri
+durum hatasından ayıramaz. K1 = A gereği aşama 2'ye geçmeden önce sahibe döndüm.
+
+### D0'dan sonraki seçenekler (sahip kararı)
+
+| Seçenek | İçerik | Bilinen risk |
+|---|---|---|
+| **C2** ilk devri ertele | İlk iki yayı tek bir önselsiz çözümde birlikte çözerim; ilk devir 2. yaydan sonradır | Raporlanan 2. yay sonucu değişir (I2 K1 kuralı). Etkisi BİLİNMİYOR; harcanmış tohumlarla ölçülmelidir |
+| **C3** maske belirsizliği kovaryansı | Önselsiz çözümde, kaybı en iyiye χ² sınırı içinde yakın olan başka maskelerin çözümlerini kovaryansa eklerim | Kendi tasarımımdır; kaynak bulmadım. Kanıt yükü yüksektir |
+| **C4** ilk devirde büyük Q | Önselsiz bir çözümden (1. yay ya da düşürülmüş önsel) sonraki devir 0.1 m / 1e-5 m/s kullanır, diğer devirler 0.01 m / 1e-6 m/s | Hatayı onarmaz, yalnız o devirde örter. P11'de 0.1 m ile 2. yay 1.40 idi; pay dardır |
+| **C5** kapsamı daralt | `formal` modlar aykırı ölçüm ayıklamasını hata ile reddeder (I2'deki K2 = B). P6, P10, P11, P12 çıkar; yalnız S1 onarılır | Sağlam ayıklama `formal` modlarda kullanılamaz |
 
 ## Aşama 2 — Aday geliştirme (harcanmış tohumlar 41008 ve 41010)
 
