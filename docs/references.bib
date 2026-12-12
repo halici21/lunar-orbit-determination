@@ -212,8 +212,8 @@
   number  = {11},
   pages   = {1508--1511},
   year    = {1973},
-  doi     = {10.2514/3.50631},
-  note    = {Engine under test in tests/test_wp5_2_gravity_vs_pyshtools.py.},
+  doi     = {10.2514/3.50619},
+  note    = {Engine under test in tests/test_wp5_2_gravity_vs_pyshtools.py. DOI corrected 2026-12-12 (Crossref); the WP5.2 predeclaration keeps the earlier wrong DOI 10.2514/3.50631 as recorded.},
 }
 
 @article{wieczorek_meschede_2018,
@@ -636,4 +636,109 @@
   archiveprefix = {arXiv},
   primaryclass  = {cs.RO},
   note          = {Left Jacobian of SO(3). Cited by studies/phase17/scripts/wp4_10r_map_core.py.},
+}
+
+@article{patterson1971,
+  author  = {Patterson, H. D. and Thompson, R.},
+  title   = {Recovery of inter-block information when block sizes are unequal},
+  journal = {Biometrika},
+  volume  = {58},
+  number  = {3},
+  pages   = {545--554},
+  year    = {1971},
+  doi     = {10.1093/biomet/58.3.545},
+  note    = {Restricted maximum likelihood. Cited by src/lunar_od/bias_process_fit.py.},
+}
+
+@article{harville1974,
+  author  = {Harville, D. A.},
+  title   = {Bayesian inference for variance components using only error contrasts},
+  journal = {Biometrika},
+  volume  = {61},
+  number  = {2},
+  pages   = {383--385},
+  year    = {1974},
+  doi     = {10.1093/biomet/61.2.383},
+  note    = {Form of the restricted likelihood. Cited by src/lunar_od/bias_process_fit.py.},
+}
+
+@article{self1987,
+  author  = {Self, S. G. and Liang, K.-Y.},
+  title   = {Asymptotic properties of maximum likelihood estimators and likelihood ratio tests under nonstandard
+             conditions},
+  journal = {Journal of the American Statistical Association},
+  volume  = {82},
+  number  = {398},
+  pages   = {605--610},
+  year    = {1987},
+  doi     = {10.1080/01621459.1987.10478472},
+  note    = {Test of a parameter on its bound. Cited by src/lunar_od/bias_process_fit.py.},
+}
+
+@article{lange1989,
+  author  = {Lange, K. L. and Little, R. J. A. and Taylor, J. M. G.},
+  title   = {Robust statistical modeling using the t distribution},
+  journal = {Journal of the American Statistical Association},
+  volume  = {84},
+  number  = {408},
+  pages   = {881--896},
+  year    = {1989},
+  doi     = {10.2307/2290063},
+  note    = {t distribution as a gamma scale mixture of Gaussians. Cited by src/lunar_od/student_t_dof.py.},
+}
+
+@article{trefethen2014,
+  author  = {Trefethen, L. N. and Weideman, J. A. C.},
+  title   = {The exponentially convergent trapezoidal rule},
+  journal = {SIAM Review},
+  volume  = {56},
+  number  = {3},
+  pages   = {385--458},
+  year    = {2014},
+  doi     = {10.1137/130932132},
+  note    = {Trapezoidal rule on the real line for smooth, fast-decaying integrands. Cited by
+             src/lunar_od/student_t_dof.py.},
+}
+
+@book{golub2013,
+  author    = {Golub, Gene H. and Van Loan, Charles F.},
+  title     = {Matrix Computations},
+  edition   = {4},
+  publisher = {Johns Hopkins University Press},
+  address   = {Baltimore, MD},
+  year      = {2013},
+  isbn      = {978-1-4214-0794-4},
+  note      = {SVD (Section 2.4) and least-squares sensitivity (Section 5.3). ISBN checked against Open Library
+               2026-12-12; section numbers from the book's contents. Cited by src/lunar_od/information_spectrum.py.},
+}
+
+@misc{dlmf,
+  author       = {{NIST}},
+  title        = {{NIST} Digital Library of Mathematical Functions},
+  howpublished = {\url{https://dlmf.nist.gov/}},
+  note         = {Section 8.9, Eq. 8.9.2: continued fraction of the upper incomplete gamma function; page read
+                  2026-12-12. Cited by src/lunar_od/tail_probability.py.},
+}
+
+@article{thompson1986,
+  author  = {Thompson, I. J. and Barnett, A. R.},
+  title   = {Coulomb and {Bessel} functions of complex arguments and order},
+  journal = {Journal of Computational Physics},
+  volume  = {64},
+  number  = {2},
+  pages   = {490--509},
+  year    = {1986},
+  doi     = {10.1016/0021-9991(86)90046-X},
+  note    = {Modified Lentz algorithm for continued fractions. Cited by src/lunar_od/tail_probability.py.},
+}
+
+@book{anderson1979,
+  author    = {Anderson, Brian D. O. and Moore, John B.},
+  title     = {Optimal Filtering},
+  publisher = {Prentice-Hall},
+  address   = {Englewood Cliffs, NJ},
+  year      = {1979},
+  isbn      = {978-0-13-638122-8},
+  note      = {Riccati recursion and steady-state Kalman filter; chapter number UNVERIFIED. ISBN checked against
+               Open Library 2026-12-12. Cited by docs/assurance/proof-to-code.md (EU M9).},
 }

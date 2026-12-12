@@ -2,6 +2,51 @@
 
 ## Unreleased
 
+- `docs/assurance/proof-to-code.md` maps seven Kalman update theorems machine-checked in Lean 4 + Mathlib (project
+  `lean_spec`: Joseph form equals the standard form and stays positive semidefinite for any gain, the information
+  form (Woodbury), and convergence of the scalar Riccati recursion) to `ekf.ekf_update` and
+  `information_spectrum.information_spectrum`; `tests/test_kalman_lean.py` checks that the code computes the same
+  expressions (ADR 0001, M9).
+- **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
+  `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
+  `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).
+  Tests, examples and the unrecorded study scripts (`wp2_4_s4_measure`, `wp2_6_*`, `wp2_7_survey`,
+  `wp5_5_*`) import it too. Seven copies stay in byte-frozen modules under a drift guard in
+  `tests/test_constants.py`, which also fails if a new literal copy appears in the package. New:
+  `docs/development/authoritative-implementations.md` (which module owns Doppler, range, light time,
+  ephemeris and frames) and `docs/development/repository-size-2026-12.md` (size report; no file moved).
+- `lunar_od.information_spectrum`: `information_spectrum` gives the singular values of the prior-whitened design
+  `W^1/2 H L` (`P0 = L L^T`), the directions in which the data dominate the prior, the posterior covariance (by SVD,
+  never the normal matrix) and the posterior/prior standard-deviation ratio per parameter (ADR 0001, M8).
+- `lunar_od.tail_probability`: `chi2_log_sf` gives the log chi-square survival also below 1e-308, where
+  `scipy.stats.chi2.logsf` returns `-inf`; `chi2_quantile_from_sigma` gives the NIS gate quantile from
+  `erfc(sigma / sqrt 2)`, accurate to 20 sigma. `filters.chi_square_nis_gate` is not changed: it loses accuracy from
+  7 sigma and refuses from about 8.3 sigma (ADR 0001, M8; the fix is a separate decision on a protected file).
+- `tests/test_guard_boundaries.py` records the boundary behaviour of `_cholupdate_lower`, `_ensure_psd`,
+  `_refactorize_signed_covariance` and `_equilibrated_condition`; defects D1 to D6 are strict xfail tests (ADR 0001,
+  M8). `tests/fixtures/tail_reference.json` holds mpmath reference values made by `tools/make_tail_reference.py`.
+- `lunar_od.student_t_dof`: `fit_student_t_dof` estimates the degrees of freedom and the scale of heavy-tailed
+  measurement noise from the innovations of a finished `run_lunar_ukf` run, with likelihood-ratio intervals and a
+  test for heavy tails. The likelihood convolves the Gaussian prediction error with the t noise.
+  `robust_ukf_components` recovers the innovation covariance before the robust inflation. The robust filter default
+  `robust_student_t_dof = 5.0` is not changed (ADR 0001, M4).
+- `lunar_od.bias_process_fit`: estimates the sigma and the correlation time of a measurement bias, and the white part
+  of the noise, from the post-fit residuals and the partials of a batch solution (`fit_bias_process`). `gls_step`
+  gives the corrected state and covariance for that noise. No estimator and no default is changed (ADR 0001, M3).
+- `run_lunar_iterated_smoother` without process noise no longer reports `Converged` when the smoothed
+  first-epoch covariance is not positive definite. Round-off could make the Gauss-Newton decrement negative,
+  and the stop test accepted it at a wrong solution (seen with a 20 km prior and a 6.5 h arc). Such a pass
+  now goes on to the line search. Runs whose covariance is positive definite do not change.
+
+- `lunar_od.kalman_conditioning`: `ekf_conditioning` and `ukf_conditioning` estimate how many digits of its
+  covariance a finished `run_lunar_ekf` or `run_lunar_ukf` run lost to round-off and name the degraded updates;
+  `kalman_conditioning` does the same for any stored history. No filter is changed (ADR 0001, M7 stage 1).
+
+- `lunar_od.sigma_point_smoother`: `smooth_lunar_ukf` gives the Rauch-Tung-Striebel smoothed history of a
+  finished `run_lunar_ukf` run (Sarkka 2008), for the unscented and both cubature point rules, and
+  `sigma_point_rts_smooth` does the same for any model. The filter is not changed. Options that do not
+  reproduce the filter run raise `SmootherError`, as do K_SRP solve-for, DMC and frozen states (ADR 0001, M6).
+
 - **Breaking:** `noise_mle.fit_noise_mle` sets `converged` from its own test and no longer
   from the L-BFGS-B flag: the estimate is inside the bounds, the observed information is
   positive definite and the remaining Newton step is at most 0.02 sigma. A fit on a bound

@@ -1,0 +1,108 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M7_KALMAN_CONDITIONING",
+  "declared": "2026-12-11",
+  "declared_before_any_gate_computation": true,
+  "status": "APPROVED_BY_OWNER",
+  "subject": "feature/eu-m7-kalman-conditioning (EU M7 stage 1: monitor of the digits that a finished EKF or SR-UKF run lost in its covariance; opt-in, no filter change). The production module is not written yet; it follows the owner approval. The branch starts from the EU M6 branch (PR #164).",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M7; idea from Stats-Lab ADR-0486 (no code is copied)",
+  "questions": [
+    "Does the monitor flag every run whose covariance lost digits that matter, without false alarms?",
+    "Do the EKF and the SR-UKF lose digits with the priors and measurement noise that this project uses?"
+  ],
+  "owner_decision_requested": {
+    "D1_scope": {
+      "A_recommended": "monitor only, with one loss estimate per covariance form, as described here. The information-form update of the programme plan is dropped: in the pilot it was not more accurate than the Joseph form of the EKF.",
+      "B": "as A, and also write information_form_update as a separate function, as in the programme plan"
+    },
+    "not_requested_now": "M7 stage 2 (a change inside a filter). The pilot points to another candidate than the plan: the measurement update of the SR-UKF by one QR factorisation (Arasaratnam & Haykin 2009, key arasaratnam2009) instead of Cholesky downdates. filters.py is protected; this needs its own decision after the gate run. H1 below gives the evidence."
+  },
+  "method": {
+    "notation": "P- predicted and P+ updated covariance, S innovation covariance, R measurement noise, eps = 2^-52",
+    "prediction_loss": "eps * max_i P-_ii (P-^-1)_ii, computed on the matrix scaled to unit diagonal. A direction whose variance is 1/nu of the diagonal is stored to about eps*nu only (ADR-0486). Infinite when the scaled P- has no Cholesky factor.",
+    "update_loss": "eps * rho with rho = largest eigenvalue of R^-1 S. The eigenvalues of R^-1 S other than 1 are those of P- (P+)^-1, because (P+)^-1 = (P-)^-1 + H^T R^-1 H. So rho is the largest factor by which one update reduces the variance of any direction, and a form that subtracts K S K^T from P- loses about eps*rho. Derived here; the same algebra holds for the sigma-point form.",
+    "loss_estimate": {
+      "ekf_joseph": "running maximum of prediction_loss; infinite from the first step with eps*rho >= 1, where S no longer holds R",
+      "sr_ukf_downdate": "running maximum of update_loss"
+    },
+    "flag": "a step is degraded when its loss estimate exceeds 1e-4. The value is a relative variance error; with the error of the estimate seen in the pilot (factor 5 above it at most) a run that is not flagged has sigmas correct to about 0.03 %.",
+    "inputs": "EKF: predicted_covariances and innovation_covariances of the result. UKF: innovation_covariances only, so no propagation is repeated. R comes from the observation rows and the pass geometry through the filter's own measurement context.",
+    "refused": "runs with adaptive or robust measurement noise or component gating, whose effective R is not stored. Rejected updates count as no update."
+  },
+  "data": {
+    "kind": "deterministic covariance recursions; no measurement value, no LRO data",
+    "lro_holdout": "not touched",
+    "model": "transition matrices, measurement partials H and R of the EU M2 arc (1 h, 61 epochs, 3 synthetic stations) along the nominal trajectory, 183 updates; position cells (range, azimuth, elevation) and range-rate cells (range, range-rate, azimuth, elevation)",
+    "reference": "the same recursion in decimal arithmetic with 100 digits (Python decimal) on the float64 inputs, which are taken as exact",
+    "wide_stratum": "400 cases, half position and half range-rate: prior position sigma 10^U(1, 7) m, velocity sigma = position sigma * 10^U(-3.5, -2.5) 1/s, R factor 10^U(-8, 2) (1 in every third case), q = 0 in half of the cases, else 10^U(-12, -6) m^2/s^3",
+    "project_stratum": "100 cases, half position and half range-rate: R factor 1, prior position sigma 10^U(1, 4.30) m (10 m to 20 km), velocity sigma and q as above",
+    "seeds": "default_rng([20261215, stratum, case]). The number is in no file of any remote branch (git grep, 2026-12-11)."
+  },
+  "design": {
+    "error_measure": "D = largest |relative variance error| over all directions and all 183 updates: largest |eigenvalue| of L^-1 (P+ - P+_ref) L^-T with P+_ref = L L^T, formed in decimal arithmetic",
+    "forms": "EKF: ekf_predict and ekf_update (Joseph). SR-UKF: square_root_ukf_predict and square_root_ukf_update with the cubature3 rule, on the linear model. Both are the production functions."
+  },
+  "pilot_before_declaration": {
+    "warning": "Pilot seed 7, 96 wide cases and a grid of 84 cases. Exploratory; not evidence for the gate. The threshold 1e-4 and the limits 1e-3 and 1e-6 were chosen with these results in view; the gate cases are new.",
+    "wide_96_cases": {
+      "ekf": {"flagged": 18, "cases_with_D_above_1e-3": 13, "missed": 0, "flagged_with_D_below_1e-6": 0, "largest_D_not_flagged": 7.3e-05, "D_over_estimate_min_median_max": [0.037, 0.733, 3.75]},
+      "sr_ukf": {"flagged": 45, "cases_with_D_above_1e-3": 40, "missed": 0, "flagged_with_D_below_1e-6": 0, "largest_D_not_flagged": 1.8e-04, "D_over_estimate_min_median_max": [0.15, 1.765, 5.021]}
+    },
+    "project_range_15_cases": {"largest_D_ekf": 5.5e-10, "largest_D_sr_ukf": 4.1e-06},
+    "reading": [
+      "The SR-UKF loses more digits than the Joseph EKF. Its loss follows eps*rho, the reduction of the variance by one update, and comes from the Cholesky downdates.",
+      "From a prior of 200 km with range-rate data the SR-UKF covariance is wrong by 0.5 % (grid, R factor 1); at 2 km by 2e-7.",
+      "One QR factorisation instead of the downdates gives errors smaller by a factor of about 1e5 (largest ratio 4.6e-5 over the 50 cases with SR-UKF D between 1e-6 and 1).",
+      "The information form is 1.6 times less accurate than the Joseph form (median), and fails in 8 of the 16 cases in which S no longer holds R; the Joseph error is above 0.3 in those 8."
+    ],
+    "reference_check": "decimal against fractions.Fraction on the first 8 updates: 3e-113 relative at most"
+  },
+  "gates": {
+    "G1_no_missed_loss": {
+      "pass": ["every one of the 500 cases with D > 1e-3 is flagged, for the EKF and for the SR-UKF"],
+      "limit_source": "1e-3 relative variance error is 0.05 % of a sigma, far below the statistical error of any sigma in this project; the threshold sits a factor of 10 below it"
+    },
+    "G2_no_false_alarm": {
+      "pass": ["no case with D < 1e-6 is flagged, for the EKF and for the SR-UKF"],
+      "limit_source": "two decades below the threshold"
+    },
+    "G3_project_range": {
+      "pass": ["all 100 cases of the project stratum have D < 1e-3 and no flag, for the EKF and for the SR-UKF"]
+    }
+  },
+  "validity_condition": "the wide stratum must hold at least 20 cases with D > 1e-3 and 20 cases with D < 1e-6 for each form; otherwise G1 or G2 is reported as NOT_EVALUABLE and the verdict is FAIL",
+  "verdict_rule": "PASS if G1, G2 and G3 pass and the validity condition holds; FAIL otherwise.",
+  "hypotheses_stated_before_computation": [
+    "H1: in every case with SR-UKF D between 1e-6 and 1, the QR form has D at most 0.01 times that of the SR-UKF.",
+    "H2: the information form has a median D not below that of the Joseph form over the cases in which both are finite."
+  ],
+  "report_only": [
+    "D over loss estimate: minimum, median, maximum for estimates between 1e-12 and 1e-2",
+    "D of the four forms by prior size; number of downdate failures that filters.py re-factored",
+    "loss estimates of the filter runs of the EU M6 smoke case (real nonlinear run_lunar_ekf and run_lunar_ukf)"
+  ],
+  "implementation_after_approval": {
+    "module": "src/lunar_od/kalman_conditioning.py: a model-free core (P-, S, R histories) and one adapter each for run_lunar_ekf and run_lunar_ukf results. filters.py and ekf.py are not changed.",
+    "tests_before_the_gate_run": [
+      "L0: both loss terms against closed forms for a scalar and a 2-state problem, and the eigenvalue identity of rho",
+      "L0: covariance error of both production updates against exact rational arithmetic (fractions.Fraction) on a 2-state model, one case below and one above the threshold",
+      "L0: the R that the adapters rebuild gives S - R positive semidefinite, and the EKF adapter agrees with H P- H^T",
+      "L7: refused options, wrong shapes, values that are not finite"
+    ],
+    "script": "studies/phase17/scripts/eu_m7_kalman_conditioning.py: refuses the gate seed unless this file says APPROVED_BY_OWNER; clean commit, per-case checkpoints. The QR and information forms live in the script only."
+  },
+  "outputs": "studies/phase17/results/eu_m7_kalman_conditioning.json; report docs/validation/eu-m7-kalman-conditioning-<date>.md",
+  "compute_budget": "about 2 min with 8 workers (estimate: the pilot needed 18 s for 96 cases)",
+  "limits": [
+    "the monitor sees round-off in the covariance only; it does not see model error, linearisation error or a wrong Q or R",
+    "the study covers the six-state filters on linear covariance recursions; bias states, DMC and K_SRP are not covered",
+    "the K_SRP sigma defect of Phase 17-R1M arose in the normal matrix of the batch estimators; this monitor does not read that matrix"
+  ],
+  "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": ["D1 = A: monitor only; the information-form update is dropped", "gates G1-G3, validity condition, seeds, cases and budget approved as drafted (05535bb)"]
+  }
+}

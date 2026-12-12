@@ -34,6 +34,7 @@ _K_G1 = "2026-11-26 | WP3.3 (C_G1, R_G2, K_G1)"
 _E_G6_XFAIL = "2026-11-26 | WP3.2 S3 (E_G6-A sonucu ve xfail)"
 _L_G6 = "2026-11-21 | WP3.2 S2 (L_G6 kararı)"
 _S4 = "2026-11-27 | WP3.2 S4 (LT_G3(a), LT_G4(a), LT_G4(d))"
+_EU_M8 = "2026-12-12 | EU M8 (G4, D1–D6)"
 
 #: pytest node id (exact, or without its ``[param]`` suffix to cover every parameter)
 #: -> the amendment-log row ("date | work" cells) that records the FAIL.
@@ -68,6 +69,12 @@ STRICT_XFAIL_TRACE: dict[str, str] = {
         "2026-12-09 | F7 xfail izi (EST-01 1e-08-1e-10)",
     "tests/test_grail_real_doppler_residual_rms.py::test_grail_real_doppler_residual_rms":
         "2026-12-11 | WP5.5 (G1, G2)",
+    "tests/test_guard_boundaries.py::test_d1_cholesky_update_at_large_scale": _EU_M8,
+    "tests/test_guard_boundaries.py::test_d2_cholesky_update_at_small_scale": _EU_M8,
+    "tests/test_guard_boundaries.py::test_d3_cholesky_update_is_not_refused_at_small_scale": _EU_M8,
+    "tests/test_guard_boundaries.py::test_d4_cholesky_update_with_a_zero_diagonal": _EU_M8,
+    "tests/test_guard_boundaries.py::test_d5_cholesky_update_refuses_non_finite_input": _EU_M8,
+    "tests/test_guard_boundaries.py::test_d6_equilibrated_condition_of_a_large_design": _EU_M8,
 }
 
 _DUMP_PLUGIN = '''
