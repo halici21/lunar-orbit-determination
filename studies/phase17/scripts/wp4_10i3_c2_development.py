@@ -24,9 +24,17 @@ C2W runs on base 41010 (all twelve scenarios) and, if its rule holds there, on t
 base 41008 in the six scenarios of the WP4.10-I2 development record, which holds today's
 handoff (BASE) and the WP4.10-I2 candidate at 0.1 m (NEW) for the same trials.
 
+Variant C2T (asked by the owner after C2W, ``PREDICTIONS_T``): C2 and C2W lost one or two
+trials each because the cost of the 8 h joint arc carries integration noise; the refit then
+sits at its minimum with a decrement just above the stop limit and rejects every step. C2T
+is C2 (cold start) with the joint refit integrated 100 times tighter than the handoff limit
+(``JOINT_RTOL``, ``JOINT_ATOL``). Every other fit and propagation keeps the handoff tolerances.
+
     python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8
     python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2W --seed-base 41010
     python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2W --seed-base 41008
+    python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2T --seed-base 41010
+    python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2T --seed-base 41008
 
 Units: m, m/s, s; NEES is in orbit-frame coordinates, divided by 6.
 """
@@ -59,7 +67,12 @@ SCENARIOS = ("P11_POSITION_OUTLIERS", "P6_OUTLIERS", "P10_HELD_OUT_OUTLIERS", "P
 #: (variant, seed base) -> (checkpoint folder under results/, record under studies/phase17/results/)
 RUNS = {("C2", 41010): ("wp4_10i3_c2", "wp4_10i3_c2_development.json"),
         ("C2W", 41010): ("wp4_10i3_c2w_41010", "wp4_10i3_c2w_41010.json"),
-        ("C2W", 41008): ("wp4_10i3_c2w_41008", "wp4_10i3_c2w_41008.json")}
+        ("C2W", 41008): ("wp4_10i3_c2w_41008", "wp4_10i3_c2w_41008.json"),
+        ("C2T", 41010): ("wp4_10i3_c2t_41010", "wp4_10i3_c2t_41010.json"),
+        ("C2T", 41008): ("wp4_10i3_c2t_41008", "wp4_10i3_c2t_41008.json")}
+#: Integration tolerances of the C2T joint refit: 100 times tighter than HANDOFF_RTOL_MAX = 1e-11 and
+#: HANDOFF_ATOL_MAX = 1e-12; the post-hoc check of the C2W failures used these values.
+JOINT_RTOL, JOINT_ATOL = 1e-13, 1e-14
 SCENARIOS_41008 = ("P11_POSITION_OUTLIERS", "P6_OUTLIERS", "P12_ELLIPTIC_OUTLIERS", "P3_ELLIPTIC",
                    "P4_TWO_WAY_RANGE", "P5_GLOBAL_BIAS")
 TRIALS_41008 = 200
@@ -91,6 +104,18 @@ PREDICTIONS_W = {
              "the joint fit to another local minimum than the cold start",
     "then": "if both rules hold, a predeclaration draft follows for a second owner approval",
 }
+PREDICTIONS_T = {
+    "written": "2026-12-13, after the C2W result and before any run of variant C2T",
+    "rule_41010": "as for C2W: in all twelve scenarios of base 41010 G1, G3 (P7 <= 1.5), G5 and no more failed "
+                  "trials than the WP4.10-I2 handoff at 0.01 m",
+    "rule_41008": "run only if rule_41010 holds; as for C2W: P3, P4, P5, P6, P11, P12 of base 41008, G1, G3 against "
+                  "today's handoff, G5, and no more failed trials than the WP4.10-I2 candidate at 0.1 m",
+    "expected": "no failed trial on 41010 (P3 trials 39 and 73 and P5 trial 47 converge); every gate value stays "
+                "within 0.02 of C2; the single P6 arc-2 trial with NEES/6 106 remains",
+    "risks": "the arc-2 tail of P6 on new trials; another failure cause than integration noise in trials not yet "
+             "seen; a longer run time of the joint refit",
+    "then": "if both rules hold, a predeclaration draft follows for a second owner approval",
+}
 
 
 def merge(setup: dict[str, Any], scenario: dict[str, Any], first: Any, second: Any) -> Any:
@@ -119,11 +144,14 @@ def merge(setup: dict[str, Any], scenario: dict[str, Any], first: Any, second: A
 
 
 _REFIT: dict[str, Any] = {}
+_TIGHT = {"joint": False}
 _ORIGINAL_REFIT = scenarios.refit_first_arc
 
 
-def _refit(*args: Any) -> Any:
-    out = _ORIGINAL_REFIT(*args)
+def _refit(arc: Any, dynamics: Any, *args: Any) -> Any:
+    if _TIGHT["joint"]:                      # C2T: only the joint refit is integrated tighter
+        dynamics = dataclasses.replace(dynamics, rtol=JOINT_RTOL, atol=JOINT_ATOL)
+    out = _ORIGINAL_REFIT(arc, dynamics, *args)
     _REFIT.update(estimate=out[0][:6].copy(), covariance=out[1][:6, :6].copy())
     return out
 
@@ -135,6 +163,7 @@ def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int, str]) -> dict
     """One C2 or C2W chain: arcs 1+2 joined, then the production handoff from arc 3 on."""
     name, scenario, settings, seed, variant = job
     n = scenario["arcs"]
+    _TIGHT["joint"] = variant == "C2T"
     try:
         setup = base._setup(name, scenario)
         arcs, eph = base._arcs(setup, scenario, seed), setup["ephemeris"]
@@ -206,7 +235,7 @@ def _references(name: str, seed_base: int) -> tuple[dict[str, np.ndarray], str, 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--workers", type=int, default=8)
-    parser.add_argument("--variant", choices=("C2", "C2W"), default="C2")
+    parser.add_argument("--variant", choices=("C2", "C2W", "C2T"), default="C2")
     parser.add_argument("--seed-base", type=int, choices=(41010, 41008), default=41010)
     args = parser.parse_args(argv)
     if (args.variant, args.seed_base) not in RUNS:
@@ -237,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         "id": f"WP4.10-I3-{args.variant}-DEVELOPMENT", "kind": "exploratory development, spent seeds, no verdict",
         "variant": args.variant, "seed_base": args.seed_base,
         "process_noise_sigma_position_m_velocity_mps": qdiag.VARIANTS[Q],
-        "predictions": PREDICTIONS if args.variant == "C2" else PREDICTIONS_W,
+        "predictions": {"C2": PREDICTIONS, "C2W": PREDICTIONS_W, "C2T": PREDICTIONS_T}[args.variant],
         "limits": {k: limits[k] for k in ("anees_over_6_per_arc_max", "accuracy_ratio_upper_max",
                                           "accuracy_ratio_upper_max_P7_vs_BASE", "converged_fraction_min")},
         "scenarios": summary, "provenance": {"source": source_revision(ROOT)},
