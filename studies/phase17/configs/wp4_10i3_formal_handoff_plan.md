@@ -1,6 +1,6 @@
 # WP4.10-I3 planı — önselsiz yayın aykırı ölçüm maskesi
 
-Durum: **TASLAK, sahip onayı bekliyor (2026-12-13).** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
+Durum: **ONAYLANDI (2026-12-13).** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
 ölçümlerinden sonra ayrı bir taslak olarak gelir ve ikinci bir sahip onayı ister.
 Önceki çalışma: [WP4.10-I2 raporu](../reports/wp4_10i2_formal_handoff.md), hüküm `NOT_QUALIFIED`.
 
@@ -91,3 +91,8 @@ bilindiğinde ulaşılabilir sınır. Bu tablo ön-kaydın "Geliştirme ölçüm
 - C1 hâlâ bir yerel aramadır; daha geniş bir başlangıç kümesi küresel en küçüğü kanıtlamaz.
 - Gerçek ve kestirimci aynı kuvvet modelini kullanır. Yalnız sentetik veri vardır.
 - PR #161 taslak kalır; bu paket aynı dalda (`f4/formal-handoff-i`) sürer.
+
+## Sahip onayı
+
+Sahip 2026-12-13 tarihinde planı (`70098d4`) onayladı. Yanıtı "Onayla, D0'ı başlat" idi. Soru, üç karar için A seçeneğini
+öneriyordu: K1 = A, K2 = A, K3 = A. Bu onay ön-kaydı kapsamaz; ön-kayıt ayrı bir onay ister.
