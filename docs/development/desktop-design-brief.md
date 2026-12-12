@@ -1,6 +1,6 @@
 # Desktop design brief
 
-- Status: **Proposed**. Owner decisions K1–K4 (below) are open.
+- Status: **Accepted**. The owner accepted the recommendations for K1–K4 on 2026-12-12 (§12).
 - Date: 2026-12-12
 - Base: `main` at `005fd8c` (PR #173)
 - Scope: `desktop_app/` (PyQt5). No code changes in this document.
@@ -259,7 +259,7 @@ receipt JSON (the existing `docs/development/*_<date>.md` convention).
 
 | WP | Content | Done when |
 |---|---|---|
-| D1 | Status tokens, typography and spacing tokens; `StatusPill`, `HeroValue`, `MetricTile`, `EmptyState`, `ErrorPanel`; a `TimePlot` base on pyqtgraph with shared cursor and σ bands | components have unit tests; token contrast check passes for all five palettes |
+| D1 | Status tokens, typography and spacing tokens; `StatusPill`, `HeroValue`, `MetricTile`, `EmptyState`, `ErrorPanel`; a `TimePlot` base on pyqtgraph with shared cursor and σ bands; retire the `modern`, `gece` and `orchid` palettes (K2) | components have unit tests; token contrast check passes for `workspace` and `workspace_light` |
 | D2 | Navigation of §5.1, `ContextBar`, `BottomDrawer` | `Alt+N` shortcuts remapped and tested; no page reachable twice |
 | D3 | Çözüm trust panel (§9.3) on recorded runs | the tutorial record and one LRO record render every tab or an explicit "kayıt yok" |
 | D4 | Koşu stages and live chart (§9.2) | stage events come from the worker; cancel and failure paths tested |
@@ -282,10 +282,12 @@ receipt JSON (the existing `docs/development/*_<date>.md` convention).
 
 ## 12. Owner decisions
 
-| # | Decision | Options | Recommendation |
+The owner accepted every recommendation on 2026-12-12.
+
+| # | Decision | Options | Accepted |
 |---|---|---|---|
 | K1 | Toolkit | PyQt5 Widgets / Qt Quick (QML) | PyQt5 Widgets: 14 k lines and 19 test files exist; QML is a rewrite |
-| K2 | Default theme | dark only / dark default + light | dark default + `workspace_light`; retire `modern`, `gece`, `orchid` to reduce contrast upkeep |
+| K2 | Default theme | dark only / dark default + light | dark default + `workspace_light`; retire `modern`, `gece`, `orchid` to reduce contrast upkeep (in D1, recorded in `docs/changelog.md`; a saved retired choice falls back to the default with a visible notice) |
 | K3 | Primary user | thesis jury and demo / operational analyst | analyst workflow first; the jury sees the same trust panel |
 | K4 | Where the work lands | one `ui/*` branch per WP / one long branch | one branch and one PR per WP |
 
