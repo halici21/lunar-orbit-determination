@@ -31,6 +31,15 @@ Softer surfaces: buttons 10 px radius, sidebar entries 8 px radius with a wider 
 padding for the bar, summary cards, menus and tooltips 12/10/8 px radius. Colours and
 contrast are unchanged (D1 contrast table still applies).
 
+## Captures
+
+End states with motion off: the accent bar beside the highlighted entry, the softer radii.
+
+![Çözüm with the drawer open, dark palette](../images/desktop-m1-shell-workspace.png)
+![Çözüm with the drawer open, light palette](../images/desktop-m1-shell-workspace-light.png)
+![Arşiv › Test koşuları, dark palette](../images/desktop-m1-tests-workspace.png)
+![Arşiv › Test koşuları, light palette](../images/desktop-m1-tests-workspace-light.png)
+
 ## Reduced motion
 
 `styles.motion.motion_enabled` decides, in this order:
