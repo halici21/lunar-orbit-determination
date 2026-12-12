@@ -1,0 +1,249 @@
+{
+ "predeclaration": "studies/phase17/configs/wp3_2_s2b_lunar_radiation_basis_predeclaration.json (b434013)",
+ "commit": "0df47899fd86c8c08b2189e5e05a7155c6a0cc3d",
+ "src_status": "",
+ "python": "3.13.2",
+ "numpy": "2.4.3",
+ "scipy": "1.17.1",
+ "numba": "0.65.1",
+ "kernel_compiled": true,
+ "B_G1": {
+  "production_worst": 3.4837970017454057e-15,
+  "c6_worst": 8.874070934108044e-05,
+  "c6_median": 1.1088500008273964e-06
+ },
+ "B_G2": {
+  "production_worst": 4.339566403932553e-15,
+  "c6_jump_worst": 0.0004534724591951036,
+  "c6_jump_median": 2.469527836203268e-06
+ },
+ "B_G3": {
+  "complex_step": 1.3162930871538258e-14,
+  "reference_vs_production": 1.0929060122518774e-15,
+  "python_fallback": 5.067346053292676e-16,
+  "near_aligned_worst": 3.680089912708554e-05
+ },
+ "B_G4": {
+  "closed_forms": {
+   "20km": {
+    "night": 7.020374030781709e-15,
+    "night_reference": 2.8260417143934805e-16,
+    "subsolar_radial": 1.7719775843500858e-13,
+    "subsolar_transverse": 1.488275692548639e-15,
+    "subsolar_reference": 1.8433487145029818e-13
+   },
+   "100km": {
+    "night": 9.083978179841325e-15,
+    "night_reference": 3.415229049493636e-16,
+    "subsolar_radial": 5.4447968474482056e-15,
+    "subsolar_transverse": 2.5157084438428194e-15,
+    "subsolar_reference": 1.093179768579022e-15
+   },
+   "1000km": {
+    "night": 5.076052930028312e-15,
+    "night_reference": 1.714169874765771e-16,
+    "subsolar_radial": 6.372535225578816e-15,
+    "subsolar_transverse": 1.0246798901470016e-15,
+    "subsolar_reference": 1.8742750663467106e-16
+   },
+   "3000km": {
+    "night": 9.837318801406894e-15,
+    "night_reference": 1.7640084398329692e-16,
+    "subsolar_radial": 5.837437323282789e-15,
+    "subsolar_transverse": 9.102362507427426e-16,
+    "subsolar_reference": 2.5533469370573e-16
+   }
+  },
+  "adaptive": [
+   {
+    "altitude_km": 20.0,
+    "sun_nadir_deg": 0.0,
+    "rel_error": 6.461266003918029e-15
+   },
+   {
+    "altitude_km": 20.0,
+    "sun_nadir_deg": 45.0,
+    "rel_error": 2.1362241167968953e-15
+   },
+   {
+    "altitude_km": 20.0,
+    "sun_nadir_deg": 80.0,
+    "rel_error": 4.697727145104525e-15
+   },
+   {
+    "altitude_km": 20.0,
+    "sun_nadir_deg": 90.0,
+    "rel_error": 1.6914318184190022e-05
+   },
+   {
+    "altitude_km": 20.0,
+    "sun_nadir_deg": 100.0,
+    "rel_error": 7.665122629956843e-15
+   },
+   {
+    "altitude_km": 20.0,
+    "sun_nadir_deg": 135.0,
+    "rel_error": 4.71020199283168e-15
+   },
+   {
+    "altitude_km": 20.0,
+    "sun_nadir_deg": 180.0,
+    "rel_error": 4.975091060990653e-15
+   },
+   {
+    "altitude_km": 100.0,
+    "sun_nadir_deg": 0.0,
+    "rel_error": 2.133217242910348e-15
+   },
+   {
+    "altitude_km": 100.0,
+    "sun_nadir_deg": 45.0,
+    "rel_error": 4.351481427837827e-15
+   },
+   {
+    "altitude_km": 100.0,
+    "sun_nadir_deg": 80.0,
+    "rel_error": 1.8710724238311377e-06
+   },
+   {
+    "altitude_km": 100.0,
+    "sun_nadir_deg": 90.0,
+    "rel_error": 2.0933348615985286e-05
+   },
+   {
+    "altitude_km": 100.0,
+    "sun_nadir_deg": 100.0,
+    "rel_error": 0.00015804696626123453
+   },
+   {
+    "altitude_km": 100.0,
+    "sun_nadir_deg": 135.0,
+    "rel_error": 5.4266396164232836e-15
+   },
+   {
+    "altitude_km": 100.0,
+    "sun_nadir_deg": 180.0,
+    "rel_error": 7.43530312351756e-15
+   },
+   {
+    "altitude_km": 1000.0,
+    "sun_nadir_deg": 0.0,
+    "rel_error": 7.511144174539798e-15
+   },
+   {
+    "altitude_km": 1000.0,
+    "sun_nadir_deg": 45.0,
+    "rel_error": 3.643573547600767e-07
+   },
+   {
+    "altitude_km": 1000.0,
+    "sun_nadir_deg": 80.0,
+    "rel_error": 7.961659345339645e-07
+   },
+   {
+    "altitude_km": 1000.0,
+    "sun_nadir_deg": 90.0,
+    "rel_error": 0.00019879513083321458
+   },
+   {
+    "altitude_km": 1000.0,
+    "sun_nadir_deg": 100.0,
+    "rel_error": 5.483255976078785e-05
+   },
+   {
+    "altitude_km": 1000.0,
+    "sun_nadir_deg": 135.0,
+    "rel_error": 2.8567940311008856e-05
+   },
+   {
+    "altitude_km": 1000.0,
+    "sun_nadir_deg": 180.0,
+    "rel_error": 4.405635197934509e-15
+   }
+  ],
+  "adaptive_worst": 0.00019879513083321458
+ },
+ "B_G5": {
+  "production_vs_c6": 0.0007071217361972126,
+  "python_fallback_vs_production": 2.186687296650663e-16
+ },
+ "L_G6_informational": {
+  "harmonics_False_tide_False": {
+   "position_vs_6_state_m": {
+    "42": 3.9480000850744545e-06,
+    "48": 5.953988875262439e-06,
+    "42_reference": 2.696644514799118e-06
+   },
+   "phi_vs_48_relative": {
+    "42": 1.3830737041518705e-10,
+    "48": 0.0,
+    "42_reference": 5.86337718965099e-10
+   },
+   "lrp_effect_6h_m": 1.3280126033932902
+  },
+  "harmonics_False_tide_True": {
+   "position_vs_6_state_m": {
+    "42": 2.0934749045409262e-06,
+    "48": 2.250948455184698e-06,
+    "42_reference": 2.734130248427391e-06
+   },
+   "phi_vs_48_relative": {
+    "42": 4.940204960135435e-10,
+    "48": 0.0,
+    "42_reference": 4.0487981472115e-10
+   },
+   "lrp_effect_6h_m": 1.3280120582057862
+  },
+  "harmonics_True_tide_False": {
+   "position_vs_6_state_m": {
+    "42": 2.512941136956215e-06,
+    "48": 1.6573467291891575e-06
+   },
+   "phi_vs_48_relative": {
+    "42": 4.299775461993782e-10,
+    "48": 0.0
+   },
+   "lrp_effect_6h_m": 1.3290543170878664
+  },
+  "harmonics_True_tide_True": {
+   "position_vs_6_state_m": {
+    "42": 2.383108949288726e-06,
+    "48": 2.9853108571842313e-06
+   },
+   "phi_vs_48_relative": {
+    "42": 2.998594498398548e-10,
+    "48": 0.0
+   },
+   "lrp_effect_6h_m": 1.3290540070738643
+  }
+ },
+ "thresholds": {
+  "b_g1": 1e-13,
+  "b_g2": 1e-12,
+  "b_g3_cs": 1e-10,
+  "b_g3_ref": 1e-12,
+  "b_g3_py": 1e-12,
+  "b_g3_near": 1e-10,
+  "b_g4_closed": 1e-10,
+  "b_g4_transverse": 1e-12,
+  "b_g4_grid": 0.0003,
+  "b_g5": 0.0003,
+  "b_g5_py": 1e-12,
+  "l_g6_pos": 1e-05,
+  "l_g6_phi": 1e-08,
+  "l_g6_effect": 0.1
+ },
+ "verdicts": {
+  "B_G1": "PASS",
+  "B_G2": "PASS",
+  "B_G3": "FAIL",
+  "B_G4": "PASS",
+  "B_G5": "FAIL",
+  "L_G6_informational_cases": {
+   "harmonics_False_tide_False": "PASS",
+   "harmonics_False_tide_True": "PASS",
+   "harmonics_True_tide_False": "PASS",
+   "harmonics_True_tide_True": "PASS"
+  }
+ }
+}

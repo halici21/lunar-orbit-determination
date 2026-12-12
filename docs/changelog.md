@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `lunar_od.lunar_radiation`: the cap quadrature takes its azimuth axis from the Sun direction projected on the
+  nadir tangent plane, not from a fixed seed axis that switched at `|z_x| = 0.9`. The old switch made the sum jump
+  by up to 4.5e-4 of the acceleration. `LunarRadiationOptions` now defaults to 120 x 144 nodes (was 60 x 72). The
+  worst error against the adaptive cap integral falls from 6.8e-4 to 9.0e-5, the 6-, 42- and 48-state paths now
+  agree to 3.3e-6 m (L_G6 passes), and a call costs about 4x more (estimate). The acceleration with LRP on changes
+  by up to about 7e-4 relative (estimate from the two errors); paths with LRP off do not change (WP3.2 S2-B/S2-D).
 - **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
   `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
   `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).

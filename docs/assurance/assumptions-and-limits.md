@@ -158,17 +158,23 @@ ve çözülen (x0, K_SRP) için geçerlidir. Daha uzun yay ya da farklı çözü
 
     **Ay albedo/IR basıncı seçimli olarak üretimde** (WP3.2 S2, 2026-11-11;
     [rapor](../../studies/phase17/reports/wp3_2_s2_lunar_radiation.md)).
-    - **Kullanım.** `LunarRadiationOptions()` ile açılır; WP3.1'in ölçtüğü C6 modeli değişmeden kullanılır
-      (düzgün Lambert küresi, albedo 0.12, ε 0.95, gece tabanı 100 K, 60 × 72 düğüm).
+    - **Kullanım.** `LunarRadiationOptions()` ile açılır. Fizik WP3.1'in ölçtüğü C6 modelidir (düzgün Lambert
+      küresi, albedo 0.12, ε 0.95, gece tabanı 100 K).
+    - **Kuadratür (WP3.2 S2-B/S2-D, 2026-12-12;
+      [rapor](../../studies/phase17/reports/wp3_2_s2b_lunar_radiation_basis.md)).** Azimut ekseni Güneş yönüne
+      hizalıdır; C6'nın |z_x| = 0.9 konisindeki tohum ekseni anahtarı kalktı. Düğüm sayısı 120 × 144'tür
+      (C6: 60 × 72). Toplam süreklidir ve Ay-uzay aracı-Güneş düzlemine göre simetriktir. Bağımsız uyarlamalı
+      integrale göre en kötü göreli hata 200 + 200 örnekte 9.0e-5'tir (C6: 6.8e-4). Hesap maliyeti 60 × 144
+      kuralının yaklaşık 2 katıdır.
+    - **Güneş çizgisi yakını (açık madde).** Uzay aracı Güneş çizgisine 1e-4 rad'dan yakınken gradyanın
+      yuvarlama hatası ~eps/α² ile büyür (1e-6 rad'da 3.7e-5). Test strict xfail'dir; karar sahibindedir.
     - **K_LRP = K_SRP.** Terim etkin bir `SRPOptions` ister; yoksa ValueError. K duyarlılığına girer.
     - **Taşıyan yollar:** gelgitle aynı (6, 42 ve 48 durumlu yayılım, gölge kontakları, truth sarmalayıcısı,
       konum, menzil hızı ve iki yönlü menzil için BLS-LM ve SRIF). Kapalı yollar bayt bayt aynıdır (50/50).
     - **Taşımayanlar:** UKF, EKF, senaryo yapılandırması, CLI ve masaüstü.
-    - **Sayısal taban (L_G6 FAIL).** C6'nın ayrık kuralı konumda pürüzsüz değildir (düğümler terminatörü ve ısıl
-      tabanı geçerken RHS kırılır). Açıkken 6 durumlu yolun öz tabanı rtol 1e-13'te 6 saatte ~1e-5 m'dir
-      (kapalıyken 7.8e-7 m); 6, 42 ve 48 durumlu yollar 1.6e-5 m'ye kadar ayrışır. Bu, terimin 1.33 m'lik
-      etkisinin ~1e-5'i kadardır; ön kayıtlı 1e-5 m yol tutarlılığı kapısını aşar, OD eşiğini aşmaz (keşifsel
-      L_G6-A tanısı). Birleştirme kararı sahibindir.
+    - **Sayısal taban.** Ayrık kural konumda pürüzsüz değildir (düğümler terminatörü ve ısıl tabanı geçerken
+      RHS kırılır). C6 kuralıyla 6, 42 ve 48 durumlu yollar 1.6e-5 m'ye kadar ayrışıyordu (L_G6 FAIL). S2-D
+      kuralıyla dört vakada en çok 3.3e-6 m ayrışır ve L_G6 geçer (2026-12-12).
     - **Kapsam dışı.** Tutulmalarda Dünya gölgesinin Ay yüzeyine düşmesi ve ısıl gecikme modellenmez; terim
       umbral evrelerde fazla tahmin edilir.
 

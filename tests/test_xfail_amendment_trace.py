@@ -32,9 +32,9 @@ VERIFICATION_MATRIX = ROOT / "docs" / "assurance" / "verification-matrix.csv"
 
 _K_G1 = "2026-11-26 | WP3.3 (C_G1, R_G2, K_G1)"
 _E_G6_XFAIL = "2026-11-26 | WP3.2 S3 (E_G6-A sonucu ve xfail)"
-_L_G6 = "2026-11-21 | WP3.2 S2 (L_G6 kararı)"
 _S4 = "2026-11-27 | WP3.2 S4 (LT_G3(a), LT_G4(a), LT_G4(d))"
 _EU_M8 = "2026-12-12 | EU M8 (G4, D1–D6)"
+_S2B = "2026-12-12 | WP3.2 S2-B (B_G3, B_G5)"
 
 #: pytest node id (exact, or without its ``[param]`` suffix to cover every parameter)
 #: -> the amendment-log row ("date | work" cells) that records the FAIL.
@@ -45,7 +45,7 @@ STRICT_XFAIL_TRACE: dict[str, str] = {
     "tests/test_wp3_2_earth_shadow.py::test_earth_shadow_stm_matches_repropagation_and_omitting_its_gradient_does_not":
         _E_G6_XFAIL,
     "tests/test_wp3_2_earth_shadow.py::test_six_42_and_48_state_paths_carry_the_same_earth_shadow": _E_G6_XFAIL,
-    "tests/test_wp3_2_lunar_radiation.py::test_six_42_and_48_state_paths_carry_the_same_lrp": _L_G6,
+    "tests/test_wp3_2_lunar_radiation.py::test_gradient_is_exact_near_the_sun_line": _S2B,
     "tests/test_wp3_2_srp_light_time.py::test_force_law_matches_the_lorentz_transformed_radiation_force": _S4,
     "tests/test_wp3_2_srp_light_time.py::test_gradients_match_finite_differences_of_the_wp3_1_term": _S4,
     "tests/test_wp3_2_srp_light_time.py::test_gradients_composed_with_the_earth_shadow_match_finite_differences": _S4,
