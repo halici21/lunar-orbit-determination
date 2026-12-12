@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `docs/assurance/proof-to-code.md` maps seven Kalman update theorems machine-checked in Lean 4 + Mathlib (project
+  `lean_spec`: Joseph form equals the standard form and stays positive semidefinite for any gain, the information
+  form (Woodbury), and convergence of the scalar Riccati recursion) to `ekf.ekf_update` and
+  `information_spectrum.information_spectrum`; `tests/test_kalman_lean.py` checks that the code computes the same
+  expressions (ADR 0001, M9).
 - `lunar_od.information_spectrum`: `information_spectrum` gives the singular values of the prior-whitened design
   `W^1/2 H L` (`P0 = L L^T`), the directions in which the data dominate the prior, the posterior covariance (by SVD,
   never the normal matrix) and the posterior/prior standard-deviation ratio per parameter (ADR 0001, M8).
