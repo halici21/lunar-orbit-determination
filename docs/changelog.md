@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- `filters.py` EU M8 follow-up (owner-authorised re-freeze `1b5a0c48...` -> `2115361d...`):
+  - `chi_square_nis_gate(dimension, sigma=...)` now takes the quantile from the upper tail `erfc(sigma / sqrt 2)`
+    (`tail_probability.chi2_quantile_from_sigma`): accurate to 20 sigma, no refusal from 8.26 sigma. At 3 sigma the
+    gate moves by 3 to 9 ulp (dimensions 1, 2, 3, 6) and is now within 1.5 ulp of the mpmath value. The
+    `probability=` path is unchanged.
+  - **Behaviour change:** `_cholupdate_lower` raises `numpy.linalg.LinAlgError` for non-finite input and for a zero
+    diagonal of the factor instead of returning NaN or wrong finite values. Inside the SR-UKF such a factor now takes
+    the existing re-factorisation fallback (with its logged warning); a non-finite covariance still ends non-finite,
+    as `assess_ukf_operational_stability` reports. Factors with entries from 1e-300 to 1e300 are rescaled by a power
+    of two (EU M8 D1-D5). Results for finite factors with entries in [2^-500, 2^500] are bitwise unchanged.
+  - New opt-in `UKFAdaptiveConfig.robust_weight_covariance`: `"innovation"` (default, unchanged) normalises the robust
+    weight by `S`, `"measurement"` by `R` (EU M4 finding 3: for range rate `S` is about 57 `R`, so outliers are nearly
+    invisible against `S`). With `"measurement"` inliers are also down-weighted while `S` is much larger than `R`.
+
 - `lunar_od.information_spectrum`: `information_spectrum` gives the singular values of the prior-whitened design
   `W^1/2 H L` (`P0 = L L^T`), the directions in which the data dominate the prior, the posterior covariance (by SVD,
   never the normal matrix) and the posterior/prior standard-deviation ratio per parameter (ADR 0001, M8).
