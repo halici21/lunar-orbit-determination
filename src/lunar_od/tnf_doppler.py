@@ -32,13 +32,13 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from lunar_od.constants import SPEED_OF_LIGHT_M_S
 from lunar_od.exceptions import TrackingFileFormatError
 from lunar_od.trk234 import RampRecord, TotalCountPhase, UtcTag
 
 __all__ = ["CountInterval", "form_count_intervals", "station_ramps", "INVALID_FLAG", "PHASE_RESTART",
-           "TWO_WAY_PREDICTS_MODE", "S_BAND", "CARRIER_IN_LOCK", "C_LIGHT_MPS"]
+           "TWO_WAY_PREDICTS_MODE", "S_BAND", "CARRIER_IN_LOCK"]
 
-C_LIGHT_MPS = 299792458
 TWO_WAY_PREDICTS_MODE = 2
 S_BAND = 1
 CARRIER_IN_LOCK = 4
@@ -86,7 +86,7 @@ class CountInterval:
         """v = (c / 2) (M2 f_ref Tc - N) / (M2 f_ref Tc) [m/s equivalent] (module docstring)."""
         full = self._scaled_reference(reference_hz) * Fraction(self.count_time_s)
         n = Fraction(self.delta_phase_q32, 1 << 32)
-        return float(Fraction(C_LIGHT_MPS, 2) * (full - n) / full)
+        return float(Fraction(SPEED_OF_LIGHT_M_S) / 2 * (full - n) / full)
 
 
 def _is_two_way(p: TotalCountPhase, spacecraft_id: int, band: int) -> str | None:
