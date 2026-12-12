@@ -1,0 +1,239 @@
+"""Two-column Senaryo layout (desktop design brief §9.1, work package D5).
+
+Left column (about 480 px): template, scenario identity and four steps: 1 Yörünge ve
+epok, 2 İstasyonlar ve ölçümler, 3 Kuvvet modeli, 4 Kestirici. Each step shows a
+one-line summary while collapsed. Right column: the live preview
+(``widgets.scenario_preview_panel``) with the JSON that the start button submits. One
+action row: Koşuyu başlat (primary), Kaydet…, Aç….
+
+The form fields come from ``scenario_builder_page.ui``; this module moves them into the
+steps and adds read-only rows. The action row stands above both columns. It sets on the
+page: ``steps`` (key → StepSection),
+``preview``, ``preview_toggle``, ``advanced_form_toggle``, ``advanced_form``,
+``run_hint`` and the read-only labels ``epoch_value``, ``initial_value``,
+``force_on_value``, ``force_off_value``, ``srp_value`` and ``fingerprint_value``.
+"""
+from __future__ import annotations
+
+from collections.abc import Iterable
+
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import (QBoxLayout, QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+                             QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+
+from styles.workspace_light import set_role
+from widgets.scenario_preview_panel import ScenarioPreviewPanel
+from widgets.step_section import StepSection
+
+__all__ = ["STEPS", "FORM_COLUMN_PX", "ADVANCED_TITLE", "build_scenario_layout", "field_label"]
+
+#: Step key → title (brief §9.1), in form order.
+STEPS: tuple[tuple[str, str], ...] = (
+    ("orbit", "Yörünge ve epok"), ("tracking", "İstasyonlar ve ölçümler"),
+    ("force", "Kuvvet modeli"), ("estimator", "Kestirici"),
+)
+#: Form column width (brief §9.1: about 480 px).
+FORM_COLUMN_PX = 480
+#: Characters a choice box shows before it elides; its list still opens at full width.
+_COMBO_MIN_CHARS = 12
+ADVANCED_TITLE = "Gelişmiş: yay planı ve ölçüm modeli"
+_FORCE_NOTE = ("Bu form kuvvet modelini değiştirmez; koşu senaryo yapılandırmasının varsayılan "
+               "kuvvet modelini kullanır. Değerler, koşunun kuvvet modeli manifestini üreten "
+               "çağrıyla hesaplanır.")
+
+
+def _readonly() -> QLabel:
+    label = QLabel("–")
+    label.setTextFormat(Qt.PlainText)
+    label.setWordWrap(True)
+    label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+    return label
+
+
+def _caption(text: str) -> QLabel:
+    label = QLabel(text)
+    label.setWordWrap(True)
+    return set_role(label, "caption")
+
+
+def _form() -> QFormLayout:
+    form = QFormLayout()
+    form.setContentsMargins(0, 0, 0, 0)
+    form.setSpacing(10)
+    form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+    return form
+
+
+def _move_rows(source: QFormLayout, target: QFormLayout, fields: Iterable[QWidget]) -> None:
+    """Move the rows of ``fields`` (label and field) from ``source`` to ``target``."""
+    for field in fields:
+        label = source.labelForField(field)
+        source.takeRow(field)
+        target.addRow(label, field)
+
+
+def _body(*parts) -> QWidget:
+    body = QWidget()
+    column = QVBoxLayout(body)
+    column.setContentsMargins(0, 0, 0, 0)
+    column.setSpacing(10)
+    for part in parts:
+        if isinstance(part, QWidget):
+            column.addWidget(part)
+        else:
+            column.addLayout(part)
+    return body
+
+
+def _orbit_step(page) -> QWidget:
+    form = _form()
+    page.epoch_value, page.initial_value = _readonly(), _readonly()
+    form.addRow(QLabel("Epok"), page.epoch_value)
+    form.addRow(QLabel("Başlangıç durumu"), page.initial_value)
+    _move_rows(page.timeGroup.layout(), form, (page.durationSpin, page.stepSpin))
+    return _body(form)
+
+
+def _tracking_step(page) -> QWidget:
+    form = _form()
+    _move_rows(page.measGroup.layout(), form, (page.measTypeCombo, page.networkCombo, page.noiseCheck))
+    _move_rows(page.timeGroup.layout(), form, (page.seedSpin,))
+    page.advanced_form_toggle = QPushButton(f"{ADVANCED_TITLE}  ›")
+    page.advanced_form_toggle.setCheckable(True)
+    set_role(page.advanced_form_toggle, "disclosure")
+    page.advanced_form_toggle.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+    page.advanced_form = _body(page.arcGroup, page.measGroup)
+    page.advanced_form.hide()
+
+    def toggle(expanded: bool) -> None:
+        page.advanced_form.setVisible(expanded)
+        page.advanced_form_toggle.setText(f"{ADVANCED_TITLE}  {'⌄' if expanded else '›'}")
+    page.advanced_form_toggle.toggled.connect(toggle)
+    return _body(form, page.advanced_form_toggle, page.advanced_form)
+
+
+def _force_step(page) -> QWidget:
+    form = _form()
+    page.force_on_value, page.force_off_value = _readonly(), _readonly()
+    page.srp_value = _readonly()
+    page.fingerprint_value = QLineEdit()  # a 71-character token: scrolls instead of widening the column
+    page.fingerprint_value.setReadOnly(True)
+    for label, value in (("Açık terimler", page.force_on_value), ("Kapalı terimler", page.force_off_value),
+                         ("Güneş basıncı (GBR)", page.srp_value), ("Parmak izi", page.fingerprint_value)):
+        form.addRow(QLabel(label), value)
+    return _body(_caption(_FORCE_NOTE), form)
+
+
+def _estimator_step(page) -> QWidget:
+    form = _form()
+    _move_rows(page.estimatorGroup.layout(), form, (page.estimatorCombo, page.startModeCombo))
+    return _body(form)
+
+
+def _build_steps(page) -> None:
+    form_layout = page.formLayout
+    form_layout.setContentsMargins(0, 0, 20, 0)
+    form_layout.setSpacing(10)
+    set_role(page.presetDescLabel, "caption")
+    for group in (page.timeGroup, page.arcGroup, page.measGroup, page.estimatorGroup):
+        form_layout.removeWidget(group)
+    bodies = {"orbit": _orbit_step(page), "tracking": _tracking_step(page),
+              "force": _force_step(page), "estimator": _estimator_step(page)}
+    page.steps = {key: StepSection(number, title, bodies[key], expanded=key != "force")
+                  for number, (key, title) in enumerate(STEPS, start=1)}
+    for group in (page.timeGroup, page.estimatorGroup):  # their rows now live in the steps
+        group.hide()
+        group.deleteLater()
+    for step in page.steps.values():
+        form_layout.insertWidget(form_layout.count() - 1, step)
+    for group in (page.presetsGroup, page.identityGroup):
+        group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
+    page.formScroll.setMaximumWidth(FORM_COLUMN_PX + 40)
+    for combo in page.formContents.findChildren(QComboBox):  # long labels must not widen the column
+        combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        combo.setMinimumContentsLength(_COMBO_MIN_CHARS)
+    _align_form_labels(page.formContents)
+
+
+def _align_form_labels(root: QWidget) -> None:
+    """One label column for every form row, so all fields start on the same edge."""
+    labels = [form.itemAt(row, QFormLayout.LabelRole).widget()
+              for form in root.findChildren(QFormLayout) for row in range(form.rowCount())
+              if form.itemAt(row, QFormLayout.LabelRole) is not None
+              and form.itemAt(row, QFormLayout.LabelRole).widget() is not None]
+    width = max((label.sizeHint().width() for label in labels), default=0) + 12
+    for label in labels:
+        label.setMinimumWidth(width)
+
+
+def _preview_column(page) -> QScrollArea:
+    page.preview_toggle = QPushButton("JSON önizlemesi  ›")
+    page.preview_toggle.setCheckable(True)
+    set_role(page.preview_toggle, "disclosure")
+    page.previewLayout.setContentsMargins(0, 0, 0, 0)
+    page.copyJsonBtn.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+    page.jsonPreview.setMinimumHeight(240)
+    page.preview = ScenarioPreviewPanel(page.previewPanel, page.preview_toggle, page.open_settings)
+    page.previewPanel.hide()
+
+    def toggle(expanded: bool) -> None:
+        page.previewPanel.setVisible(expanded)
+        page.preview_toggle.setText(f"JSON önizlemesi  {'⌄' if expanded else '›'}")
+    page.preview_toggle.toggled.connect(toggle)
+    holder = QWidget()
+    column = QVBoxLayout(holder)
+    column.setContentsMargins(20, 12, 4, 12)
+    column.addWidget(page.preview)
+    scroll = QScrollArea()
+    scroll.setObjectName("previewScroll")
+    scroll.setWidgetResizable(True)
+    scroll.setWidget(holder)
+    return scroll
+
+
+def _action_bar(page) -> QWidget:
+    page.previewLayout.removeItem(page.actionButtonsLayout)
+    bar = QWidget()
+    bar.setObjectName("scenarioActionBar")
+    row = QHBoxLayout(bar)
+    row.setContentsMargins(0, 0, 0, 4)
+    row.setSpacing(8)
+    for button in (page.runScenarioBtn, page.exportJsonBtn, page.importJsonBtn):
+        page.actionButtonsLayout.removeWidget(button)
+        button.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+        row.addWidget(button)
+    page.run_hint = _caption("")
+    row.addWidget(page.run_hint, 1)
+    page.exportJsonBtn.setToolTip("Bu formun ayarlarını JSON dosyasına kaydet")
+    page.importJsonBtn.setToolTip("Daha önce kaydedilmiş ayarları forma yükle")
+    return bar
+
+
+def build_scenario_layout(page) -> None:
+    """Arrange the loaded Senaryo page in two columns with an action row under them."""
+    root = page.layout()
+    root.setDirection(QBoxLayout.TopToBottom)
+    root.setContentsMargins(24, 12, 24, 16)
+    root.setSpacing(12)
+    # Provenance and draft recovery stay above both columns.
+    for index, widget in enumerate((page.origin_label, page.restore_draft_button)):
+        page.previewLayout.removeWidget(widget)
+        root.insertWidget(index, widget)
+    _build_steps(page)
+    page.splitter.addWidget(_preview_column(page))
+    page.splitter.setStretchFactor(0, 0)
+    page.splitter.setStretchFactor(1, 1)
+    page.splitter.setSizes([FORM_COLUMN_PX, 640])
+    root.setStretchFactor(page.splitter, 1)
+    # Above the columns: the shell gives every page at least 720 px, so a bottom row can fall
+    # below a 900 px window; here the start button and its reason are always in view.
+    root.insertWidget(root.indexOf(page.splitter), _action_bar(page))
+
+
+def field_label(page, widget: QWidget) -> str:
+    """Text of the form label of ``widget``; its object name when it has none."""
+    for form in page.formContents.findChildren(QFormLayout):
+        label = form.labelForField(widget)
+        if label is not None:
+            return label.text()
+    return widget.objectName()

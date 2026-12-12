@@ -35,8 +35,8 @@ def test_collapsed_scenario_preserves_actions_and_draft_recovery(tmp_path):
         page.restore_draft_button.click()
         assert asdict(page._widgets_to_model()) == before
         page.estimatorCombo.setCurrentIndex((page.estimatorCombo.currentIndex() + 1) % page.estimatorCombo.count())
-        assert page._summary_values["estimator"].text() == page.estimatorCombo.currentText()
-        assert page._summary_values["estimator"].isVisible()
+        assert page.preview.values["estimator"].text() == page.estimatorCombo.currentText()
+        assert page.preview.values["estimator"].isVisible()
     finally:
         page.close()
 

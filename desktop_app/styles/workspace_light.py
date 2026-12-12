@@ -184,7 +184,8 @@ QPushButton[role="danger"]:disabled {{ color:{C.TEXT_MUTED}; border-color:{C.BOR
 
 def _component_stylesheet():
     """Roles of the D1 components (status_pill, readouts, states, time_plot) and the D2 shell
-    (context_bar, bottom_drawer) and the test archive (tier_evidence_strip)."""
+    (context_bar, bottom_drawer), the test archive (tier_evidence_strip) and the D5 Senaryo form
+    (step_section, and the ``invalid`` property of a field that a validation message names)."""
     pills = "".join(
         f'QLabel[role="statusPill"][status="{status.value}"] {{ color:{status_color(status, C.DARK)}; '
         f'border-color:{status_color(status, C.DARK)}; }}\n'
@@ -207,4 +208,10 @@ QPushButton[role="contextBar"]:disabled {{ color:{C.TEXT_MUTED}; }}
 QFrame[role="bottomDrawer"] {{ border-top:1px solid {C.BORDER_MAIN}; background:{C.BG_PANEL}; }}
 QFrame[role="tierStrip"] {{ background:{C.BG_PANEL}; border:1px solid {C.BORDER_MAIN}; border-radius:12px; }}
 QFrame[role="navIndicator"] {{ background:{C.NAV_ACTIVE}; border:0; border-radius:1px; }}
+QFrame[role="stepSection"] {{ border:0; border-top:1px solid {C.BORDER_MAIN}; background:transparent; }}
+QPushButton[role="stepHeader"] {{ text-align:left; border:0; background:transparent; padding:10px 0 2px 0; min-height:0;
+    color:{C.TEXT_PRIMARY}; font-size:{t['section']}px; font-weight:600; }}
+QPushButton[role="stepHeader"]:hover, QPushButton[role="stepHeader"]:focus {{ color:{C.NAV_ACTIVE}; background:transparent; border:0; }}
+QLineEdit[invalid="true"], QComboBox[invalid="true"], QSpinBox[invalid="true"], QDoubleSpinBox[invalid="true"] {{
+    border:1px solid {status_color("fail", C.DARK)}; }}
 """

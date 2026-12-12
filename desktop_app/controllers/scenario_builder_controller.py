@@ -1,4 +1,8 @@
-"""Senaryo page controller — configure a run, save/open its settings, start it."""
+"""Senaryo page controller — configure a run, preview what it submits, save/open its settings, start it.
+
+Layout (two columns, four steps) lives in ``controllers.scenario_layout``; the preview
+(validation, metadata, submitted JSON) in ``services.scenario_preview`` (work package D5).
+"""
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -7,16 +11,19 @@ from decimal import Decimal
 
 from PyQt5.QtWidgets import (
     QWidget, QFileDialog, QMessageBox, QApplication, QLabel, QPushButton, QDoubleSpinBox,
-    QCheckBox, QComboBox, QGroupBox, QFormLayout, QVBoxLayout, QHBoxLayout, QBoxLayout, QSizePolicy, QFrame,
+    QCheckBox, QComboBox,
 )
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QTimer
 from PyQt5 import uic
 
+from controllers.scenario_layout import build_scenario_layout, field_label
 from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
+from services.scenario_preview import ScenarioPreview, scenario_preview
 from models.scenario_model import ScenarioModel, PRESETS
 from styles.artifact_workspace import ARTIFACT_STYLE
 from styles.theme import C
 from styles.workspace_light import set_role
+from widgets.scenario_preview_panel import force_summary, initial_summary, plan_summary
 
 UI_PATH = DESKTOP_APP_DIR / "ui" / "pages" / "scenario_builder_page.ui"
 
@@ -66,9 +73,19 @@ class ScenarioBuilderController(QWidget):
         self._updating_from_model = False
         self._archive_origin = None
         self._draft_before_archive = None
-        self._summary_values: dict[str, QLabel] = {}
+        self._preview: ScenarioPreview | None = None
+        self._shown_submission: str | None = None
+        self._invalid_widget: QWidget | None = None
+        self._env_pending = False
+        self._env_connected = False
+        # Scroll to a newly marked field after the step that holds it has been laid out.
+        self._reveal_timer = QTimer(self)
+        self._reveal_timer.setSingleShot(True)
+        self._reveal_timer.timeout.connect(self._reveal_invalid)
         self._setup()
-        self._simplify_layout()
+        build_scenario_layout(self)
+        self._model_to_widgets(self._current_model)
+        self._update_json()
 
     def _setup(self) -> None:
         self.origin_label = QLabel()
@@ -138,152 +155,27 @@ class ScenarioBuilderController(QWidget):
         self.stellarModelCombo.currentIndexChanged.connect(self._update_json)
         self.measTypeCombo.currentIndexChanged.connect(self._on_aberration_changed)
 
-        self._model_to_widgets(self._current_model)
-        self._update_json()
-        self._on_arc_mode_changed()
-
-    def _simplify_layout(self):
-        self.layout().setDirection(QBoxLayout.TopToBottom)
-        self.layout().setContentsMargins(24, 12, 24, 16)
-        self.layout().setSpacing(12)
-        self.formScroll.setMaximumWidth(16777215)
-        # A readable measure: fields stop growing past ~880 px on wide windows.
-        self.formContents.setMaximumWidth(880)
-        form_layout = self.estimatorGroup.parentWidget().layout()
-        form_layout.setContentsMargins(0, 0, 20, 0)
-        form_layout.setSpacing(10)
-        set_role(self.presetDescLabel, "caption")
-
-        # What is measured and by which stations is a primary choice, not an advanced one.
-        self.observationGroup = QGroupBox("Ölçüm ve istasyonlar")
-        observation_form = QFormLayout(self.observationGroup)
-        meas_form = self.measGroup.layout()
-        for label, field in ((self.measTypeLabel, self.measTypeCombo),
-                             (self.networkLabel, self.networkCombo),
-                             (self.noiseLabel, self.noiseCheck)):
-            meas_form.takeRow(field)
-            observation_form.addRow(label, field)
-        form_layout.insertWidget(form_layout.indexOf(self.estimatorGroup), self.observationGroup)
-        primary_groups = (self.estimatorGroup, self.observationGroup, self.timeGroup)
-        for group in primary_groups:
-            form_layout.removeWidget(group)
-        first_group = form_layout.indexOf(self.presetsGroup) + 1
-        for index, group in enumerate(primary_groups, start=first_group):
-            form_layout.insertWidget(index, group)
-        for group in (self.presetsGroup, self.identityGroup, self.timeGroup, self.observationGroup, self.estimatorGroup):
-            group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
-
-        self.advanced_form_toggle = QPushButton("Gelişmiş ayarlar: yaylar ve ölçüm modeli  ›")
-        self.advanced_form_toggle.setCheckable(True)
-        set_role(self.advanced_form_toggle, "disclosure")
-        self.advanced_form_toggle.setMinimumHeight(34)
-        self.advanced_form_toggle.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
-        self.advanced_form = QWidget()
-        advanced_layout = QVBoxLayout(self.advanced_form)
-        advanced_layout.setContentsMargins(0, 0, 0, 0)
-        for group in (self.arcGroup, self.measGroup):
-            form_layout.removeWidget(group)
-            advanced_layout.addWidget(group)
-        form_layout.insertWidget(form_layout.count() - 1, self.advanced_form_toggle)
-        form_layout.insertWidget(form_layout.count() - 1, self.advanced_form)
-        self.advanced_form.hide()
-        self.advanced_form_toggle.toggled.connect(self._toggle_advanced)
-
-        self.preview_toggle = QPushButton("JSON önizlemesi")
-        self.preview_toggle.setCheckable(True)
-        self.preview_toggle.setChecked(False)
-        # One action row under the form: start (primary), then save/open settings and the JSON preview.
-        self.previewLayout.removeItem(self.actionButtonsLayout)
-        for button in (self.runScenarioBtn, self.exportJsonBtn, self.importJsonBtn):
-            self.actionButtonsLayout.removeWidget(button)
-        actions = QWidget()
-        actions.setObjectName("actionBar")
-        row = QHBoxLayout(actions)
-        row.setContentsMargins(0, 12, 0, 0)
-        row.setSpacing(8)
-        for button in (self.runScenarioBtn, self.exportJsonBtn, self.importJsonBtn):
-            row.addWidget(button)
-        row.addStretch(1)
-        row.addWidget(self.preview_toggle)
-        self.layout().addWidget(actions)
-        # Provenance and draft recovery remain visible with the JSON panel closed.
-        self.previewLayout.removeWidget(self.origin_label)
-        self.previewLayout.removeWidget(self.restore_draft_button)
-        self.layout().insertWidget(0, self.restore_draft_button)
-        self.layout().insertWidget(0, self.origin_label)
-        self.layout().setStretchFactor(self.splitter, 1)
-        self._add_run_summary()
-        self.previewPanel.hide()
-        self.preview_toggle.toggled.connect(self.previewPanel.setVisible)
-        for button in (self.exportJsonBtn, self.importJsonBtn, self.runScenarioBtn, self.preview_toggle):
-            button.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
-        self._align_form_labels()
-        self.exportJsonBtn.setToolTip("Bu formun ayarlarını JSON dosyasına kaydet")
-        self.importJsonBtn.setToolTip("Daha önce kaydedilmiş ayarları forma yükle")
-        self.splitter.setStretchFactor(0, 3)
-        self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([670, 300])
-
-    def _add_run_summary(self) -> None:
-        sidebar = QWidget()
-        layout = QVBoxLayout(sidebar)
-        layout.setContentsMargins(0, 0, 0, 0)
-        panel = QFrame()
-        panel.setObjectName("workspaceScenarioSummary")
-        fields = QVBoxLayout(panel)
-        fields.setContentsMargins(14, 12, 14, 12)
-        title = QLabel("Koşu özeti")
-        title.setObjectName("workspaceSummaryTitle")
-        fields.addWidget(title)
-        for key, label in (("estimator", "Kestirici"), ("measurement", "Ölçüm"),
-                           ("duration", "Süre"), ("network", "İstasyon ağı")):
-            caption = QLabel(label)
-            set_role(caption, "caption")
-            value = QLabel()
-            value.setTextFormat(Qt.PlainText)
-            value.setWordWrap(True)
-            fields.addWidget(caption)
-            fields.addWidget(value)
-            self._summary_values[key] = value
-        layout.addWidget(panel)
-        layout.addWidget(self.previewPanel, 1)
-        layout.addStretch()
-        self.splitter.addWidget(sidebar)
-        self._update_run_summary()
-
-    def _update_run_summary(self) -> None:
-        labels = {
-            "estimator": self.estimatorCombo.currentText(),
-            "measurement": self.measTypeCombo.currentText(),
-            "duration": self.durationSpin.locale().toString(self.durationSpin.value(), "g", 6) + " gün",
-            "network": self.networkCombo.currentText(),
-        }
-        for key, label in self._summary_values.items():
-            label.setText(labels[key])
-
     def resizeEvent(self, event) -> None:
         orientation = Qt.Horizontal if self.width() >= 840 else Qt.Vertical
         if self.splitter.orientation() != orientation:
             self.splitter.setOrientation(orientation)
         super().resizeEvent(event)
 
-    def _align_form_labels(self):
-        """One label column for every group, so all fields start on the same edge."""
-        forms = [layout for layout in self.formContents.findChildren(QFormLayout)]
-        labels = [form.itemAt(row, QFormLayout.LabelRole).widget()
-                  for form in forms for row in range(form.rowCount())
-                  if form.itemAt(row, QFormLayout.LabelRole) is not None
-                  and form.itemAt(row, QFormLayout.LabelRole).widget() is not None]
-        width = max((label.sizeHint().width() for label in labels), default=0) + 12
-        for label in labels:
-            label.setMinimumWidth(width)
-
-    def _toggle_advanced(self, expanded):
-        self.advanced_form.setVisible(expanded)
-        self.advanced_form_toggle.setText("Gelişmiş ayarlar: yaylar ve ölçüm modeli  " + ("⌄" if expanded else "›"))
-
     def on_shown(self) -> None:
-        pass
+        environment = getattr(self.window(), "environment", None)
+        if environment is not None and not self._env_connected:
+            environment.changed.connect(self._show_environment)
+            self._env_connected = True
+        self._show_environment()
+
+    def _show_environment(self) -> None:
+        """A SPICE error in the last environment report shows an ErrorPanel in the preview."""
+        environment = getattr(self.window(), "environment", None)
+        self.preview.set_environment(None if environment is None else environment.report)
+
+    def open_settings(self) -> None:
+        if hasattr(self.window(), "navigate"):
+            self.window().navigate("settings")
 
     # ------------------------------------------------------------------
     def _on_arc_mode_changed(self, _index=None) -> None:
@@ -295,7 +187,6 @@ class ScenarioBuilderController(QWidget):
             w.setVisible(True)
         for w in (self.gapThreshLabel, self.gapThreshSpin):
             w.setVisible(not is_prescribed)
-        self._update_arc_count()
 
     def _on_aberration_changed(self, _v=None) -> None:
         """Enable aberration controls only for position measurements; stellar
@@ -306,19 +197,16 @@ class ScenarioBuilderController(QWidget):
         self.stellarCheck.setEnabled(lt_on)
         self.stellarModelCombo.setEnabled(lt_on and self.stellarCheck.isChecked())
 
-    def _update_arc_count(self) -> None:
-        if _value(self.arcModeCombo) == "prescribed":
-            total_h = self.durationSpin.value() * 24.0
-            stride_h = self.arcStrideSpin.value()
-            count = int(total_h / stride_h) if stride_h > 0 else 0
-            self._arc_count_label.setText(
-                f"~{count} yay ({self.durationSpin.value():.1f} gün ÷ {stride_h:.1f} sa adım). "
-                "Yalnız gerçekten görünen istasyonlardan ölçüm alınır.")
-        else:
+    def _update_arc_count(self, preview: ScenarioPreview) -> None:
+        if not preview.valid:
+            self._arc_count_label.setText("–")
+        elif preview.planned_windows is None:
             gap_min = self.gapThreshSpin.value() / 60.0
             self._arc_count_label.setText(
                 f"Görünürlük pencerelerine göre (yükseliş ≥ {self.elevMaskSpin.value():.0f}°, "
                 f"boşluk ≤ {gap_min:.0f} dk)")
+        else:
+            self._arc_count_label.setText(plan_summary(preview))
 
     def _on_preset_selected(self, name) -> None:
         if name in PRESETS:
@@ -398,13 +286,104 @@ class ScenarioBuilderController(QWidget):
             return
         model = self._widgets_to_model()
         self._current_model = model
-        self.jsonPreview.setPlainText(model.to_json())
-        self._update_arc_count()
-        self._update_run_summary()
+        self._show_preview(scenario_preview(model))
+
+    def _show_preview(self, preview: ScenarioPreview) -> None:
+        """JSON, validation, metadata, step summaries and the start button of one preview."""
+        self._preview = preview
+        if preview.submission != self._shown_submission:
+            self._shown_submission = preview.submission
+            self.jsonPreview.setPlainText(preview.submission or "")
+        self.jsonPreview.setPlaceholderText("" if preview.valid else f"Gönderilecek JSON yok: {preview.error}")
+        widget = getattr(self, preview.error_widget) if preview.error_widget else None
+        self._mark_invalid(widget)
+        self.preview.set_labels(self._choice_labels())
+        self.preview.set_preview(preview, field_label(self, widget) if widget is not None else "")
+        self.epoch_value.setText(f"{preview.epoch_utc} UTC")
+        self.initial_value.setText(initial_summary(preview))
+        self._show_force(preview)
+        self._update_arc_count(preview)
+        self._update_step_summaries(preview)
+        self.copyJsonBtn.setEnabled(preview.valid)
+        self._sync_run_button()
+
+    def _choice_labels(self) -> dict[str, str]:
+        return {"estimator": self.estimatorCombo.currentText(), "measurement": self.measTypeCombo.currentText(),
+                "network": self.networkCombo.currentText(),
+                "duration": self.durationSpin.locale().toString(self.durationSpin.value(), "g", 6) + " gün"}
+
+    def _show_force(self, preview: ScenarioPreview) -> None:
+        values = ((self.force_on_value, ", ".join(preview.force_on) or "yok"),
+                  (self.force_off_value, ", ".join(preview.force_off) or "yok"),
+                  (self.srp_value, "açık" if preview.srp else "kapalı"),
+                  (self.fingerprint_value, preview.force_fingerprint))
+        for label, text in values:
+            label.setText(text if preview.valid else "–")
+        self.fingerprint_value.setCursorPosition(0)
+        self.fingerprint_value.setToolTip(preview.force_fingerprint)
+
+    def _update_step_summaries(self, preview: ScenarioPreview) -> None:
+        locale = self.durationSpin.locale()
+        noise = "gürültülü" if self.noiseCheck.isChecked() else "gürültüsüz"
+        summaries = {
+            "orbit": f"{locale.toString(self.durationSpin.value(), 'g', 6)} gün · "
+                     f"{locale.toString(self.stepSpin.value(), 'g', 6)} s örnek · epok {preview.epoch_utc} UTC",
+            "tracking": f"{self.measTypeCombo.currentText()} · {self.networkCombo.currentText()} · {noise}, "
+                        f"tohum {int(self.seedSpin.value())} · yay: {self.arcModeCombo.currentText()}",
+            "force": force_summary(preview) if preview.valid else "–",
+            "estimator": f"{self.estimatorCombo.currentText()} · {self.startModeCombo.currentText()}",
+        }
+        for key, text in summaries.items():
+            self.steps[key].set_summary(text)
+
+    def _mark_invalid(self, widget: QWidget | None) -> None:
+        """Mark the field a validation message names and open the step that holds it."""
+        if widget is self._invalid_widget:
+            return
+        for field, state in ((self._invalid_widget, False), (widget, True)):
+            if field is not None:
+                field.setProperty("invalid", state)
+                field.style().unpolish(field)
+                field.style().polish(field)
+        self._invalid_widget = widget
+        if widget is None:
+            return
+        for step in self.steps.values():
+            if step.body.isAncestorOf(widget):
+                step.set_expanded(True)
+        if self.advanced_form.isAncestorOf(widget):
+            self.advanced_form_toggle.setChecked(True)
+        self._reveal_timer.start(0)
+
+    def _reveal_invalid(self) -> None:
+        if self._invalid_widget is not None:
+            self.formScroll.ensureWidgetVisible(self._invalid_widget)
+
+    def _set_env_pending(self, pending: bool) -> None:
+        """Lock the form while the pre-run check runs, so the submitted form is the one shown."""
+        self._env_pending = pending
+        self.formScroll.setEnabled(not pending)
+        self.importJsonBtn.setEnabled(not pending)
+        self._sync_run_button()
+
+    def _sync_run_button(self) -> None:
+        """Start only a valid form, and not while the pre-run environment check runs."""
+        valid = self._preview is not None and self._preview.valid
+        self.runScenarioBtn.setEnabled(valid and not self._env_pending)
+        if self._env_pending:
+            hint = "Ortam kontrol ediliyor; form kilitli."
+        elif not valid:
+            name = field_label(self, self._invalid_widget) if self._invalid_widget is not None else "form"
+            hint = f"Başlatılamaz: {name} geçersiz. Önizlemedeki mesaja bakın."
+        else:
+            hint = ""
+        self.run_hint.setText(hint)
+        self.runScenarioBtn.setToolTip(hint or "Formu yeni koşu kimliğiyle kaydet ve Çalıştır sayfasında başlat")
 
     # ------------------------------------------------------------------
     def _copy_json(self) -> None:
-        QApplication.clipboard().setText(self.jsonPreview.toPlainText())
+        if self._preview is not None and self._preview.valid:
+            QApplication.clipboard().setText(self._preview.submission)
 
     def _export_json(self) -> None:
         path, _ = QFileDialog.getSaveFileName(
@@ -461,7 +440,7 @@ class ScenarioBuilderController(QWidget):
             return
         origin = self._archive_origin
         def launch(ready):
-            self.runScenarioBtn.setEnabled(True)
+            self._set_env_pending(False)
             if not ready:
                 main_win.navigate("settings")
                 main_win.set_status("Koşu başlatılmadı; ortam raporundaki eksikleri giderin.")
@@ -481,8 +460,10 @@ class ScenarioBuilderController(QWidget):
             if manager.busy:
                 main_win.set_status("Ortam kontrolü sürüyor; tamamlanınca koşuyu başlatın.")
                 return
-            self.runScenarioBtn.setEnabled(False)
-            manager.refresh(model=model, callback=launch)
+            self._set_env_pending(True)
+            if not manager.refresh(model=model, callback=launch):
+                self._set_env_pending(False)
+                return
             main_win.set_status("Koşu öncesi ortam kontrol ediliyor…")
         else:
             launch(True)

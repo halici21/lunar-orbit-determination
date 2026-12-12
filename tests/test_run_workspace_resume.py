@@ -133,7 +133,7 @@ def test_form_roundtrip_preserves_uint32_precision_and_extended_ranges(app):
         builder._model_to_widgets(model)
         builder._update_json()
         assert asdict(builder._widgets_to_model()) == asdict(model)
-        assert json.loads(builder.jsonPreview.toPlainText())["random_seed"] == 2**32 - 1
+        assert json.loads(builder.jsonPreview.toPlainText())["form"]["random_seed"] == 2**32 - 1
     finally:
         builder.close()
 

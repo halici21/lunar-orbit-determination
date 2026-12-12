@@ -93,7 +93,31 @@ def execution_payload(model):
     return config, options
 
 
+SUBMISSION_SCHEMA = "lunar-od-desktop-submission-v1"
+SUBMISSION_FILE = "submission.json"
+# QTextDocument.toPlainText() turns these into a space or a line feed; json.dumps only
+# writes them inside string literals, where an escape keeps the same value (D5).
+_PLAIN_TEXT_ESCAPES = {chr(code): f"\\u{code:04x}" for code in (0x00A0, 0x2028, 0x2029, 0xFDD0, 0xFDD1)}
+
+
+def submission_text(model) -> str:
+    """The submitted JSON of ``model``: schema, effective config, options and form (D5).
+
+    The Senaryo page previews this text and ``prepare_desktop_job`` writes the same bytes
+    (UTF-8) to ``submission.json``. The run identity (id, time, output folder) is assigned
+    at submission and is not part of it. Raises ``ValueError`` for an invalid form.
+    """
+    config, options = execution_payload(model)
+    document = {"schema": SUBMISSION_SCHEMA, "config": config, "options": options, "form": asdict(model)}
+    try:
+        text = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    except ValueError as exc:
+        raise ValueError("Formda JSON'a yazılamayan bir sayı var (NaN veya sonsuz).") from exc
+    return text.translate(str.maketrans(_PLAIN_TEXT_ESCAPES))
+
+
 def prepare_desktop_job(model, project_root: Path, *, derived_from=None):
+    submission = submission_text(model)
     config, options = execution_payload(model)
     origin = None
     if derived_from is not None:
@@ -117,6 +141,7 @@ def prepare_desktop_job(model, project_root: Path, *, derived_from=None):
         payload["derived_from"] = origin
     path = folder / "job.json"
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    (folder / SUBMISSION_FILE).write_bytes(submission.encode("utf-8"))
     return path, folder, run_id
 
 

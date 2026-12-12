@@ -8,7 +8,11 @@ instead captures Arşiv › Test koşuları with this checkout's recorded test r
 (``results/test_runs``) as ``desktop-test-evidence-<palette>.png``; ``--view trust`` and
 ``--view lro`` capture the Çözüm trust panel on the tutorial and on the LRO record. ``--view run`` and
 ``--view run-cancelled`` start a real BLS-LM desktop job of one day and at most five arcs (needs the SPICE kernels) and capture
-the Koşu page after its third arc, still running or just cancelled. Settings go to a
+the Koşu page after its third arc, still running or just cancelled. ``--view scenario``,
+``--view scenario-invalid`` and ``--view scenario-spice`` capture the Senaryo page (D5) after
+the startup environment check: a valid form with its JSON preview open, an arc longer than
+its stride (the field is marked and the start button blocked), or a kernel folder that is
+an empty temporary folder (the probe's real error opens the SPICE ErrorPanel). Settings go to a
 temporary ini file; the user's own settings are not read or written. Motion is off. Each palette is
 captured in its own process: as in the application, the palette is applied before any
 page module computes its styles.
@@ -52,7 +56,9 @@ def _settle(app: QApplication, until=lambda: True, timeout_s: float = LOAD_TIMEO
 
 
 VIEWS = {"shell": "desktop-d2-shell", "tests": "desktop-test-evidence", "trust": "desktop-d3-trust-tutorial",
-         "lro": "desktop-d3-trust-lro", "run": "desktop-d4-run-running", "run-cancelled": "desktop-d4-run-cancelled"}
+         "lro": "desktop-d3-trust-lro", "run": "desktop-d4-run-running", "run-cancelled": "desktop-d4-run-cancelled",
+         "scenario": "desktop-d5-scenario", "scenario-invalid": "desktop-d5-scenario-invalid",
+         "scenario-spice": "desktop-d5-scenario-spice"}
 #: The run captures wait for this many finished arcs of the five-arc job.
 RUN_CAPTURE_ARCS = 3
 RUN_TIMEOUT_S = 600.0
@@ -75,6 +81,21 @@ def _capture_trust(app: QApplication, window, path: Path, view: str) -> None:
     console = window._pages["console"]
     _settle(app, lambda: console.result is not None)
     console.view_tabs.setCurrentWidget(console.consistency_view if view == "trust" else console.residuals_view)
+    _settle(app)
+    if not window.grab().save(str(path)):
+        raise OSError(f"could not write {path}")
+
+
+def _capture_scenario(app: QApplication, window, path: Path, view: str) -> None:
+    """Senaryo page after the startup environment check (D5)."""
+    window.navigate("scenario")
+    page = window._pages["scenario"]
+    environment = window.environment
+    _settle(app, lambda: not environment.busy and (environment.report is not None or bool(environment.error)))
+    if view == "scenario":
+        page.preview_toggle.setChecked(True)
+    elif view == "scenario-invalid":
+        page.arcDurSpin.setValue(page.arcStrideSpin.value() + 1.0)
     _settle(app)
     if not window.grab().save(str(path)):
         raise OSError(f"could not write {path}")
@@ -106,6 +127,11 @@ def _capture_run(app: QApplication, window, path: Path, view: str, output_dir: P
 def _capture_one(app: QApplication, settings_dir: Path, path: Path, view: str = "shell") -> None:
     import app as desktop
     settings = QSettings(str(settings_dir / f"{path.stem}.ini"), QSettings.IniFormat)
+    if view == "scenario-spice":
+        from services.environment_readiness import KERNEL_KEY
+        empty = settings_dir / "empty_kernel_folder"
+        empty.mkdir()
+        settings.setValue(KERNEL_KEY, str(empty))
     desktop.QSettings = lambda *args, **kwargs: settings
     window = desktop.MainWindow()
     window.resize(*SIZE_PX)
@@ -113,6 +139,8 @@ def _capture_one(app: QApplication, settings_dir: Path, path: Path, view: str = 
     if view != "shell":
         if view.startswith("run"):
             _capture_run(app, window, path, view, settings_dir)
+        elif view.startswith("scenario"):
+            _capture_scenario(app, window, path, view)
         else:
             (_capture_tests(app, window, path) if view == "tests" else _capture_trust(app, window, path, view))
         window.close()
