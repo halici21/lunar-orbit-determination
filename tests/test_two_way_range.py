@@ -15,8 +15,8 @@ import unittest
 
 import numpy as np
 
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT_MPS
 from lunar_od.radiometrics import (
-    C_LIGHT_MPS,
     RangeRatePhysicsConfig,
     solve_two_way_light_time,
 )

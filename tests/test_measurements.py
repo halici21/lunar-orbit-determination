@@ -5,10 +5,10 @@ from pathlib import Path
 
 import numpy as np
 
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT_MPS
 from lunar_od import (
     LEGACY_INTERPOLATED_STATION_METHOD,
     ANGLE_JACOBIAN_MIN_HORIZONTAL_UNIT_NORM,
-    C_LIGHT_MPS,
     MeasurementJacobianError,
     MoonCenteredEphemeris,
     PassGeometry,
@@ -1054,7 +1054,7 @@ class MeasurementTests(unittest.TestCase):
             return sp
 
         eps = np.array([10.0, 10.0, 10.0, 0.01, 0.01, 0.01])
-        light_time = clean[:, 1] / 299792458.0
+        light_time = clean[:, 1] / C_LIGHT_MPS
         for i in range(clean.shape[0]):
             k = int(clean[i, 5]) - 1
             jac = np.zeros((3, 6))
@@ -1160,7 +1160,7 @@ class MeasurementTests(unittest.TestCase):
         the vector magnitude (range) is preserved. No SPICE kernels required."""
         from lunar_od.measurements import apply_stellar_aberration
 
-        c = 299792458.0
+        c = C_LIGHT_MPS
         r = np.array([1.0e8, 0.0, 0.0])        # line of sight along +x
         v = np.array([0.0, 3.0e4, 0.0])        # 30 km/s perpendicular, +y
         r_app = apply_stellar_aberration(r, v, light_speed_mps=c)

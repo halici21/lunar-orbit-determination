@@ -8,6 +8,14 @@
   worst error against the adaptive cap integral falls from 6.8e-4 to 9.0e-5, the 6-, 42- and 48-state paths now
   agree to 3.3e-6 m (L_G6 passes), and a call costs about 4x more (estimate). The acceleration with LRP on changes
   by up to about 7e-4 relative (estimate from the two errors); paths with LRP off do not change (WP3.2 S2-B/S2-D).
+- **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
+  `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
+  `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).
+  Tests, examples and the unrecorded study scripts (`wp2_4_s4_measure`, `wp2_6_*`, `wp2_7_survey`,
+  `wp5_5_*`) import it too. Seven copies stay in byte-frozen modules under a drift guard in
+  `tests/test_constants.py`, which also fails if a new literal copy appears in the package. New:
+  `docs/development/authoritative-implementations.md` (which module owns Doppler, range, light time,
+  ephemeris and frames) and `docs/development/repository-size-2026-12.md` (size report; no file moved).
 - `lunar_od.information_spectrum`: `information_spectrum` gives the singular values of the prior-whitened design
   `W^1/2 H L` (`P0 = L L^T`), the directions in which the data dominate the prior, the posterior covariance (by SVD,
   never the normal matrix) and the posterior/prior standard-deviation ratio per parameter (ADR 0001, M8).
