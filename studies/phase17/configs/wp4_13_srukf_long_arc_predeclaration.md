@@ -1,6 +1,6 @@
 # WP4.13 ön-kaydı — SR-UKF'nin uzun yay iyimserliğinin tanısı
 
-Durum: **TASLAK. Sahip onayı bekliyor.** Onay bu dosyaya ve JSON'a işlenmeden doğrulama koşusu başlamaz.
+Durum: **SAHİP ONAYLADI** (2026-12-12, "Onayla, K1–K4 = A"; onaylanan taslak `44b9d25`). Onay doğrulama koşusundan önce kaydedildi.
 Makine kaydı: [wp4_13_srukf_long_arc_predeclaration.json](wp4_13_srukf_long_arc_predeclaration.json).
 Dayanak: [WP4.11 raporu](../reports/wp4_11_filter_stress_matrix.md), C6 hücresi; [WP4.12 raporu](../reports/wp4_12_ieks_start.md).
 
