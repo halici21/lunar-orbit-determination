@@ -30,6 +30,7 @@ with the commands, screenshots and checks that verified it.
 
 | Date | Area | Record |
 |---|---|---|
+| 2026-12-12 | Test evidence | [Test tiers in the archive, staleness, few-arc records](desktop-test-evidence_2026-12-12.md) |
 | 2026-12-12 | Workspace shell | [Shell D2: workflow navigation, context bar, bottom drawer](desktop-shell-d2_2026-12-12.md) |
 | 2026-12-12 | Design system | [Design foundation D1: tokens, components, two palettes](desktop-foundation-d1_2026-12-12.md) |
 | 2026-10-26 | Orbit preview | [Resume rotation from the inspected view](orbit-camera-resume_2026-10-26.md) |

@@ -113,6 +113,9 @@ def test_tier_expressions_use_registered_markers_and_commit_tier_is_kernel_free(
     assert run_tier.TIERS["reference"][0].startswith("reference_platform") and run_tier.TIERS["reference"][1]
     assert "--reference-platform" in run_tier.command_for("reference")
     assert "--reference-platform" not in run_tier.command_for("commit")
+    # The desktop tier is the kernel-free offscreen Qt selection (2026-12-12).
+    desktop = run_tier.TIERS["desktop"]
+    assert desktop[0].startswith("qt and") and "not spice" in desktop[0] and not desktop[1] and not desktop[2]
 
 
 _DUMP_PLUGIN = '''

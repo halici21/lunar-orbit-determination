@@ -390,6 +390,19 @@ class MainWindow(QMainWindow):
             extra_args=["--output", str(folder), "--run-id", run_id], auto_start=True,
             job_context={"folder": str(folder), "run_id": run_id})
 
+    def run_test_tier(self, tier: str) -> bool:
+        """Run ``tools/run_tier.py <tier>`` on the Koşu page; False when another job runs."""
+        page = self._ensure_page("run_monitor")
+        if not hasattr(page, "_worker"):
+            return False
+        if page._worker.is_running:
+            self.navigate("run_monitor")
+            self.set_status("Önce çalışan koşu bitmeli; test kademesi başlatılmadı.", C.YELLOW)
+            return False
+        self.navigate("run_monitor")
+        page.preset_script(str(DESKTOP_DIR.parent / "tools" / "run_tier.py"), extra_args=[tier], auto_start=True)
+        return True
+
     def run_desktop_job(self, job_path: "Path", folder: "Path", run_id: str) -> None:
         self.navigate("run_monitor")
         page = self._pages.get("run_monitor")

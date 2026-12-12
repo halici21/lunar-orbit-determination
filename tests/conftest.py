@@ -230,6 +230,8 @@ def pytest_sessionfinish(session, exitstatus):
             "commit": git("rev-parse", "HEAD"), "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
             "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
             "python": sys.version.split()[0],
+            "tier": os.environ.get("LUNAR_OD_TEST_TIER") or None,
+            "levels": dict(getattr(session.config, "_lunar_od_level_counts", None) or {}),
             "failures": [r.nodeid for key in ("failed", "error") for r in stats.get(key, ())][:100],
         }
         folder = _ROOT / "results" / "test_runs"
