@@ -94,12 +94,18 @@ class AverageConsistencyDiagnostics:
 
 @dataclass(frozen=True)
 class LjungBoxDiagnostics:
-    """Ljung-Box portmanteau whiteness test of one scalar sequence (WP4.6, EST-16)."""
+    """Ljung-Box portmanteau whiteness test of one scalar sequence (WP4.6, EST-16).
+
+    ``log_p_value`` is the natural logarithm of the p-value from
+    :func:`lunar_od.tail_probability.chi2_log_sf`; it stays finite where
+    ``p_value`` underflows to 0 (EU M8).
+    """
     count: int
     max_lag: int
     statistic: float
     dof: int
     p_value: float
+    log_p_value: float
     autocorrelations: np.ndarray
 
 
@@ -348,6 +354,8 @@ def ljung_box_test(values: ArrayLike, *, max_lag: int | None = None, fitted_para
     """
     from scipy.stats import chi2
 
+    from lunar_od.tail_probability import chi2_log_sf
+
     x = np.asarray(values, dtype=float).reshape(-1)
     x = x[np.isfinite(x)]
     n = int(x.size)
@@ -367,6 +375,7 @@ def ljung_box_test(values: ArrayLike, *, max_lag: int | None = None, fitted_para
         statistic=q,
         dof=dof,
         p_value=float(chi2.sf(q, dof)),
+        log_p_value=chi2_log_sf(q, dof),
         autocorrelations=rho,
     )
 

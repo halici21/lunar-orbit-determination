@@ -2502,10 +2502,13 @@
     },
     "lunar_od/diagnostics.py": {
       "path": "src/lunar_od/diagnostics.py",
-      "original_sha256": "56b109e651264c070b16e4a0523e0881da49985736dec913b2d850d0cbaac477",
+      "original_sha256": "0cb17628d93dcc835ba86f306678d953974866487638fab7609da88ab122c2e0",
       "byte_preserved": true,
+      "refrozen_from_sha256": "56b109e651264c070b16e4a0523e0881da49985736dec913b2d850d0cbaac477",
+      "note": "Re-frozen 2026-12-12 for the EU M8 follow-up (owner-authorized): LjungBoxDiagnostics gains log_p_value, the natural-log p-value from tail_probability.chi2_log_sf, finite where p_value underflows to 0; p_value and every other field are unchanged bit for bit; all previous identities and historical scientific results retained.",
       "refrozen_history_sha256": [
-        "e5f2e07ba1056b5e27d040966136b6f497c26e86a21f21e176cf3f7e4dd49324"
+        "e5f2e07ba1056b5e27d040966136b6f497c26e86a21f21e176cf3f7e4dd49324",
+        "56b109e651264c070b16e4a0523e0881da49985736dec913b2d850d0cbaac477"
       ]
     },
     "lunar_od/dynamics.py": {
