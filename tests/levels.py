@@ -226,6 +226,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_profile_desktop_transport.py": (_C, "qt"),
     "test_propagation.py": (_X, ""),
     "test_propagation_profile_wp1_8.py": (_C, "numba"),
+    "test_public_checks_runner.py": (_C, ""),
     "test_pytest_acceleration.py": (_A, "numba"),
     "test_pytest_desktop_app.py": (_C, "qt"),
     "test_pytest_numba_benchmarks.py": (_A, "numba"),

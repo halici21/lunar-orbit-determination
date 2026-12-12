@@ -17,7 +17,12 @@ The loss estimate of a run is the running maximum over its steps of the term tha
 * ``"joseph"`` (``ekf.ekf_update``): the larger ``prediction_loss`` of ``P-`` and ``P+``. ``eps rho >= 1`` means that
   ``S`` no longer holds ``R``; what that costs shows in ``P+``, so it needs no rule of its own (EU M7 had one, which
   raised false alarms);
-* ``"downdate"`` (the Cholesky downdates of ``filters.square_root_ukf_update``): ``update_loss``.
+* ``"downdate"`` (the Cholesky downdates of ``filters.square_root_ukf_update``): ``update_loss``;
+* ``"qr"`` (``covariance_update="qr"``, one orthogonal triangularisation, ``sqrt_update.qr_measurement_update``):
+  the larger of ``prediction_loss`` of ``P+`` and ``sqrt(eps update_loss) = eps sqrt(rho)``. The array form never
+  subtracts ``K S K^T``, so it does not lose ``eps rho``; a factor carries the square root of the covariance's
+  condition (Kaminski, Bryson & Schmidt 1971, key ``kaminski1971``). ``P-`` is not used: its loss does not reach
+  ``P+`` (docs/validation/eu-m7-qr-conditioning-2026-12-13.md).
 
 An estimate is a relative variance error, dimensionless, and an order of magnitude, not a bound
 (docs/validation/eu-m7b-kalman-conditioning-2026-12-11.md). It covers round-off in the covariance only: not model
@@ -35,6 +40,7 @@ from lunar_od.ekf import LunarEKFResult
 from lunar_od.exceptions import LunarODError
 from lunar_od.filters import (
     LunarUKFResult,
+    UnscentedTransformConfig,
     _position_measurement_covariance,
     _range_rate_measurement_covariance,
 )
@@ -57,12 +63,12 @@ class ConditioningError(LunarODError, ValueError):
 class KalmanConditioning:
     """Loss estimates of one run, one entry per update.
 
-    ``predicted_loss`` and ``updated_loss`` are the ``prediction_loss`` of ``P-`` and ``P+``; they are None for the
-    ``"downdate"`` form, which does not use them. ``loss_estimate`` is the running maximum described in the module
-    docstring and ``degraded_steps`` the updates where it exceeds ``tolerance``.
+    ``predicted_loss`` and ``updated_loss`` are the ``prediction_loss`` of ``P-`` and ``P+``; a form that does not use
+    one holds None (``"downdate"`` neither, ``"qr"`` ``P-``). ``loss_estimate`` is the running maximum described in
+    the module docstring and ``degraded_steps`` the updates where it exceeds ``tolerance``.
     """
 
-    form: Literal["joseph", "downdate"]
+    form: Literal["joseph", "downdate", "qr"]
     predicted_loss: NDArray[np.float64] | None
     updated_loss: NDArray[np.float64] | None
     update_loss: NDArray[np.float64]
@@ -121,22 +127,29 @@ def kalman_conditioning(
     updated_covariances: ArrayLike | None = None,
     *,
     accepted: ArrayLike | None = None,
+    covariance_update: Literal["downdate", "qr"] = "downdate",
     tolerance: float = DEGRADED_TOLERANCE,
 ) -> KalmanConditioning:
     """Loss estimates of one run from its stored history, for any model.
 
     With ``predicted_covariances`` and ``updated_covariances`` the run is judged as a Joseph-form filter, without
-    both as a square-root filter that updates by Cholesky downdates. A step with ``accepted`` False changed no
-    covariance, so its ``update_loss`` is that of ``rho = 1``.
+    both as a square-root filter. ``covariance_update`` names the square-root update as in
+    ``filters.UnscentedTransformConfig``: ``"downdate"`` takes neither covariance, ``"qr"`` takes
+    ``updated_covariances`` only. A step with ``accepted`` False changed no covariance, so its ``update_loss`` is
+    that of ``rho = 1``.
     """
     if not tolerance > 0.0:
         raise ConditioningError("tolerance must be positive.")
+    if covariance_update not in ("downdate", "qr"):
+        raise ConditioningError("covariance_update must be 'downdate' or 'qr'.")
     update = update_loss(innovation_covariances, measurement_noise)
     if accepted is not None:
         used = np.asarray(accepted, dtype=bool)
         if used.shape != update.shape:
             raise ConditioningError("accepted needs one entry per update.")
         update = np.where(used, update, _EPS)
+    if covariance_update == "qr":
+        return _qr_conditioning(update, predicted_covariances, updated_covariances, float(tolerance))
     if (predicted_covariances is None) != (updated_covariances is None):
         raise ConditioningError("the Joseph form needs both predicted_covariances and updated_covariances.")
     if predicted_covariances is None:
@@ -146,6 +159,17 @@ def kalman_conditioning(
         raise ConditioningError("every history needs one matrix per update.")
     estimate = np.maximum.accumulate(np.maximum(predicted, updated))
     return KalmanConditioning("joseph", predicted, updated, update, estimate, float(tolerance))
+
+
+def _qr_conditioning(update, predicted_covariances, updated_covariances, tolerance):
+    """The ``"qr"`` form: ``P+`` and ``eps sqrt(rho)``; see the module docstring."""
+    if predicted_covariances is not None or updated_covariances is None:
+        raise ConditioningError("covariance_update='qr' takes updated_covariances and no predicted_covariances.")
+    updated = prediction_loss(updated_covariances)
+    if updated.shape != update.shape:
+        raise ConditioningError("every history needs one matrix per update.")
+    estimate = np.maximum.accumulate(np.maximum(updated, np.sqrt(_EPS * update)))
+    return KalmanConditioning("qr", None, updated, update, estimate, tolerance)
 
 
 def _measurement_noise(result, obs_data, pass_geo, measurement_type):
@@ -177,19 +201,23 @@ def ukf_conditioning(
     obs_data: ArrayLike,
     pass_geo,
     *,
+    config: UnscentedTransformConfig | None = None,
     measurement_type: str | None = None,
     tolerance: float = DEGRADED_TOLERANCE,
 ) -> KalmanConditioning:
     """Loss estimates of a finished ``run_lunar_ukf`` run with ``covariance_form="square_root"`` (the default).
 
-    :class:`ConditioningError` is raised when adaptive or robust scaling changed ``R``, or when a component gate
-    used only a part of a measurement: the run does not store the ``R`` that was effective then. The result does
-    not say which covariance form it used; ``covariance_form="standard"`` is outside this function.
+    Pass the ``config`` of the run again: the result does not say which update it used, and its
+    ``covariance_update`` selects the ``"downdate"`` or ``"qr"`` estimate. :class:`ConditioningError` is raised
+    when adaptive or robust scaling changed ``R``, or when a component gate used only a part of a measurement: the
+    run does not store the ``R`` that was effective then. ``covariance_form="standard"`` is outside this function.
     """
     if np.any(result.measurement_noise_scales != 1.0) or np.any(result.robust_component_weights != 1.0):
         raise ConditioningError("adaptive or robust measurement noise changed R; the effective R is not stored.")
     if np.any(result.accepted_updates & ~np.all(result.accepted_components, axis=1)):
         raise ConditioningError("a component gate used a part of a measurement; its effective R is not stored.")
     noise = _measurement_noise(result, obs_data, pass_geo, measurement_type)
-    return kalman_conditioning(result.innovation_covariances, noise, accepted=result.accepted_updates,
-                               tolerance=tolerance)
+    update_form = (config or UnscentedTransformConfig()).covariance_update
+    updated = result.covariances if update_form == "qr" else None
+    return kalman_conditioning(result.innovation_covariances, noise, None, updated, accepted=result.accepted_updates,
+                               covariance_update=update_form, tolerance=tolerance)

@@ -115,6 +115,29 @@ def test_tier_expressions_use_registered_markers_and_commit_tier_is_kernel_free(
     assert "--reference-platform" not in run_tier.command_for("commit")
 
 
+def test_tier_child_environment_puts_only_this_checkouts_src_on_pythonpath():
+    """An inherited PYTHONPATH (another checkout) is replaced; the caller's mapping is not changed."""
+    base = {"PYTHONPATH": os.pathsep.join(["C:/elsewhere/python_port/src", "C:/other"]), "MPLBACKEND": "pdf"}
+    env = run_tier.child_environment("commit", base)
+    assert env["PYTHONPATH"] == str(ROOT / "src")
+    assert base["PYTHONPATH"].startswith("C:/elsewhere")
+    assert env["MPLBACKEND"] == "pdf" and env["QT_QPA_PLATFORM"] == "offscreen"
+    assert "LUNAR_OD_RUN_SLOW_TESTS" not in env
+    assert run_tier.child_environment("nightly", {})["LUNAR_OD_RUN_SLOW_TESTS"] == "1"
+
+
+def test_tier_child_process_imports_lunar_od_from_this_checkout(tmp_path):
+    """The defect: with PYTHONPATH removed, a linked worktree imported the venv's editable install.
+
+    The child runs outside the repository, so its working directory cannot supply ``lunar_od``.
+    """
+    env = run_tier.child_environment("commit", os.environ)
+    result = subprocess.run([sys.executable, "-c", "import lunar_od; print(lunar_od.__file__)"],
+                            cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120, check=True)
+    imported = Path(result.stdout.strip()).resolve()
+    assert imported.is_relative_to((ROOT / "src" / "lunar_od").resolve()), imported
+
+
 def test_nightly_workflow_checks_out_the_full_history_the_provenance_tests_read():
     """The nightly tier runs every golden test; the R2 and desktop-bridge provenance tests
     read recorded commits (git show / cat-file --filters / diff).  A depth-1 checkout lacks
