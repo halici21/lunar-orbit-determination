@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `tools/run_tier.py` and `tools/run_public_checks.py` set the pytest child's `PYTHONPATH` to this checkout's `src`
+  instead of removing it. Without it, `import lunar_od` resolved to the checkout pip-installed (editable) in the
+  virtual environment, so a run in a linked worktree that shares a venv tested another checkout's source. An
+  inherited `PYTHONPATH` is still discarded. Each runner builds the environment in a new `child_environment`
+  function; tier selections, the public test list and the data isolation are unchanged. CI installs the same
+  checkout, so there the same code is tested.
 - `filters.py` EU M7 stage 2 (owner-authorised re-freeze `2115361d...` -> `53f6955e...`): new opt-in
   `UnscentedTransformConfig.covariance_update`. `"downdate"` (default) is bitwise unchanged; `"qr"` forms the SR-UKF
   posterior factor by one QR of the sigma-point array (`lunar_od.sqrt_update.qr_measurement_update`) instead of `m`
