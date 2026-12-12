@@ -7,6 +7,14 @@
   form (Woodbury), and convergence of the scalar Riccati recursion) to `ekf.ekf_update` and
   `information_spectrum.information_spectrum`; `tests/test_kalman_lean.py` checks that the code computes the same
   expressions (ADR 0001, M9).
+- **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
+  `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
+  `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).
+  Tests, examples and the unrecorded study scripts (`wp2_4_s4_measure`, `wp2_6_*`, `wp2_7_survey`,
+  `wp5_5_*`) import it too. Seven copies stay in byte-frozen modules under a drift guard in
+  `tests/test_constants.py`, which also fails if a new literal copy appears in the package. New:
+  `docs/development/authoritative-implementations.md` (which module owns Doppler, range, light time,
+  ephemeris and frames) and `docs/development/repository-size-2026-12.md` (size report; no file moved).
 - `lunar_od.information_spectrum`: `information_spectrum` gives the singular values of the prior-whitened design
   `W^1/2 H L` (`P0 = L L^T`), the directions in which the data dominate the prior, the posterior covariance (by SVD,
   never the normal matrix) and the posterior/prior standard-deviation ratio per parameter (ADR 0001, M8).

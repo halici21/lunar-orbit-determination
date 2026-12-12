@@ -23,6 +23,7 @@ import spiceypy as spice
 
 from lunar_od.accelerated import _razel_scalar, _visibility_mask_ecef_numpy
 from lunar_od.config import range_rate_stations
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C
 from lunar_od.dynamics import propagate_state
 from lunar_od.ephemeris import sample_moon_centered_ephemeris
 from lunar_od.ephemeris_generation import gravitational_parameters
@@ -31,7 +32,6 @@ from lunar_od.spice_loader import load_spice_kernels
 from lunar_od.visibility import (VisibilityConfig, _gap_fill_network_visibility, _segments_from_mask,
                                  analyze_visibility_gap_with_transforms, sample_j2000_to_itrf93_transforms)
 
-C = 299792458.0
 R_MOON = 1737.4e3
 MIN_EL = float(np.deg2rad(10.0))
 TWO_PI = 2.0 * np.pi
