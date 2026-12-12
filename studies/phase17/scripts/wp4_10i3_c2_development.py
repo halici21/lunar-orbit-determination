@@ -1,0 +1,183 @@
+"""WP4.10-I3 development of candidate C2: fit the first two arcs together, without a prior.
+
+WP4.10-I3 D0 showed that the truncated quadratic loss of a short arc fitted without a prior
+often prefers a solution that keeps an outlier: 24 to 32 components cannot tell some outliers
+from a state error. C2 gives the no-prior fit more redundancy: arcs 1 and 2 become one
+measurement set (their data are joined, unchanged), the batch estimator and the production
+first-arc refit run on it, and the first handoff goes to arc 3. The arc-2 result is the
+joint refit propagated to the first epoch of arc 2 (state and covariance, no process noise).
+Every later arc is the production M2 handoff with 0.01 m / 1e-6 m/s (approved K2 = A).
+
+This is a study-script prototype on spent seeds (confirmation base 41010, same trials as
+WP4.10-I2); no production code is changed and there is no verdict. It is compared with the
+WP4.10-I2 handoff at 0.01 m / 1e-6 m/s (Q diagnosis checkpoints) and with today's handoff
+(BASE of the WP4.10-I2 confirmation). The predictions and the rule were committed first.
+
+    python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8
+
+Units: m, m/s, s; NEES is in orbit-frame coordinates, divided by 6.
+"""
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+from concurrent.futures import ProcessPoolExecutor
+from typing import Any
+
+import numpy as np
+
+import lunar_od as lod
+import lunar_od.scenarios as scenarios
+import wp4_10_formal_handoff as base
+import wp4_10_handoff_core as core
+import wp4_10i_exploratory as prototype
+import wp4_10i2_formal_handoff as i2
+import wp4_10i2_q_diagnosis as qdiag
+from lunar_od.arc_handoff import handoff_tolerances
+from lunar_od.monte_carlo import make_trial_specs
+from lunar_od.run_provenance import source_revision
+
+ROOT = base.ROOT
+Q = "Q_SMALL"
+SCENARIOS = ("P11_POSITION_OUTLIERS", "P6_OUTLIERS", "P10_HELD_OUT_OUTLIERS", "P12_ELLIPTIC_OUTLIERS",
+             "P9_HELD_OUT", "P1_RANGE_RATE", "P2_POSITION", "P3_ELLIPTIC", "P4_TWO_WAY_RANGE",
+             "P5_GLOBAL_BIAS", "P8_200_KM", "P7_28_DAY_BLS")
+CHECKPOINTS = ROOT / "results/wp4_10i3_c2"
+CONFIRMATION = ROOT / "studies/phase17/results/wp4_10i2_formal_handoff_confirmation.npz"
+OUTPUT = ROOT / "studies/phase17/results/wp4_10i3_c2_development.json"
+PREDICTIONS = {
+    "written": "2026-12-13, before any run of this script",
+    "supports_C2": "on base 41010 C2 keeps, in all twelve scenarios, G1 (arc-wise mean NEES/6 <= 1.5 after arc 1), "
+                   "G3 (upper bound <= 1.05 against today's handoff; P7 <= 1.5) and G5 (>= 0.95 converged), with no "
+                   "more failed trials than the WP4.10-I2 handoff at 0.01 m; only then does a second development base "
+                   "(41008) follow, and a predeclaration after it",
+    "expected": "P11 arc-2 mean NEES/6 falls from 1.61 to <= 1.2; the other scenarios stay within 0.1 of the "
+                "WP4.10-I2 handoff at 0.01 m after arc 2",
+    "risks": "P4 (two-way range: the refit of a first arc made P4 worse in WP4.10-I2, F5), P3 and P12 (the cold "
+             "start must now converge over an 8 h span of an elliptic orbit), and the arc-2 NEES of P6 and P10, "
+             "which is now a no-prior fit",
+}
+
+
+def merge(first: Any, second: Any) -> Any:
+    """One arc holding the data of two arcs, unchanged and in time order."""
+    n1, n2 = first.t_pass_s.size, second.t_pass_s.size
+
+    def join(a: Any, b: Any, name: str) -> Any:
+        if isinstance(a, np.ndarray) and a.ndim and a.shape[0] == n1 and b.shape[0] == n2:
+            return np.concatenate([a, b])
+        same = np.array_equal(a, b) if isinstance(a, np.ndarray) else a == b
+        if not same:
+            raise ValueError(f"field {name} differs between the two arcs")
+        return a
+
+    geo = dataclasses.replace(first.pass_geo, **{f.name: join(getattr(first.pass_geo, f.name),
+                                                               getattr(second.pass_geo, f.name), f.name)
+                                                 for f in dataclasses.fields(first.pass_geo)})
+    return dataclasses.replace(first, end_idx=second.end_idx, pass_geo=geo,
+                               t_pass_s=np.concatenate([first.t_pass_s, second.t_pass_s]),
+                               obs_data=np.concatenate([first.obs_data, second.obs_data]),
+                               truth_state_history_mci=np.concatenate([first.truth_state_history_mci,
+                                                                       second.truth_state_history_mci]))
+
+
+_REFIT: dict[str, Any] = {}
+_ORIGINAL_REFIT = scenarios.refit_first_arc
+
+
+def _refit(*args: Any) -> Any:
+    out = _ORIGINAL_REFIT(*args)
+    _REFIT.update(estimate=out[0][:6].copy(), covariance=out[1][:6, :6].copy())
+    return out
+
+
+scenarios.refit_first_arc = _refit
+
+
+def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int]) -> dict[str, np.ndarray]:
+    """One C2 chain: arcs 1+2 joined, then the production handoff from arc 3 on."""
+    name, scenario, settings, seed = job
+    n = scenario["arcs"]
+    try:
+        setup = base._setup(name, scenario)
+        arcs, eph = base._arcs(setup, scenario, seed), setup["ephemeris"]
+        robust = bool(scenario.get("robust_outlier_rejection"))
+        prototype.corrupt({"bias": "bias_mode" in scenario}, arcs, seed)
+        if robust:
+            i2.add_outliers(arcs, scenario["measurement_type"], seed)
+        joined = (merge(arcs[0], arcs[1]),) + tuple(arcs[2:])
+        options = {} if "bias_mode" not in scenario else {
+            "bias_mode": scenario["bias_mode"], "initial_bias": np.zeros(len(scenario["true_bias_sigma"]))}
+        _REFIT.clear()
+        result = lod.run_batch_arc_sequence(
+            joined, scenario["measurement_type"], "formal", scenario["estimator_type"], *setup["mu"],
+            eph.earth_position, eph.sun_position, robust_outlier_rejection=robust,
+            cold_start_bank=[base._cold_start(seed)] + [np.zeros(6)] * (len(joined) - 1),
+            max_iter=settings["max_iter"], rtol=settings["rtol"], atol=settings["atol"],
+            process_noise_covariance=qdiag._covariance(qdiag.VARIANTS[Q]), **options)
+        rtol, atol = handoff_tolerances(settings["rtol"], settings["atol"])
+        x2, p2 = scenarios._propagate_formal_handoff(
+            _REFIT["estimate"], _REFIT["covariance"], float(arcs[0].t_pass_s[0]), float(arcs[1].t_pass_s[0]),
+            *setup["mu"], eph.earth_position, eph.sun_position, None, rtol=rtol, atol=atol)
+    except Exception as exc:                 # recorded as a failed trial
+        print("FAILED TRIAL", name, seed, repr(exc)[:300], flush=True)
+        return {"error": np.full((n, 6), np.nan), "nees": np.full(n, np.nan), "converged": np.zeros(n, bool)}
+    rows, truth = result.arc_results, [a.truth_state_history_mci[0, :6] for a in arcs]
+    states = [rows[0].estimated_state, x2] + [r.estimated_state for r in rows[1:]]
+    covariances = [rows[0].posterior_covariance[:6, :6], p2] + [r.posterior_covariance[:6, :6] for r in rows[1:]]
+    return {
+        "error": np.array([x - t for x, t in zip(states, truth)]),
+        "nees": np.array([core.orbit_frame_nees(x, t, p) / 6.0 for x, t, p in zip(states, truth, covariances)]),
+        "converged": np.array([rows[0].algorithmic_success, True] + [r.algorithmic_success for r in rows[1:]]),
+    }
+
+
+def _records(name: str, scenario: dict[str, Any], settings: dict[str, Any], seeds: list[int],
+             pool: ProcessPoolExecutor) -> dict[str, np.ndarray]:
+    out = CHECKPOINTS / f"{name}.npz"
+    if not out.exists():
+        rows = list(pool.map(run_trial, [(name, scenario, settings, s) for s in seeds]))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(out, **{k: np.stack([r[k] for r in rows]) for k in rows[0]})
+    with np.load(out) as data:
+        return {k: data[k] for k in data.files}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--workers", type=int, default=8)
+    args = parser.parse_args(argv)
+    spec = i2.load_spec()
+    design, limits = spec["design"], spec["thresholds"]
+    boot = dict(seed=design["seeds"]["bootstrap_seed"], resamples=limits["bootstrap_resamples"],
+                confidence=limits["bootstrap_confidence"])
+    confirmation = np.load(CONFIRMATION)
+    summary: dict[str, Any] = {}
+    with ProcessPoolExecutor(args.workers) as pool:
+        for name in SCENARIOS:
+            scenario = design["scenarios"][name]
+            seeds = [t.seed for t in make_trial_specs(scenario["trials"], design["seeds"]["confirmation_base"])]
+            reference = {k: confirmation[f"{name}/BASE/{k}"] for k in ("error", "nees", "converged")}
+            with np.load(qdiag.CHECKPOINTS / f"{name}_{Q}.npz") as data:
+                i2_small = {k: data[k] for k in data.files}
+            c2 = _records(name, scenario, design["settings"], seeds, pool)
+            summary[name] = {"I2_Q_SMALL": qdiag.summarise(i2_small, reference, boot),
+                             "C2": qdiag.summarise(c2, reference, boot)}
+            s = summary[name]["C2"]
+            print("done", name, "ratio %.3f / %.3f" % tuple(s["ratio_and_upper_bound_vs_BASE"]),
+                  "NEES/6 max %.3f" % s["anees_over_6_max"], "failed", s["failed_trials"], flush=True)
+    OUTPUT.write_text(json.dumps({
+        "id": "WP4.10-I3-C2-DEVELOPMENT", "kind": "exploratory development, spent seeds, no verdict",
+        "seed_base": design["seeds"]["confirmation_base"],
+        "process_noise_sigma_position_m_velocity_mps": qdiag.VARIANTS[Q], "predictions": PREDICTIONS,
+        "limits": {k: limits[k] for k in ("anees_over_6_per_arc_max", "accuracy_ratio_upper_max",
+                                          "accuracy_ratio_upper_max_P7_vs_BASE", "converged_fraction_min")},
+        "scenarios": summary, "provenance": {"source": source_revision(ROOT)},
+    }, indent=1), encoding="utf-8")
+    print(OUTPUT)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
