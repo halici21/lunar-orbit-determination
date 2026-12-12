@@ -5,7 +5,8 @@ synthetic tutorial run (``docs/media/desktop/data``) on the Çözüm page, so th
 bar shows recorded fields, and expands the bottom drawer on its message history.
 Writes ``desktop-d2-shell-<palette>.png`` at 1440 × 900 per palette. ``--view tests``
 instead captures Arşiv › Test koşuları with this checkout's recorded test runs
-(``results/test_runs``) as ``desktop-test-evidence-<palette>.png``. Settings go to a
+(``results/test_runs``) as ``desktop-test-evidence-<palette>.png``; ``--view trust`` and
+``--view lro`` capture the Çözüm trust panel on the tutorial and on the LRO record. Settings go to a
 temporary ini file; the user's own settings are not read or written. Motion is off. Each palette is
 captured in its own process: as in the application, the palette is applied before any
 page module computes its styles.
@@ -48,7 +49,9 @@ def _settle(app: QApplication, until=lambda: True, timeout_s: float = LOAD_TIMEO
         app.processEvents()
 
 
-VIEWS = {"shell": "desktop-d2-shell", "tests": "desktop-test-evidence"}
+VIEWS = {"shell": "desktop-d2-shell", "tests": "desktop-test-evidence", "trust": "desktop-d3-trust-tutorial",
+         "lro": "desktop-d3-trust-lro"}
+LRO_RECORD = ROOT / "docs/media/desktop/data/lro_f2p_s1/lro_f2p_s1_arc_solutions.csv"
 
 
 def _capture_tests(app: QApplication, window, path: Path) -> None:
@@ -60,6 +63,18 @@ def _capture_tests(app: QApplication, window, path: Path) -> None:
         raise OSError(f"could not write {path}")
 
 
+def _capture_trust(app: QApplication, window, path: Path, view: str) -> None:
+    """Çözüm trust panel: the tutorial on Tutarlılık, or the LRO record on Artıklar."""
+    record = RECORD if view == "trust" else LRO_RECORD
+    window.open_in_result_console(record)
+    console = window._pages["console"]
+    _settle(app, lambda: console.result is not None)
+    console.view_tabs.setCurrentWidget(console.consistency_view if view == "trust" else console.residuals_view)
+    _settle(app)
+    if not window.grab().save(str(path)):
+        raise OSError(f"could not write {path}")
+
+
 def _capture_one(app: QApplication, settings_dir: Path, path: Path, view: str = "shell") -> None:
     import app as desktop
     settings = QSettings(str(settings_dir / f"{path.stem}.ini"), QSettings.IniFormat)
@@ -67,8 +82,8 @@ def _capture_one(app: QApplication, settings_dir: Path, path: Path, view: str = 
     window = desktop.MainWindow()
     window.resize(*SIZE_PX)
     window.show()
-    if view == "tests":
-        _capture_tests(app, window, path)
+    if view != "shell":
+        (_capture_tests(app, window, path) if view == "tests" else _capture_trust(app, window, path, view))
         window.close()
         _settle(app)
         return

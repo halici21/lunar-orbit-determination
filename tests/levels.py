@@ -280,6 +280,8 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_tracking_console.py": (_C, "qt"),
     "test_tracking_render_semantics.py": (_C, "qt"),
     "test_trk234.py": (_C, ""),
+    "test_trust_console.py": (_C, "qt"),
+    "test_trust_panel.py": (_C, "qt"),
     "test_two_way_counted_doppler_four_event.py": (_G, ""),
     "test_two_way_event_conditioning.py": (_X, "spice"),
     "test_two_way_range.py": (_D, ""),
@@ -337,6 +339,9 @@ NODE_LEVELS: dict[str, tuple[str, str]] = {
     "tests/test_kp1_alternative_k.py::test_committed_campaign_gates_and_decision_are_consistent": (_G, ""),
     "tests/test_kp2_m3_recovery.py::test_committed_campaign_evidence_is_internally_consistent": (_G, ""),
     # WP7.3 (TST-07): the one test_harden_mutants test that compares the stand-in with the real campaign.
+    # Read the committed F2p LRO study result: golden records (WP7.3 hygiene rule).
+    "tests/test_trust_panel.py::test_lro_record_reproduces_the_study_numbers": (_G, "qt"),
+    "tests/test_trust_panel.py::test_exporter_copies_the_study_without_computing": (_G, "qt"),
     "tests/test_harden_mutants.py::test_campaign_stand_in_matches_the_real_campaign_module": (_C, "spice campaign"),
     # WP7.3 (TST-05): wall-clock speed checks; their parity twins stay plain L0 numba tests.
     "tests/test_pytest_numba_benchmarks.py::test_numba_position_observables_speed_up": (_A, "numba benchmark"),

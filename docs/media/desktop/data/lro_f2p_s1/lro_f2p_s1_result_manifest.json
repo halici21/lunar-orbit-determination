@@ -1,0 +1,32 @@
+{
+  "schema": "lunar-od-result-v1",
+  "units": {
+    "time": "s",
+    "position": "m",
+    "velocity": "m/s"
+  },
+  "origin": "Moon",
+  "frame": "J2000 (Ay merkezli)",
+  "time_scale": "TDB",
+  "epoch": null,
+  "record_kind": "arc_solution",
+  "estimator_type": "bls_lm",
+  "state_role": "reference",
+  "producer": "studies/phase17/scripts/phase_f2_lro_od.py (phase_f2p_lro_three_day_arc_edited, S1)",
+  "commit": "5cad9ff4d41621f97b54100f3207db198f40f9d1",
+  "working_tree_dirty": null,
+  "seed": null,
+  "config_file": "lro_f2p_s1_predeclaration.json",
+  "source_study": {
+    "path": "studies/phase17/results/phase_f2p_lro_three_day_arc_edited.json",
+    "run": "S1"
+  },
+  "reference": "LOLA reconstructed LRO orbit (SPK); position/velocity error = x0 - reference at the epoch",
+  "not_recorded": [
+    "epoch as a time value (study epoch: first range minus 120 s)",
+    "state covariance",
+    "per-update NIS",
+    "truth trajectory",
+    "arc span"
+  ]
+}

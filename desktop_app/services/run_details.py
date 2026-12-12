@@ -56,6 +56,8 @@ def inspect_run(result, cancel=lambda: False):
     elif not data["job"]:
         data["status"] = "Eski / kayıtsız kaynak"
     data["notes"].append("İşlem durumu sayısal başarı veya bilimsel doğruluk anlamına gelmez.")
+    from services.trust_records import load_trust_records
+    data["trust_records"] = load_trust_records(Path(result.sources[0]["path"]), result.name, cancel)
     return data
 
 

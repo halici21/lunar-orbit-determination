@@ -1,0 +1,59 @@
+{
+  "record": "desktop-trust-panel-d3_2026-12-12.md",
+  "base_commit": "0dc91415",
+  "tested_commit": "cded3b2b",
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen, LUNAR_OD_MOTION=0 (tests/conftest.py)",
+    "python": "3.13.2",
+    "pyqt5": "5.15.11",
+    "qt": "5.15.2",
+    "pyqtgraph": "0.14.0",
+    "pytest": "9.1.1",
+    "profile": "requirements/windows.txt installed in a worktree .venv, package installed with pip install -e . --no-deps"
+  },
+  "checks": [
+    {
+      "command": "python tools/run_tier.py commit",
+      "result": "1750 passed, 13 skipped, 2103 deselected, 15 xfailed, 41 subtests passed in 555.12 s",
+      "record": "results/test_runs/local_20261212T185941Z_21228.json (tier commit, clean tree)",
+      "note": "The first clean run on 5078f23 failed tests/test_wp7_3_test_hygiene.py::test_every_study_result_json_reader_is_golden: two trust tests read studies/phase17/results and were not golden. cded3b2 classifies them golden (L6)."
+    },
+    {
+      "command": "python tools/run_tier.py desktop",
+      "result": "414 passed, 1 skipped, 3466 deselected in 102.25 s",
+      "record": "results/test_runs/local_20261212T190135Z_768.json (tier desktop, clean tree)",
+      "note": "23 more than M1: tests/test_trust_panel.py (19) and tests/test_trust_console.py (4). The first dirty run failed tests/test_workspace_appearance.py, which chose console tabs by index; it now chooses them by widget."
+    },
+    {
+      "command": "python tools/check_repository.py",
+      "result": "no errors once this receipt exists"
+    },
+    {
+      "command": "git diff --check",
+      "result": "clean"
+    }
+  ],
+  "sources": {
+    "barshalom2001estimation": "Bar-Shalom, Li and Kirubarajan (2001), Estimation with Applications to Tracking and Navigation, section 5.4; the interval is computed by lunar_od.diagnostics.analyze_average_consistency (existing code, not changed here)",
+    "lro_study": "studies/phase17/results/phase_f2p_lro_three_day_arc_edited.json run S1 (last changed in 5cad9ff4); predeclaration studies/phase17/configs/phase_f2p_edited_refit_predeclaration.json"
+  },
+  "independent_check": "pass-weighted RMS of the 16 per-pass range residual RMS values (N = 6989) = 1.0303703086481468 m = study postfit_rms_m, relative difference below 1e-12",
+  "captures": {
+    "commands": [
+      "python tools/capture_desktop_shell.py OUT --view trust",
+      "python tools/capture_desktop_shell.py OUT --view lro"
+    ],
+    "size_px": [
+      1440,
+      900
+    ],
+    "motion": "off (end states)",
+    "tested_code": "5078f23 (the widget code is identical in cded3b2; only tests/levels.py changed)",
+    "files": {
+      "docs/images/desktop-d3-trust-lro-workspace-light.png": "9ed9aad0a5dcb8e70d921e23e7bb7d29ac77fe4a165e90e09a4664050389c88e",
+      "docs/images/desktop-d3-trust-lro-workspace.png": "6f080d2aa4cb04797d29857e382d6ec548800531939848870dbf14f1a0bd059b",
+      "docs/images/desktop-d3-trust-tutorial-workspace-light.png": "15ceb7bef4983a432efe1cdb27a495a3b45d171bb9ee41a2467c1d51748d2537",
+      "docs/images/desktop-d3-trust-tutorial-workspace.png": "a75e4a450add6fc0bbf1bfddbeacc9736d5b5684091cae214903be03ed433016"
+    }
+  }
+}
