@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
+from lunar_od.constants import SPEED_OF_LIGHT_M_S
 from lunar_od.doppler_screening import flag_rate_discontinuities
 
 RECORD_BYTES = 75
@@ -46,8 +47,6 @@ FLAG_ANGLE_VALID = 0x04
 FLAG_RANGE_VALID = 0x02
 FLAG_DOPPLER_VALID = 0x01
 
-#: Speed of light [m/s] (the value the LRO studies use).
-C_LIGHT_MPS = 299792458.0
 #: The Doppler counter counts the Doppler (times M) plus this bias [Hz] (453-HDBK-GN 4.2.2.4(c)).
 DOPPLER_BIAS_HZ = 2.4e8
 #: Bytes 33-38 hold a 48-bit counter.
@@ -319,7 +318,7 @@ def _range_rate(rate_hz: float, record: UTDFRecord) -> float:
     k, m = record.turnaround_ratio, record.doppler_multiplier
     if k is None or not math.isfinite(rate_hz):
         return math.nan
-    return -C_LIGHT_MPS * (rate_hz - DOPPLER_BIAS_HZ) / (2.0 * record.transmit_frequency_hz * k * m)
+    return -SPEED_OF_LIGHT_M_S * (rate_hz - DOPPLER_BIAS_HZ) / (2.0 * record.transmit_frequency_hz * k * m)
 
 
 def check_doppler_counts(records, *, max_gap_s: float = 60.0, max_range_rate_mps: float = 3000.0,
