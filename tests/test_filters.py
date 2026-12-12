@@ -7,8 +7,8 @@ import numpy as np
 
 import lunar_od.filters as filters_module
 import lunar_od.radiometrics as radiometrics_module
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT_MPS
 from lunar_od import (
-    C_LIGHT_MPS,
     HistoryDomainError,
     MeasurementNoiseConfig,
     PassGeometry,

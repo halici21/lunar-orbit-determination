@@ -17,12 +17,12 @@ import numpy as np
 import spiceypy as spice
 
 from lunar_od.config import Station
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C
 from lunar_od.delta_dor import QuasarDirection, quasar_differential_delay_s, solve_common_transmit_event
 from lunar_od.lunar_landmark_optical import (DEFAULT_CAMERA, landmark_inertial_position_m, nadir_pointing_camera_frame,
                                              pinhole_position_jacobian, pinhole_project)
 from lunar_od.spice_loader import load_spice_kernels
 
-C = 299792458.0
 R_MOON = 1737.4e3
 load_spice_kernels(None, clear=False)
 ET0 = spice.str2et("2027-03-02T00:00:00")

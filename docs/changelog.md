@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
+  `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
+  `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).
+  Tests, examples and the unrecorded study scripts (`wp2_4_s4_measure`, `wp2_6_*`, `wp2_7_survey`,
+  `wp5_5_*`) import it too. Seven copies stay in byte-frozen modules under a drift guard in
+  `tests/test_constants.py`, which also fails if a new literal copy appears in the package. New:
+  `docs/development/authoritative-implementations.md` (which module owns Doppler, range, light time,
+  ephemeris and frames) and `docs/development/repository-size-2026-12.md` (size report; no file moved).
+
 - `lunar_od.student_t_dof`: `fit_student_t_dof` estimates the degrees of freedom and the scale of heavy-tailed
   measurement noise from the innovations of a finished `run_lunar_ukf` run, with likelihood-ratio intervals and a
   test for heavy tails. The likelihood convolves the Gaussian prediction error with the t noise.

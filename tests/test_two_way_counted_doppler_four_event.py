@@ -48,7 +48,7 @@ from lunar_od.two_way_counted_doppler_reference import (
     reference_config_with_delay,
 )
 
-C_LIGHT = 299792458.0
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT
 MU_MOON = 4.9028e12
 R_EARTH_MOON = 3.84400e8
 OMEGA_EARTH_MOON = 2.0 * math.pi / (27.321661 * 86400.0)
