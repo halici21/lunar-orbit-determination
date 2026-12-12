@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `docs/assurance/proof-to-code.md` maps seven Kalman update theorems machine-checked in Lean 4 + Mathlib (project
+  `lean_spec`: Joseph form equals the standard form and stays positive semidefinite for any gain, the information
+  form (Woodbury), and convergence of the scalar Riccati recursion) to `ekf.ekf_update` and
+  `information_spectrum.information_spectrum`; `tests/test_kalman_lean.py` checks that the code computes the same
+  expressions (ADR 0001, M9).
 - **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
   `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
   `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).
