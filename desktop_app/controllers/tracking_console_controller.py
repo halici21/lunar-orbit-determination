@@ -23,6 +23,10 @@ from services.run_details import inspect_run
 from services.result_summary import result_summary
 from services.ccsds_export import CCSDS_KINDS, CcsdsExportError, ccsds_export_problem, export_ccsds
 from styles.artifact_workspace import ARTIFACT_STYLE
+from services.trust_panel import trust_summary
+from services.trust_records import TrustRecords
+from widgets.trust_views import (ConsistencyView, ConvergenceView, ProductsView, ProvenanceStrip, ResidualsView,
+                                 TrustHeader)
 
 
 CONSOLE_STYLE = ARTIFACT_STYLE
@@ -137,6 +141,7 @@ class TrackingConsoleController(QWidget):
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setStyleSheet(CONSOLE_STYLE)
         self.result = None
+        self.trust = None
         self.selected_index = None
         self.visible_indices = ()
         self.runs = ()
@@ -164,10 +169,11 @@ class TrackingConsoleController(QWidget):
 
     def _sync_chart_tools(self, *_):
         self.view_tabs.updateGeometry()
-        on_overview = self.overview is not None and self.view_tabs.currentWidget() is self.overview
-        self.chart_tools.setVisible(not on_overview)
-        self.timeline_panel.setVisible(not on_overview)
-        if on_overview:
+        # The time/filter tools act on the record views; the overview and trust views ignore them.
+        on_records = self.view_tabs.currentWidget() in (self.graph_page, self.table, self.orbit)
+        self.chart_tools.setVisible(on_records)
+        self.timeline_panel.setVisible(on_records)
+        if not on_records:
             self.play_button.setChecked(False)
             self.filters_toggle.setChecked(False)
 
@@ -280,6 +286,9 @@ class TrackingConsoleController(QWidget):
         self.result_overview.setProperty("role", "summary")
         self.result_overview.hide()
         root.addWidget(self.result_overview)
+        self.trust_header = TrustHeader()
+        self.trust_header.hide()
+        root.addWidget(self.trust_header)
         self.splitter = QSplitter(Qt.Horizontal)
         left = QWidget()
         left_layout = QVBoxLayout(left)
@@ -345,9 +354,18 @@ class TrackingConsoleController(QWidget):
         self.table.verticalHeader().hide()
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.selectionModel().currentRowChanged.connect(self._table_selection)
-        self.view_tabs.addTab(self.graph_page, "Grafikler")
-        self.view_tabs.addTab(self.table, "Kayıtlar")
-        self.view_tabs.addTab(self.orbit, "Yörünge")
+        self.residuals_view = ResidualsView()
+        self.consistency_view = ConsistencyView()
+        self.convergence_view = ConvergenceView()
+        self.products_view = ProductsView((("CCSDS OEM…", lambda: self._export_ccsds_dialog("oem")),
+                                           ("CCSDS OPM…", lambda: self._export_ccsds_dialog("opm")),
+                                           ("CCSDS OCM…", lambda: self._export_ccsds_dialog("ocm")),
+                                           ("Görünümü CSV aktar…", self._export)))
+        # Brief §9.3 order; "Hata ve kovaryans" stays at index 1 after the overview is inserted.
+        for widget, title in ((self.graph_page, "Hata ve kovaryans"), (self.residuals_view, "Artıklar"),
+                              (self.consistency_view, "Tutarlılık"), (self.convergence_view, "Yakınsama"),
+                              (self.orbit, "Yörünge"), (self.table, "Kayıtlar"), (self.products_view, "Ürünler")):
+            self.view_tabs.addTab(widget, title)
         self.view_tabs.currentChanged.connect(self._sync_chart_tools)
         left_layout.addWidget(self.view_tabs, 1)
         left_layout.addWidget(self.timeline_panel)
@@ -382,6 +400,8 @@ class TrackingConsoleController(QWidget):
         self.details_toggle.toggled.connect(right.setVisible)
         right.hide()
         root.addWidget(self.splitter, 1)
+        self.provenance = ProvenanceStrip()
+        root.addWidget(self.provenance)
         self.status_label = QLabel("")
         self.status_label.setToolTip("Sonuç dosyaları salt okunur açılır.")
         self.status_label.setWordWrap(True)
@@ -468,6 +488,10 @@ class TrackingConsoleController(QWidget):
             self.station_combo.setEnabled(False)
         problem = ccsds_export_problem(self.result)
         self.ccsds_button.setEnabled(problem is None and not busy)
+        self.products_view.set_available({"CCSDS OEM…": problem is None and not busy,
+                                          "CCSDS OPM…": problem is None and not busy,
+                                          "CCSDS OCM…": problem is None and not busy,
+                                          "Görünümü CSV aktar…": self.result is not None and not busy})
         self.ccsds_button.setToolTip(problem or "Yay çözümlerini CCSDS 502.0-B-3 KVN olarak kaydeder "
                                      "(Ay merkezli EME2000, TDB, km; kovaryans varsa eklenir).")
 
@@ -527,6 +551,14 @@ class TrackingConsoleController(QWidget):
         self.run_details.show_details(result.name, result.metadata, details, result.sources, len(result.updates))
         self.result_overview.setText("\n".join(result_summary(result, details)))
         self.result_overview.show()
+        records = details.get("trust_records") or TrustRecords((), (), ())
+        self.trust = trust_summary(result.updates, result.metadata, records)
+        self.trust_header.set_summary(self.trust)
+        self.trust_header.show()
+        self.residuals_view.set_passes(records.passes)
+        self.consistency_view.set_nis(result.updates, self.trust)
+        self.convergence_view.set_history(records.convergence)
+        self.provenance.set_run(result.name, result.metadata, result.sources, records.sources)
         source_path = result.sources[0]["path"]
         self.path_label.setText(source_path)
         self.run_combo.blockSignals(True)

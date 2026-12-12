@@ -54,7 +54,7 @@ def test_result_tabs_and_optional_panels_keep_selection_and_filtered_rows(tmp_pa
         page.details_toggle.click()
         page.filters_toggle.click()
         assert page.inspector_tabs.isVisible() and page.filter_panel.isVisible()
-        page.view_tabs.setCurrentIndex(1)
+        page.view_tabs.setCurrentWidget(page.table)
         assert page.table.isVisible()
         assert page.selected_index == 1
         page.metric_combo.setCurrentIndex(1)
@@ -65,7 +65,7 @@ def test_result_tabs_and_optional_panels_keep_selection_and_filtered_rows(tmp_pa
         rows = page.visible_indices
         page.filters_toggle.click()
         page.details_toggle.click()
-        page.view_tabs.setCurrentIndex(0)
+        page.view_tabs.setCurrentWidget(page.graph_page)
         assert not page.filter_panel.isVisible() and not page.inspector_tabs.isVisible()
         assert page.visible_indices == rows and page.result is original
         assert str(len(rows)) in page.filters_toggle.text()

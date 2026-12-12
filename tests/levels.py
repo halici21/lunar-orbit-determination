@@ -280,6 +280,8 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_tracking_console.py": (_C, "qt"),
     "test_tracking_render_semantics.py": (_C, "qt"),
     "test_trk234.py": (_C, ""),
+    "test_trust_console.py": (_C, "qt"),
+    "test_trust_panel.py": (_C, "qt"),
     "test_two_way_counted_doppler_four_event.py": (_G, ""),
     "test_two_way_event_conditioning.py": (_X, "spice"),
     "test_two_way_range.py": (_D, ""),

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Çözüm trust panel (D3): a header with the 3σ position uncertainty and four status
+  tiles (residual RMS, convergence, average NIS against its 95 % χ² interval, position
+  error), the tabs Artıklar, Tutarlılık, Yakınsama and Ürünler, and a provenance strip.
+  Optional `<run>_convergence.csv` and `<run>_pass_residuals.csv` evidence files;
+  `tools/export_lro_console_record.py` writes the F2p LRO fit as a desktop record
+  (`docs/media/desktop/data/lro_f2p_s1/`). See
+  `docs/development/desktop-trust-panel-d3_2026-12-12.md`.
+- **Breaking (desktop):** the Çözüm tab "Grafikler" is "Hata ve kovaryans"; Kayıtlar
+  moved after Yörünge. `services.run_details.inspect_run` adds `trust_records`. A
+  saved workspace session stores the tab index, so a session saved before this change
+  reopens on another Çözüm tab.
 - Desktop motion (M1): the bottom drawer slides, a sidebar bar glides to the highlighted
   entry, the context bar fades in on a new run, and running states breathe; 150-200 ms,
   deceleration easing. Ayarlar › Görünüm › Hareket (system / on / off) and
