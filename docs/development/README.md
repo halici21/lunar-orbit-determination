@@ -17,6 +17,8 @@ read the dated files as history, not as current instructions.
 
 ## Desktop application
 
+- [Desktop design brief](desktop-design-brief.md) (2026-12-12, proposed): audit, design rules and work
+  packages D1–D7 for the next desktop iteration.
 - [Desktop result workflow](../../desktop_app/RESULT_WORKFLOW.md): the six pages and how earlier page names map to them.
 - Design briefs from the first desktop iterations: [PyQt5 brief](PYQT5_DESKTOP_APP_BRIEF.md),
   [desktop app brief](PYQT5_DESKTOP_APP_README.md), [interface design notes (Türkçe)](UI_README.md).
