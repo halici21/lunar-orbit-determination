@@ -1,6 +1,6 @@
 # WP4.10-I3 planı — önselsiz yayın aykırı ölçüm maskesi
 
-Durum: **ONAYLANDI (2026-12-13). D0 maliyeti suçladı; sahip C2'yi seçti. C2 ilk geliştirme ölçümü: kuralın bir koşulu (P3'te 2 başarısız deneme) tutmadı; sahip kararı bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
+Durum: **ONAYLANDI (2026-12-13). Sahip C2'yi, sonra C2-W'yi seçti. İkisinde de destek kuralı yalnız başarısız deneme koşulunda tutmadı; neden bulundu (ortak yayda tümleme gürültüsü); sahip kararı bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
 ölçümlerinden sonra ayrı bir taslak olarak gelir ve ikinci bir sahip onayı ister.
 Önceki çalışma: [WP4.10-I2 raporu](../reports/wp4_10i2_formal_handoff.md), hüküm `NOT_QUALIFIED`.
 
@@ -156,6 +156,49 @@ G5 (yakınsayan çözüm oranı) her senaryoda 1.00'dır; başarısız denemeler
 | **C2-W** (önerilen) | C2 + sıcak başlangıç: ortak çözüm 1. yayın tek başına toplu kestiriminden başlar (önsel değil, yalnız başlangıç noktası). Taban 41010'u yeniden ölçerim, sonra 41008'i. İkisi de geçerse ön-kayıt taslağı gelir |
 | C2-D | Sönüm sınırının en küçük değere yakın durumunu `map_fit` içinde onarmak. Daha genel, ama üretimdeki çözücüyü değiştirir ve daha çok kanıt ister |
 | Dur | C2 burada kalır; C4 ya da C5'e dönülür |
+
+### C2-W geliştirme ölçümü (2026-12-13, taban 41010, harcanmış)
+
+Sahip 2026-12-13 tarihinde "Evet, C2-W'yi ölç" yanıtını verdi. C2-W, ortak çözümü 1. yayın tek başına toplu
+kestiriminden başlatır (önsel değil, yalnız başlangıç noktası). Tahminleri ve iki kuralı (41010, sonra 41008) koşudan
+önce `4e493bf` commit'inde yazdım. Kayıt: [`wp4_10i3_c2w_41010.json`](../results/wp4_10i3_c2w_41010.json), kaynak
+`4e493bf`, temiz ağaç.
+
+1. **41010 kuralı tutmadı.** G1, G3 ve G5 on iki senaryoda geçti. Ama P3'te 1 ve P5'te 1 başarısız deneme var; I2'de 0.
+   Kural gereği 41008 aşamasını koşmadım.
+2. Sıcak başlangıç C2'nin iki P3 başarısızlığını giderdi, ama başka iki denemede (P3 deneme 73, P5 deneme 47) yeni
+   başarısızlık çıktı. Bu denemeler C2'de yakınsamıştı.
+3. Diğer bütün değerler C2'ye çok yakın: G3 üst sınırında en büyük fark 0.005, en büyük NEES/6'da 0.014. Tahmin
+   ("0.02 içinde") tuttu. P6'daki tek denemelik 2. yay kuyruğu (NEES/6 106) duruyor. Tahmin tuttu.
+
+**Başarısızlıkların nedeni (sonradan tanı, tahmine bağlı değil).** Üç başarısız ortak çözümü inceledim (C2: P3 deneme 39;
+C2-W: P3 deneme 73, P5 deneme 47):
+
+| Durum | Yineleme | Reddedilen adım | Maliyet | Azalma (durma sınırı 0.1) |
+|---|---:|---:|---:|---:|
+| P3 deneme 73, C2-W (başarısız) | 30 | 28 | 65.591 | 0.165 |
+| P3 deneme 73, C2 (yakınsadı) | 5 | 1 | 65.571 | 0.029 |
+| P5 deneme 47, C2-W (başarısız) | 26 | 26 | 93.729 | 0.139 |
+| P5 deneme 47, C2 (yakınsadı) | 2 | 0 | 93.736 | 0.002 |
+| P3 deneme 39, C2 (başarısız) | 28 | 26 | 66.658 | 0.136 |
+
+- Başarısız çözüm, yakınsayan çözümle aynı en küçük değerdedir (maliyet farkı ≤ 0.02).
+- Düzeltme yönünde adımın binde biri kadar gidince maliyet 0.13'e kadar değişir, yönü de tutarsızdır. Bu, 8 saatlik ortak
+  yayda tümleme gürültüsüdür. Çözücü her adımı reddeder; azalma 0.1 sınırının hemen üstünde kalır, sönüm sınırına çarpar.
+- Aynı üç denemeyi devir tümleme toleransları 100 kat sıkı iken (`HANDOFF_RTOL_MAX` 1e-11 → 1e-13,
+  `HANDOFF_ATOL_MAX` 1e-12 → 1e-14, betik içinde geçici olarak) yeniden koştum. Maliyet gürültüsü ≤ 1e-4'e indi;
+  üçü de 2–3 yinelemede olağan durma testiyle (`DECREMENT`) yakınsadı. Süre deneme başına 7–25 s'dir.
+
+### C2-W'den sonraki seçenekler (sahip kararı)
+
+| Seçenek | İçerik |
+|---|---|
+| **C2-T** (önerilen) | C2 (soğuk başlangıç) + ortak çözümde 100 kat sıkı devir tümleme toleransı (1e-13 / 1e-14). Taban 41010'u yeniden ölçerim; kural aynı. Geçerse 41008 gelir |
+| C2-TA | C2-T gibi, ama sıkı tolerans bütün devirlerde kullanılır. Daha basit bir kural, ama süre artar ve sonraki yayların sonuçları da değişir |
+| Dur | C4 ya da C5'e dönülür |
+
+Not: 41010 tabanında bu üçüncü geliştirme ölçümü olur. Harcanmış tohumlara uyum riski artar. Hükmü yalnız yeni tohumlar
+(41100/41101) ve saklı P13 ile P14 korur.
 
 ## Aşama 3 — Ön-kayıt taslağı (ikinci sahip onayı)
 
