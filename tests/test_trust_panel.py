@@ -110,10 +110,14 @@ def test_missing_evidence_files_mean_no_record(tmp_path):
 
 def test_exporter_copies_the_study_without_computing(tmp_path):
     from tools.export_lro_console_record import export
-    path = export(LRO_STUDY, "S1", tmp_path, "x")
+    path = export(LRO_STUDY, "S1", tmp_path, "lro_f2p_s1")
     committed = LRO.parent
     for suffix in ("_arc_solutions.csv", "_convergence.csv", "_pass_residuals.csv", "_predeclaration.json"):
-        assert (tmp_path / f"x{suffix}").read_bytes() == (committed / f"lro_f2p_s1{suffix}").read_bytes(), suffix
-    manifest = json.loads((tmp_path / "x_result_manifest.json").read_text(encoding="utf-8"))
-    assert manifest["epoch"] is None and "state covariance" in manifest["not_recorded"]
-    assert path.name == "x_arc_solutions.csv"
+        name = f"lro_f2p_s1{suffix}"
+        assert (tmp_path / name).read_bytes() == (committed / name).read_bytes(), suffix
+    fresh, kept = (json.loads((folder / "lro_f2p_s1_result_manifest.json").read_text(encoding="utf-8"))
+                   for folder in (tmp_path, committed))
+    # The commit comes from git history, which a shallow CI clone may not hold.
+    assert {**fresh, "commit": None} == {**kept, "commit": None}
+    assert kept["epoch"] is None and "state covariance" in kept["not_recorded"]
+    assert path.name == "lro_f2p_s1_arc_solutions.csv"

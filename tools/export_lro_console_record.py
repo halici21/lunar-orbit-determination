@@ -14,6 +14,8 @@ into the desktop record format, it computes nothing:
 - ``<name>_pass_residuals.csv``: post-fit range residual mean and RMS per pass;
 - ``<name>_result_manifest.json`` and the copied predeclaration as its config file.
 
+Every file is written with LF line ends on every platform.
+
 The study result holds no state covariance, no per-update NIS, no truth trajectory and no
 epoch as a time value; the record leaves them out so the desktop shows "kayıt yok".
 """
@@ -23,7 +25,6 @@ import argparse
 import csv
 import json
 import math
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -71,7 +72,9 @@ def export(study_path: Path, run: str, output: Path, name: str) -> Path:
                [[k, p["pad"], "range", p["n"], p["mean_m"], p["rms_m"], "m"]
                 for k, p in enumerate(record["per_pass"], start=1)])
     config = output / f"{name}_predeclaration.json"
-    shutil.copyfile(predeclaration, config)
+    # LF on every platform, so the committed record is byte-identical to a fresh export.
+    config.write_text(predeclaration.read_text(encoding="utf-8").replace("\r\n", "\n"), encoding="utf-8",
+                      newline="\n")
     manifest = {
         "schema": "lunar-od-result-v1",
         "units": {"time": "s", "position": "m", "velocity": "m/s"},
@@ -86,7 +89,7 @@ def export(study_path: Path, run: str, output: Path, name: str) -> Path:
                          "per-update NIS", "truth trajectory", "arc span"],
     }
     (output / f"{name}_result_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
-                                                          encoding="utf-8")
+                                                          encoding="utf-8", newline="\n")
     return solutions
 
 
