@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `kalman_conditioning` takes `covariance_update` (`"downdate"` default, unchanged; `"qr"`) and `ukf_conditioning`
+  takes the run's `config`. The `"qr"` estimate is the running maximum of `max(prediction_loss(P+), eps sqrt(rho))`
+  from the stored covariances; before, every SR-UKF run was judged by the downdate rule `eps rho`, which on the 700
+  EU M7b cases gives 173 false alarms for QR runs (new estimate: 0 missed, 0 false; report-only replay,
+  docs/validation/eu-m7-qr-conditioning-2026-12-13.md). A QR run judged without its config keeps the old estimate.
 - `tools/run_tier.py` and `tools/run_public_checks.py` set the pytest child's `PYTHONPATH` to this checkout's `src`
   instead of removing it. Without it, `import lunar_od` resolved to the checkout pip-installed (editable) in the
   virtual environment, so a run in a linked worktree that shares a venv tested another checkout's source. An
