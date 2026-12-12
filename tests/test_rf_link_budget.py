@@ -48,6 +48,7 @@ from lunar_od.rf import (
     wavelength_m,
     zenith_attenuation_db,
 )
+from lunar_od.constants import SPEED_OF_LIGHT_M_S
 from lunar_od.rf.link_budget import BOLTZMANN_DBW_PER_K_PER_HZ
 
 _X_DOWNLINK_HZ = (880.0 / 749.0) * 7.2e9
@@ -299,7 +300,7 @@ class ThermalDopplerTests(unittest.TestCase):
     def test_frequency_standard_mapping_is_carrier_independent(self):
         """sigma_V from an Allan deviation does not depend on carrier frequency."""
         value = frequency_standard_sigma_mps(1e-14, independent_ends=True)
-        self.assertAlmostEqual(value, 299792458.0 * math.sqrt(2.0) * 1e-14 / 2.0, places=18)
+        self.assertAlmostEqual(value, SPEED_OF_LIGHT_M_S * math.sqrt(2.0) * 1e-14 / 2.0, places=18)
         correlated = frequency_standard_sigma_mps(1e-14, independent_ends=False)
         self.assertAlmostEqual(value / correlated, math.sqrt(2.0), places=12)
 

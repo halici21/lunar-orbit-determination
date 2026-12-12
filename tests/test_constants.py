@@ -3,6 +3,8 @@
 Oracles are the defining documents (literal values typed from them), not this
 module's own numbers; GM is checked against the SPICE kernel the runtime loads.
 CFG-11: every module-level speed-of-light declaration must equal the SI value.
+WP7.7: lunar_od.constants.SPEED_OF_LIGHT_M_S is the single source; the remaining
+copies sit in protected (byte-frozen) modules and may not grow in number.
 """
 from __future__ import annotations
 
@@ -48,11 +50,43 @@ def test_moon_j2_and_radius_are_the_propagator_pair():
     ("lunar_od.radiometrics", "C_LIGHT_MPS"),
     ("lunar_od.relativistic_light_time", "C_LIGHT_MPS"),
     ("lunar_od.rf.link_budget", "SPEED_OF_LIGHT_M_S"),
+    ("lunar_od.visibility", "_SPEED_OF_LIGHT_MPS"),
 ])
 def test_every_speed_of_light_declaration_agrees(module, name):
     import importlib
 
+    # Exact equality: 299792458 m/s is exact by SI definition and an integer below
+    # 2**53, so every float64 copy must be bitwise identical (no tolerance).
     assert getattr(importlib.import_module(module), name) == K.SPEED_OF_LIGHT_M_S
+
+
+def test_optical_light_time_default_speed_is_the_si_constant():
+    import inspect
+
+    from lunar_od.lunar_landmark_optical import optical_one_way_light_time_s
+
+    default = inspect.signature(optical_one_way_light_time_s).parameters["light_speed_mps"].default
+    assert default == K.SPEED_OF_LIGHT_M_S                # exact, see above
+
+
+# WP7.7: modules that still carry a literal speed of light. All are byte-frozen
+# (docs/development/path-migration.json or the R2/R3 protection gate), so removing
+# the copy needs an owner-authorized re-freeze. New modules import the constant.
+_PROTECTED_LITERAL_COPIES = frozenset({
+    "constants.py", "lunar_landmark_optical.py", "measurements.py", "media.py",
+    "radiometrics.py", "relativistic_light_time.py", "rf/link_budget.py", "visibility.py",
+})
+
+
+def test_no_new_speed_of_light_literal_in_the_package():
+    import re
+    from pathlib import Path
+
+    package = Path(K.__file__).resolve().parent
+    literal = re.compile(r"299_?792_?458")
+    found = {path.relative_to(package).as_posix() for path in package.rglob("*.py")
+             if literal.search(path.read_text(encoding="utf-8"))}
+    assert found == _PROTECTED_LITERAL_COPIES
 
 
 @pytest.fixture(scope="module")

@@ -20,8 +20,8 @@ import pytest
 import lunar_od
 import lunar_od.measurements as measurements_module
 import lunar_od.radiometrics as radiometrics_module
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT_MPS
 from lunar_od import (
-    C_LIGHT_MPS,
     HistoryDomainError,
     LightTimeConvergenceError,
     PassGeometry,
