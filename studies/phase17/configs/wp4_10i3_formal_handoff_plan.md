@@ -61,8 +61,9 @@ bilindiğinde ulaşılabilir sınır. Bu tablo ön-kaydın "Geliştirme ölçüm
 
 ## Aşama 3 — Ön-kayıt taslağı (ikinci sahip onayı)
 
-- Yeni tohum tabanı **41012**, bootstrap tohumu **41013**. Bu iki değer depodaki ön-kayıtlarda geçmez; ön-kayıtta
-  bütün depoyu yeniden tararım.
+- Yeni tohum tabanı **41100**, bootstrap tohumu **41101**. 2026-12-13 tarihinde bu iki değer depoda hiçbir dosyada
+  geçmiyordu. (41012 ve 41013'ü eledim: `docs/figures/benchmark` onları tohum olarak kullanır.) Ön-kayıtta depoyu
+  yeniden tararım.
 - Yeni saklı yörüngeler: **P13** (`range_rate`, P8 ve P9'dan farklı bir yörünge) ve **P14** (P13 + %3 aykırı ölçüm).
   P13'te ön-kayıttan önce hiçbir çözüm koşmam. P8 ve P9 yeni tohumlarla gerileme senaryosu olarak kalır.
 - Kapılar G1–G7 WP4.10-I2'nin kapılarıdır. Hiçbir sınırı değiştirmem.
