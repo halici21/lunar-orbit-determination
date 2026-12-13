@@ -2,9 +2,11 @@
 
 Oracles: the bytes ``prepare_desktop_job`` writes (``submission.json``) and the job it
 runs (``job.json``); a hand-written table of the field each validation message is about;
-closed-form counts of the planned schedule; and, with the SPICE kernels, the force-model
-manifest that a real desktop job writes.
+closed-form counts of the planned schedule on the runner's grid (its expression is read
+from the byte-preserved runner); the page geometry for the keyboard order; and, with the
+SPICE kernels, the force-model manifest that a real desktop job writes.
 """
+import itertools
 import json
 import os
 import re
@@ -16,17 +18,21 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt5.QtCore import QSettings
-from PyQt5.QtWidgets import QApplication, QPlainTextEdit, QWidget
+from PyQt5.QtCore import QPoint, QRect, QSettings, Qt
+from PyQt5.QtWidgets import QAbstractSpinBox, QApplication, QPlainTextEdit, QScrollArea, QWidget
 
 from controllers.scenario_builder_controller import ScenarioBuilderController
 from models.scenario_model import ScenarioModel
-from services.scenario_execution import SUBMISSION_FILE, prepare_desktop_job
+from services.archived_scenario import ArchivedScenario
+from services.scenario_execution import SUBMISSION_FILE, execution_payload, prepare_desktop_job
 from services.scenario_preview import FIELD_WIDGETS, scenario_preview
 from styles.tokens import Status
-from widgets.scenario_preview_panel import spice_problem
+from widgets.scenario_preview_panel import plan_summary, spice_problem
 
 ROOT = Path(__file__).resolve().parents[1]
+#: The time grid of run_configured_scenario, as the byte-preserved runner writes it.
+_RUNNER_GRID = ("t_eval_s = np.arange(0.0, config.duration_h * 3600.0 + config.sample_step_s, "
+                "config.sample_step_s)")
 # Characters that QTextDocument::toPlainText() rewrites (Qt 5.15 qtextdocument.cpp): no-break
 # space, line and paragraph separators, and the two frame markers.
 _REWRITTEN = "\u00a0\u2028\u2029\ufdd0\ufdd1"
@@ -102,6 +108,19 @@ def test_invalid_input_blocks_the_start_button_and_names_its_field(page):
     ({"duration_days": 365.0, "arc_duration_h": 0.005, "arc_stride_h": 0.01}, "arcStrideSpin"),
     ({"random_seed": 2**32}, "seedSpin"),
     ({"elevation_mask_deg": 90.0}, "elevMaskSpin"),
+    # 2499.84 h / 0.01 h = 249 984 windows by duration, but the 3599 s grid ends at
+    # 2501 × 3599 s = 9 001 099 s, and 9 001 099 s / 36 s = 250 030.5 > 250 000.
+    ({"duration_days": 104.16, "state_step_s": 3599.0, "arc_duration_h": 0.01, "arc_stride_h": 0.01},
+     "arcStrideSpin"),
+    # 0.5 h windows of 600 s samples hold 4 samples, below the 6 an arc needs.
+    ({"arc_duration_h": 0.5, "arc_stride_h": 1.0}, "arcDurSpin"),
+    # The runner grid of 0.1 d in 600 s steps ends at 9000 s (2.5 h); a 3 h window does not fit.
+    ({"duration_days": 0.1, "arc_duration_h": 3.0, "arc_stride_h": 3.0}, "arcDurSpin"),
+    ({"start_mode": "sqrt_formal", "estimator_type": "bls_lm"}, "startModeCombo"),
+    ({"range_rate_physics": "two_way_counted_doppler", "measurement_type": "position"}, "rrPhysicsCombo"),
+    ({"estimator_type": "ukf", "measurement_type": "position", "apply_light_time": True}, "lightTimeCheck"),
+    ({"description": "a\ud800b"}, "descEdit"),
+    ({"output_dir": "results\udc80"}, "outputDirEdit"),
     ({"ephemeris_step_s": 0.0}, None),
     ({"min_visibility_samples": 1}, None),
 ])
@@ -111,7 +130,34 @@ def test_each_validation_message_names_the_widget_that_holds_its_value(change, w
     assert preview.error_widget == widget, preview.error
 
 
+def test_every_choice_the_form_offers_gives_a_valid_preview_or_names_a_field(page):
+    """Every combination of the choices that decide validity (144 forms)."""
+    names = ("measTypeCombo", "rrPhysicsCombo", "estimatorCombo", "startModeCombo")
+    combos = [getattr(page, name) for name in names]
+    page._updating_from_model = True  # one preview per combination, not one per choice
+    unnamed, invalid = [], 0
+    for indices in itertools.product(*(range(combo.count()) for combo in combos)):
+        for combo, index in zip(combos, indices):
+            combo.setCurrentIndex(index)
+        for light, stellar in ((False, False), (True, False), (True, True)):
+            page.lightTimeCheck.setChecked(light)
+            page.stellarCheck.setChecked(stellar)
+            preview = scenario_preview(page._widgets_to_model())
+            invalid += not preview.valid
+            if not preview.valid and preview.error_widget is None:
+                unnamed.append(preview.error)
+    assert invalid > 0 and unnamed == []
+
+
+def test_the_window_limit_uses_the_runner_grid_before_any_plan_is_built():
+    model = replace(ScenarioModel(), duration_days=104.16, state_step_s=3599.0,
+                    arc_duration_h=0.01, arc_stride_h=0.01)
+    with pytest.raises(ValueError, match="^Planlı pencere sayısı"):
+        execution_payload(model)  # the job is refused too, not only the preview
+
+
 def test_planned_windows_follow_the_runner_grid():
+    assert _RUNNER_GRID in (ROOT / "examples" / "run_scenario_config.py").read_text(encoding="utf-8")
     # 1 d of 600 s samples, 2 h arcs every 6 h: windows start at 0, 6, 12 and 18 h (4 windows);
     # 2 h / 600 s = 12 steps, so a window holds 13 sample times.
     model = replace(ScenarioModel(), duration_days=1.0, state_step_s=600.0, arc_mode="prescribed",
@@ -119,6 +165,12 @@ def test_planned_windows_follow_the_runner_grid():
     preview = scenario_preview(model)
     assert (preview.planned_windows, preview.window_samples, preview.arc_limit) == (4, 13, 3)
     assert scenario_preview(replace(model, arc_mode="visibility")).planned_windows is None
+    # 1 d of 700 s samples: the runner's grid ends at 124 × 700 s = 86 800 s, past the day.
+    # 1 h arcs every 1.1 h (3960 s): the 22nd window, 21 × 3960 s = 83 160 s to 86 760 s, fits
+    # only on that grid (21 windows on a grid that stops at 86 400 s). A window that starts on a
+    # sample holds 0, 700, …, 3500 s: 6 samples.
+    longer = replace(model, state_step_s=700.0, arc_duration_h=1.0, arc_stride_h=1.1, max_arcs=None)
+    assert (scenario_preview(longer).planned_windows, scenario_preview(longer).window_samples) == (22, 6)
 
 
 def test_force_fingerprint_names_the_force_model_only():
@@ -170,17 +222,121 @@ def test_the_form_is_locked_while_the_pre_run_check_runs(app, tmp_path, monkeypa
     try:
         window.navigate("scenario")
         page = window._pages["scenario"]
+        page.load_archived(_archived("arsiv_kosu"))
+        assert page.nameEdit.text() == "arsiv_kosu" and page.restore_draft_button.isVisibleTo(page)
         page._run_scenario()
         assert callbacks[-1] is not None
-        assert not (page.formScroll.isEnabled() or page.importJsonBtn.isEnabled() or page.runScenarioBtn.isEnabled())
+        locked = (page.formScroll, page.importJsonBtn, page.runScenarioBtn, page.restore_draft_button)
+        assert not any(widget.isEnabled() for widget in locked)
+        submitted = page._widgets_to_model()
+        page.load_archived(_archived("baska_kosu"))  # Arşiv › Ayarları düzenle while the check runs
+        page.restore_previous_draft()
+        assert page._widgets_to_model() == submitted and "form kilitli" in window._status_lbl.text()
         callbacks[-1](False)
-        assert page.formScroll.isEnabled() and page.importJsonBtn.isEnabled() and page.runScenarioBtn.isEnabled()
+        assert all(widget.isEnabled() for widget in locked)
         assert window._active_page == "settings"
+        page.restore_previous_draft()
+        assert page.nameEdit.text() == ScenarioModel().name
         window.navigate("scenario")
         page.preview.settings_button.click()
         assert window._active_page == "settings"
     finally:
         window.close()
+
+
+def _archived(name, **changes):
+    return ArchivedScenario(replace(ScenarioModel(), name=name, **changes),
+                            {"run_id": name, "result_path": f"{name}.csv"}, ())
+
+
+def _shown_whole(widget: QWidget) -> bool:
+    """Whether every ancestor's rectangle holds the full height of ``widget`` on the screen.
+
+    Height only: the offscreen test platform has no fonts, and its fallback metrics make the
+    form 562 px wide in its 470 px column; with the Windows fonts of the captures it fits.
+    """
+    window = widget.window()
+    clip = window.rect()
+    holder = widget.parentWidget()
+    while holder is not None:
+        clip = clip.intersected(QRect(holder.mapTo(window, QPoint(0, 0)), holder.size()))
+        holder = holder.parentWidget()
+    shown = clip.intersected(QRect(widget.mapTo(window, QPoint(0, 0)), widget.size()))
+    return shown.width() > 0 and shown.height() == widget.height()
+
+
+# 1280 × 860: the page area clips the form column by 73 px; 760 × 420: the window minimum.
+@pytest.mark.parametrize("size", [(1280, 860), (760, 420)])
+@pytest.mark.parametrize("change", [{"arc_mode": "visibility", "arc_stride_h": 0.0}, {"duration_days": -1.0}])
+def test_a_marked_field_is_revealed_whole_and_the_action_row_stays_in_view(app, tmp_path, monkeypatch,
+                                                                           size, change):
+    import app as desktop
+    from controllers.environment_controller import EnvironmentController
+    settings = QSettings(str(tmp_path / "window.ini"), QSettings.IniFormat)
+    monkeypatch.setattr(desktop, "QSettings", lambda *args: settings)
+    monkeypatch.setattr(EnvironmentController, "refresh", lambda self, **kwargs: True)
+    window = desktop.MainWindow()
+    try:
+        window.resize(*size)
+        window.show()
+        window.navigate("console")  # Sonuçlar › Ayarları düzenle opens the page from another one
+        window.edit_archived_scenario(_archived("arsiv_kosu", **change))
+        for _ in range(5):
+            app.processEvents()
+        page = window._pages["scenario"]
+        assert page._invalid_widget is not None and _shown_whole(page._invalid_widget)
+        assert _shown_whole(page.runScenarioBtn) and _shown_whole(page.run_hint)
+    finally:
+        window.close()
+
+
+def test_the_plan_row_states_the_runner_arc_rule():
+    for model in (ScenarioModel(), replace(ScenarioModel(), arc_mode="visibility", min_visibility_samples=9)):
+        text = plan_summary(scenario_preview(model))
+        assert f"en az {model.min_visibility_samples} örneği (görünür olsun olmasın)" in text
+        assert "en az bir görünür örneği olan pencerede oluşabilir" in text
+
+
+def test_a_marked_arc_field_stays_in_view_in_the_mode_that_hides_it(page):
+    page._model_to_widgets(replace(page._widgets_to_model(), arc_mode="visibility", arc_stride_h=0.0))
+    page._update_json()
+    assert page._invalid_widget is page.arcStrideSpin
+    assert page.arcStrideSpin.isVisibleTo(page) and page.arcStrideLabel.isVisibleTo(page)
+    page.arcStrideSpin.setValue(6.0)
+    assert page._preview.valid and not page.arcStrideSpin.isVisibleTo(page)
+    page._model_to_widgets(replace(page._widgets_to_model(), arc_mode="prescribed", gap_threshold_s=-1.0))
+    page._update_json()
+    assert page._invalid_widget is page.gapThreshSpin and page.gapThreshSpin.isVisibleTo(page)
+
+
+def test_keyboard_order_follows_the_screen(page):
+    page.load_archived(_archived("arsiv_kosu"))  # shows the draft recovery button above the action row
+    for step in page.steps.values():
+        step.set_expanded(True)
+    page.advanced_form_toggle.setChecked(True)
+    page.preview_toggle.setChecked(True)
+    QApplication.processEvents()
+    columns = (page.formScroll, page.findChild(QScrollArea, "previewScroll"))
+
+    def place(widget):  # the row above the columns, then each column top to bottom
+        column = next((i for i, area in enumerate(columns, 1) if area is widget or area.isAncestorOf(widget)), 0)
+        corner = widget.mapTo(page, QPoint(0, 0))
+        return column, corner.y(), corner.x()
+    stops, widget = [], page.nextInFocusChain()
+    while widget is not page:
+        if (widget.focusPolicy() & Qt.TabFocus and widget.isVisibleTo(page)
+                and not isinstance(widget.parentWidget(), QAbstractSpinBox)):  # a spin box's own editor
+            stops.append(widget)
+        widget = widget.nextInFocusChain()
+    assert stops[:4] == [page.restore_draft_button, page.runScenarioBtn, page.exportJsonBtn, page.importJsonBtn]
+    assert stops == sorted(stops, key=place)
+
+
+def test_a_job_that_cannot_be_written_leaves_no_folder(tmp_path):
+    origin = {"schema": "lunar-od-derived-run-v1", "original_form": {"description": "a\ud800"}}
+    with pytest.raises(ValueError, match="^Kaynak koşu bilgisi"):
+        prepare_desktop_job(replace(ScenarioModel(), output_dir=str(tmp_path)), tmp_path, derived_from=origin)
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_a_real_desktop_job_runs_the_previewed_submission_and_force_model(page, tmp_path):

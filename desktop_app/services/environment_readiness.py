@@ -80,8 +80,60 @@ def _check_spice(loader, directory, duration_h, state_step_s, ephemeris_step_s):
         spice.kclear()
 
 
-def inspect_environment(*, kernel_dir=None, duration_h=None, state_step_s=600.0,
-                        ephemeris_step_s=3600.0, output_dir=None):
+def _kernel_file(directory: Path | None, name: str) -> dict:
+    """Inventory row of one required kernel: present, readable and not empty."""
+    item = {"name": name, "status": "error", "detail": "Dosya eksik", "size_bytes": None}
+    if directory is None:
+        return item
+    path = directory / name
+    try:
+        with path.open("rb") as stream:
+            if not stream.read(1):
+                raise ValueError("Dosya boş")
+        size = path.stat().st_size
+        item.update(status="ok", detail=f"{size:,} bayt · okunabilir", size_bytes=size)
+    except FileNotFoundError:
+        # The "Kernel klasörü" row names the folder; the OS text would repeat its full path.
+        item["detail"] = "Dosya eksik"
+    except (OSError, ValueError) as exc:
+        item["detail"] = str(exc)
+    return item
+
+
+def _output_dir_check(output_dir: str) -> dict:
+    """Write permission at the nearest existing folder of ``output_dir``; nothing is created."""
+    target = Path(output_dir).expanduser()
+    if not target.is_absolute():
+        target = ROOT / target
+    target = target.resolve()
+    ancestor = target
+    while not ancestor.exists() and ancestor != ancestor.parent:
+        ancestor = ancestor.parent
+    allowed = ancestor.is_dir() and os.access(ancestor, os.W_OK)
+    return {"name": "Çıktı klasörü", "status": "ok" if allowed else "error",
+            "detail": f"{target} · en yakın mevcut klasörde izin kontrolü; dosya yazılmadı"}
+
+
+def _spice_step(directory: Path | None, duration_h: float | None, state_step_s: float,
+                ephemeris_step_s: float) -> dict:
+    """Check row of the SPICE load and the sample epochs (run only when nothing else failed)."""
+    try:
+        if (duration_h is not None and (not math.isfinite(duration_h) or duration_h <= 0)) or any(
+                not math.isfinite(s) or s <= 0 for s in (state_step_s, ephemeris_step_s)):
+            raise ValueError("Süre ve örnek adımları sonlu ve pozitif olmalı.")
+        # Every dependency imported above, so the package loads here. The run's own loader
+        # checks each kernel against the SHA-256 manifest first (WP7.4); that step imports
+        # lunar_od.kernel_manifest and cannot run from the path-loaded copy above.
+        from lunar_od import spice_loader
+        return _check_spice({"load_spice_kernels": spice_loader.load_spice_kernels},
+                            directory, duration_h, state_step_s, ephemeris_step_s)
+    except Exception as exc:
+        return {"name": "SPICE yükleme / örnek epoklar", "status": "error", "detail": str(exc)}
+
+
+def inspect_environment(*, kernel_dir: str | None = None, duration_h: float | None = None,
+                        state_step_s: float = 600.0, ephemeris_step_s: float = 3600.0,
+                        output_dir: str | None = None) -> dict:
     """Return a structured report without creating folders or changing source data."""
     checks = _runtime_checks()
     # Read the canonical loader without importing lunar_od's eager scientific API.
@@ -94,47 +146,11 @@ def inspect_environment(*, kernel_dir=None, duration_h=None, state_step_s=600.0,
         checks.append({"name": "Kernel klasörü", "status": "ok", "detail": str(directory)})
     except OSError as exc:
         checks.append({"name": "Kernel klasörü", "status": "error", "detail": str(exc)})
-    files = []
-    for name in loader["REQUIRED_KERNELS"]:
-        item = {"name": name, "status": "error", "detail": "Dosya eksik", "size_bytes": None}
-        if directory is not None:
-            path = directory / name
-            try:
-                with path.open("rb") as stream:
-                    if not stream.read(1):
-                        raise ValueError("Dosya boş")
-                size = path.stat().st_size
-                item.update(status="ok", detail=f"{size:,} bayt · okunabilir", size_bytes=size)
-            except FileNotFoundError:
-                # The "Kernel klasörü" row names the folder; the OS text would repeat its full path.
-                item["detail"] = "Dosya eksik"
-            except (OSError, ValueError) as exc:
-                item["detail"] = str(exc)
-        files.append(item)
+    files = [_kernel_file(directory, name) for name in loader["REQUIRED_KERNELS"]]
     if output_dir:
-        target = Path(output_dir).expanduser()
-        if not target.is_absolute():
-            target = ROOT / target
-        target = target.resolve()
-        ancestor = target
-        while not ancestor.exists() and ancestor != ancestor.parent:
-            ancestor = ancestor.parent
-        allowed = ancestor.is_dir() and os.access(ancestor, os.W_OK)
-        checks.append({"name": "Çıktı klasörü", "status": "ok" if allowed else "error",
-                       "detail": f"{target} · en yakın mevcut klasörde izin kontrolü; dosya yazılmadı"})
+        checks.append(_output_dir_check(output_dir))
     if not any(c["status"] == "error" for c in checks + files):
-        try:
-            if (duration_h is not None and (not math.isfinite(duration_h) or duration_h <= 0)) or any(
-                    not math.isfinite(s) or s <= 0 for s in (state_step_s, ephemeris_step_s)):
-                raise ValueError("Süre ve örnek adımları sonlu ve pozitif olmalı.")
-            # Every dependency imported above, so the package loads here. The run's own loader
-            # checks each kernel against the SHA-256 manifest first (WP7.4); that step imports
-            # lunar_od.kernel_manifest and cannot run from the path-loaded copy above.
-            from lunar_od import spice_loader
-            checks.append(_check_spice({"load_spice_kernels": spice_loader.load_spice_kernels},
-                                       directory, duration_h, state_step_s, ephemeris_step_s))
-        except Exception as exc:
-            checks.append({"name": "SPICE yükleme / örnek epoklar", "status": "error", "detail": str(exc)})
+        checks.append(_spice_step(directory, duration_h, state_step_s, ephemeris_step_s))
     else:
         checks.append({"name": "SPICE yükleme / örnek epoklar", "status": "pending",
                        "detail": "Eksik dosya veya bağımlılık nedeniyle çalıştırılmadı."})

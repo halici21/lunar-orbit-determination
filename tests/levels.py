@@ -294,6 +294,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_ukf_force_consistency.py": (_C, ""),
     "test_ukf_numerics_wp4_4a.py": (_A, ""),
     "test_ukf_robustness_wp4_4.py": (_A, ""),
+    "test_units.py": (_A, ""),
     "test_utdf.py": (_C, ""),
     "test_visibility.py": (_A, ""),
     "test_visibility_workflow.py": (_C, "qt"),
@@ -356,6 +357,7 @@ NODE_LEVELS: dict[str, tuple[str, str]] = {
     "tests/test_measurements.py::MeasurementTests::test_range_rate_measurement_generation_and_clean_residual_closure": (_X, "spice"),
     # D5: the desktop preflight against the installed kernels; a positive check the mocked probe tests lacked.
     "tests/test_environment_readiness.py::test_real_probe_accepts_the_installed_kernels_with_their_manifest_check": (_C, "qt spice"),
+    "tests/test_environment_readiness.py::test_real_probe_rejects_a_spice_valid_kernel_the_manifest_does_not_know": (_C, "qt spice"),
     "tests/test_scenario_preview.py::test_a_real_desktop_job_runs_the_previewed_submission_and_force_model": (_C, "qt spice"),
     # SIMD-sensitive gate replays: their recorded verdicts hold on the reference platform only
     # (tests/reference_platform.py; measured in studies/phase17/results/wp7_1_platform_gate_values/).

@@ -8,12 +8,13 @@ import json
 from pathlib import Path
 from dataclasses import replace, asdict
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from PyQt5.QtWidgets import (
     QWidget, QFileDialog, QMessageBox, QApplication, QLabel, QPushButton, QDoubleSpinBox,
-    QCheckBox, QComboBox,
+    QCheckBox, QComboBox, QScrollArea,
 )
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import QEvent, QPoint, Qt, QTimer
 from PyQt5 import uic
 
 from controllers.scenario_layout import build_scenario_layout, field_label
@@ -25,7 +26,12 @@ from styles.theme import C
 from styles.workspace_light import set_role
 from widgets.scenario_preview_panel import force_summary, initial_summary, plan_summary
 
+if TYPE_CHECKING:
+    from services.archived_scenario import ArchivedScenario
+
 UI_PATH = DESKTOP_APP_DIR / "ui" / "pages" / "scenario_builder_page.ui"
+# Space kept below a revealed field so its border and the next row edge show (layout choice).
+_REVEAL_MARGIN_PX = 12
 
 # Readable labels for the stored identifiers; the identifier stays in itemData.
 _CHOICES = {
@@ -60,6 +66,17 @@ def _value(combo):
     """Stored identifier of the selected item (labels are for display only)."""
     data = combo.currentData()
     return data if data is not None else combo.currentText()
+
+
+def _scroll_into_view(area: QScrollArea, widget: QWidget) -> None:
+    """Scroll ``area`` vertically so all of ``widget`` lies in its viewport (top edge first)."""
+    bar = area.verticalScrollBar()
+    bottom = widget.mapTo(area.viewport(), QPoint(0, 0)).y() + widget.height() + _REVEAL_MARGIN_PX
+    if bottom > area.viewport().height():
+        bar.setValue(bar.value() + bottom - area.viewport().height())
+    top = widget.mapTo(area.viewport(), QPoint(0, 0)).y() - _REVEAL_MARGIN_PX
+    if top < 0:
+        bar.setValue(bar.value() + top)
 
 
 class ScenarioBuilderController(QWidget):
@@ -178,15 +195,17 @@ class ScenarioBuilderController(QWidget):
             self.window().navigate("settings")
 
     # ------------------------------------------------------------------
-    def _on_arc_mode_changed(self, _index=None) -> None:
+    def _on_arc_mode_changed(self, _index: int | None = None) -> None:
+        """Show the arc fields the mode uses, and in any mode the field a validation message names."""
         is_prescribed = _value(self.arcModeCombo) == "prescribed"
-        for w in (self.arcDurLabel, self.arcDurSpin, self.arcStrideLabel, self.arcStrideSpin):
-            w.setVisible(is_prescribed)
-        # The station elevation mask applies to planned windows as well.
-        for w in (self.elevMaskLabel, self.elevMaskSpin):
-            w.setVisible(True)
-        for w in (self.gapThreshLabel, self.gapThreshSpin):
-            w.setVisible(not is_prescribed)
+        rows = ((self.arcDurLabel, self.arcDurSpin, is_prescribed),
+                (self.arcStrideLabel, self.arcStrideSpin, is_prescribed),
+                (self.elevMaskLabel, self.elevMaskSpin, True),  # the station mask applies to planned windows too
+                (self.gapThreshLabel, self.gapThreshSpin, not is_prescribed))
+        for label, field, used in rows:
+            shown = used or field is self._invalid_widget
+            label.setVisible(shown)
+            field.setVisible(shown)
 
     def _on_aberration_changed(self, _v=None) -> None:
         """Enable aberration controls only for position measurements; stellar
@@ -346,6 +365,7 @@ class ScenarioBuilderController(QWidget):
                 field.style().unpolish(field)
                 field.style().polish(field)
         self._invalid_widget = widget
+        self._on_arc_mode_changed()  # an arc field the mode hides stays in view while it is marked
         if widget is None:
             return
         for step in self.steps.values():
@@ -356,14 +376,45 @@ class ScenarioBuilderController(QWidget):
         self._reveal_timer.start(0)
 
     def _reveal_invalid(self) -> None:
-        if self._invalid_widget is not None:
-            self.formScroll.ensureWidgetVisible(self._invalid_widget)
+        """Scroll the whole marked field into the visible part of the form column.
+
+        A step or row that ``_mark_invalid`` just opened has no geometry until the posted
+        layout requests run, so they run first. ``QScrollArea.ensureWidgetVisible`` keeps only
+        a spin box's text cursor in view, so the field rectangle is scrolled here. When the
+        window's page scroll area clips the form column, the page scrolls no further than the
+        top of the action row, so the start button and its reason stay in view; the form
+        column scrolls the rest.
+        """
+        widget = self._invalid_widget
+        if widget is None:
+            return
+        QApplication.sendPostedEvents(None, QEvent.LayoutRequest)
+        _scroll_into_view(self.formScroll, widget)
+        outer = self._page_scroll_area()
+        if outer is None:
+            return
+        top = widget.mapTo(outer.viewport(), QPoint(0, 0)).y()
+        overflow = top + widget.height() + _REVEAL_MARGIN_PX - outer.viewport().height()
+        page_bar = outer.verticalScrollBar()
+        room = self.action_bar.mapTo(outer.widget(), QPoint(0, 0)).y() - page_bar.value()
+        page_step = max(0, min(overflow, room))
+        page_bar.setValue(page_bar.value() + page_step)
+        if overflow > page_step:
+            form_bar = self.formScroll.verticalScrollBar()
+            form_bar.setValue(form_bar.value() + overflow - page_step)
+
+    def _page_scroll_area(self) -> QScrollArea | None:
+        """The nearest scroll area that holds this page (the window's page area), if any."""
+        holder = self.parentWidget()
+        while holder is not None and not isinstance(holder, QScrollArea):
+            holder = holder.parentWidget()
+        return holder
 
     def _set_env_pending(self, pending: bool) -> None:
         """Lock the form while the pre-run check runs, so the submitted form is the one shown."""
         self._env_pending = pending
-        self.formScroll.setEnabled(not pending)
-        self.importJsonBtn.setEnabled(not pending)
+        for widget in (self.formScroll, self.importJsonBtn, self.restore_draft_button):
+            widget.setEnabled(not pending)
         self._sync_run_button()
 
     def _sync_run_button(self) -> None:
@@ -468,7 +519,15 @@ class ScenarioBuilderController(QWidget):
         else:
             launch(True)
 
-    def load_archived(self, archived):
+    def _form_locked(self) -> bool:
+        """While the pre-run check runs, the form stays as submitted; the status bar says so."""
+        if self._env_pending and hasattr(self.window(), "set_status"):
+            self.window().set_status("Ortam kontrolü sürüyor; form kilitli, ayarlar değiştirilmedi.")
+        return self._env_pending
+
+    def load_archived(self, archived: ArchivedScenario) -> None:
+        if self._form_locked():
+            return
         previous = (replace(self._widgets_to_model()), self._archive_origin)
         self._model_to_widgets(replace(archived.model))
         self._draft_before_archive = previous
@@ -485,8 +544,8 @@ class ScenarioBuilderController(QWidget):
                 "Ayarlar yeni taslağa alındı. Çalıştırınca yeni koşu kimliği ve değişiklik kaydı oluşturulur.")
             self.origin_label.setToolTip(self._archive_origin["result_path"])
 
-    def restore_previous_draft(self):
-        if self._draft_before_archive:
+    def restore_previous_draft(self) -> None:
+        if self._draft_before_archive and not self._form_locked():
             model, origin = self._draft_before_archive
             self._model_to_widgets(model)
             self._archive_origin = origin

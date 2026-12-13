@@ -8,7 +8,7 @@ action row: Koşuyu başlat (primary), Kaydet…, Aç….
 
 The form fields come from ``scenario_builder_page.ui``; this module moves them into the
 steps and adds read-only rows. The action row stands above both columns. It sets on the
-page: ``steps`` (key → StepSection),
+page: ``steps`` (key → StepSection), ``action_bar``,
 ``preview``, ``preview_toggle``, ``advanced_form_toggle``, ``advanced_form``,
 ``run_hint`` and the read-only labels ``epoch_value``, ``initial_value``,
 ``force_on_value``, ``force_off_value``, ``srp_value`` and ``fingerprint_value``.
@@ -16,14 +16,18 @@ page: ``steps`` (key → StepSection),
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import (QBoxLayout, QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-                             QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+from PyQt5.QtWidgets import (QBoxLayout, QComboBox, QFormLayout, QHBoxLayout, QLabel, QLayout, QLineEdit,
+                             QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from styles.workspace_light import set_role
 from widgets.scenario_preview_panel import ScenarioPreviewPanel
 from widgets.step_section import StepSection
+
+if TYPE_CHECKING:
+    from controllers.scenario_builder_controller import ScenarioBuilderController
 
 __all__ = ["STEPS", "FORM_COLUMN_PX", "ADVANCED_TITLE", "build_scenario_layout", "field_label"]
 
@@ -34,7 +38,9 @@ STEPS: tuple[tuple[str, str], ...] = (
 )
 #: Form column width (brief §9.1: about 480 px).
 FORM_COLUMN_PX = 480
-#: Characters a choice box shows before it elides; its list still opens at full width.
+#: Characters a choice box keeps room for. Qt cuts a longer label at the box edge without an
+#: ellipsis; the open list always shows it in full, and the collapsed step summaries and the
+#: preview column show the network, measurement and estimator choices in full.
 _COMBO_MIN_CHARS = 12
 ADVANCED_TITLE = "Gelişmiş: yay planı ve ölçüm modeli"
 _FORCE_NOTE = ("Bu form kuvvet modelini değiştirmez; koşu senaryo yapılandırmasının varsayılan "
@@ -72,7 +78,7 @@ def _move_rows(source: QFormLayout, target: QFormLayout, fields: Iterable[QWidge
         target.addRow(label, field)
 
 
-def _body(*parts) -> QWidget:
+def _body(*parts: QWidget | QLayout) -> QWidget:
     body = QWidget()
     column = QVBoxLayout(body)
     column.setContentsMargins(0, 0, 0, 0)
@@ -85,7 +91,7 @@ def _body(*parts) -> QWidget:
     return body
 
 
-def _orbit_step(page) -> QWidget:
+def _orbit_step(page: ScenarioBuilderController) -> QWidget:
     form = _form()
     page.epoch_value, page.initial_value = _readonly(), _readonly()
     form.addRow(QLabel("Epok"), page.epoch_value)
@@ -94,7 +100,7 @@ def _orbit_step(page) -> QWidget:
     return _body(form)
 
 
-def _tracking_step(page) -> QWidget:
+def _tracking_step(page: ScenarioBuilderController) -> QWidget:
     form = _form()
     _move_rows(page.measGroup.layout(), form, (page.measTypeCombo, page.networkCombo, page.noiseCheck))
     _move_rows(page.timeGroup.layout(), form, (page.seedSpin,))
@@ -112,7 +118,7 @@ def _tracking_step(page) -> QWidget:
     return _body(form, page.advanced_form_toggle, page.advanced_form)
 
 
-def _force_step(page) -> QWidget:
+def _force_step(page: ScenarioBuilderController) -> QWidget:
     form = _form()
     page.force_on_value, page.force_off_value = _readonly(), _readonly()
     page.srp_value = _readonly()
@@ -124,13 +130,13 @@ def _force_step(page) -> QWidget:
     return _body(_caption(_FORCE_NOTE), form)
 
 
-def _estimator_step(page) -> QWidget:
+def _estimator_step(page: ScenarioBuilderController) -> QWidget:
     form = _form()
     _move_rows(page.estimatorGroup.layout(), form, (page.estimatorCombo, page.startModeCombo))
     return _body(form)
 
 
-def _build_steps(page) -> None:
+def _build_steps(page: ScenarioBuilderController) -> None:
     form_layout = page.formLayout
     form_layout.setContentsMargins(0, 0, 20, 0)
     form_layout.setSpacing(10)
@@ -166,7 +172,7 @@ def _align_form_labels(root: QWidget) -> None:
         label.setMinimumWidth(width)
 
 
-def _preview_column(page) -> QScrollArea:
+def _preview_column(page: ScenarioBuilderController) -> QScrollArea:
     page.preview_toggle = QPushButton("JSON önizlemesi  ›")
     page.preview_toggle.setCheckable(True)
     set_role(page.preview_toggle, "disclosure")
@@ -191,7 +197,7 @@ def _preview_column(page) -> QScrollArea:
     return scroll
 
 
-def _action_bar(page) -> QWidget:
+def _action_bar(page: ScenarioBuilderController) -> QWidget:
     page.previewLayout.removeItem(page.actionButtonsLayout)
     bar = QWidget()
     bar.setObjectName("scenarioActionBar")
@@ -209,8 +215,27 @@ def _action_bar(page) -> QWidget:
     return bar
 
 
-def build_scenario_layout(page) -> None:
-    """Arrange the loaded Senaryo page in two columns with an action row under them."""
+def _set_tab_order(page: ScenarioBuilderController) -> None:
+    """Keyboard order follows the screen: draft recovery and the action row come before the form.
+
+    ``QWidget.setTabOrder`` moves its second widget behind the first and ignores a widget
+    without focus, so the page cannot anchor the chain. The row is joined up first; then the
+    focusable widgets that the .ui created before it (the form scroll area, template and
+    identity) move behind it.
+    """
+    actions = (page.restore_draft_button, page.runScenarioBtn, page.exportJsonBtn, page.importJsonBtn)
+    ahead, widget = [], page.nextInFocusChain()
+    while widget is not actions[0] and widget is not page:
+        if widget.focusPolicy() != Qt.NoFocus and widget not in actions:
+            ahead.append(widget)
+        widget = widget.nextInFocusChain()
+    chain = (*actions, *ahead)
+    for first, second in zip(chain, chain[1:]):
+        QWidget.setTabOrder(first, second)
+
+
+def build_scenario_layout(page: ScenarioBuilderController) -> None:
+    """Arrange the loaded Senaryo page in two columns under one action row."""
     root = page.layout()
     root.setDirection(QBoxLayout.TopToBottom)
     root.setContentsMargins(24, 12, 24, 16)
@@ -227,10 +252,12 @@ def build_scenario_layout(page) -> None:
     root.setStretchFactor(page.splitter, 1)
     # Above the columns: the shell gives every page at least 720 px, so a bottom row can fall
     # below a 900 px window; here the start button and its reason are always in view.
-    root.insertWidget(root.indexOf(page.splitter), _action_bar(page))
+    page.action_bar = _action_bar(page)
+    root.insertWidget(root.indexOf(page.splitter), page.action_bar)
+    _set_tab_order(page)
 
 
-def field_label(page, widget: QWidget) -> str:
+def field_label(page: ScenarioBuilderController, widget: QWidget) -> str:
     """Text of the form label of ``widget``; its object name when it has none."""
     for form in page.formContents.findChildren(QFormLayout):
         label = form.labelForField(widget)

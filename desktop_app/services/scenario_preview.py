@@ -1,8 +1,9 @@
 """Live preview of a Senaryo form (desktop design brief §9.1, work package D5).
 
-The JSON preview is ``services.scenario_execution.submission_text``: the same function
-writes ``submission.json`` when the job is prepared, so the preview and the submitted
-JSON are byte-identical for the same inputs.
+The JSON preview is ``services.scenario_execution.submission_text``. ``prepare_desktop_job``
+writes the same text as ``submission.json``, so for the same form the preview and that file
+are byte-identical (UTF-8). The job runs ``job.json``, which ``prepare_desktop_job`` builds
+from the same ``execution_payload`` and adds the run identity to.
 
 ``scenario_preview`` adds what the runner will use but the form does not set:
 
@@ -14,13 +15,18 @@ JSON are byte-identical for the same inputs.
   of ``run_configured_scenario`` (generation GMs, ``j2_moon`` from the config), so the
   fingerprint equals ``truth.fingerprint`` in the run's force-model manifest;
 * the planned arc windows: ``planned_segments`` (the runner's schedule function) on the
-  runner's own time grid, ``arange(0, duration_h·3600 + sample_step_s, sample_step_s)``
-  of the submitted config. An arc forms only in a window with enough visible samples,
-  so the run has at most that many arcs (and at most ``max_arcs``).
+  runner's own time grid (``runner_time_grid``). The runner skips a window with fewer
+  than ``min_visibility_samples`` samples (visible or not) and a window with no visible
+  sample, and stops when no arc is left. So the run has at most that many arcs (and at
+  most ``max_arcs``), and a plan in which no window has enough samples is invalid here.
 
-The Senaryo model already imports ``lunar_od``; a preview then takes about 1 ms and the
-largest valid prescribed plan (365 d, 0.5 h stride) about 60 ms (measured 2026-12-13),
-so it runs on the UI thread. Units: SI (m, m/s, s).
+Timing (measured 2026-12-14 on the development PC; numbers in
+``docs/development/desktop-scenario-preview-d5_2026-12-14.md``): with the
+plan cached a preview takes 0.2–1.2 ms. The plan is cached per duration, step, arc duration
+and arc stride. The largest plan within the form's spin limits (365 d, 0.5 h arcs every
+0.5 h: 17 520 windows) takes about 50 ms once. An opened file is not held to those limits:
+about 250 000 windows take about 0.7 s once. The preview runs on the UI thread.
+Units: SI (m, m/s, s); a ``_h`` name is in hours.
 """
 from __future__ import annotations
 
@@ -28,29 +34,42 @@ import json
 import math
 from dataclasses import dataclass
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 from services.project_paths import PYTHON_PORT
-from services.scenario_execution import planned_segments, submission_text
+from services.scenario_execution import planned_segments, runner_time_grid, submission_text
+
+if TYPE_CHECKING:
+    from models.scenario_model import ScenarioModel
 
 __all__ = ["FIXTURE_PATH", "FIELD_WIDGETS", "ScenarioPreview", "scenario_preview", "invalid_field"]
 
 FIXTURE_PATH = PYTHON_PORT / "fixtures" / "spice_snapshots.json"
 
-#: Start of a validation message from ``execution_payload`` → the form widget it names.
+#: Start of a validation message → the form widget it names. The messages come from
+#: ``execution_payload`` and ``submission_text`` (Turkish), the plan check below, and the
+#: cross-field rules of ``scenario_config_from_mapping`` that the form's choices can reach
+#: (English). A message about a field that is not on the form names no widget.
 FIELD_WIDGETS: tuple[tuple[str, str], ...] = (
     ("Koşu adı", "nameEdit"),
+    ("Açıklama", "descEdit"),
+    ("Çıktı klasörü", "outputDirEdit"),
     ("duration_days", "durationSpin"),
     ("state_step_s", "stepSpin"),
     ("arc_duration_h", "arcDurSpin"),
     ("arc_stride_h", "arcStrideSpin"),
     ("Görünürlük boşluğu", "gapThreshSpin"),
     ("Planlı yay süresi", "arcDurSpin"),
+    ("Planlı yay penceresi", "arcDurSpin"),
     ("Durum geçmişi", "stepSpin"),
     ("Planlı pencere sayısı", "arcStrideSpin"),
     ("Seed", "seedSpin"),
     ("Yükselim maskesi", "elevMaskSpin"),
     ("Bu yürütücü single/multi", "networkCombo"),
     ("Yay modu", "arcModeCombo"),
+    ("sqrt_formal start_mode", "startModeCombo"),
+    ("non-geometric range_rate_physics", "rrPhysicsCombo"),
+    ("measurement_model_profile=", "lightTimeCheck"),
 )
 
 #: Canonical force-payload section → its name on the page.
@@ -84,6 +103,7 @@ class ScenarioPreview:
     planned_windows: int | None = None
     window_samples: int | None = None
     arc_limit: int | None = None
+    min_arc_samples: int | None = None
 
     def __post_init__(self) -> None:
         if (self.submission is None) == (not self.error):
@@ -118,32 +138,49 @@ def _force_identity(config_json: str) -> tuple[str, tuple[str, ...], tuple[str, 
     return spec.fingerprint(), on, off, spec.solar_radiation_pressure is not None
 
 
-def _plan(config: dict, options: dict) -> tuple[int | None, int | None]:
-    """Planned windows and the most sample times in one; ``None`` when visibility decides them."""
-    if options["arc_mode"] != "prescribed":
-        return None, None
-    import numpy as np
-    step = config["sample_step_s"]
-    times = np.arange(0.0, config["duration_h"] * 3600.0 + step, step)  # run_configured_scenario's t_eval_s
-    starts, ends = planned_segments(times, options["arc_duration_h"], options["arc_stride_h"])
+@lru_cache(maxsize=8)
+def _plan(duration_h: float, step_s: float, arc_duration_h: float, arc_stride_h: float) -> tuple[int, int]:
+    """Planned windows and the most samples in one, on the runner's grid."""
+    starts, ends = planned_segments(runner_time_grid(duration_h, step_s), arc_duration_h, arc_stride_h)
     return len(starts), max((end - start + 1 for start, end in zip(starts, ends)), default=0)
 
 
-def scenario_preview(model) -> ScenarioPreview:
+def _planned_arcs(config: dict, options: dict) -> tuple[int | None, int | None]:
+    """Planned windows and the most samples in one; ``None`` when visibility decides them.
+
+    Raises ``ValueError`` when no window can become an arc: the run would stop with
+    "ölçüm yayı oluşmadı" after the truth propagation.
+    """
+    if options["arc_mode"] != "prescribed":
+        return None, None
+    windows, samples = _plan(config["duration_h"], config["sample_step_s"],
+                             options["arc_duration_h"], options["arc_stride_h"])
+    if windows == 0:
+        raise ValueError(f"Planlı yay penceresi oluşmuyor: {options['arc_duration_h']:g} sa yay süresi, "
+                         "koşunun örnek aralığından uzun.")
+    if samples < options["min_visibility_samples"]:
+        raise ValueError(f"Planlı yay penceresi en çok {samples} örnek içeriyor; yay için en az "
+                         f"{options['min_visibility_samples']} örnek gerekir. Yay süresini uzatın "
+                         "veya örnek adımını kısaltın.")
+    return windows, samples
+
+
+def scenario_preview(model: ScenarioModel) -> ScenarioPreview:
     """Preview of ``model``; an invalid form gives the message and the widget it names."""
     epoch, radius, speed = _fixture()
     fixture = {"epoch_utc": epoch, "initial_radius_m": radius, "initial_speed_mps": speed}
     try:
         text = submission_text(model)
         document = json.loads(text)
-        config = {**document["config"], "output_dir": model.output_dir}
-        fingerprint, on, off, srp = _force_identity(json.dumps(config, sort_keys=True))
+        config, options = document["config"], document["options"]
+        fingerprint, on, off, srp = _force_identity(
+            json.dumps({**config, "output_dir": model.output_dir}, sort_keys=True))
+        windows, samples = _planned_arcs(config, options)
     except (ValueError, TypeError) as exc:  # an opened file can carry values of the wrong type
         return ScenarioPreview(None, str(exc), invalid_field(str(exc)), **fixture)
-    windows, samples = _plan(document["config"], document["options"])
     return ScenarioPreview(
         text, **fixture,
-        measurement_seed=document["options"]["measurement_seed"],
-        cold_start_seed=document["options"]["cold_start_seed"],
+        measurement_seed=options["measurement_seed"], cold_start_seed=options["cold_start_seed"],
         force_fingerprint=fingerprint, force_on=on, force_off=off, srp=srp,
-        planned_windows=windows, window_samples=samples, arc_limit=document["options"]["max_arcs"])
+        planned_windows=windows, window_samples=samples, arc_limit=options["max_arcs"],
+        min_arc_samples=options["min_visibility_samples"])

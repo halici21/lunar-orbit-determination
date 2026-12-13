@@ -61,13 +61,11 @@ def workspace_stylesheet():
     check = _icon("check", C.ON_ACCENT)
     return f"""
 QWidget {{ background:{C.BG_DEEP}; color:{C.TEXT_PRIMARY}; font-family:{UI_FONT}; font-size:13px; }}
-QWidget#actionBar {{ border-top:1px solid {C.BORDER_MAIN}; }}
 QLabel {{ background:transparent; }}
 QFrame#workspaceBar {{background:{C.BG_PANEL}; border-bottom:1px solid {C.BORDER_MAIN};}}
 QFrame#sidebarFrame {{background:{C.BG_SIDEBAR}; border-right:1px solid {C.BORDER_MAIN};}}
 QWidget#navWidget, QScrollArea#navScrollArea {{background:{C.BG_SIDEBAR};}}
 QFrame#pageHeaderFrame {{background:{C.BG_DEEP}; border-bottom:1px solid {C.BORDER_MAIN};}}
-QFrame#workspaceScenarioSummary {{background:{C.BG_PANEL}; border:1px solid {C.BORDER_MAIN}; border-radius:12px;}}
 QLabel#workspaceSummaryTitle {{color:{C.TEXT_PRIMARY}; font-weight:600; font-size:15px;}}
 QLabel#workspaceMark {{color:{C.NAV_ACTIVE}; font-size:19px; font-weight:700;}}
 QLabel#brandTitleLabel {{color:{C.TEXT_PRIMARY}; font-size:17px; font-weight:650;}}
@@ -214,4 +212,5 @@ QPushButton[role="stepHeader"] {{ text-align:left; border:0; background:transpar
 QPushButton[role="stepHeader"]:hover, QPushButton[role="stepHeader"]:focus {{ color:{C.NAV_ACTIVE}; background:transparent; border:0; }}
 QLineEdit[invalid="true"], QComboBox[invalid="true"], QSpinBox[invalid="true"], QDoubleSpinBox[invalid="true"] {{
     border:1px solid {status_color("fail", C.DARK)}; }}
+QCheckBox[invalid="true"] {{ color:{status_color("fail", C.DARK)}; }}
 """

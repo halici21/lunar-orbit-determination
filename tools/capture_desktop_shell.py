@@ -37,7 +37,7 @@ sys.path[:0] = [str(ROOT / "desktop_app"), str(ROOT)]
 
 from PyQt5.QtCore import QSettings  # noqa: E402
 from PyQt5.QtGui import QFont  # noqa: E402
-from PyQt5.QtWidgets import QApplication  # noqa: E402
+from PyQt5.QtWidgets import QApplication, QMainWindow  # noqa: E402
 
 SIZE_PX = (1440, 900)
 RECORD = ROOT / "docs/media/desktop/data/tutorial_seed_41000_ukf_updates.csv"
@@ -86,7 +86,7 @@ def _capture_trust(app: QApplication, window, path: Path, view: str) -> None:
         raise OSError(f"could not write {path}")
 
 
-def _capture_scenario(app: QApplication, window, path: Path, view: str) -> None:
+def _capture_scenario(app: QApplication, window: QMainWindow, path: Path, view: str) -> None:
     """Senaryo page after the startup environment check (D5)."""
     window.navigate("scenario")
     page = window._pages["scenario"]

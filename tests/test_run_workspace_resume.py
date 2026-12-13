@@ -127,7 +127,9 @@ def test_legacy_cannot_become_invented_scenario_and_loading_can_cancel(tmp_path)
 def test_form_roundtrip_preserves_uint32_precision_and_extended_ranges(app):
     builder = ScenarioBuilderController()
     try:
-        model = ScenarioModel(random_seed=2**32 - 1, duration_days=.0012345678912345,
+        # Below every spin minimum, yet runnable: the run (0.0123 d = 1067 s) must outlast
+        # the 444 s arc, or the plan check rejects the form and the JSON preview is empty.
+        model = ScenarioModel(random_seed=2**32 - 1, duration_days=.0123456789012345,
             state_step_s=.125, arc_duration_h=.1234567890123, arc_stride_h=.25,
             elevation_mask_deg=75.123456, gap_threshold_s=7200.125, ukf_alpha=.87654)
         builder._model_to_widgets(model)

@@ -5,6 +5,7 @@ required metadata (epoch and time scale, frame, initial state source, seeds, for
 fingerprint), the arc plan and, on request, the submitted JSON itself. A SPICE error in
 the last environment report shows an ``ErrorPanel`` with a way to Ayarlar › Ortam.
 Numbers use the fixed-decimal style of ``widgets.readouts``.
+Units: the preview holds SI values (m, m/s); this panel shows |r| in km (``lunar_od.units``).
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from collections.abc import Callable, Mapping
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QFormLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from lunar_od.units import m_to_km
 from services.scenario_preview import FIXTURE_PATH, ScenarioPreview
 from styles.tokens import SPACING_PX, Status
 from styles.workspace_light import set_role
@@ -56,17 +58,23 @@ def force_summary(preview: ScenarioPreview) -> str:
 
 def initial_summary(preview: ScenarioPreview) -> str:
     """Frame, size and source of the initial state (the run fixture)."""
-    return (f"MCI J2000 · |r| = {preview.initial_radius_m / 1e3:.3f} km, |v| = {preview.initial_speed_mps:.3f} m/s · "
+    return (f"MCI J2000 · |r| = {m_to_km(preview.initial_radius_m):.3f} km, |v| = {preview.initial_speed_mps:.3f} m/s · "
             f"{FIXTURE_PATH.parent.name}/{FIXTURE_PATH.name}. Yörünge tasarımından aktarım henüz yok.")
 
 
 def plan_summary(preview: ScenarioPreview) -> str:
-    """Planned windows (or the visibility rule) and the arc limit."""
+    """Planned windows (or the visibility rule), the arc limit and when a window can become an arc.
+
+    The two conditions are necessary, not sufficient: the runner also skips a window whose
+    measurements are all dropped later (``build_measurement_arcs`` in ``lunar_od.scenarios``).
+    """
     limit = "" if preview.arc_limit is None else f" · en çok {preview.arc_limit} yay"
+    rule = (f"Yay yalnız en az {preview.min_arc_samples} örneği (görünür olsun olmasın) ve en az "
+            "bir görünür örneği olan pencerede oluşabilir.")
     if preview.planned_windows is None:
-        return f"Görünürlük pencerelerine göre; yay sayısı koşuda belirlenir{limit}."
+        return f"Görünürlük pencerelerine göre; yay sayısı koşuda belirlenir{limit}. {rule}"
     return (f"{preview.planned_windows} planlı pencere · pencerede en çok {preview.window_samples} örnek"
-            f"{limit}. Yay yalnız yeterli görünür örneği olan pencerede oluşur.")
+            f"{limit}. {rule}")
 
 
 def _caption(text: str = "") -> QLabel:
