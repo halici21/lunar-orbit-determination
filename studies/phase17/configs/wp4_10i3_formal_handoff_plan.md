@@ -1,6 +1,6 @@
 # WP4.10-I3 planı — önselsiz yayın aykırı ölçüm maskesi
 
-Durum: **ONAYLANDI (2026-12-13). Sahip C2'yi, sonra C2-W'yi seçti. İkisinde de destek kuralı yalnız başarısız deneme koşulunda tutmadı; neden bulundu (ortak yayda tümleme gürültüsü); sahip kararı bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
+Durum: **ONAYLANDI (2026-12-13). Sahip C2'yi, sonra C2-W'yi, sonra C2-T'yi seçti. C2-T iki destek kuralını da geçti (41010 ve 41008, 2026-12-14). Sıradaki adım ön-kayıt taslağıdır (ikinci sahip onayı); sahip kararı bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
 ölçümlerinden sonra ayrı bir taslak olarak gelir ve ikinci bir sahip onayı ister.
 Önceki çalışma: [WP4.10-I2 raporu](../reports/wp4_10i2_formal_handoff.md), hüküm `NOT_QUALIFIED`.
 
@@ -199,6 +199,45 @@ C2-W: P3 deneme 73, P5 deneme 47):
 
 Not: 41010 tabanında bu üçüncü geliştirme ölçümü olur. Harcanmış tohumlara uyum riski artar. Hükmü yalnız yeni tohumlar
 (41100/41101) ve saklı P13 ile P14 korur.
+
+### C2-T geliştirme ölçümü (2026-12-13/14, tabanlar 41010 ve 41008, harcanmış)
+
+Sahip 2026-12-13 tarihinde "Evet, C2-T'yi ölç" yanıtını verdi. C2-T, C2'dir (soğuk başlangıç). Yalnız ortak önselsiz yeniden
+çözüm (1. ve 2. yay) 100 kat sıkı tümleme toleransıyla koşar: `rtol` 1e-13, `atol` 1e-14. Diğer bütün çözümler ve
+yaymalar devir toleranslarını korur. Tahminleri ve iki kuralı koşudan önce `1ce791e` commit'inde yazdım.
+
+Süreç kaydı: 41010 koşusu P10'dan sonra bilgisayarın uyku kipine girmesiyle kesildi (2026-12-13 02:31). Koşuyu senaryo
+başına ara kayıtlardan sürdürdüm. Sürdürülen koşu ilk üç senaryonun değerlerini aynen okudu. Kayıtlar:
+[`wp4_10i3_c2t_41010.json`](../results/wp4_10i3_c2t_41010.json) (kaynak `1ce791e`, temiz ağaç) ve
+[`wp4_10i3_c2t_41008.json`](../results/wp4_10i3_c2t_41008.json) (kaynak `e81b603`, temiz ağaç).
+
+**Taban 41010 (on iki senaryo): kural tuttu.** G1, G3 ve G5 on iki senaryonun hepsinde geçti. Başarısız deneme yok
+(I2 0.01 m'de de 0). C2'ye göre en büyük fark G3 üst sınırında 0.0006, en büyük NEES/6'da 0.007. Tahmin tuttu:
+P3 deneme 39 ve 73 ile P5 deneme 47 yakınsadı. P6'daki tek denemelik 2. yay kuyruğu (NEES/6 106) duruyor.
+
+**Taban 41008 (altı senaryo, 200'er deneme): kural tuttu.**
+
+| Senaryo | C2-T en büyük NEES/6 | C2-T G3 üst sınırı | C2-T başarısız | I2 0.1 m en büyük NEES/6 | I2 0.1 m G3 üst sınırı | I2 0.1 m başarısız |
+|---|---:|---:|---:|---:|---:|---:|
+| P11 | 1.269 | 0.167 | 0 | 1.025 | 0.179 | 0 |
+| P6 | 1.006 | 0.101 | 0 | 1.193 | 0.128 | 0 |
+| P12 | 1.028 | 0.631 | 0 | 1.173 | 0.944 | 0 |
+| P3 | 1.015 | 0.962 | 0 | 0.971 | 0.996 | 0 |
+| P4 | 1.008 | 0.368 | 0 | 0.927 | 0.377 | 0 |
+| P5 | 0.990 | 0.488 | 0 | 1.005 | 0.589 | 0 |
+
+G5 altı senaryoda 1.00'dır. C2-T'nin G3 üst sınırı altı senaryonun hepsinde I2 0.1 m'den küçüktür.
+
+**Bulgular.**
+
+1. P11'in 41008 değeri 1.269, 2. yaydan değil 6. yaydan gelir. Tek bir deneme (deneme 8) 6. yayda NEES/6 70.7 verir.
+   Bu deneme olmadan 6. yay ortalaması 0.920'dir. 6. yay ortak çözümün dışındadır: üretimdeki 0.01 m Q devridir. Bu
+   kuyruğun nedeni BİLİNMİYOR. 2. yayda NEES/6 > 5 olan tek deneme vardır (deneme 191, 5.1).
+2. Diğer beş senaryoda 1. yaydan sonra NEES/6 > 5 olan deneme yoktur (en büyük değer 4.1).
+3. İki tabanda da tek denemelik kuyruklar görüldü (41010 P6 2. yay; 41008 P11 6. yay). G1 bir ortalamadır. Az denemeli
+   bir saklı senaryoda tek bir kuyruk G1'i bozabilir. Bu, ön-kayıt için açık bir risktir.
+4. Bu sonuç bir geliştirme ölçümüdür. Harcanmış tohumlarda üç aday denendi (C2, C2-W, C2-T). Hükmü yalnız yeni tohumlar ve
+   saklı P13 ile P14 verir.
 
 ## Aşama 3 — Ön-kayıt taslağı (ikinci sahip onayı)
 
