@@ -16,6 +16,7 @@ ECSS-Q-ST-80C kritiklik D'nin hafif bir uyarlaması. Kaynak değerlendirme:
 | [proof-to-code.md](proof-to-code.md) | Lean 4 ile ispatlanan Kalman teoremleri ↔ üretim kodu (EU M9) | 7009A doğrulama kanıtı |
 | [test-levels.md](test-levels.md) | Test seviyeleri (L0–L7), işaretçiler, CI kadansı, kernel kaynağı (WP7.1–7.2) | ECSS SVVP, NPR 7150.2 SWE-066 |
 | [credibility-assessment.md](credibility-assessment.md) | 7009A Ek E faktörlerine göre güvenilirlik seviyeleri, kanıt ve boşluklar (WP8.1) | 7009A §4.3.6, Ek E |
+| [document-set.md](document-set.md) | ECSS/NASA belge rolleri (SRS, ICD, SVVP, SVR) ve karşılık dosyalar, eksikler (WP8.3) | ECSS belge seti |
 
 Belgeler yaşayandır: her iş paketi PR'ı ilgili gereksinim satırını, risk durumunu ve doğrulama
 matrisini aynı commit'te günceller.
