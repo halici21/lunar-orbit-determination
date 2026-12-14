@@ -329,6 +329,21 @@ Kademeler (`2c62f22`, `-n 6`): `commit` geçti (1956), `pr` geçti (1128). `nigh
 `tests/test_scenarios.py` içindeki yavaş testlerdir ve 2. yayda bir devir öncülü bekler. K1 = A ile 2. yay öncülsüzdür;
 bu testler odaklı koşularda yavaş oldukları için atlanmıştı. Testlere üçüncü bir yay ekledim ve devir denetimini 3. yaya
 taşıdım (eşik değişmedi); beşi de geçti. Değişen testler G7 kaydında listelenecek.
+
+### A4 ve C2-TA yeniden ölçümü (2026-12-14, harcanmış tohumlar)
+
+Sahip 2026-12-14 tarihinde onayladı ("Evet, hepsini sıkılaştır"). Değişikliği sonuçtan önce
+[A4](../../../docs/assurance/amendment-log.md) olarak yazdım (`6bb3531`). Üretim `1e7106d`: zincirdeki her öncül
+yayılımı 1e-13 / 1e-14 ile tümlenir; yay çözümleri devir toleranslarını korur. C2-TA, C2-TH'dir; her devir yayılımı
+sıkıdır. Kayıtlar: [`wp4_10i3_c2ta_41010.json`](../results/wp4_10i3_c2ta_41010.json),
+[`wp4_10i3_c2ta_41008.json`](../results/wp4_10i3_c2ta_41008.json) (kaynak `1e7106d`, temiz ağaç).
+
+| Taban | Kural | Başarısız deneme | C2-TH'ye göre en büyük değişim |
+|---|---|---:|---:|
+| 41010 (on iki senaryo) | tuttu | 0 | 0,0009 |
+| 41008 (altı senaryo, 200'er deneme) | tuttu | 0 | 0,0027 |
+
+Duman denetimi: P3 deneme 19'da üretim ile C2-TA arasındaki en büyük fark 0,060 σ'dan 0,001 σ'ya indi.
 ## Sahip kararları
 
 | Karar | A (önerilen) | B |

@@ -6,9 +6,9 @@ and gates are those of the WP4.10-I2 driver, with these changes:
 
 * G4 is measured at every arc that has a prior: from arc 3 on, because arc 2 is inside the
   joint fit of arcs 1 and 2 (arc 2 again when a chain fell back to the WP4.10-I2 path);
-* V2 (a) chains the WP4.10-R study arc fit from arc 3 on (amendment A2); its first propagation
-  integrates at the joint-fit tolerances, as the candidate does (amendment A3); V2 (b) compares
-  with the C2TH development records of base 41010 (amendment A3);
+* V2 (a) chains the WP4.10-R study arc fit from arc 3 on (amendment A2); its propagations
+  integrate at the joint-fit tolerances, as the candidate's do (amendments A3, A4); V2 (b)
+  compares with the C2TA development records of base 41010 (amendment A4);
 * diagnostics: every trial-arc with NEES/6 above 20, chains that fell back, run time.
 
     git worktree add --detach <base tree> 820ea35bd13764559d84bca42c75b7a78dee8ad3
@@ -49,13 +49,13 @@ ROOT = base.ROOT
 PREDECLARATION = ROOT / "studies/phase17/configs/wp4_10i3_formal_handoff_predeclaration.json"
 JOINT = "joint_refit_arcs_1_2"
 TAIL_NEES_OVER_6 = 20.0                                              # diagnostic list
-#: V2 (b), amendment A3: the C2TH development records of base 41010 (source ef23d29) and their SHA-256.
-C2TH_RECORDS = ROOT / "results/wp4_10i3_c2th_41010"
-C2TH_SHA256 = {
-    "P3_ELLIPTIC": "10ff1db41cb3ebadeb004a2e06e8878e328178fde99a4baf38408e71afccbe55",
-    "P5_GLOBAL_BIAS": "574b0c17cead14ae475dfc14ad087b7321ec6a1d20e026bf94a02b7dc7e5c82d",
-    "P6_OUTLIERS": "283ec9a5059f2bbea90136e74001aa9e764f787fa6b5567458412235da8a10da",
-    "P11_POSITION_OUTLIERS": "28eb2799c84af4a80774930d53cb8b6a68603d09ce931f295193963c70155733",
+#: V2 (b), amendment A4: the C2TA development records of base 41010 (source 1e7106d) and their SHA-256.
+C2TA_RECORDS = ROOT / "results/wp4_10i3_c2ta_41010"
+C2TA_SHA256 = {
+    "P3_ELLIPTIC": "79a0bc791a9d1c7236c7a89200cb012b41b5f04f8c546299170882915ee5b912",
+    "P5_GLOBAL_BIAS": "37dc473507b3c6fe19fe04917176abc0b86140a22cd939e9b48291a5696e6012",
+    "P6_OUTLIERS": "48c368c9f72642a7861b6c42985eeef6188b215e9b2977b43a517a4de40a2a3f",
+    "P11_POSITION_OUTLIERS": "94d55e97cf6cb5c4ef683530008e511041b59f9a37e4b3e310d45fb11b0c42c1",
 }
 PARITY_BASE, PARITY_TRIALS = 41010, 20
 #: V2 (a): process noise of the candidate (1 sigma 0.01 m, 1e-6 m/s; plan decision K2 = A).
@@ -143,12 +143,11 @@ def study_parity(job: tuple[str, dict[str, Any], dict[str, Any], int]) -> np.nda
     result, arcs, setup = first._run_chain((name, scenario, est, seed, "formal", "srif"))
     eph, rows = setup["ephemeris"], result.arc_results
     x, p, out = rows[1].estimated_state[:6], rows[1].posterior_covariance[:6, :6], []
-    tolerances = (JOINT_FIT_RTOL, JOINT_FIT_ATOL)                     # A3: the joint fit's own handover
+    tolerances = (JOINT_FIT_RTOL, JOINT_FIT_ATOL)                     # A3, A4: as the candidate's priors
     for previous, arc, row in zip(arcs[1:], arcs[2:], rows[2:]):
         x0, p0 = first.sc._propagate_formal_handoff(
             x, p, float(previous.t_pass_s[0]), float(arc.t_pass_s[0]), *setup["mu"],
             eph.earth_position, eph.sun_position, Q_I3, rtol=tolerances[0], atol=tolerances[1])
-        tolerances = (est["rtol"], est["atol"])
         fit = mapcore.map_fit(study.whitened_model(setup, scenario, est, arc, x0), study.prior_factor(p0, x0),
                               max_iter=est["max_iter"], tol_sigma=est["tol_sigma"])
         x, to_state = mapcore.orbit_frame_state(fit.xi, x0), mapcore.orbit_frame_state_jacobian(fit.xi, x0)
@@ -157,38 +156,38 @@ def study_parity(job: tuple[str, dict[str, Any], dict[str, Any], int]) -> np.nda
     return np.array(out)
 
 
-def c2th_parity(job: tuple[str, dict[str, Any], dict[str, Any], int, int]) -> np.ndarray:
-    """V2 (b): production against the C2TH development record of one trial, every arc after the first."""
+def c2ta_parity(job: tuple[str, dict[str, Any], dict[str, Any], int, int]) -> np.ndarray:
+    """V2 (b): production against the C2TA development record of one trial, every arc after the first."""
     name, scenario, settings, seed, index = job
     result, arcs, _ = second.run_chain((name, scenario, settings, seed, "formal", scenario["estimator_type"]))
-    with np.load(C2TH_RECORDS / f"{name}.npz") as record:
+    with np.load(C2TA_RECORDS / f"{name}.npz") as record:
         error = record["error"][index]
     return np.array([_sigma_gap(row, arc.truth_state_history_mci[0, :6] + e[:6])
                      for row, arc, e in zip(result.arc_results[1:], arcs[1:], error[1:])])
 
 
-def _c2th_records_intact() -> dict[str, bool]:
-    return {name: (C2TH_RECORDS / f"{name}.npz").is_file()
-            and hashlib.sha256((C2TH_RECORDS / f"{name}.npz").read_bytes()).hexdigest() == digest
-            for name, digest in C2TH_SHA256.items()}
+def _c2ta_records_intact() -> dict[str, bool]:
+    return {name: (C2TA_RECORDS / f"{name}.npz").is_file()
+            and hashlib.sha256((C2TA_RECORDS / f"{name}.npz").read_bytes()).hexdigest() == digest
+            for name, digest in C2TA_SHA256.items()}
 
 
 def _parity_arrays(pool: ProcessPoolExecutor, design: dict[str, Any]) -> dict[str, np.ndarray]:
     """V2 (a) on the WP4.10-R scenarios (base 41005) and V2 (b) on four scenarios (base 41010)."""
-    intact = _c2th_records_intact()
+    intact = _c2ta_records_intact()
     if not all(intact.values()):
-        raise RuntimeError(f"C2TH development records missing or changed: {intact}")
+        raise RuntimeError(f"C2TA development records missing or changed: {intact}")
     spec_r = json.loads(first.STUDY_R.read_text(encoding="utf-8"))["design"]
     seeds_a = [t.seed for t in make_trial_specs(first.PARITY_TRIALS, design["seeds"]["development_bases"][0])]
     seeds_b = [t.seed for t in make_trial_specs(PARITY_TRIALS, PARITY_BASE)]
     a = list(pool.map(study_parity, [(n, s, spec_r["estimator"], seed)
                                      for n, s in spec_r["scenarios"].items() for seed in seeds_a]))
-    b = list(pool.map(c2th_parity, [(n, design["scenarios"][n], design["settings"], seed, k)
-                                    for n in C2TH_SHA256 for k, seed in enumerate(seeds_b)]))
+    b = list(pool.map(c2ta_parity, [(n, design["scenarios"][n], design["settings"], seed, k)
+                                    for n in C2TA_SHA256 for k, seed in enumerate(seeds_b)]))
     out = {f"study/{n}": np.stack(a[i * len(seeds_a):(i + 1) * len(seeds_a)])
            for i, n in enumerate(spec_r["scenarios"])}
-    out.update({f"c2th/{n}": np.stack(b[i * PARITY_TRIALS:(i + 1) * PARITY_TRIALS])
-                for i, n in enumerate(C2TH_SHA256)})
+    out.update({f"c2ta/{n}": np.stack(b[i * PARITY_TRIALS:(i + 1) * PARITY_TRIALS])
+                for i, n in enumerate(C2TA_SHA256)})
     return out
 
 
