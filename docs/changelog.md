@@ -8,8 +8,8 @@
   - arc 2 reports that joint fit at its first epoch (no prior, no process noise;
     `termination_detail` ends with `JOINT_FIT_WITH_ARC_1`); arc 3 is the first arc with a prior;
   - `process_noise_covariance=None` now means 0.01 m and 1e-6 m/s (1 sigma), not 0.1 m and 1e-5 m/s;
-  - the joint fit integrates at rtol 1e-13 and atol 1e-14 (`arc_handoff.JOINT_FIT_RTOL`,
-    `JOINT_FIT_ATOL`); a joint fit that does not converge raises `ArcHandoffError` naming both arcs;
+  - the joint fit, and its propagation to arcs 2 and 3, integrate at rtol 1e-13 and atol 1e-14
+    (`arc_handoff.JOINT_FIT_RTOL`, `JOINT_FIT_ATOL`); a joint fit that does not converge raises `ArcHandoffError` naming both arcs;
   - `handoff_model` is `orbit_frame_map/3`; `handoff_first_arc` can be `joint_refit_arcs_1_2`, and
     the profile gains `handoff_joint_rtol` and `handoff_joint_atol`;
   - new public `arc_handoff.refit_first_arcs`.

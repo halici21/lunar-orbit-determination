@@ -41,7 +41,9 @@ components although the weakly observed direction is a rotation of the whole orb
    once. Arc 2's rows come from the state and STM propagated from that epoch, each arc on its own
    grid. The joint fit alone integrates at rtol/atol 1e-13/1e-14: at 1e-11/1e-12 its cost over the
    8-26 h span carried integration noise near the stopping limit, and fits ended at the damping
-   limit at their minimum.
+   limit at their minimum. Its two propagations (to arc 2 and to arc 3) integrate at the same
+   tolerances (amendment A3): at 1e-11/1e-12 their error, 14-40 mm at arc 3 in P3, reached
+   0.4-0.7 posterior sigma of the thin joint covariance. Later priors keep the handoff tolerances.
 
 ## Alternatives
 

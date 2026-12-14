@@ -773,6 +773,7 @@ def run_batch_arc_sequence(
     handoff_rtol, handoff_atol = handoff_tolerances(rtol, atol) if map_handoff else (rtol, atol)
     handoff_dynamics, first_arc_handoff = None, "estimator"
     joint_arc_2 = joint_handover = None      # WP4.10-I3: arc 2 inside the joint fit of arcs 1 and 2
+    handover_rtol, handover_atol = handoff_rtol, handoff_atol       # tolerances of the next prior's propagation
     if map_handoff:
         handoff_dynamics = HandoffDynamics(
             (mu_moon_m3_s2, mu_earth_m3_s2, mu_sun_m3_s2), get_earth_pos, get_sun_pos,
@@ -926,8 +927,8 @@ def run_batch_arc_sequence(
                 get_earth_pos,
                 get_sun_pos,
                 handoff_noise,
-                rtol=handoff_rtol,
-                atol=handoff_atol,
+                rtol=handover_rtol,
+                atol=handover_atol,
                 j2_moon=j2_moon,
                 **model_options(srp, propagation_profile),
             )
@@ -1254,11 +1255,14 @@ def run_batch_arc_sequence(
 
         previous_estimate = x_est.copy()
         previous_t0 = handoff_epoch_s
+        handover_rtol, handover_atol = handoff_rtol, handoff_atol
         if needs_posterior_handoff:
             previous_covariance = posterior_covariance
         if joint_arc_2 is not None and arc_index == 1:
-            # arc 3 receives the joint fit from the first epoch of arc 1, process noise added once
+            # arc 3 receives the joint fit from the first epoch of arc 1, process noise added once; the
+            # propagation is as tight as the fit: its integration error must stay below the joint covariance
             previous_estimate, previous_covariance, previous_t0 = joint_handover
+            handover_rtol, handover_atol = JOINT_FIT_RTOL, JOINT_FIT_ATOL
         if map_handoff and prior_covariance is None and arc_index == 0 and len(arcs) > 1:
             # arc 1 keeps the estimator's result in the report; only the handoff uses the refit
             first_arc_handoff, joint_arc_2, joint_handover = _hand_over_first_arcs(
@@ -1266,7 +1270,7 @@ def run_batch_arc_sequence(
                 previous_estimate, previous_covariance, previous_t0,
                 lambda x, p, t0, t1: _propagate_formal_handoff(
                     x[:6], p, t0, t1, mu_moon_m3_s2, mu_earth_m3_s2, mu_sun_m3_s2, get_earth_pos,
-                    get_sun_pos, None, rtol=handoff_rtol, atol=handoff_atol, j2_moon=j2_moon,
+                    get_sun_pos, None, rtol=JOINT_FIT_RTOL, atol=JOINT_FIT_ATOL, j2_moon=j2_moon,
                     **model_options(srp, propagation_profile)))
             previous_estimate, previous_covariance, previous_t0 = joint_handover
 
@@ -1586,7 +1590,9 @@ def _hand_over_first_arcs(
 
     WP4.10-I3: arcs 1 and 2 are fitted together without a prior when they have enough
     measurements; arc 2 then reports that fit at its own first epoch, propagated without
-    process noise (it is inside the fit). Otherwise the WP4.10-I2 refit of arc 1 alone.
+    process noise (it is inside the fit). ``propagate`` must integrate at the tolerances of the
+    fit (amendment A3): at the handoff tolerances its error reached 0.4-0.7 posterior sigma of
+    the thin joint covariance. Otherwise the WP4.10-I2 refit of arc 1 alone.
     """
     first, second = (HandoffArc(measurement_type, a.t_pass_s, a.obs_data, a.pass_geo, bias_mode,
                                 robust_outlier_rejection) for a in arcs)

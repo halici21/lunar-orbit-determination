@@ -420,8 +420,9 @@ def test_arc_two_reports_the_joint_fit_and_arc_three_starts_from_it(truth, kind,
     (dynamics, (x, p, _)), = seen
     second, third = result.arc_results[1:]
     assert second.prior_covariance is None and second.stats.termination_detail.endswith("JOINT_FIT_WITH_ARC_1")
+    joint = replace(dynamics, rtol=ah.JOINT_FIT_RTOL, atol=ah.JOINT_FIT_ATOL)   # amendment A3
     for k, arc_result, noise in ((1, second, np.zeros((6, 6))), (2, third, ah.handoff_process_noise(None))):
-        moved = dynamics.augmented_history(np.array([arcs[0].t_pass_s[0], arcs[k].t_pass_s[0]]), x)[-1]
+        moved = joint.augmented_history(np.array([arcs[0].t_pass_s[0], arcs[k].t_pass_s[0]]), x)[-1]
         phi = moved[6:42].reshape(6, 6, order="F")
         expected = phi @ p @ phi.T + noise
         if k == 1:
@@ -430,6 +431,29 @@ def test_arc_two_reports_the_joint_fit_and_arc_three_starts_from_it(truth, kind,
             np.testing.assert_allclose(second.posterior_covariance, expected, rtol=1e-12, atol=0)
         else:
             np.testing.assert_allclose(third.prior_covariance, expected, rtol=1e-12, atol=0)
+
+
+def test_only_the_joint_fit_is_propagated_at_the_joint_tolerances(truth, monkeypatch):
+    """Amendment A3: the arc-2 report and the arc-3 prior integrate at JOINT_FIT_RTOL / JOINT_FIT_ATOL.
+
+    At the handoff tolerances the integration error of these two propagations reached 0.4-0.7
+    posterior sigma of the thin joint covariance (WP4.10-I3 V2 diagnosis, P3). Every later prior
+    keeps the handoff tolerances.
+    """
+    calls = []
+    original = scenarios._propagate_formal_handoff
+
+    def spy(x, p, t0, t1, *args, rtol, atol, **kwargs):
+        calls.append((t0, t1, rtol, atol))
+        return original(x, p, t0, t1, *args, rtol=rtol, atol=atol, **kwargs)
+
+    monkeypatch.setattr(scenarios, "_propagate_formal_handoff", spy)
+    arcs = _arcs(truth, "position", seed=5, starts=(0, 5, 10, 15), samples=5)   # 20 truth samples
+    result = _run(truth, "formal", arcs=arcs, cold_start_bank=COLD + COLD[:1])
+    assert result.numerical_profile["handoff_first_arc"] == "joint_refit_arcs_1_2"
+    t = [float(a.t_pass_s[0]) for a in arcs]
+    joint, handoff = (ah.JOINT_FIT_RTOL, ah.JOINT_FIT_ATOL), ah.handoff_tolerances(1e-10, 1e-11)
+    assert calls == [(t[0], t[1], *joint), (t[0], t[2], *joint), (t[2], t[3], *handoff)]
 
 
 def test_without_a_joint_fit_the_first_arc_alone_is_refitted(truth, monkeypatch):

@@ -30,11 +30,21 @@ sits at its minimum with a decrement just above the stop limit and rejects every
 is C2 (cold start) with the joint refit integrated 100 times tighter than the handoff limit
 (``JOINT_RTOL``, ``JOINT_ATOL``). Every other fit and propagation keeps the handoff tolerances.
 
+Variant C2TH (amendment A3, owner-approved after the spent-seed V2 failure, ``PREDICTIONS_TH``):
+C2T with the two propagations of the joint refit (to arc 2 for its report, to arc 3 for its
+prior) also at ``JOINT_RTOL`` / ``JOINT_ATOL``; at the handoff tolerances their integration error
+reached 0.4-0.7 posterior sigma of the thin joint covariance in P3. Its base-41010 records are
+the V2 (b) reference of the WP4.10-I3 driver. From WP4.10-I3 on, production fits arcs 1 and 2
+together itself; this script turns that off (``refit_first_arcs`` gives None), so the chain is
+the WP4.10-I2 chain with the joined window as its first arc, as when C2, C2W and C2T ran.
+
     python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8
     python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2W --seed-base 41010
     python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2W --seed-base 41008
     python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2T --seed-base 41010
     python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2T --seed-base 41008
+    python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2TH --seed-base 41010
+    python studies/phase17/scripts/wp4_10i3_c2_development.py --workers 8 --variant C2TH --seed-base 41008
 
 Units: m, m/s, s; NEES is in orbit-frame coordinates, divided by 6.
 """
@@ -69,7 +79,9 @@ RUNS = {("C2", 41010): ("wp4_10i3_c2", "wp4_10i3_c2_development.json"),
         ("C2W", 41010): ("wp4_10i3_c2w_41010", "wp4_10i3_c2w_41010.json"),
         ("C2W", 41008): ("wp4_10i3_c2w_41008", "wp4_10i3_c2w_41008.json"),
         ("C2T", 41010): ("wp4_10i3_c2t_41010", "wp4_10i3_c2t_41010.json"),
-        ("C2T", 41008): ("wp4_10i3_c2t_41008", "wp4_10i3_c2t_41008.json")}
+        ("C2T", 41008): ("wp4_10i3_c2t_41008", "wp4_10i3_c2t_41008.json"),
+        ("C2TH", 41010): ("wp4_10i3_c2th_41010", "wp4_10i3_c2th_41010.json"),
+        ("C2TH", 41008): ("wp4_10i3_c2th_41008", "wp4_10i3_c2th_41008.json")}
 #: Integration tolerances of the C2T joint refit: 100 times tighter than HANDOFF_RTOL_MAX = 1e-11 and
 #: HANDOFF_ATOL_MAX = 1e-12; the post-hoc check of the C2W failures used these values.
 JOINT_RTOL, JOINT_ATOL = 1e-13, 1e-14
@@ -116,6 +128,19 @@ PREDICTIONS_T = {
              "seen; a longer run time of the joint refit",
     "then": "if both rules hold, a predeclaration draft follows for a second owner approval",
 }
+PREDICTIONS_TH = {
+    "written": "2026-12-14, after amendment A3 and before any run of variant C2TH",
+    "rule_41010": "as for C2T: in all twelve scenarios of base 41010 G1, G3 (P7 <= 1.5), G5 and no more failed "
+                  "trials than the WP4.10-I2 handoff at 0.01 m",
+    "rule_41008": "run only if rule_41010 holds; as for C2T: P3, P4, P5, P6, P11, P12 of base 41008, G1, G3 against "
+                  "today's handoff, G5, and no more failed trials than the WP4.10-I2 candidate at 0.1 m",
+    "expected": "no failed trial on either base; every gate value stays within 0.05 of C2T on the same trials; the "
+                "P3 arc-3 mean NEES/6 does not rise; the P6 arc-2 tail of 41010 (NEES/6 106) and the P11 arc-6 tail "
+                "of 41008 (trial 8, 70.7) remain: they do not come from the handover propagation",
+    "risks": "a gate that C2T passed only with the integration noise of its handover",
+    "then": "if both rules hold, V2 runs with the C2TH records of base 41010 as the V2 (b) reference; if V2 passes, "
+            "the candidate is frozen and the confirmation follows (amendment A3)",
+}
 
 
 def merge(setup: dict[str, Any], scenario: dict[str, Any], first: Any, second: Any) -> Any:
@@ -145,7 +170,9 @@ def merge(setup: dict[str, Any], scenario: dict[str, Any], first: Any, second: A
 
 _REFIT: dict[str, Any] = {}
 _TIGHT = {"joint": False}
+_HANDOVER: dict[str, float | None] = {"epoch": None}   # C2TH: first epoch of the joined window
 _ORIGINAL_REFIT = scenarios.refit_first_arc
+_ORIGINAL_PROPAGATE = scenarios._propagate_formal_handoff
 
 
 def _refit(arc: Any, dynamics: Any, *args: Any) -> Any:
@@ -156,14 +183,26 @@ def _refit(arc: Any, dynamics: Any, *args: Any) -> Any:
     return out
 
 
-scenarios.refit_first_arc = _refit
+def _propagate(x: Any, p: Any, t0: float, t1: float, *args: Any, rtol: float, atol: float, **kwargs: Any) -> Any:
+    if t0 == _HANDOVER["epoch"]:             # C2TH: the joint refit is handed over as tightly as it is fitted
+        rtol, atol = JOINT_RTOL, JOINT_ATOL
+    return _ORIGINAL_PROPAGATE(x, p, t0, t1, *args, rtol=rtol, atol=atol, **kwargs)
+
+
+def _install() -> None:
+    """Patch the production chain inside a trial only: importing this module (for ``merge``) changes nothing."""
+    scenarios.refit_first_arc = _refit
+    scenarios._propagate_formal_handoff = _propagate
+    scenarios.refit_first_arcs = lambda *args: None   # the WP4.10-I2 chain: the window is the first arc
 
 
 def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int, str]) -> dict[str, np.ndarray]:
     """One C2 or C2W chain: arcs 1+2 joined, then the production handoff from arc 3 on."""
     name, scenario, settings, seed, variant = job
     n = scenario["arcs"]
-    _TIGHT["joint"] = variant == "C2T"
+    _install()
+    _TIGHT["joint"] = variant in ("C2T", "C2TH")
+    _HANDOVER["epoch"] = None
     try:
         setup = base._setup(name, scenario)
         arcs, eph = base._arcs(setup, scenario, seed), setup["ephemeris"]
@@ -184,11 +223,14 @@ def run_trial(job: tuple[str, dict[str, Any], dict[str, Any], int, str]) -> dict
                 eph.earth_position, eph.sun_position, cold_start_bank=[start], **common)
             start = alone.arc_results[0].estimated_state - arcs[0].truth_state_history_mci[0, :6]
         _REFIT.clear()
+        if variant == "C2TH":
+            _HANDOVER["epoch"] = float(joined[0].t_pass_s[0])
         result = lod.run_batch_arc_sequence(
             joined, scenario["measurement_type"], "formal", scenario["estimator_type"], *setup["mu"],
             eph.earth_position, eph.sun_position,
             cold_start_bank=[start] + [np.zeros(6)] * (len(joined) - 1), **common)
-        rtol, atol = handoff_tolerances(settings["rtol"], settings["atol"])
+        rtol, atol = (JOINT_RTOL, JOINT_ATOL) if variant == "C2TH" else handoff_tolerances(settings["rtol"],
+                                                                                          settings["atol"])
         x2, p2 = scenarios._propagate_formal_handoff(
             _REFIT["estimate"], _REFIT["covariance"], float(arcs[0].t_pass_s[0]), float(arcs[1].t_pass_s[0]),
             *setup["mu"], eph.earth_position, eph.sun_position, None, rtol=rtol, atol=atol)
@@ -235,7 +277,7 @@ def _references(name: str, seed_base: int) -> tuple[dict[str, np.ndarray], str, 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--workers", type=int, default=8)
-    parser.add_argument("--variant", choices=("C2", "C2W", "C2T"), default="C2")
+    parser.add_argument("--variant", choices=("C2", "C2W", "C2T", "C2TH"), default="C2")
     parser.add_argument("--seed-base", type=int, choices=(41010, 41008), default=41010)
     args = parser.parse_args(argv)
     if (args.variant, args.seed_base) not in RUNS:
@@ -266,7 +308,8 @@ def main(argv: list[str] | None = None) -> int:
         "id": f"WP4.10-I3-{args.variant}-DEVELOPMENT", "kind": "exploratory development, spent seeds, no verdict",
         "variant": args.variant, "seed_base": args.seed_base,
         "process_noise_sigma_position_m_velocity_mps": qdiag.VARIANTS[Q],
-        "predictions": {"C2": PREDICTIONS, "C2W": PREDICTIONS_W, "C2T": PREDICTIONS_T}[args.variant],
+        "predictions": {"C2": PREDICTIONS, "C2W": PREDICTIONS_W, "C2T": PREDICTIONS_T,
+                        "C2TH": PREDICTIONS_TH}[args.variant],
         "limits": {k: limits[k] for k in ("anees_over_6_per_arc_max", "accuracy_ratio_upper_max",
                                           "accuracy_ratio_upper_max_P7_vs_BASE", "converged_fraction_min")},
         "scenarios": summary, "provenance": {"source": source_revision(ROOT)},
