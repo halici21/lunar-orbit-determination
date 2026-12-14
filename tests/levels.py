@@ -108,6 +108,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_earth_j2.py": (_A, "numba"),
     "test_ekf_partials.py": (_D, ""),
     "test_ekf_smoother.py": (_A, ""),
+    "test_initial_orbit.py": (_C, ""),
     "test_innovation_likelihood.py": (_A, ""),
     "test_kalman_conditioning.py": (_A, ""),
     "test_student_t_dof.py": (_A, ""),
@@ -333,6 +334,10 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
 
 #: node-id prefix -> (level, resource markers); refines a file row for single tests or classes.
 NODE_LEVELS: dict[str, tuple[str, str]] = {
+    # D5b initial orbit: the MATLAB fixture record, SPICE conics and the SPICE frames (L2).
+    "tests/test_initial_orbit.py::test_fixture_elements_give_the_fixture_state_through_its_own_sxform": (_X, ""),
+    "tests/test_initial_orbit.py::test_keplerian_state_agrees_with_spice_conics": (_X, ""),
+    "tests/test_initial_orbit.py::test_the_de421_frame_at_the_fixture_epoch_reproduces_the_fixture_state": (_X, "spice"),
     # Desktop design tokens: closed-form end points of the WCAG 2.2 contrast ratio (L0).
     "tests/test_desktop_design_tokens.py::test_contrast_ratio_end_points_follow_the_wcag_definition": (_A, ""),
     "tests/test_desktop_design_tokens.py::test_contrast_ratio_is_symmetric_and_rejects_malformed_colours": (_A, ""),

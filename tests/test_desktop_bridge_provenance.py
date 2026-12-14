@@ -31,7 +31,12 @@ def test_refreeze_keeps_the_historical_record_and_protects_approved_bytes():
     assert campaign.WP1_2_MAIN_SYNC_2026_11_02_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
     assert campaign.F2_WP2_4_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
     assert campaign.F2_WP2_2_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
-    assert campaign.expected_current_tree_sha256(BRIDGE) == campaign.BRANCH_CONSOLIDATION_2026_11_08_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
+    assert campaign.BRANCH_CONSOLIDATION_2026_11_08_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
+    # Desktop D4 (run stages) and D5b (initial orbit) re-froze the bridge after the consolidation;
+    # D4 stays recorded and D5b is the current identity.
+    assert campaign.DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256[BRIDGE]
+    assert campaign.expected_current_tree_sha256(BRIDGE) == (
+        campaign.DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256[BRIDGE])
     assert campaign.expected_current_tree_sha256(BRIDGE) == hashlib.sha256((ROOT / BRIDGE).read_bytes()).hexdigest()
 
 

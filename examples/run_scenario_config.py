@@ -52,6 +52,10 @@ from lunar_od.run_provenance import (  # noqa: E402
     write_run_provenance,
 )
 from lunar_od.scenario_config import scenario_earth_orientation_profile  # noqa: E402
+from lunar_od.initial_orbit import (  # noqa: E402
+    initial_state_mci_j2000,
+    require_complete_initial_conditions,
+)
 from lunar_od.station_frames import require_measured_earth_orientation  # noqa: E402
 from lunar_od.thesis_matrix import (  # noqa: E402
     THESIS_COLD_START_SIGMA_POS_M,
@@ -120,6 +124,8 @@ def run_configured_scenario(
     validate_official_earth_j2_support(
         config.enable_earth_j2, context="run_configured_scenario"
     )
+    # D5b: a scenario names its epoch and initial orbit together or not at all.
+    require_complete_initial_conditions(config.epoch_utc, config.initial_orbit_moon_pa)
     # Stage A — configuration + accidental-mismatch parity, using config-derived
     # specs (default GM). Raises here (fixture read 0, SPICE 0, propagation 0)
     # on Earth-J2, unsupported harmonics, a missing mismatch reason, or an
@@ -140,7 +146,7 @@ def run_configured_scenario(
 
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     initial = fixture["initial_state"]
-    epoch_utc = fixture["epoch_utc"]
+    epoch_utc = fixture["epoch_utc"] if config.epoch_utc is None else config.epoch_utc
 
     x0_mci = np.asarray(initial["state_mci_j2000_m_mps"], dtype=float)
     # WP1.2: GMs of the selected ephemeris generation, not the snapshot's gm_de431
@@ -212,6 +218,12 @@ def run_configured_scenario(
     try:
         _report_stage(stage_callback, "measurements", None)
         et0 = float(spice.str2et(epoch_utc))
+        if config.initial_orbit_moon_pa is not None:
+            # D5b: elements in the rotating lunar PA frame at et0, turned into MCI J2000
+            # with sxform and the truth GM (lunar_od.initial_orbit).
+            x0_mci = initial_state_mci_j2000(
+                config.initial_orbit_moon_pa, et0, _truth_runtime["mu_moon_m3_s2"]
+            )
         earth_span = (et0, et0 + float(t_eval_s[-1]))
         if config.earth_orientation == "measured_only":
             require_measured_earth_orientation(earth_span)
@@ -369,6 +381,11 @@ def run_configured_scenario(
                     "cold_start_scale": float(cold_start_scale),
                     "desktop_options": dict(options),
                     "epoch_utc": epoch_utc,
+                    "initial_state_mci_j2000_m_mps": [float(value) for value in x0_mci],
+                    "initial_state_source": (
+                        "fixtures/spice_snapshots.json" if config.initial_orbit_moon_pa is None
+                        else "initial_orbit_moon_pa"
+                    ),
                 },
                 earth_orientation=earth_orientation_record(earth_profile, config.earth_orientation, earth_span),
             ),

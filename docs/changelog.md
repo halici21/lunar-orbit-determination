@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Re-frozen (owner-authorized 2026-12-14, desktop D5b): a scenario config may name its
+  own `epoch_utc` (UTC, `YYYY-MM-DD HH:MM:SS`) and `initial_orbit_moon_pa`: Keplerian
+  elements of the state in a rotating lunar principal-axes frame (`MOON_PA_DE440` by
+  default, or `MOON_PA_DE421`) at that epoch, the convention of
+  `fixtures/spice_snapshots.json`. Both or neither; without them the fixture's epoch and
+  state are used and every result is bit-identical. `run_configured_scenario` turns the
+  elements into the MCI J2000 state with SPICE `sxform` and the truth GM (new
+  `src/lunar_od/initial_orbit.py`, Vallado 2013 Algorithm 10). New identities of
+  `src/lunar_od/scenario_config.py` and `examples/run_scenario_config.py` in
+  `docs/development/path-migration.json` and the R2 protection gate.
+- The run provenance (`*_run_provenance.json`) records `run_options.initial_state_mci_j2000_m_mps`
+  and `run_options.initial_state_source` for every scenario run.
+- `tests/test_desktop_bridge_provenance.py` expected the bridge identity of the 2026-11-08
+  consolidation; the D4 re-freeze had moved it. It now expects the D5b identity and keeps
+  D4 recorded.
+
 - Senaryo two-column layout and live preview (D5): four steps (Yörünge ve epok,
   İstasyonlar ve ölçümler, Kuvvet modeli, Kestirici) on the left; on the right a live
   preview with form validation, epoch (UTC), frame, initial-state source, seeds, the

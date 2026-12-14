@@ -1151,6 +1151,22 @@ DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# Desktop D5b initial orbit (2026-12-14, owner-authorized 2026-12-14): ScenarioConfig gains
+# optional epoch_utc and initial_orbit_moon_pa (Keplerian elements in a lunar principal-axes
+# frame at the epoch; both or neither), and run_configured_scenario uses them when set and
+# records the initial state and its source in the run provenance.  Without them every result
+# is bit-identical (tests/test_initial_orbit.py).
+#
+#   lunar_od/scenario_config.py        cb2796ae... -> 74608330...
+#   examples/run_scenario_config.py    35aa4787... -> 8b7813b0...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/scenario_config.py":
+        "74608330d74f9e68feb36c8b50e150453f02771262755791ee0637598764eae6",
+    "examples/run_scenario_config.py":
+        "8b7813b096e062ebc3a64aae1cbcf5c6230b3d1d1f2848dc8ef5ece8977a5691",
+}
+
 def current_source_path(relative_path: str) -> str:
     """Resolve historical source identities in the current src layout."""
     return "src/" + relative_path if relative_path.startswith("lunar_od/") else relative_path
@@ -1174,6 +1190,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256:
+        return DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256:
         return DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256:

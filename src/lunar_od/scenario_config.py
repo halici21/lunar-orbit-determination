@@ -56,6 +56,13 @@ from .radiometrics import (
     RangeRatePhysicsConfig,
 )
 from .scenarios import EstimatorType, MeasurementType, StartMode
+from lunar_od.initial_orbit import (
+    ALLOWED_INITIAL_ORBIT_FRAMES,
+    MoonPaOrbit,
+    initial_orbit_from_mapping,
+    require_complete_initial_conditions,
+    validate_epoch_utc,
+)
 from .thesis_matrix import (
     THESIS_ATOL,
     THESIS_DURATION_H,
@@ -217,6 +224,11 @@ class ScenarioConfig:
     # F2 WP2.4: the spice_loader Earth-orientation profile ('predict' / 'measured'); 'measured_only' also fails
     # closed when the scenario span holds predicted orientation. None keeps the process default.
     earth_orientation: str | None = None
+    # D5b (owner-authorized 2026-12-14): the run's epoch (UTC) and its initial orbit as
+    # Keplerian elements in a lunar principal-axes frame at that epoch (lunar_od.initial_orbit).
+    # Both or neither; None keeps the epoch and state of fixtures/spice_snapshots.json.
+    epoch_utc: str | None = None
+    initial_orbit_moon_pa: MoonPaOrbit | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -241,6 +253,8 @@ SCENARIO_CONFIG_FIELDS_ADDED_AFTER_ARCHIVES = {
     "cold_start_seed": None,
     "earth_orientation": None,
     "media_model": "none",
+    "epoch_utc": None,
+    "initial_orbit_moon_pa": None,
 }
 
 
@@ -356,6 +370,11 @@ def scenario_config_schema() -> dict[str, Any]:
             "allow_explicit_force_model_mismatch": {"type": "boolean", "default": False},
             "force_model_mismatch_reason": {"type": ["string", "null"], "default": None},
             "earth_orientation": {"enum": list(ALLOWED_EARTH_ORIENTATIONS), "default": None},
+            "epoch_utc": {"type": ["string", "null"], "default": None},
+            "initial_orbit_moon_pa": {
+                "type": ["object", "null"], "default": None,
+                "properties": {"frame": {"enum": list(ALLOWED_INITIAL_ORBIT_FRAMES)}},
+            },
         },
     }
 
@@ -622,6 +641,8 @@ def scenario_config_from_mapping(payload: dict[str, Any]) -> ScenarioConfig:
         earth_orientation=_enum_value(
             payload.get("earth_orientation", None), ALLOWED_EARTH_ORIENTATIONS, "earth_orientation"
         ),
+        epoch_utc=validate_epoch_utc(payload.get("epoch_utc", None)),
+        initial_orbit_moon_pa=initial_orbit_from_mapping(payload.get("initial_orbit_moon_pa", None)),
     )
     _validate_cross_field_rules(config)
     return config
@@ -1099,6 +1120,7 @@ def _validate_cross_field_rules(config: ScenarioConfig) -> None:
     validate_official_earth_j2_support(
         config.enable_earth_j2, context="scenario_config cross-field validation"
     )
+    require_complete_initial_conditions(config.epoch_utc, config.initial_orbit_moon_pa)
     if config.start_mode == "sqrt_formal" and config.estimator_type != "srif":
         raise ValueError("sqrt_formal start_mode requires estimator_type='srif'.")
     if config.bias_mode is not None and config.estimator_type not in {"srif", "ukf"}:
