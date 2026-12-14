@@ -89,6 +89,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_desktop_bridge_provenance.py": (_G, ""),
     "test_desktop_components.py": (_C, "qt"),
     "test_desktop_design_tokens.py": (_C, ""),
+    "test_desktop_initial_orbit.py": (_C, "qt"),
     "test_desktop_motion.py": (_C, "qt"),
     "test_desktop_navigation.py": (_C, ""),
     "test_desktop_shell.py": (_C, "qt"),
@@ -335,6 +336,8 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
 #: node-id prefix -> (level, resource markers); refines a file row for single tests or classes.
 NODE_LEVELS: dict[str, tuple[str, str]] = {
     # D5b initial orbit: the MATLAB fixture record, SPICE conics and the SPICE frames (L2).
+    "tests/test_desktop_initial_orbit.py::test_fixture_elements_give_the_fixture_body_fixed_state": (_X, ""),
+    "tests/test_desktop_initial_orbit.py::test_a_real_desktop_job_starts_from_the_sent_orbit": (_C, "qt spice"),
     "tests/test_initial_orbit.py::test_fixture_elements_give_the_fixture_state_through_its_own_sxform": (_X, ""),
     "tests/test_initial_orbit.py::test_keplerian_state_agrees_with_spice_conics": (_X, ""),
     "tests/test_initial_orbit.py::test_the_de421_frame_at_the_fixture_epoch_reproduces_the_fixture_state": (_X, "spice"),

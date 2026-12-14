@@ -10,7 +10,8 @@ The form fields come from ``scenario_builder_page.ui``; this module moves them i
 steps and adds read-only rows. The action row stands above both columns. It sets on the
 page: ``steps`` (key → StepSection), ``action_bar``,
 ``preview``, ``preview_toggle``, ``advanced_form_toggle``, ``advanced_form``,
-``run_hint`` and the read-only labels ``epoch_value``, ``initial_value``,
+``run_hint``, the epoch edit ``epochEdit`` (UTC), ``fixtureOrbitButton``, and the read-only
+labels ``initial_value``,
 ``force_on_value``, ``force_off_value``, ``srp_value`` and ``fingerprint_value``.
 """
 from __future__ import annotations
@@ -18,8 +19,9 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import (QBoxLayout, QComboBox, QFormLayout, QHBoxLayout, QLabel, QLayout, QLineEdit,
+from PyQt5.QtCore import QDateTime, Qt
+from PyQt5.QtWidgets import (QBoxLayout, QComboBox, QDateTimeEdit, QFormLayout, QHBoxLayout, QLabel, QLayout,
+                             QLineEdit,
                              QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from styles.workspace_light import set_role
@@ -29,7 +31,7 @@ from widgets.step_section import StepSection
 if TYPE_CHECKING:
     from controllers.scenario_builder_controller import ScenarioBuilderController
 
-__all__ = ["STEPS", "FORM_COLUMN_PX", "ADVANCED_TITLE", "build_scenario_layout", "field_label"]
+__all__ = ["STEPS", "FORM_COLUMN_PX", "ADVANCED_TITLE", "EPOCH_FORMAT", "build_scenario_layout", "field_label"]
 
 #: Step key → title (brief §9.1), in form order.
 STEPS: tuple[tuple[str, str], ...] = (
@@ -91,11 +93,39 @@ def _body(*parts: QWidget | QLayout) -> QWidget:
     return body
 
 
+#: UTC text of the epoch edit, the str2et form ``lunar_od.initial_orbit`` takes.
+EPOCH_FORMAT = "yyyy-MM-dd HH:mm:ss"
+# Earth orientation for the stations: the high-precision file from 2000-01-01, the long
+# prediction file to 2125 (spice_loader); the pre-run check tests the run's own span.
+_EPOCH_RANGE = ("2000-01-01 00:00:00", "2124-12-31 23:59:59")
+
+
+def _epoch_edit() -> QDateTimeEdit:
+    edit = QDateTimeEdit()
+    edit.setObjectName("epochEdit")
+    edit.setTimeSpec(Qt.UTC)
+    edit.setDisplayFormat(EPOCH_FORMAT)
+    low, high = (QDateTime.fromString(text, EPOCH_FORMAT) for text in _EPOCH_RANGE)
+    for value in (low, high):
+        value.setTimeSpec(Qt.UTC)
+    edit.setDateTimeRange(low, high)
+    edit.setToolTip("Koşunun epoku (UTC). Değiştirince başlangıç yörüngesi bu epokta Ay asal eksenlerinde\n"
+                    "tanımlanır; yörünge tasarımından gelmediyse fikstürün 100 km kutupsal yörüngesi kullanılır.")
+    return edit
+
+
 def _orbit_step(page: ScenarioBuilderController) -> QWidget:
     form = _form()
-    page.epoch_value, page.initial_value = _readonly(), _readonly()
-    form.addRow(QLabel("Epok"), page.epoch_value)
+    page.epochEdit = _epoch_edit()
+    page.initial_value = _readonly()
+    page.initial_value.setObjectName("initial_value")
+    page.fixtureOrbitButton = QPushButton("Fikstüre dön")
+    page.fixtureOrbitButton.setObjectName("fixtureOrbitButton")
+    page.fixtureOrbitButton.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+    page.fixtureOrbitButton.setToolTip("Epoku ve başlangıç durumunu fixtures/spice_snapshots.json dosyasından al.")
+    form.addRow(QLabel("Epok (UTC)"), page.epochEdit)
     form.addRow(QLabel("Başlangıç durumu"), page.initial_value)
+    form.addRow(QLabel(""), page.fixtureOrbitButton)
     _move_rows(page.timeGroup.layout(), form, (page.durationSpin, page.stepSpin))
     return _body(form)
 

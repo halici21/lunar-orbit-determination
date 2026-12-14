@@ -14,10 +14,10 @@ from PyQt5.QtWidgets import (
     QWidget, QFileDialog, QMessageBox, QApplication, QLabel, QPushButton, QDoubleSpinBox,
     QCheckBox, QComboBox, QScrollArea,
 )
-from PyQt5.QtCore import QEvent, QPoint, Qt, QTimer
+from PyQt5.QtCore import QDateTime, QEvent, QPoint, Qt, QTimer
 from PyQt5 import uic
 
-from controllers.scenario_layout import build_scenario_layout, field_label
+from controllers.scenario_layout import EPOCH_FORMAT, build_scenario_layout, field_label
 from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
 from services.scenario_preview import ScenarioPreview, scenario_preview
 from models.scenario_model import ScenarioModel, PRESETS
@@ -104,6 +104,8 @@ class ScenarioBuilderController(QWidget):
         self._reveal_timer.timeout.connect(self._reveal_invalid)
         self._setup()
         build_scenario_layout(self)
+        self.epochEdit.dateTimeChanged.connect(self._on_epoch_edited)
+        self.fixtureOrbitButton.clicked.connect(self.use_fixture_orbit)
         self._model_to_widgets(self._current_model)
         self._update_json()
 
@@ -271,6 +273,7 @@ class ScenarioBuilderController(QWidget):
             self.lightTimeCheck.setChecked(bool(getattr(model, "apply_light_time", False)))
             self.stellarCheck.setChecked(bool(getattr(model, "apply_stellar_aberration", False)))
             _set_combo(self.stellarModelCombo, getattr(model, "stellar_aberration_model", "local_mci"))
+            self._show_epoch(model.epoch_utc)
         finally:
             self._updating_from_model = False
         self._on_arc_mode_changed()
@@ -321,7 +324,7 @@ class ScenarioBuilderController(QWidget):
         self._mark_invalid(widget)
         self.preview.set_labels(self._choice_labels())
         self.preview.set_preview(preview, field_label(self, widget) if widget is not None else "")
-        self.epoch_value.setText(f"{preview.epoch_utc} UTC")
+        self.fixtureOrbitButton.setEnabled(preview.initial_orbit is not None)
         self.initial_value.setText(initial_summary(preview))
         self._show_force(preview)
         self._update_arc_count(preview)
@@ -538,6 +541,54 @@ class ScenarioBuilderController(QWidget):
             main_win.set_status("Koşu öncesi ortam kontrol ediliyor…")
         else:
             launch(True)
+
+    def _show_epoch(self, epoch_utc: object) -> None:
+        """Show the form's epoch, or the fixture's; a text the edit cannot show stays in the model."""
+        from services.initial_orbit_form import fixture_epoch_utc
+        text = epoch_utc if isinstance(epoch_utc, str) else fixture_epoch_utc()
+        value = QDateTime.fromString(text.replace("T", " ")[:19], EPOCH_FORMAT)
+        value.setTimeSpec(Qt.UTC)
+        if value.isValid():
+            self.epochEdit.setDateTime(value)
+
+    def _on_epoch_edited(self, value: QDateTime) -> None:
+        """An edited epoch keeps the form's orbit, or takes the fixture's elements (D5b)."""
+        if self._updating_from_model:
+            return
+        from services.initial_orbit_form import fixture_initial_orbit
+        orbit = self._current_model.initial_orbit or fixture_initial_orbit()
+        self._current_model = replace(self._current_model, epoch_utc=value.toString(EPOCH_FORMAT),
+                                      initial_orbit=orbit)
+        self._update_json()
+
+    def use_fixture_orbit(self) -> None:
+        """Run the fixture's epoch and state again."""
+        if self._form_locked():
+            return
+        self._current_model = replace(self._current_model, epoch_utc=None, initial_orbit=None)
+        self._updating_from_model = True
+        try:
+            self._show_epoch(None)
+        finally:
+            self._updating_from_model = False
+        self._update_json()
+
+    def set_initial_orbit(self, orbit: dict) -> bool:
+        """Take an orbit from the orbit designer; ``False`` while the pre-run check locks the form."""
+        if self._form_locked():
+            return False
+        from services.initial_orbit_form import fixture_epoch_utc
+        epoch = self._current_model.epoch_utc or fixture_epoch_utc()
+        self._current_model = replace(self._current_model, epoch_utc=epoch, initial_orbit=dict(orbit))
+        self._updating_from_model = True
+        try:
+            self._show_epoch(epoch)
+        finally:
+            self._updating_from_model = False
+        self.presetCombo.setCurrentIndex(0)
+        self.steps["orbit"].set_expanded(True)
+        self._update_json()
+        return True
 
     def _form_locked(self) -> bool:
         """While the pre-run check runs, the form stays as submitted; the status bar says so."""

@@ -434,6 +434,14 @@ class MainWindow(QMainWindow):
         if page and hasattr(page, "set_files"):
             page.set_files(left, right, selection=selection)
 
+    def send_orbit_to_scenario(self, orbit: dict) -> bool:
+        """Yörünge tasarımı → Senaryoya gönder (D5b): fill the Senaryo orbit step and open it."""
+        page = self._ensure_page("scenario")
+        if page is None or not hasattr(page, "set_initial_orbit") or not page.set_initial_orbit(orbit):
+            return False
+        self.navigate("scenario")
+        return True
+
     def edit_archived_scenario(self, archived) -> None:
         page = self._ensure_page("scenario")
         if page and hasattr(page, "load_archived"):

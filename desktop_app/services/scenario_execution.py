@@ -109,6 +109,8 @@ def execution_payload(model: ScenarioModel) -> tuple[dict, dict]:
     """Return canonical backend config + explicit desktop scheduling options."""
     for check in (_check_choices, _check_times, _check_time_limits, _check_counts, _check_mask):
         check(model)
+    from services.initial_orbit_form import normalized_initial_conditions
+    initial = normalized_initial_conditions(model.epoch_utc, model.initial_orbit)
     config = {
         "name": model.name, "measurement_type": model.measurement_type,
         "estimator_type": model.estimator_type, "start_mode": model.start_mode,
@@ -128,6 +130,8 @@ def execution_payload(model: ScenarioModel) -> tuple[dict, dict]:
         "ukf_kappa": model.ukf_kappa, "ukf_covariance_inflation": model.ukf_covariance_inflation,
         "ukf_nis_gate": model.ukf_nis_gate,
     }
+    if initial is not None:  # D5b; without it the config is the same as before
+        config["epoch_utc"], config["initial_orbit_moon_pa"] = initial
     options = {key: getattr(model, key) for key in (
         "arc_mode", "arc_duration_h", "arc_stride_h", "elevation_mask_deg",
         "gap_threshold_s", "ephemeris_step_s", "min_visibility_samples", "max_arcs")}

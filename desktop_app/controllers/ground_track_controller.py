@@ -885,7 +885,8 @@ class _OrbitDesigner(QWidget):
         gen_btn.setToolTip(
             "Analitik iki cisim yörüngesinin yaklaşık yüzey izini üretir.\n"
             "UTC epoku ve istasyon görünürlüğü yoktur. SPICE hesabı ayrı bir\n"
-            "örnek başlangıç kullanır; buradaki elemanları devralmaz."
+            "örnek başlangıç kullanır; buradaki elemanları devralmaz.\n"
+            "Senaryo koşusuna elemanları «Senaryoya gönder» aktarır."
         )
         self._generate_btn = gen_btn
         self._generate_text = gen_btn.text()
@@ -908,11 +909,27 @@ class _OrbitDesigner(QWidget):
         self._rotation_toggle.toggled.connect(self._set_preview_rotation)
         ctrl_lay.addWidget(self._rotation_toggle)
 
+        send_btn = QPushButton("Senaryoya gönder")
+        send_btn.setObjectName("sendOrbitToScenarioButton")
+        send_btn.setToolTip(
+            "Bu elemanları Senaryo sayfasının başlangıç yörüngesi yapar. Elemanlar koşunun\n"
+            "epokunda Ay asal eksenlerine (MOON_PA_DE440) göredir; koşu MCI J2000 durumunu\n"
+            "SPICE ile hesaplar."
+        )
+        send_btn.clicked.connect(self._send_to_scenario)
+        ctrl_lay.addWidget(send_btn)
+        self._send_status = QLabel("")
+        self._send_status.setObjectName("sendOrbitStatus")
+        self._send_status.setWordWrap(True)
+        self._send_status.setStyleSheet(f"color:{C.TEXT_MUTED}; font-size:11px;")
+        ctrl_lay.addWidget(self._send_status)
+
         note = QLabel(
             "a − R_Ay: yarı büyük eksen ile Ay yarıçapının farkı.\n"
             "Analitik iki cisim ön incelemesi. Ay dönüşü sabit hızlı Z dönüşüdür;\n"
             "t=0 yerel başlangıçtır, UTC epoku ve istasyon görünürlüğü yoktur.\n"
-            "SPICE hesabı ayrı örnek başlangıç kullanır; bu elemanları devralmaz."
+            "Senaryoya gönder: elemanlar koşunun epokunda Ay asal eksenlerine\n"
+            "(MOON_PA_DE440) göre başlangıç durumunu tanımlar; koşu SPICE kullanır."
         )
         note.setWordWrap(True)
         note.setStyleSheet(f"color:{C.TEXT_TICK}; font-size:10px;")
@@ -963,6 +980,20 @@ class _OrbitDesigner(QWidget):
     # ------------------------------------------------------------------
     def _get_elements(self) -> dict:
         return {k: sp.value() for k, sp in self._spins.items()}
+
+    def _send_to_scenario(self) -> None:
+        """Give these elements to the Senaryo page (D5b); a refused orbit or a locked form says why."""
+        from services.initial_orbit_form import designer_orbit
+        e = self._get_elements()
+        try:
+            orbit = designer_orbit(e["alt_km"], e["e"], e["inc_deg"], e["raan_deg"], e["argp_deg"], e["nu0_deg"])
+        except ValueError as exc:
+            self._send_status.setText(str(exc))
+            return
+        window = self.window()
+        sent = hasattr(window, "send_orbit_to_scenario") and window.send_orbit_to_scenario(orbit)
+        self._send_status.setText("Senaryoya gönderildi." if sent else
+                                  "Senaryo formu şu anda kilitli (ortam kontrolü sürüyor); gönderilmedi.")
 
     def _update_preview(self) -> None:
         self._display_elems = self._get_elements()

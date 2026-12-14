@@ -127,6 +127,10 @@ Truth yörüngesi senaryonun referans hareketidir, gerçek görev telemetrisi de
 sabit hızlı Z dönüşüdür; t=0 yerel başlangıçtır ve UTC epoku yoktur. İstasyon
 görünürlüğü hesaplanmaz. Bu nedenle “Visibility not computed” gösterilir;
 analitik CSV iletişim uygunluğu için kullanılamaz.
+**Senaryoya gönder**, elemanları Senaryo sayfasına başlangıç yörüngesi olarak
+aktarır. Koşu bu elemanları epokta Ay asal eksenlerine (MOON_PA_DE440) göre
+alır ve MCI J2000 durumunu SPICE ile hesaplar. Senaryo sayfasındaki
+**Fikstüre dön** düğmesi fikstürün epokunu ve başlangıç durumunu geri getirir.
 
 **SPICE örneğini hesapla**, sabit örnek başlangıçtan ayrı bir hesap yapar;
 tasarımcıdaki elemanları devralmaz. Kaynak epok, IAU_MOON ve 4 dk örnekleme

@@ -57,9 +57,13 @@ def force_summary(preview: ScenarioPreview) -> str:
 
 
 def initial_summary(preview: ScenarioPreview) -> str:
-    """Frame, size and source of the initial state (the run fixture)."""
+    """Frame, size and source of the initial state: the form's orbit or the run fixture."""
+    if preview.initial_orbit is not None:
+        from services.initial_orbit_form import orbit_summary
+        return (f"{orbit_summary(preview.initial_orbit)} · epokta Ay asal eksenleri; koşu MCI J2000 "
+                "durumunu SPICE sxform ile hesaplar.")
     return (f"MCI J2000 · |r| = {m_to_km(preview.initial_radius_m):.3f} km, |v| = {preview.initial_speed_mps:.3f} m/s · "
-            f"{FIXTURE_PATH.parent.name}/{FIXTURE_PATH.name}. Yörünge tasarımından aktarım henüz yok.")
+            f"{FIXTURE_PATH.parent.name}/{FIXTURE_PATH.name}.")
 
 
 def plan_summary(preview: ScenarioPreview) -> str:

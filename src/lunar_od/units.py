@@ -6,11 +6,14 @@ conversion here has a test against a cited reference value (``tests/test_units.p
 
 Sources (key ``nist_sp811_2008`` in ``docs/references.bib``): Thompson and Taylor (2008),
 NIST Special Publication 811, section 4.3, Table 5 (the prefix kilo is 10^3), and
-section 5.1.1, Table 6 (1 h = 3600 s; 1 d = 24 h = 86 400 s).
+section 5.1.1, Table 6 (1 h = 3600 s; 1 d = 24 h = 86 400 s; 1 degree = (pi/180) rad).
 """
 from __future__ import annotations
 
-__all__ = ["H_PER_DAY", "M_PER_KM", "S_PER_DAY", "S_PER_H", "days_to_h", "days_to_s", "h_to_s", "m_to_km"]
+import math
+
+__all__ = ["H_PER_DAY", "M_PER_KM", "RAD_PER_DEG", "S_PER_DAY", "S_PER_H", "days_to_h", "days_to_s",
+           "deg_to_rad", "h_to_s", "km_to_m", "m_to_km", "rad_to_deg"]
 
 #: Metres in one kilometre: the SI prefix kilo is the factor 10^3 (NIST SP 811 (2008), Table 5).
 M_PER_KM: float = 1.0e3
@@ -20,11 +23,28 @@ S_PER_H: float = 3600.0
 H_PER_DAY: float = 24.0
 #: Seconds in one day (NIST SP 811 (2008), Table 6: 1 d = 86 400 s).
 S_PER_DAY: float = 86400.0
+#: Radians in one degree of plane angle (NIST SP 811 (2008), Table 6: 1 degree = (pi/180) rad).
+RAD_PER_DEG: float = math.pi / 180.0
 
 
 def m_to_km(length_m: float) -> float:
     """``length_m`` metres in kilometres."""
     return length_m / M_PER_KM
+
+
+def km_to_m(length_km: float) -> float:
+    """``length_km`` kilometres in metres."""
+    return length_km * M_PER_KM
+
+
+def deg_to_rad(angle_deg: float) -> float:
+    """``angle_deg`` degrees in radians."""
+    return angle_deg * RAD_PER_DEG
+
+
+def rad_to_deg(angle_rad: float) -> float:
+    """``angle_rad`` radians in degrees."""
+    return angle_rad / RAD_PER_DEG
 
 
 def h_to_s(duration_h: float) -> float:

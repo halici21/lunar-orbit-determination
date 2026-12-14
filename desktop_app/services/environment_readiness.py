@@ -54,12 +54,14 @@ def _runtime_checks():
     return checks
 
 
-def _check_spice(loader, directory, duration_h, state_step_s, ephemeris_step_s):
+def _check_spice(loader, directory, duration_h, state_step_s, ephemeris_step_s, epoch_utc=None):
     import spiceypy as spice
     try:
         loader["load_spice_kernels"](directory)
-        fixture = json.loads((ROOT / "fixtures" / "spice_snapshots.json").read_text(encoding="utf-8"))
-        epoch = fixture["epoch_utc"]
+        if epoch_utc is None:  # D5b: the form's epoch when it names one, else the run fixture's
+            fixture = json.loads((ROOT / "fixtures" / "spice_snapshots.json").read_text(encoding="utf-8"))
+            epoch_utc = fixture["epoch_utc"]
+        epoch = epoch_utc
         start = float(spice.str2et(epoch))
         # Match both runner grids, including a sample beyond a non-integral end.
         span = 0.0 if duration_h is None else duration_h * 3600.0
@@ -115,7 +117,7 @@ def _output_dir_check(output_dir: str | os.PathLike[str]) -> dict:
 
 
 def _spice_step(directory: Path | None, duration_h: float | None, state_step_s: float,
-                ephemeris_step_s: float) -> dict:
+                ephemeris_step_s: float, epoch_utc: str | None = None) -> dict:
     """Check row of the SPICE load and the sample epochs (run only when nothing else failed)."""
     try:
         if (duration_h is not None and (not math.isfinite(duration_h) or duration_h <= 0)) or any(
@@ -126,7 +128,7 @@ def _spice_step(directory: Path | None, duration_h: float | None, state_step_s: 
         # lunar_od.kernel_manifest and cannot run from the path-loaded copy above.
         from lunar_od import spice_loader
         return _check_spice({"load_spice_kernels": spice_loader.load_spice_kernels},
-                            directory, duration_h, state_step_s, ephemeris_step_s)
+                            directory, duration_h, state_step_s, ephemeris_step_s, epoch_utc)
     except Exception as exc:
         return {"name": "SPICE yükleme / örnek epoklar", "status": "error", "detail": str(exc)}
 
@@ -134,7 +136,8 @@ def _spice_step(directory: Path | None, duration_h: float | None, state_step_s: 
 def inspect_environment(*, kernel_dir: str | os.PathLike[str] | None = None,
                         duration_h: float | None = None, state_step_s: float = 600.0,
                         ephemeris_step_s: float = 3600.0,
-                        output_dir: str | os.PathLike[str] | None = None) -> dict:
+                        output_dir: str | os.PathLike[str] | None = None,
+                        epoch_utc: str | None = None) -> dict:
     """Return a structured report without creating folders or changing source data."""
     checks = _runtime_checks()
     # Read the canonical loader without importing lunar_od's eager scientific API.
@@ -151,7 +154,7 @@ def inspect_environment(*, kernel_dir: str | os.PathLike[str] | None = None,
     if output_dir:
         checks.append(_output_dir_check(output_dir))
     if not any(c["status"] == "error" for c in checks + files):
-        checks.append(_spice_step(directory, duration_h, state_step_s, ephemeris_step_s))
+        checks.append(_spice_step(directory, duration_h, state_step_s, ephemeris_step_s, epoch_utc))
     else:
         checks.append({"name": "SPICE yükleme / örnek epoklar", "status": "pending",
                        "detail": "Eksik dosya veya bağımlılık nedeniyle çalıştırılmadı."})

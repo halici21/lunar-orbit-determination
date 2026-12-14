@@ -7,9 +7,8 @@ from the same ``execution_payload`` and adds the run identity to.
 
 ``scenario_preview`` adds what the runner will use but the form does not set:
 
-* the epoch (UTC) and the initial state, both from ``fixtures/spice_snapshots.json``.
-  ``examples/run_scenario_config.py`` always reads that fixture; the orbit designer
-  hand-off is a later work package (D5b);
+* the epoch (UTC) and the initial state: the form's own (D5b, ``initial_orbit_form``) or,
+  when the form names none, those of ``fixtures/spice_snapshots.json``;
 * the measurement and cold-start seeds (``options`` of the submission);
 * the truth force-model fingerprint and its terms, built with the same call as Stage B
   of ``run_configured_scenario`` (generation GMs, ``j2_moon`` from the config), so the
@@ -52,6 +51,8 @@ FIXTURE_PATH = PYTHON_PORT / "fixtures" / "spice_snapshots.json"
 #: (English). A message about a field that is not on the form names no widget.
 FIELD_WIDGETS: tuple[tuple[str, str], ...] = (
     ("Koşu adı", "nameEdit"),
+    ("Epok", "epochEdit"),
+    ("Başlangıç yörüngesi", "initial_value"),
     ("Açıklama", "descEdit"),
     ("Çıktı klasörü", "outputDirEdit"),
     ("duration_days", "durationSpin"),
@@ -94,6 +95,7 @@ class ScenarioPreview:
     epoch_utc: str = ""
     initial_radius_m: float = math.nan
     initial_speed_mps: float = math.nan
+    initial_orbit: dict | None = None
     measurement_seed: int | None = None
     cold_start_seed: int | None = None
     force_fingerprint: str = ""
@@ -168,7 +170,9 @@ def _planned_arcs(config: dict, options: dict) -> tuple[int | None, int | None]:
 def scenario_preview(model: ScenarioModel) -> ScenarioPreview:
     """Preview of ``model``; an invalid form gives the message and the widget it names."""
     epoch, radius, speed = _fixture()
-    fixture = {"epoch_utc": epoch, "initial_radius_m": radius, "initial_speed_mps": speed}
+    orbit = model.initial_orbit if isinstance(model.initial_orbit, dict) else None
+    fixture = {"epoch_utc": model.epoch_utc if isinstance(model.epoch_utc, str) else epoch,
+               "initial_radius_m": radius, "initial_speed_mps": speed, "initial_orbit": orbit}
     try:
         text = submission_text(model)
         document = json.loads(text)

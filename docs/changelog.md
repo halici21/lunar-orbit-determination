@@ -17,6 +17,15 @@
 - `tests/test_desktop_bridge_provenance.py` expected the bridge identity of the 2026-11-08
   consolidation; the D4 re-freeze had moved it. It now expects the D5b identity and keeps
   D4 recorded.
+- Desktop D5b: the Senaryo form has the fields `epoch_utc` and `initial_orbit` (both
+  `null` by default) and submits them as the config's `epoch_utc` and
+  `initial_orbit_moon_pa` only when set. The `form` object of `job.json` and
+  `submission.json` therefore has two more keys; archived forms without them load with
+  both `null` (`FORM_FIELDS_ADDED_AFTER_ARCHIVES`). The "Yörünge ve epok" step has an
+  editable UTC epoch and a "Fikstüre dön" button; the orbit designer has "Senaryoya
+  gönder". `desktop_app/environment_probe.py` takes `--epoch-utc`, and the pre-run check
+  samples the kernels from the form's epoch. New `units.km_to_m`, `units.deg_to_rad`,
+  `units.rad_to_deg` (NIST SP 811 Table 6).
 
 - Senaryo two-column layout and live preview (D5): four steps (Yörünge ve epok,
   İstasyonlar ve ölçümler, Kuvvet modeli, Kestirici) on the left; on the right a live
