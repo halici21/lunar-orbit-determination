@@ -87,6 +87,42 @@ def test_ljung_box_size_and_power():
     assert power > 0.99
 
 
+def _ar1(rng, n, phi):
+    e = rng.standard_normal(n)
+    x = np.zeros(n)
+    for i in range(n):
+        x[i] = (phi * x[i - 1] if i else 0.0) + e[i]
+    return x
+
+
+def test_ljung_box_log_p_value_is_finite_where_p_value_underflows():
+    """EU M8: AR(1) n 2000, phi 0.99 (seed of the EU M8 study) gives Q 1.82e4 on 10 dof: p = 0, log p = -9059.6."""
+    from scipy.stats import chi2
+
+    from lunar_od.tail_probability import chi2_log_sf
+
+    rng = np.random.default_rng(20261219)
+    for n, phi in ((200, 0.0), (200, 0.9)):  # the study's draw order: the AR(1) series is the third draw
+        _ar1(rng, n, phi)
+    result = ljung_box_test(_ar1(rng, 2000, 0.99))
+    assert result.p_value == 0.0 == float(chi2.sf(result.statistic, result.dof))  # p_value is still chi2.sf
+    assert np.isfinite(result.log_p_value) and result.log_p_value < np.log(np.finfo(float).smallest_subnormal)
+    assert result.log_p_value == chi2_log_sf(result.statistic, result.dof)
+    # EU M8 report value (chi2_log_sf checked against mpmath at 60 digits to 1e-10 absolute)
+    assert result.log_p_value == pytest.approx(-9059.6, abs=0.05)
+
+
+def test_ljung_box_log_p_value_of_white_noise_is_the_log_of_p_value():
+    from scipy.stats import chi2
+
+    rng = np.random.default_rng(20261212)
+    for row in rng.standard_normal((200, 500)):
+        result = ljung_box_test(row)
+        assert result.p_value == float(chi2.sf(result.statistic, result.dof))
+        # both come from gammaincc where p > 1e-280: equal to float64 round-off of one log (1e-14 absolute)
+        assert result.log_p_value == pytest.approx(np.log(result.p_value), rel=0.0, abs=1e-14)
+
+
 def test_ljung_box_rejects_too_short_sequences():
     with pytest.raises(ValueError):
         ljung_box_test(np.arange(5.0), max_lag=5)
