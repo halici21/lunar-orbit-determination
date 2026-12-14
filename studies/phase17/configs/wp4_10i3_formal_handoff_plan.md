@@ -1,6 +1,6 @@
 # WP4.10-I3 planı — önselsiz yayın aykırı ölçüm maskesi
 
-Durum: **ONAYLANDI (2026-12-13). Sahip C2'yi, sonra C2-W'yi, sonra C2-T'yi seçti. C2-T iki destek kuralını da geçti (41010 ve 41008, 2026-12-14). Sıradaki adım ön-kayıt taslağıdır (ikinci sahip onayı); sahip kararı bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
+Durum: **ONAYLANDI (2026-12-13). Sahip C2'yi, sonra C2-W'yi, sonra C2-T'yi seçti. C2-T iki destek kuralını da geçti (41010 ve 41008, 2026-12-14). Ön-kayıt taslağı yazıldı (2026-12-14): [wp4_10i3_formal_handoff_predeclaration.md](wp4_10i3_formal_handoff_predeclaration.md); ikinci sahip onayı bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
 ölçümlerinden sonra ayrı bir taslak olarak gelir ve ikinci bir sahip onayı ister.
 Önceki çalışma: [WP4.10-I2 raporu](../reports/wp4_10i2_formal_handoff.md), hüküm `NOT_QUALIFIED`.
 
@@ -240,6 +240,9 @@ G5 altı senaryoda 1.00'dır. C2-T'nin G3 üst sınırı altı senaryonun hepsin
    saklı P13 ile P14 verir.
 
 ## Aşama 3 — Ön-kayıt taslağı (ikinci sahip onayı)
+
+Taslak: [wp4_10i3_formal_handoff_predeclaration.md](wp4_10i3_formal_handoff_predeclaration.md) (2026-12-14). Taslak bu
+bölümü uygular; saklı P13 yörüngesi 120 km dairesel, 15° eğimdir.
 
 - Yeni tohum tabanı **41100**, bootstrap tohumu **41101**. 2026-12-13 tarihinde bu iki değer depoda hiçbir dosyada
   geçmiyordu. (41012 ve 41013'ü eledim: `docs/figures/benchmark` onları tohum olarak kullanır.) Ön-kayıtta depoyu
