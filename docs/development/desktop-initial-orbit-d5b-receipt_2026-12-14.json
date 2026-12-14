@@ -1,0 +1,98 @@
+{
+  "record": "desktop-initial-orbit-d5b_2026-12-14.md",
+  "base_commit": "8f75a53477a6013bb6b70ad3852eaaa0e00d5805",
+  "code_commits": {
+    "51506f9": "Let a scenario name its epoch and initial orbit in the lunar PA frame (D5b)",
+    "6065eff": "Send the orbit designer's elements to the Senaryo form (D5b)",
+    "0b26472": "Preview the run geometry on the Senaryo page (D5b)",
+    "7eb5867": "D5b review fixes: checked orbit summary, form epoch range, small geometry document",
+    "a9e97cb": "Split the geometry document check (complexity 10 or less)"
+  },
+  "owner_decisions": [
+    "2026-12-14 \"Start D5b\": approves the re-freeze of src/lunar_od/scenario_config.py and examples/run_scenario_config.py named in the preceding question.",
+    "2026-12-14 \"Yes, MOON_PA\": the hand-off gives Keplerian elements in the rotating lunar principal-axes frame at the epoch (fixture convention)."
+  ],
+  "byte_preserved_files_changed": {
+    "src/lunar_od/scenario_config.py": {
+      "before": "cb2796ae1b126ce5531089cf3a9bca00083713d5f927d964a957b6509374e20a",
+      "after": "74608330d74f9e68feb36c8b50e150453f02771262755791ee0637598764eae6"
+    },
+    "examples/run_scenario_config.py": {
+      "before": "35aa4787acdcd3a87e8e7f86b694b41a775254c84264cb75fb9c3b35586b0640",
+      "after": "af07cf5decc894a0a8ec444e36c3e5a9cbb5bc094c07f39b82a9bcc461368931"
+    },
+    "recorded_in": [
+      "docs/development/path-migration.json",
+      "examples/r2_measurement_fidelity_validation.py"
+    ]
+  },
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen, LUNAR_OD_MOTION=0 (tests/conftest.py)",
+    "python": "3.13.2",
+    "pyqt5": "5.15.11",
+    "qt": "5.15.2",
+    "pyqtgraph": "0.14.0",
+    "pytest": "9.1.1",
+    "numpy": "2.4.3",
+    "spiceypy": "8.2.0",
+    "profile": "requirements/windows.txt installed in a worktree .venv, package installed with pip install -e ."
+  },
+  "measured_conventions": {
+    "fixture_mci_vs_sxform_of_pa_state": "3.6e-15 (max abs, m and m/s)",
+    "fixture_mci_vs_rotation_only": "4.8 m/s",
+    "moon_pa_de421_at_fixture_epoch_vs_fixture": "0.0 m, 3.6e-15 m/s",
+    "moon_pa_de440_at_fixture_epoch_vs_fixture": "1.25 m, 1.13e-3 m/s",
+    "keplerian_state_vs_spice_conics": "worst relative 1.4e-12 over 2000 random elliptic orbits"
+  },
+  "timing": {
+    "what": "geometry_probe.py wall time, start to exit, development PC, 2026-12-14",
+    "default_form_1d_s": [
+      3.22,
+      3.29,
+      3.33
+    ],
+    "default_form_1d_median_s": 3.29,
+    "document_bytes_1d": 11762,
+    "form_28d_s": [
+      11.02,
+      8.6,
+      11.02
+    ],
+    "form_28d_median_s": 11.02,
+    "document_bytes_28d": 175571
+  },
+  "reviews": {
+    "independent_single_agent_on_0b26472": {
+      "important": 1,
+      "nit": 4,
+      "fixed_in": "7eb5867",
+      "mutation_checks": "test_an_opened_form_with_a_malformed_orbit_is_invalid_and_the_page_stays_usable fails with the raw-dict summary; test_an_epoch_the_edit_cannot_show_is_refused fails without the range check (failures seen for 2125-01-01, the leap second and the fractional second; the output of the 1999 case was not read)"
+    },
+    "capture_review": "QFormLayout gave three wrapped preview rows one line too few (31 px for 55 px at capture time); fixed with a QGridLayout in 7eb5867"
+  },
+  "checks": {
+    "status": "pending: tiers run on the record commit"
+  },
+  "captures": {
+    "commands": [
+      "python tools/capture_desktop_shell.py OUT --view scenario-orbit",
+      "python tools/capture_desktop_shell.py OUT --view scenario-geometry",
+      "python tools/capture_desktop_shell.py OUT --view scenario-contacts"
+    ],
+    "size_px": [
+      1440,
+      900
+    ],
+    "motion": "off (end states)",
+    "tested_code": "a9e97cb",
+    "user_paths": "none visible (checked by eye)",
+    "files": {
+      "docs/images/desktop-d5b-scenario-contacts-workspace-light.png": "1db2ae1060823213ed254aff89332919c7a5b9cc0a09610ed72516488d1ad5bb",
+      "docs/images/desktop-d5b-scenario-contacts-workspace.png": "688df653b3dfa1c4776d4aecfbb8eeb3b49886af8326d8c4b4248449a2d43cad",
+      "docs/images/desktop-d5b-scenario-geometry-workspace-light.png": "e7fff6dade65875b337aa3b802d66cb72c9ad36f253df641269de2a9a0429b3c",
+      "docs/images/desktop-d5b-scenario-geometry-workspace.png": "662abba8d78cc9e01a2408395b47b5d25f7d11c156c2f5b06ac9723d10498e70",
+      "docs/images/desktop-d5b-scenario-orbit-workspace-light.png": "3de191f792f85847c510e1ab6a4f505ff50594b99105ca471a64af5b04db33e9",
+      "docs/images/desktop-d5b-scenario-orbit-workspace.png": "b44068b8de3a99445867d183466e6e7c8c2fd724d6f873143642065114a6f2f4"
+    }
+  }
+}
