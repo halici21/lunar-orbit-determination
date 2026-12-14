@@ -3,7 +3,7 @@
 Durum: **ONAYLANDI (2026-12-11).** Doğrulama koşusu bu onaydan sonra başlar.
 Makine kaydı: [wp4_11_filter_stress_matrix_predeclaration.json](wp4_11_filter_stress_matrix_predeclaration.json).
 Dayanak: [filtre incelemesi](../../../docs/estimation/filter-review-2026-12.md), madde 7.1.
-İş paketi [vv-program.md](../../../docs/assurance/vv-program.md) tablosundadır.
+İş paketi [vv-program.md](../../../docs/plans/active/vv-program.md) tablosundadır.
 
 ## Soru
 

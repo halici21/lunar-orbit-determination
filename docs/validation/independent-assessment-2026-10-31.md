@@ -15,7 +15,7 @@ satırlar inceleme bulgusudur ve ilgili iş paketinde önce başarısız olan bi
 düzeltilmez. Önem: **K** kritik, **B** büyük, **O** orta, **D** düşük.
 
 **Kullanım amacı** ve kabul ölçütleri: [intended-use](../assurance/intended-use.md). Program:
-[V&V programı](../assurance/vv-program.md). Risk kaydı: [risk-register](../assurance/risk-register.md).
+[V&V programı](../plans/active/vv-program.md). Risk kaydı: [risk-register](../assurance/risk-register.md).
 
 ## 0. Kanıt testleri (hesaplandığı gibi)
 
@@ -283,4 +283,4 @@ estimator) ve bağımsız dış kehanet zorunlu.**
 
 ## 6. Program
 
-İş paketleri, prosedür, testler ve kabul ölçütleri: [V&V programı](../assurance/vv-program.md).
+İş paketleri, prosedür, testler ve kabul ölçütleri: [V&V programı](../plans/active/vv-program.md).

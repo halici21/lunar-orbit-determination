@@ -74,4 +74,11 @@ The decision table above is the plan of 2026-12-09. These later owner decisions 
   round-off monitor reads that form since PR #193 (`07781d1`,
   `docs/validation/eu-m7-qr-conditioning-2026-12-13.md`).
 
+- **M2-M4 joint study (2026-12-14).** The owner approved four synthetic cells, no LRO residuals and the
+  gates as drafted (D1 = A, D2 = A, D3 = A; approval `1518345`). Verdict FAIL with all three directional
+  hypotheses confirmed: on a 1 h arc with q = 1e-8 m^2/s^3, M3 reads process noise in BLS residuals as a
+  measurement bias, M2 reads a bias as process noise, and a bias hides heavy tails from M4
+  (`docs/validation/eu-noise-identification-2026-12-14.md`). The estimators stay as they are; the report
+  states how to read their results when the other noise sources may be present.
+
 Still open: the use of real F2 LRO residuals in the M2-M4 noise studies.

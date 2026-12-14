@@ -3,7 +3,7 @@
 Makine okunur kayıt: [`f4_phase_gate_predeclaration.json`](f4_phase_gate_predeclaration.json).
 Konu: `origin/main` `0d6d223` (WP4.1–WP4.8 birleşik). Hiçbir kapı hesabı yapılmadı.
 
-[V&V programı](../../../docs/assurance/vv-program.md) F1 ve F2 için faz kapısı metni verir; F4 için vermez.
+[V&V programı](../../../docs/plans/active/vv-program.md) F1 ve F2 için faz kapısı metni verir; F4 için vermez.
 Bu taslak kapıları WP4.x kabul sütunlarından, REQ-EST satırlarından ve F1 kapı deseninden
 (`17a07b5`, `26ad8b4`) türetir. Sahip onaylamadan hesap başlamaz.
 
