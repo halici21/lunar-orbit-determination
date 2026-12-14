@@ -1,0 +1,92 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M7B_KALMAN_CONDITIONING",
+  "declared": "2026-12-11",
+  "declared_before_any_gate_computation": true,
+  "status": "APPROVED_BY_OWNER",
+  "subject": "feature/eu-m7-kalman-conditioning (EU M7b: corrected loss estimate of the Joseph EKF in lunar_od.kalman_conditioning). The module change is not written yet; it follows the owner approval.",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M7 stage 1; follows EU M7 (FAIL on G2, docs/validation/eu-m7-kalman-conditioning-2026-12-11.md). The EU M7 verdict does not change.",
+  "question": "Does the corrected monitor flag every run whose covariance lost digits that matter, without false alarms, wherever the run ends?",
+  "owner_decision_requested": "approval of this plan as written; there is no scope choice",
+  "method": {
+    "unchanged": "prediction_loss, update_loss, the flag threshold 1e-4, the SR-UKF estimate (running maximum of update_loss), the EKF and SR-UKF adapters and their refusals",
+    "ekf_estimate_old": "running maximum of prediction_loss(P-); infinite from the first step with eps*rho >= 1",
+    "ekf_estimate_new": "running maximum of max(prediction_loss(P-), prediction_loss(P+)), with P+ the updated covariance that run_lunar_ekf stores. The infinite-loss rule is removed.",
+    "reason": "the rule marks every update after which S no longer holds R, also when the covariance is still accurate (the two false alarms of EU M7). Its useful part was to see the loss of the latest update, which P- shows one step later only. P+ shows that loss directly. This also removes the documented limit that the last update is not covered.",
+    "core_api": "kalman_conditioning takes predicted_covariances and updated_covariances together for the Joseph form; giving only one of them raises ConditioningError"
+  },
+  "data": {
+    "kind": "deterministic covariance recursions; no measurement value, no LRO data",
+    "lro_holdout": "not touched",
+    "model_and_reference": "as EU M7: transition matrices, H and R of the EU M2 arc along the nominal trajectory, 183 updates; reference recursion in 100-digit decimal arithmetic",
+    "wide_stratum": "400 cases, drawn as in EU M7 (prior position sigma 10 m to 10 000 km, R factor 10^U(-8, 2), q = 0 in half of the cases)",
+    "range_only_stratum": "200 cases, drawn as the wide stratum, but every update uses only the range component. One component per update leaves P+ far from diagonal, which the full measurements do not.",
+    "project_stratum": "100 cases, drawn as in EU M7 (prior position sigma 10 m to 20 km, R factor 1)",
+    "seeds": "default_rng([20261216, stratum, case]), strata numbered in the order above. The number is in no file of any remote branch (git grep, 2026-12-11)."
+  },
+  "design": {
+    "error_measure": "D_k = largest |relative variance error| of P+ over all directions and over the updates 0 .. k, as in EU M7",
+    "evaluation_points": "the gates are evaluated at every k = 0 .. 182, as if the run ended there. EU M7 evaluated k = 182 only; this is the stricter form.",
+    "unit": "a case fails a gate if it fails at one k at least; the updates of one case are not counted as independent"
+  },
+  "pilot_before_declaration": {
+    "warning": "Seen material: the 500 gate cases of EU M7 (seed 20261215) and 200 range-only cases of seed 7. Exploratory; the new estimate was chosen on these results.",
+    "ekf_cases_with_a_miss_or_false_alarm_at_some_k": {
+      "eu_m7_cases_500": {"old": {"missed": 0, "false": 23}, "rule_removed_only": {"missed": 25, "false": 0}, "new": {"missed": 0, "false": 0}},
+      "range_only_200": {"old": {"missed": 0, "false": 0}, "rule_removed_only": {"missed": 12, "false": 0}, "new": {"missed": 0, "false": 0}}
+    },
+    "sr_ukf_cases_with_a_miss_or_false_alarm_at_some_k": {"eu_m7_cases_500": {"missed": 0, "false": 0}, "range_only_200": {"missed": 0, "false": 0}},
+    "margins": {
+      "largest_D_not_flagged": {"ekf": 1.5e-04, "sr_ukf": 2.6e-04, "limit": 1e-3},
+      "smallest_D_flagged": {"ekf": 2.7e-06, "sr_ukf": 9.3e-06, "limit": 1e-6}
+    },
+    "reading": "Removing the rule alone, as the EU M7 report suggests, is not enough: it misses the loss when the run ends early. The margin to the false-alarm limit is a factor of 2.7 for the EKF, so a false alarm in new cases is possible."
+  },
+  "gates": {
+    "G1_no_missed_loss": {
+      "pass": ["no case of the 700 has an update k with D_k > 1e-3 and no flag up to k, for the EKF and for the SR-UKF"],
+      "limit_source": "as EU M7: 1e-3 relative variance error is 0.05 % of a sigma"
+    },
+    "G2_no_false_alarm": {
+      "pass": ["no case of the 700 has an update k with D_k < 1e-6 and a flag up to k, for the EKF and for the SR-UKF"],
+      "limit_source": "as EU M7: two decades below the threshold"
+    },
+    "G3_project_range": {
+      "pass": ["all 100 cases of the project stratum have D < 1e-3 and no flag at the last update, for the EKF and for the SR-UKF"]
+    }
+  },
+  "validity_condition": "the wide and the range-only stratum must each hold at least 20 cases with D > 1e-3 and 20 cases with D < 1e-6 at the last update, for each filter; otherwise the verdict is FAIL with the reason NOT_EVALUABLE",
+  "verdict_rule": "PASS if G1, G2 and G3 pass and the validity condition holds; FAIL otherwise.",
+  "hypotheses_stated_before_computation": [
+    "H1: the old EKF estimate has at least one false alarm at some k in the wide stratum. If not, the new cases do not contain the defect of EU M7.",
+    "H2: the estimate with the rule removed and without P+ misses a loss at some k in at least one case."
+  ],
+  "report_only": [
+    "D over loss estimate at the last update: minimum, median, maximum for estimates between 1e-12 and 1e-2",
+    "largest D without a flag and smallest D with a flag, over all k",
+    "gates G1 and G2 at the last update only, for comparison with EU M7"
+  ],
+  "implementation_after_approval": {
+    "module": "src/lunar_od/kalman_conditioning.py only; filters.py and ekf.py are not changed",
+    "tests_before_the_gate_run": [
+      "L0: the two-state exact-arithmetic case that EU M7 documents as not covered (error 3e-4) is flagged",
+      "L0: an update with eps*rho >= 1 and accurate P- and P+ is not flagged",
+      "L0: the EKF adapter passes the stored updated covariances; rejected updates",
+      "L7: only one of predicted_covariances and updated_covariances raises"
+    ],
+    "script": "studies/phase17/scripts/eu_m7b_kalman_conditioning.py: reuses the recursions and the reference of eu_m7_kalman_conditioning.py, which stays runnable for its own estimate; refuses the gate seed unless this file says APPROVED_BY_OWNER; clean commit, per-case checkpoints"
+  },
+  "outputs": "studies/phase17/results/eu_m7b_kalman_conditioning.json; report docs/validation/eu-m7b-kalman-conditioning-<date>.md",
+  "compute_budget": "about 2 min with 8 workers (estimate: the EU M7 gate run needed 64 s for 500 cases)",
+  "limits": [
+    "round-off in the covariance only; not model error, linearisation error or a wrong Q or R",
+    "six-state filters on linear covariance recursions of one arc; bias states, DMC and K_SRP are not covered"
+  ],
+  "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": ["plan approved as drafted (101ad0e)"]
+  }
+}

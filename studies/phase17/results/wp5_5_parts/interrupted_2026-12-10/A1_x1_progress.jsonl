@@ -1,0 +1,3 @@
+{"evaluation": 1, "evaluation_kind": "residual", "cost": 161785078898629.78, "k_srp": 0.01, "elapsed_s": 1478.3305552005768}
+{"iteration": 1, "evaluation_kind": "jacobian_linearization", "cost": 161785078898629.78, "rms_m": 206066.1915537763, "k_srp": 0.01, "elapsed_s": 4609.760027170181}
+{"evaluation": 3, "evaluation_kind": "residual", "cost": 22382643811.537155, "k_srp": 0.00993011878483485, "elapsed_s": 4904.189787149429}

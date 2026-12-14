@@ -34,9 +34,10 @@ passed 356 public cases, adding 13 request/context/model-ordering checks.
 with Python 3.13.2 and the validated pinned dependencies. It checks installation,
 then calls [run_public_checks.py](../../tools/run_public_checks.py).
 
-The runner selects the documented test modules in its TEST_FILES list. It clears
-PYTHONPATH and redirects project, campaign, gravity and kernel overrides to
-empty temporary directories. Tests use committed fixtures, not developer-local
+The runner selects the documented test modules in its TEST_FILES list. It sets
+PYTHONPATH to this checkout's `src` only (an inherited value is discarded), so a
+linked worktree tests its own source. It redirects project, campaign, gravity
+and kernel overrides to empty temporary directories. Tests use committed fixtures, not developer-local
 campaign files or SPICE kernels.
 
 Scope: core configuration, geometry, orbit and baseline dynamics; typed scenario

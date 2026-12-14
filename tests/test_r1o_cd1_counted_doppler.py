@@ -29,6 +29,7 @@ import phase17_r1o_cd1_core as CD  # noqa: E402
 import phase17_r1od3_core as D3  # noqa: E402
 
 import pytest as _pytest_c4i  # noqa: E402
+from lunar_od.constants import SPEED_OF_LIGHT_M_S  # noqa: E402
 from lunar_od.lunar_j2_model import use_lunar_j2_model
 
 
@@ -133,7 +134,7 @@ def test_noise_units_and_202e_scintillation_values():
     assert CD.sigma_tc(1e-4, 540.0, 1.0) == pytest.approx(1e-4 / 9)
     assert CD.sigma_tc(1e-4, 10.0, 0.175) == pytest.approx(1e-4 * 6 ** 0.175)
     s = CD.scintillation_sigma_mps(np.array([180.0, 120.0, 90.0, 30.0, 10.0]), 60.0)
-    c, f = 299792458.0, 7.2e9 * 880.0 / 749.0
+    c, f = SPEED_OF_LIGHT_M_S, 7.2e9 * 880.0 / 749.0
     base = np.sqrt(0.53 * 2.7e-6 * c ** 2 / (f ** 2 * 60.0 ** 0.35))
     np.testing.assert_allclose(s[:3], base, rtol=1e-12)                          # no sine factor above 90 deg
     np.testing.assert_allclose(s[3:], base / np.sin(np.radians([30.0, 10.0])) ** 1.225, rtol=1e-12)

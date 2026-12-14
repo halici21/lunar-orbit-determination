@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-C = 299792458.0
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C
 R_MOON = 1737.4e3
 MIN_EL = float(np.deg2rad(10.0))
 TWO_PI = 2.0 * np.pi

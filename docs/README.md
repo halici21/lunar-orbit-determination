@@ -16,6 +16,7 @@
 - [Theory](theory/): frames, dynamics, light time, aberration and two-way observables
 - [Validation and public CI](validation/verification.md)
 - [Baseline research guide](research/research-guide.md)
+- [Estimation filter review, December 2026 (Türkçe)](estimation/filter-review-2026-12.md)
 - [Research studies](../studies/README.md): the Phase 17 campaign and roadmap phases C1–F2
 - [Authoritative scientific status](../studies/phase17/reports/phase17_authoritative_status.md)
 

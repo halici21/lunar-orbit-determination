@@ -41,8 +41,8 @@ from lunar_od import (  # noqa: E402
     load_spice_kernels,
     range_rate_stations,
 )
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT_MPS  # noqa: E402
 from lunar_od.measurements import (  # noqa: E402
-    C_LIGHT_MPS,
     apply_stellar_aberration,
     interp_state_history,
     solve_one_way_light_time,

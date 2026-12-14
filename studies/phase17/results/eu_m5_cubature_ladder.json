@@ -1,0 +1,4420 @@
+{
+ "predeclaration": "studies/phase17/configs/eu_m5_cubature_ladder_predeclaration.json",
+ "scores": {
+  "UT_alpha_1e-3": {
+   "exceptions": 0,
+   "non_finite": 0,
+   "all_updates_accepted": true,
+   "fallback_warnings": 0,
+   "wall_s": 139.2167687001638,
+   "anees": {
+    "value": 8.51842993265527,
+    "interval_99": [
+     5.145288884896763,
+     6.929816293425289
+    ],
+    "inside_99": false,
+    "interval_95": [
+     5.340185504659327,
+     6.697691522164112
+    ],
+    "inside_95": false
+   },
+   "anis": {
+    "value": 1.0097963042450562,
+    "interval_99": [
+     0.9845214564867873,
+     1.015615395357149
+    ],
+    "inside_99": true,
+    "interval_95": [
+     0.9882047556107775,
+     1.011864253530158
+    ],
+    "inside_95": true
+   },
+   "position_error_m_median_p95": [
+    0.40653362864740883,
+    1.1239299284137676
+   ]
+  },
+  "UT_alpha_0.35": {
+   "exceptions": 0,
+   "non_finite": 0,
+   "all_updates_accepted": true,
+   "fallback_warnings": 0,
+   "wall_s": 160.42493620002642,
+   "anees": {
+    "value": 6.948803435771439,
+    "interval_99": [
+     5.145288884896763,
+     6.929816293425289
+    ],
+    "inside_99": false,
+    "interval_95": [
+     5.340185504659327,
+     6.697691522164112
+    ],
+    "inside_95": false
+   },
+   "anis": {
+    "value": 1.0033382085446425,
+    "interval_99": [
+     0.9845214564867873,
+     1.015615395357149
+    ],
+    "inside_99": true,
+    "interval_95": [
+     0.9882047556107775,
+     1.011864253530158
+    ],
+    "inside_95": true
+   },
+   "position_error_m_median_p95": [
+    0.35837547000760384,
+    0.8679219167843442
+   ]
+  },
+  "CKF3": {
+   "exceptions": 0,
+   "non_finite": 0,
+   "all_updates_accepted": true,
+   "fallback_warnings": 0,
+   "wall_s": 144.31071209983202,
+   "anees": {
+    "value": 6.693504398580425,
+    "interval_99": [
+     5.145288884896763,
+     6.929816293425289
+    ],
+    "inside_99": true,
+    "interval_95": [
+     5.340185504659327,
+     6.697691522164112
+    ],
+    "inside_95": true
+   },
+   "anis": {
+    "value": 1.000196375557017,
+    "interval_99": [
+     0.9845214564867873,
+     1.015615395357149
+    ],
+    "inside_99": true,
+    "interval_95": [
+     0.9882047556107775,
+     1.011864253530158
+    ],
+    "inside_95": true
+   },
+   "position_error_m_median_p95": [
+    0.36004724746426586,
+    0.7707020686785082
+   ]
+  },
+  "CKF5": {
+   "exceptions": 0,
+   "non_finite": 0,
+   "all_updates_accepted": true,
+   "fallback_warnings": 0,
+   "wall_s": 813.9756239000708,
+   "anees": {
+    "value": 6.713923703444224,
+    "interval_99": [
+     5.145288884896763,
+     6.929816293425289
+    ],
+    "inside_99": true,
+    "interval_95": [
+     5.340185504659327,
+     6.697691522164112
+    ],
+    "inside_95": false
+   },
+   "anis": {
+    "value": 1.001115597117426,
+    "interval_99": [
+     0.9845214564867873,
+     1.015615395357149
+    ],
+    "inside_99": true,
+    "interval_95": [
+     0.9882047556107775,
+     1.011864253530158
+    ],
+    "inside_95": true
+   },
+   "position_error_m_median_p95": [
+    0.37386076850516853,
+    0.79513397730887
+   ]
+  },
+  "paired_mahalanobis_median_p95_max": {
+   "CKF5_minus_CKF3": [
+    0.06911281313124931,
+    0.31460055692734207,
+    0.46470439058188406
+   ],
+   "CKF5_minus_UT_alpha_0.35": [
+    0.17039259871063536,
+    0.7652141380970875,
+    1.1277666972642246
+   ]
+  },
+  "G1_pass": true,
+  "G2_pass_per_variant": {
+   "CKF3": true,
+   "CKF5": true
+  },
+  "verdict": "PASS"
+ },
+ "raw": {
+  "base_seed": 20261209,
+  "trials": 100,
+  "variants": {
+   "UT_alpha_1e-3": {
+    "trials": [
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.548508217763158,
+      "position_error_m": 0.2891623856661003,
+      "nis_sum": 531.769842148848,
+      "nis_count": 549,
+      "trial": 0
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.672983353785384,
+      "position_error_m": 0.18366887095862344,
+      "nis_sum": 556.5499962191662,
+      "nis_count": 549,
+      "trial": 1
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.987716851500869,
+      "position_error_m": 0.3454731348162394,
+      "nis_sum": 562.5705982661883,
+      "nis_count": 549,
+      "trial": 2
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.471572269561153,
+      "position_error_m": 0.49926439385324545,
+      "nis_sum": 544.004257429858,
+      "nis_count": 549,
+      "trial": 3
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.412939207072989,
+      "position_error_m": 0.3217399145559586,
+      "nis_sum": 612.2225845129993,
+      "nis_count": 549,
+      "trial": 4
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.631688603937153,
+      "position_error_m": 0.5020975153851654,
+      "nis_sum": 555.4003806252495,
+      "nis_count": 549,
+      "trial": 5
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.492436121073705,
+      "position_error_m": 0.3639273472401136,
+      "nis_sum": 581.6059897560244,
+      "nis_count": 549,
+      "trial": 6
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.531709994996033,
+      "position_error_m": 0.43643291666184425,
+      "nis_sum": 574.0345527768563,
+      "nis_count": 549,
+      "trial": 7
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.368525024101958,
+      "position_error_m": 0.40985986214542597,
+      "nis_sum": 468.84789101072045,
+      "nis_count": 549,
+      "trial": 8
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.190075401414037,
+      "position_error_m": 0.4053481463476662,
+      "nis_sum": 548.9718177821203,
+      "nis_count": 549,
+      "trial": 9
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.983718152937462,
+      "position_error_m": 0.3571231866162906,
+      "nis_sum": 557.9240938920514,
+      "nis_count": 549,
+      "trial": 10
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.262402309751247,
+      "position_error_m": 0.7476940607054676,
+      "nis_sum": 612.1670661931569,
+      "nis_count": 549,
+      "trial": 11
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.3527895204895652,
+      "position_error_m": 0.23292650683961744,
+      "nis_sum": 461.7543932702383,
+      "nis_count": 549,
+      "trial": 12
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.477363548479351,
+      "position_error_m": 0.6818173218153654,
+      "nis_sum": 486.79604810845257,
+      "nis_count": 549,
+      "trial": 13
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 16.34381681656531,
+      "position_error_m": 0.7513692133577707,
+      "nis_sum": 505.60468383388854,
+      "nis_count": 549,
+      "trial": 14
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.772972395298073,
+      "position_error_m": 0.19770551542438777,
+      "nis_sum": 584.7671372237526,
+      "nis_count": 549,
+      "trial": 15
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.192817413543891,
+      "position_error_m": 0.1640077369069,
+      "nis_sum": 540.1281685245249,
+      "nis_count": 549,
+      "trial": 16
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.080577213924096,
+      "position_error_m": 0.40771911094715146,
+      "nis_sum": 552.6428734622496,
+      "nis_count": 549,
+      "trial": 17
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.9484534398251494,
+      "position_error_m": 0.19008785249489107,
+      "nis_sum": 535.1025850908188,
+      "nis_count": 549,
+      "trial": 18
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.933009051226867,
+      "position_error_m": 0.36123232586682125,
+      "nis_sum": 496.0411904699238,
+      "nis_count": 549,
+      "trial": 19
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 0.8121080422252267,
+      "position_error_m": 0.21837209920636746,
+      "nis_sum": 524.4682718784405,
+      "nis_count": 549,
+      "trial": 20
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.414927795083138,
+      "position_error_m": 0.5552013128481468,
+      "nis_sum": 584.996231747147,
+      "nis_count": 549,
+      "trial": 21
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.4035139065164723,
+      "position_error_m": 0.3725971137895789,
+      "nis_sum": 530.8226486392547,
+      "nis_count": 549,
+      "trial": 22
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.705555402674068,
+      "position_error_m": 0.19628242002375612,
+      "nis_sum": 540.535192786717,
+      "nis_count": 549,
+      "trial": 23
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.594170821455776,
+      "position_error_m": 0.715530584927503,
+      "nis_sum": 590.7260533159218,
+      "nis_count": 549,
+      "trial": 24
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 15.49135952824888,
+      "position_error_m": 0.7096302996373438,
+      "nis_sum": 555.8725097934541,
+      "nis_count": 549,
+      "trial": 25
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 15.98371616180539,
+      "position_error_m": 0.5170082202301419,
+      "nis_sum": 577.3565205652544,
+      "nis_count": 549,
+      "trial": 26
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.7894008315805,
+      "position_error_m": 0.44228545695888416,
+      "nis_sum": 615.1798666641143,
+      "nis_count": 549,
+      "trial": 27
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.480924685111494,
+      "position_error_m": 0.2666081064606138,
+      "nis_sum": 527.819396213551,
+      "nis_count": 549,
+      "trial": 28
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.861325325816083,
+      "position_error_m": 0.38984674325557367,
+      "nis_sum": 607.3773878193567,
+      "nis_count": 549,
+      "trial": 29
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.949126571851236,
+      "position_error_m": 0.40879238264146245,
+      "nis_sum": 533.6876941102068,
+      "nis_count": 549,
+      "trial": 30
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.226630129007484,
+      "position_error_m": 0.44407339131143087,
+      "nis_sum": 511.0933908447187,
+      "nis_count": 549,
+      "trial": 31
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.4672250198403702,
+      "position_error_m": 0.12093387864283585,
+      "nis_sum": 558.2764404270508,
+      "nis_count": 549,
+      "trial": 32
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 14.2472041725465,
+      "position_error_m": 0.6002277066636812,
+      "nis_sum": 503.8292896846618,
+      "nis_count": 549,
+      "trial": 33
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.097786928809455,
+      "position_error_m": 0.6845309648120069,
+      "nis_sum": 584.2352669650907,
+      "nis_count": 549,
+      "trial": 34
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 26.451863834083536,
+      "position_error_m": 1.2075089297917534,
+      "nis_sum": 554.8430231807541,
+      "nis_count": 549,
+      "trial": 35
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 26.97103913057237,
+      "position_error_m": 1.2706774194694566,
+      "nis_sum": 580.3378333177207,
+      "nis_count": 549,
+      "trial": 36
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.689471032475102,
+      "position_error_m": 0.2798368067293536,
+      "nis_sum": 483.966788906886,
+      "nis_count": 549,
+      "trial": 37
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.180894877077176,
+      "position_error_m": 0.5712853187622665,
+      "nis_sum": 526.5652458605775,
+      "nis_count": 549,
+      "trial": 38
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.6347527042300964,
+      "position_error_m": 0.21806485655081875,
+      "nis_sum": 583.8430641041784,
+      "nis_count": 549,
+      "trial": 39
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.097769468393424,
+      "position_error_m": 0.2517855479618431,
+      "nis_sum": 528.2536066131925,
+      "nis_count": 549,
+      "trial": 40
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.989802586943038,
+      "position_error_m": 0.3052119685254432,
+      "nis_sum": 548.4740220170369,
+      "nis_count": 549,
+      "trial": 41
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.049875463706753,
+      "position_error_m": 0.369594410248454,
+      "nis_sum": 526.0455493100458,
+      "nis_count": 549,
+      "trial": 42
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.28052957208931,
+      "position_error_m": 0.3619209306999336,
+      "nis_sum": 543.0168028986741,
+      "nis_count": 549,
+      "trial": 43
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.7627570646758866,
+      "position_error_m": 0.3484919322191397,
+      "nis_sum": 537.4898002752144,
+      "nis_count": 549,
+      "trial": 44
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.9681671318478946,
+      "position_error_m": 0.3226099045472788,
+      "nis_sum": 503.47215350319345,
+      "nis_count": 549,
+      "trial": 45
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.3784786633298447,
+      "position_error_m": 0.23657103351059094,
+      "nis_sum": 548.390730039021,
+      "nis_count": 549,
+      "trial": 46
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 30.26488403338341,
+      "position_error_m": 1.0874109187147423,
+      "nis_sum": 566.4140307396602,
+      "nis_count": 549,
+      "trial": 47
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.940171708097248,
+      "position_error_m": 0.30699024545506653,
+      "nis_sum": 528.1971567274377,
+      "nis_count": 549,
+      "trial": 48
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.809275160379045,
+      "position_error_m": 0.5612040140149921,
+      "nis_sum": 573.5277661498146,
+      "nis_count": 549,
+      "trial": 49
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.259941086189872,
+      "position_error_m": 0.4658777829629607,
+      "nis_sum": 520.4253413593044,
+      "nis_count": 549,
+      "trial": 50
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.198515139918933,
+      "position_error_m": 0.43630053759002174,
+      "nis_sum": 573.353282515423,
+      "nis_count": 549,
+      "trial": 51
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.937919287701147,
+      "position_error_m": 0.5099545704712428,
+      "nis_sum": 585.8872746264367,
+      "nis_count": 549,
+      "trial": 52
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.714789246933031,
+      "position_error_m": 0.35910747822341327,
+      "nis_sum": 521.155258899962,
+      "nis_count": 549,
+      "trial": 53
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.451898600079826,
+      "position_error_m": 0.43811248468993486,
+      "nis_sum": 553.2020993206311,
+      "nis_count": 549,
+      "trial": 54
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.067451587952083,
+      "position_error_m": 0.27085443929445036,
+      "nis_sum": 549.5122483535073,
+      "nis_count": 549,
+      "trial": 55
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.1062449162148393,
+      "position_error_m": 0.19325153866897846,
+      "nis_sum": 575.8655079919271,
+      "nis_count": 549,
+      "trial": 56
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.988355486079106,
+      "position_error_m": 0.6099333577164959,
+      "nis_sum": 539.8248762523594,
+      "nis_count": 549,
+      "trial": 57
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.184168593059423,
+      "position_error_m": 0.14678330076478305,
+      "nis_sum": 537.3698276846561,
+      "nis_count": 549,
+      "trial": 58
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.093083067365693,
+      "position_error_m": 0.3548902705887914,
+      "nis_sum": 597.260029798812,
+      "nis_count": 549,
+      "trial": 59
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.969509675518596,
+      "position_error_m": 0.7129738140135735,
+      "nis_sum": 604.5715100848897,
+      "nis_count": 549,
+      "trial": 60
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.977330138559197,
+      "position_error_m": 0.4284713347648098,
+      "nis_sum": 531.3301314834564,
+      "nis_count": 549,
+      "trial": 61
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.367552991510149,
+      "position_error_m": 0.848957002198336,
+      "nis_sum": 610.7378115569411,
+      "nis_count": 549,
+      "trial": 62
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.6660858911290197,
+      "position_error_m": 0.36691938218116993,
+      "nis_sum": 636.9753578962464,
+      "nis_count": 549,
+      "trial": 63
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.387250294058755,
+      "position_error_m": 0.30483435245453766,
+      "nis_sum": 550.4119682714029,
+      "nis_count": 549,
+      "trial": 64
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 27.651912621018575,
+      "position_error_m": 1.3306595812163728,
+      "nis_sum": 597.3258779819967,
+      "nis_count": 549,
+      "trial": 65
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.1584457419124394,
+      "position_error_m": 0.11014401919304027,
+      "nis_sum": 572.2240585304219,
+      "nis_count": 549,
+      "trial": 66
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.30781197733064,
+      "position_error_m": 0.2835587864639178,
+      "nis_sum": 556.280736759611,
+      "nis_count": 549,
+      "trial": 67
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.060173395860384,
+      "position_error_m": 0.41049558422612525,
+      "nis_sum": 523.3291514056716,
+      "nis_count": 549,
+      "trial": 68
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.9613356235025226,
+      "position_error_m": 0.8424733066179307,
+      "nis_sum": 577.7957247722445,
+      "nis_count": 549,
+      "trial": 69
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.273726980279762,
+      "position_error_m": 0.3744068720545184,
+      "nis_sum": 629.7352538373532,
+      "nis_count": 549,
+      "trial": 70
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.527817287365224,
+      "position_error_m": 0.4128208592155303,
+      "nis_sum": 629.8363568652804,
+      "nis_count": 549,
+      "trial": 71
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.4022552210764787,
+      "position_error_m": 0.28201037493516273,
+      "nis_sum": 513.7751475297605,
+      "nis_count": 549,
+      "trial": 72
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 15.848327594019537,
+      "position_error_m": 1.0895262961885588,
+      "nis_sum": 555.459304902773,
+      "nis_count": 549,
+      "trial": 73
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.526111049622025,
+      "position_error_m": 0.36077551486741416,
+      "nis_sum": 565.6308775073171,
+      "nis_count": 549,
+      "trial": 74
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.870899982145323,
+      "position_error_m": 0.4643928660308825,
+      "nis_sum": 540.0032795716384,
+      "nis_count": 549,
+      "trial": 75
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.180345900619643,
+      "position_error_m": 0.2688508173481683,
+      "nis_sum": 578.9938952105364,
+      "nis_count": 549,
+      "trial": 76
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.770800792262024,
+      "position_error_m": 0.46961836397091855,
+      "nis_sum": 480.3641281625838,
+      "nis_count": 549,
+      "trial": 77
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.6935893968452373,
+      "position_error_m": 0.17501154211468234,
+      "nis_sum": 569.6495009400669,
+      "nis_count": 549,
+      "trial": 78
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 20.070892282545294,
+      "position_error_m": 1.2429776056897193,
+      "nis_sum": 591.2177365095673,
+      "nis_count": 549,
+      "trial": 79
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.103388474742367,
+      "position_error_m": 0.20720112828700435,
+      "nis_sum": 562.4860484662507,
+      "nis_count": 549,
+      "trial": 80
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.724796767387514,
+      "position_error_m": 0.21549910712902304,
+      "nis_sum": 522.3831775752441,
+      "nis_count": 549,
+      "trial": 81
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.52050913678069,
+      "position_error_m": 0.7075996322160527,
+      "nis_sum": 566.860834594165,
+      "nis_count": 549,
+      "trial": 82
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.783373079147084,
+      "position_error_m": 0.6892747871928928,
+      "nis_sum": 544.4827287364408,
+      "nis_count": 549,
+      "trial": 83
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 21.23429047056367,
+      "position_error_m": 1.1195310336044002,
+      "nis_sum": 602.1526029121937,
+      "nis_count": 549,
+      "trial": 84
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.777598485627684,
+      "position_error_m": 0.22574076363483703,
+      "nis_sum": 622.8002204298948,
+      "nis_count": 549,
+      "trial": 85
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.9699364590806634,
+      "position_error_m": 0.2380052025313347,
+      "nis_sum": 586.8518472238716,
+      "nis_count": 549,
+      "trial": 86
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.126752004802308,
+      "position_error_m": 0.5483457613905507,
+      "nis_sum": 575.5050863526187,
+      "nis_count": 549,
+      "trial": 87
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.06272944184276,
+      "position_error_m": 0.804465180831444,
+      "nis_sum": 463.4987670663694,
+      "nis_count": 549,
+      "trial": 88
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.82441452659589,
+      "position_error_m": 0.5919095334512918,
+      "nis_sum": 576.129112717294,
+      "nis_count": 549,
+      "trial": 89
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.611193975095075,
+      "position_error_m": 0.7048288823904331,
+      "nis_sum": 588.0427217319605,
+      "nis_count": 549,
+      "trial": 90
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 48.311493028923536,
+      "position_error_m": 1.5072696244391155,
+      "nis_sum": 613.8675105201,
+      "nis_count": 549,
+      "trial": 91
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.444151704423645,
+      "position_error_m": 0.14884002191747592,
+      "nis_sum": 474.40405991350156,
+      "nis_count": 549,
+      "trial": 92
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 26.190090327569735,
+      "position_error_m": 0.6372921794143986,
+      "nis_sum": 578.5318692012819,
+      "nis_count": 549,
+      "trial": 93
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.734018245237846,
+      "position_error_m": 0.20854775445241902,
+      "nis_sum": 521.0238508308383,
+      "nis_count": 549,
+      "trial": 94
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.970593763774296,
+      "position_error_m": 0.7351064104401696,
+      "nis_sum": 554.0400363153835,
+      "nis_count": 549,
+      "trial": 95
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.94217132587398,
+      "position_error_m": 0.447033124722298,
+      "nis_sum": 581.7625612850227,
+      "nis_count": 549,
+      "trial": 96
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.473573871940339,
+      "position_error_m": 0.12342176179839358,
+      "nis_sum": 517.8871995229521,
+      "nis_count": 549,
+      "trial": 97
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.242511588248055,
+      "position_error_m": 0.39357031701119055,
+      "nis_sum": 515.5373135237871,
+      "nis_count": 549,
+      "trial": 98
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.47008207809136,
+      "position_error_m": 0.7102342019712355,
+      "nis_sum": 552.0461118562021,
+      "nis_count": 549,
+      "trial": 99
+     }
+    ],
+    "fallback_warnings": 0,
+    "wall_s": 139.2167687001638
+   },
+   "UT_alpha_0.35": {
+    "trials": [
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.7959626903504535,
+      "position_error_m": 0.39291118631843436,
+      "nis_sum": 530.2642592596986,
+      "nis_count": 549,
+      "trial": 0
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.078401612002872,
+      "position_error_m": 0.10084582058161459,
+      "nis_sum": 553.7936050399219,
+      "nis_count": 549,
+      "trial": 1
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.007929747380112,
+      "position_error_m": 0.3078111938014279,
+      "nis_sum": 558.9363024078019,
+      "nis_count": 549,
+      "trial": 2
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.940358714750771,
+      "position_error_m": 0.3284445714552463,
+      "nis_sum": 541.1329181522271,
+      "nis_count": 549,
+      "trial": 3
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.475802379489081,
+      "position_error_m": 0.3575941644707181,
+      "nis_sum": 611.7119607872901,
+      "nis_count": 549,
+      "trial": 4
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.335523180472066,
+      "position_error_m": 0.5312232425671564,
+      "nis_sum": 555.8570448572077,
+      "nis_count": 549,
+      "trial": 5
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.360968128792745,
+      "position_error_m": 0.44533868954767974,
+      "nis_sum": 581.1036113616167,
+      "nis_count": 549,
+      "trial": 6
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.8867195638828913,
+      "position_error_m": 0.1949313003781368,
+      "nis_sum": 561.8141247090507,
+      "nis_count": 549,
+      "trial": 7
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.956539205321567,
+      "position_error_m": 0.39485040820029343,
+      "nis_sum": 467.9282164841262,
+      "nis_count": 549,
+      "trial": 8
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.539071890345525,
+      "position_error_m": 0.42815968936225335,
+      "nis_sum": 547.2456287503726,
+      "nis_count": 549,
+      "trial": 9
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 0.8448138230287101,
+      "position_error_m": 0.24797869762198918,
+      "nis_sum": 557.4159510831328,
+      "nis_count": 549,
+      "trial": 10
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.728068522325946,
+      "position_error_m": 0.5185023715726272,
+      "nis_sum": 604.4381141915997,
+      "nis_count": 549,
+      "trial": 11
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.126666103017142,
+      "position_error_m": 0.2179993013390625,
+      "nis_sum": 461.3969873518044,
+      "nis_count": 549,
+      "trial": 12
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 15.784323892398035,
+      "position_error_m": 0.5782558236368888,
+      "nis_sum": 486.03943842161794,
+      "nis_count": 549,
+      "trial": 13
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.894676796555256,
+      "position_error_m": 0.4905932704509278,
+      "nis_sum": 500.0456782339442,
+      "nis_count": 549,
+      "trial": 14
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.1318979533765745,
+      "position_error_m": 0.16122189192954406,
+      "nis_sum": 585.0647477557793,
+      "nis_count": 549,
+      "trial": 15
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.600873876406605,
+      "position_error_m": 0.14248760699498686,
+      "nis_sum": 539.6905287025594,
+      "nis_count": 549,
+      "trial": 16
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.292814218690875,
+      "position_error_m": 0.3861869563834824,
+      "nis_sum": 552.132105227299,
+      "nis_count": 549,
+      "trial": 17
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.3684105906799915,
+      "position_error_m": 0.20093494749198051,
+      "nis_sum": 533.4114965385859,
+      "nis_count": 549,
+      "trial": 18
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.403474527717261,
+      "position_error_m": 0.22917339502545064,
+      "nis_sum": 495.03687855673184,
+      "nis_count": 549,
+      "trial": 19
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.1064705169197566,
+      "position_error_m": 0.2815489802223267,
+      "nis_sum": 523.8713491170843,
+      "nis_count": 549,
+      "trial": 20
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.033986740853571,
+      "position_error_m": 0.35915677554448955,
+      "nis_sum": 581.4558401341683,
+      "nis_count": 549,
+      "trial": 21
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.4870509211947325,
+      "position_error_m": 0.4922475714398144,
+      "nis_sum": 529.2024832119072,
+      "nis_count": 549,
+      "trial": 22
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.613019535243317,
+      "position_error_m": 0.3458570566210158,
+      "nis_sum": 536.8234525844609,
+      "nis_count": 549,
+      "trial": 23
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.6809534088600584,
+      "position_error_m": 0.2608801922483915,
+      "nis_sum": 578.4805575605528,
+      "nis_count": 549,
+      "trial": 24
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 17.587406939234768,
+      "position_error_m": 0.7399524293438007,
+      "nis_sum": 555.9203357017818,
+      "nis_count": 549,
+      "trial": 25
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.898909118716821,
+      "position_error_m": 0.3806943761421431,
+      "nis_sum": 570.6188038239105,
+      "nis_count": 549,
+      "trial": 26
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.997009300802832,
+      "position_error_m": 0.1107937797075215,
+      "nis_sum": 607.6842859643293,
+      "nis_count": 549,
+      "trial": 27
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.221420136563027,
+      "position_error_m": 0.23407252693794187,
+      "nis_sum": 527.7939094503151,
+      "nis_count": 549,
+      "trial": 28
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.759978787959119,
+      "position_error_m": 0.378426597128035,
+      "nis_sum": 607.4111565503758,
+      "nis_count": 549,
+      "trial": 29
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.176982515668506,
+      "position_error_m": 0.437292615671701,
+      "nis_sum": 532.5980256636631,
+      "nis_count": 549,
+      "trial": 30
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.707398674388417,
+      "position_error_m": 0.4337647132673306,
+      "nis_sum": 511.27552337748756,
+      "nis_count": 549,
+      "trial": 31
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.7759719537842176,
+      "position_error_m": 0.23524301628149086,
+      "nis_sum": 556.2962621614256,
+      "nis_count": 549,
+      "trial": 32
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 18.891746902580675,
+      "position_error_m": 0.6436793641269078,
+      "nis_sum": 502.1730806043877,
+      "nis_count": 549,
+      "trial": 33
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.57838190257114,
+      "position_error_m": 0.45288788779499645,
+      "nis_sum": 583.2382646587705,
+      "nis_count": 549,
+      "trial": 34
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.574325380084497,
+      "position_error_m": 0.867863748892546,
+      "nis_sum": 545.8786853503893,
+      "nis_count": 549,
+      "trial": 35
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.913768103671783,
+      "position_error_m": 0.9137833905070857,
+      "nis_sum": 572.0422181628676,
+      "nis_count": 549,
+      "trial": 36
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.459869994932296,
+      "position_error_m": 0.17891068894173212,
+      "nis_sum": 483.4947575407532,
+      "nis_count": 549,
+      "trial": 37
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.6776862022546695,
+      "position_error_m": 0.31421433588176173,
+      "nis_sum": 522.9850375008356,
+      "nis_count": 549,
+      "trial": 38
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.7182861377301348,
+      "position_error_m": 0.19926661527582407,
+      "nis_sum": 583.8629846910203,
+      "nis_count": 549,
+      "trial": 39
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.00443787745721,
+      "position_error_m": 0.21945435500391772,
+      "nis_sum": 527.2163171669347,
+      "nis_count": 549,
+      "trial": 40
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.957139681677381,
+      "position_error_m": 0.4052936463365645,
+      "nis_sum": 549.3981346755713,
+      "nis_count": 549,
+      "trial": 41
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.990217186352655,
+      "position_error_m": 0.31333470949063497,
+      "nis_sum": 526.9881301535756,
+      "nis_count": 549,
+      "trial": 42
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.758976782986406,
+      "position_error_m": 0.16532847489468802,
+      "nis_sum": 531.9424694418476,
+      "nis_count": 549,
+      "trial": 43
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.0264132871061475,
+      "position_error_m": 0.2968701601689387,
+      "nis_sum": 537.6231126180203,
+      "nis_count": 549,
+      "trial": 44
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.0163636869998225,
+      "position_error_m": 0.34008870588350637,
+      "nis_sum": 504.03088931780405,
+      "nis_count": 549,
+      "trial": 45
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.791917096889045,
+      "position_error_m": 0.24724795964308757,
+      "nis_sum": 548.3351829236846,
+      "nis_count": 549,
+      "trial": 46
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.186862185821521,
+      "position_error_m": 0.6264690406932191,
+      "nis_sum": 552.956389751665,
+      "nis_count": 549,
+      "trial": 47
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.865766800984982,
+      "position_error_m": 0.3355821412744908,
+      "nis_sum": 528.6292918666912,
+      "nis_count": 549,
+      "trial": 48
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.758933969002474,
+      "position_error_m": 0.5167092287145602,
+      "nis_sum": 573.2330592498292,
+      "nis_count": 549,
+      "trial": 49
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.739927326060633,
+      "position_error_m": 0.5604711610449944,
+      "nis_sum": 519.3115398342777,
+      "nis_count": 549,
+      "trial": 50
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.992556249767,
+      "position_error_m": 0.42405008586983123,
+      "nis_sum": 573.4109621683546,
+      "nis_count": 549,
+      "trial": 51
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.945813553762429,
+      "position_error_m": 0.5141396409324397,
+      "nis_sum": 586.1536579979778,
+      "nis_count": 549,
+      "trial": 52
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.376291597871079,
+      "position_error_m": 0.10175142017571412,
+      "nis_sum": 524.1821000900275,
+      "nis_count": 549,
+      "trial": 53
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.675463866632599,
+      "position_error_m": 0.4435071409219125,
+      "nis_sum": 553.3928293520717,
+      "nis_count": 549,
+      "trial": 54
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.3809261985711387,
+      "position_error_m": 0.2231264450804194,
+      "nis_sum": 548.3554317645967,
+      "nis_count": 549,
+      "trial": 55
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.432518921931225,
+      "position_error_m": 0.30682301657489675,
+      "nis_sum": 574.9165546456774,
+      "nis_count": 549,
+      "trial": 56
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 14.519228671837503,
+      "position_error_m": 0.6411931623519466,
+      "nis_sum": 539.8050134367663,
+      "nis_count": 549,
+      "trial": 57
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.0602069153326528,
+      "position_error_m": 0.29811967760479247,
+      "nis_sum": 532.7443283168345,
+      "nis_count": 549,
+      "trial": 58
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.9293953528352303,
+      "position_error_m": 0.2402744002126743,
+      "nis_sum": 596.0698041310881,
+      "nis_count": 549,
+      "trial": 59
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.8889200822526924,
+      "position_error_m": 0.1592175975362789,
+      "nis_sum": 583.9729135836407,
+      "nis_count": 549,
+      "trial": 60
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.4319332166430496,
+      "position_error_m": 0.21091862031727032,
+      "nis_sum": 524.7237368728589,
+      "nis_count": 549,
+      "trial": 61
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.834600163226438,
+      "position_error_m": 0.4728745749840363,
+      "nis_sum": 597.119666975829,
+      "nis_count": 549,
+      "trial": 62
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.698048922929727,
+      "position_error_m": 0.220116894570528,
+      "nis_sum": 634.92143100525,
+      "nis_count": 549,
+      "trial": 63
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.034880097723493,
+      "position_error_m": 0.36125708110423715,
+      "nis_sum": 547.8705355174443,
+      "nis_count": 549,
+      "trial": 64
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.458959131075632,
+      "position_error_m": 0.7948060203742565,
+      "nis_sum": 579.665159210741,
+      "nis_count": 549,
+      "trial": 65
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.070921286159163,
+      "position_error_m": 0.2480309467578616,
+      "nis_sum": 568.241394257812,
+      "nis_count": 549,
+      "trial": 66
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.143979766408634,
+      "position_error_m": 0.25218210824846377,
+      "nis_sum": 556.5423867273473,
+      "nis_count": 549,
+      "trial": 67
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.681140741112415,
+      "position_error_m": 0.39902741366211597,
+      "nis_sum": 523.4945708893888,
+      "nis_count": 549,
+      "trial": 68
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.59136332521405,
+      "position_error_m": 0.8707198479736267,
+      "nis_sum": 577.6482332456196,
+      "nis_count": 549,
+      "trial": 69
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.6242447625275,
+      "position_error_m": 0.2907965123033594,
+      "nis_sum": 628.3305450539895,
+      "nis_count": 549,
+      "trial": 70
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.289306840484537,
+      "position_error_m": 0.5039047223487277,
+      "nis_sum": 586.8670018523123,
+      "nis_count": 549,
+      "trial": 71
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.513570294056642,
+      "position_error_m": 0.16004131214918843,
+      "nis_sum": 513.4997666231864,
+      "nis_count": 549,
+      "trial": 72
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.6871894513799,
+      "position_error_m": 0.9869916123638693,
+      "nis_sum": 554.1974023455344,
+      "nis_count": 549,
+      "trial": 73
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.08029624214883,
+      "position_error_m": 0.44942414758058596,
+      "nis_sum": 563.1833333543103,
+      "nis_count": 549,
+      "trial": 74
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.411886544348593,
+      "position_error_m": 0.12542764297913195,
+      "nis_sum": 532.7360178584951,
+      "nis_count": 549,
+      "trial": 75
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.5403538362211369,
+      "position_error_m": 0.21529460649219875,
+      "nis_sum": 579.2364478037566,
+      "nis_count": 549,
+      "trial": 76
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.42267431186142,
+      "position_error_m": 0.42983288685418997,
+      "nis_sum": 479.86710163695875,
+      "nis_count": 549,
+      "trial": 77
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.480962499577788,
+      "position_error_m": 0.19650923580989405,
+      "nis_sum": 569.3098511418666,
+      "nis_count": 549,
+      "trial": 78
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 14.563867528208405,
+      "position_error_m": 0.8690271067285089,
+      "nis_sum": 581.6853958742655,
+      "nis_count": 549,
+      "trial": 79
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.153961409245108,
+      "position_error_m": 0.18380298510853743,
+      "nis_sum": 562.8125824767452,
+      "nis_count": 549,
+      "trial": 80
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.655965243232348,
+      "position_error_m": 0.22822421996444806,
+      "nis_sum": 522.1568216180608,
+      "nis_count": 549,
+      "trial": 81
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.063333554711608,
+      "position_error_m": 0.5911352266447075,
+      "nis_sum": 566.1816841461164,
+      "nis_count": 549,
+      "trial": 82
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.351740646187931,
+      "position_error_m": 0.49820248353153473,
+      "nis_sum": 542.3892210235031,
+      "nis_count": 549,
+      "trial": 83
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.376334699056372,
+      "position_error_m": 0.4684735203221542,
+      "nis_sum": 567.1332578118787,
+      "nis_count": 549,
+      "trial": 84
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.987304287741573,
+      "position_error_m": 0.24358568277540246,
+      "nis_sum": 622.4107394863684,
+      "nis_count": 549,
+      "trial": 85
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.30646197690938,
+      "position_error_m": 0.24257531334847557,
+      "nis_sum": 586.327676361143,
+      "nis_count": 549,
+      "trial": 86
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.872450403938404,
+      "position_error_m": 0.6227421869050832,
+      "nis_sum": 574.8496375438052,
+      "nis_count": 549,
+      "trial": 87
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.39099244438796,
+      "position_error_m": 0.7606145924777882,
+      "nis_sum": 463.4640006274498,
+      "nis_count": 549,
+      "trial": 88
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.955843441023095,
+      "position_error_m": 0.5963973436881214,
+      "nis_sum": 574.7261347789885,
+      "nis_count": 549,
+      "trial": 89
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.19388055877416,
+      "position_error_m": 0.7747960219038301,
+      "nis_sum": 587.5417333520948,
+      "nis_count": 549,
+      "trial": 90
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 17.98183374175532,
+      "position_error_m": 0.9907641087342549,
+      "nis_sum": 596.2579858723968,
+      "nis_count": 549,
+      "trial": 91
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.989297071443371,
+      "position_error_m": 0.190198870885179,
+      "nis_sum": 473.85122378751214,
+      "nis_count": 549,
+      "trial": 92
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 18.677962077710045,
+      "position_error_m": 0.5445764318312913,
+      "nis_sum": 577.2229993962733,
+      "nis_count": 549,
+      "trial": 93
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.340396349202867,
+      "position_error_m": 0.23497101227916933,
+      "nis_sum": 520.9211531083586,
+      "nis_count": 549,
+      "trial": 94
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.853524757847726,
+      "position_error_m": 0.2132371536323121,
+      "nis_sum": 533.1956346453876,
+      "nis_count": 549,
+      "trial": 95
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.263323024702782,
+      "position_error_m": 0.6542540835545776,
+      "nis_sum": 578.2649247021442,
+      "nis_count": 549,
+      "trial": 96
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.038188184174914,
+      "position_error_m": 0.16198489767584034,
+      "nis_sum": 517.6166381524151,
+      "nis_count": 549,
+      "trial": 97
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.532581100352203,
+      "position_error_m": 0.446978456638399,
+      "nis_sum": 514.4489078258745,
+      "nis_count": 549,
+      "trial": 98
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.622591760308678,
+      "position_error_m": 0.8377971640974877,
+      "nis_sum": 552.1199899675988,
+      "nis_count": 549,
+      "trial": 99
+     }
+    ],
+    "fallback_warnings": 0,
+    "wall_s": 160.42493620002642
+   },
+   "CKF3": {
+    "trials": [
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.189416169638148,
+      "position_error_m": 0.4534546932540232,
+      "nis_sum": 529.5234501753569,
+      "nis_count": 549,
+      "trial": 0
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.424837934590935,
+      "position_error_m": 0.1667300701096265,
+      "nis_sum": 552.6151670196539,
+      "nis_count": 549,
+      "trial": 1
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.269674164705723,
+      "position_error_m": 0.3438702320114533,
+      "nis_sum": 557.3963003639147,
+      "nis_count": 549,
+      "trial": 2
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.1605578195334707,
+      "position_error_m": 0.24982080795127343,
+      "nis_sum": 539.9810320664003,
+      "nis_count": 549,
+      "trial": 3
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.559692152732424,
+      "position_error_m": 0.37720730979230493,
+      "nis_sum": 611.6062471204866,
+      "nis_count": 549,
+      "trial": 4
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.8767677737010615,
+      "position_error_m": 0.5356623510350247,
+      "nis_sum": 555.8547071476739,
+      "nis_count": 549,
+      "trial": 5
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.65691877088849,
+      "position_error_m": 0.483110206732087,
+      "nis_sum": 580.742746148745,
+      "nis_count": 549,
+      "trial": 6
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.25022966791198,
+      "position_error_m": 0.33352331384915196,
+      "nis_sum": 555.973262821939,
+      "nis_count": 549,
+      "trial": 7
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.56719502615887,
+      "position_error_m": 0.39682955067365716,
+      "nis_sum": 467.4917894909958,
+      "nis_count": 549,
+      "trial": 8
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.314947303177937,
+      "position_error_m": 0.4585046278538857,
+      "nis_sum": 546.279833507881,
+      "nis_count": 549,
+      "trial": 9
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 0.7920853780746983,
+      "position_error_m": 0.21800374421981436,
+      "nis_sum": 557.1806531188715,
+      "nis_count": 549,
+      "trial": 10
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.246991702222393,
+      "position_error_m": 0.4554117327818118,
+      "nis_sum": 601.0557210832379,
+      "nis_count": 549,
+      "trial": 11
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.9916023053465006,
+      "position_error_m": 0.21210213038367964,
+      "nis_sum": 461.36912771623633,
+      "nis_count": 549,
+      "trial": 12
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 15.725656585707636,
+      "position_error_m": 0.5576670454797018,
+      "nis_sum": 485.9371119398496,
+      "nis_count": 549,
+      "trial": 13
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.436939814572739,
+      "position_error_m": 0.40555812368670074,
+      "nis_sum": 497.2879358639687,
+      "nis_count": 549,
+      "trial": 14
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.027030245298953,
+      "position_error_m": 0.16455174732818356,
+      "nis_sum": 585.0487775731831,
+      "nis_count": 549,
+      "trial": 15
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.616991527041371,
+      "position_error_m": 0.1405995690611292,
+      "nis_sum": 539.6716504755534,
+      "nis_count": 549,
+      "trial": 16
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.081834667467542,
+      "position_error_m": 0.374150033324252,
+      "nis_sum": 552.0980708681163,
+      "nis_count": 549,
+      "trial": 17
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.650757193941303,
+      "position_error_m": 0.25355175281228687,
+      "nis_sum": 532.5691374645012,
+      "nis_count": 549,
+      "trial": 18
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.44341616048596,
+      "position_error_m": 0.1630106606276922,
+      "nis_sum": 494.4648281477249,
+      "nis_count": 549,
+      "trial": 19
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.3563599335477674,
+      "position_error_m": 0.3231624728196361,
+      "nis_sum": 523.6067907646602,
+      "nis_count": 549,
+      "trial": 20
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.162798336834024,
+      "position_error_m": 0.2901587113695271,
+      "nis_sum": 579.7711836332549,
+      "nis_count": 549,
+      "trial": 21
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.978079648040508,
+      "position_error_m": 0.5543226335174785,
+      "nis_sum": 528.5738814479669,
+      "nis_count": 549,
+      "trial": 22
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.419217877699394,
+      "position_error_m": 0.4359262890776098,
+      "nis_sum": 534.9131455830258,
+      "nis_count": 549,
+      "trial": 23
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.681218382168774,
+      "position_error_m": 0.11086101694270448,
+      "nis_sum": 572.7305067680898,
+      "nis_count": 549,
+      "trial": 24
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 17.57932785033055,
+      "position_error_m": 0.741685097388384,
+      "nis_sum": 555.9181531490876,
+      "nis_count": 549,
+      "trial": 25
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.479954552229053,
+      "position_error_m": 0.4162220806333517,
+      "nis_sum": 567.6092436608214,
+      "nis_count": 549,
+      "trial": 26
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.3584364060100718,
+      "position_error_m": 0.06422879054054076,
+      "nis_sum": 603.9885929744657,
+      "nis_count": 549,
+      "trial": 27
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.820055055174433,
+      "position_error_m": 0.23583965750060684,
+      "nis_sum": 527.7259817243505,
+      "nis_count": 549,
+      "trial": 28
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.948236613416751,
+      "position_error_m": 0.4075127531138175,
+      "nis_sum": 607.2167965477645,
+      "nis_count": 549,
+      "trial": 29
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.310667644976146,
+      "position_error_m": 0.4703103952387375,
+      "nis_sum": 532.4347283699343,
+      "nis_count": 549,
+      "trial": 30
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.707565403301118,
+      "position_error_m": 0.4356520244409909,
+      "nis_sum": 511.27486901724706,
+      "nis_count": 549,
+      "trial": 31
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.023518852338655,
+      "position_error_m": 0.3064857731798093,
+      "nis_sum": 555.6135793901096,
+      "nis_count": 549,
+      "trial": 32
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 19.250504667792484,
+      "position_error_m": 0.6632222141089493,
+      "nis_sum": 501.51540253726955,
+      "nis_count": 549,
+      "trial": 33
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.485947279833048,
+      "position_error_m": 0.34839498348340453,
+      "nis_sum": 581.7526107849933,
+      "nis_count": 549,
+      "trial": 34
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.74909733327209,
+      "position_error_m": 0.6976725953043522,
+      "nis_sum": 541.4850829603383,
+      "nis_count": 549,
+      "trial": 35
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.537584112789698,
+      "position_error_m": 0.7538299160741662,
+      "nis_sum": 568.360088893083,
+      "nis_count": 549,
+      "trial": 36
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.2376701472174223,
+      "position_error_m": 0.15248842387359582,
+      "nis_sum": 483.05788727102413,
+      "nis_count": 549,
+      "trial": 37
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.189323087657499,
+      "position_error_m": 0.22608643985617316,
+      "nis_sum": 521.007517470759,
+      "nis_count": 549,
+      "trial": 38
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.7202941763013435,
+      "position_error_m": 0.19518419755487684,
+      "nis_sum": 583.8331866782397,
+      "nis_count": 549,
+      "trial": 39
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.65920588806305,
+      "position_error_m": 0.23401425743882423,
+      "nis_sum": 527.0007653541178,
+      "nis_count": 549,
+      "trial": 40
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.156935315336359,
+      "position_error_m": 0.429126930178245,
+      "nis_sum": 549.0910856399049,
+      "nis_count": 549,
+      "trial": 41
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.792395112029518,
+      "position_error_m": 0.29384332600719815,
+      "nis_sum": 526.9368179825991,
+      "nis_count": 549,
+      "trial": 42
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.359505372789167,
+      "position_error_m": 0.31353558552588,
+      "nis_sum": 526.9682513928361,
+      "nis_count": 549,
+      "trial": 43
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.9517907284807263,
+      "position_error_m": 0.29562173753838583,
+      "nis_sum": 537.6208350928316,
+      "nis_count": 549,
+      "trial": 44
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.252770690582062,
+      "position_error_m": 0.3261898137588219,
+      "nis_sum": 503.7626691849947,
+      "nis_count": 549,
+      "trial": 45
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.785817321250539,
+      "position_error_m": 0.25267510122264775,
+      "nis_sum": 548.2970551731377,
+      "nis_count": 549,
+      "trial": 46
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.600192067920921,
+      "position_error_m": 0.4165231563924399,
+      "nis_sum": 547.0522482357403,
+      "nis_count": 549,
+      "trial": 47
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.861417748548131,
+      "position_error_m": 0.3348598778053105,
+      "nis_sum": 528.6270488748057,
+      "nis_count": 549,
+      "trial": 48
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.547068115140558,
+      "position_error_m": 0.49186130537565276,
+      "nis_sum": 572.9915779297224,
+      "nis_count": 549,
+      "trial": 49
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.0288642780874655,
+      "position_error_m": 0.6096423796279933,
+      "nis_sum": 518.9884317295434,
+      "nis_count": 549,
+      "trial": 50
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.5122507423754685,
+      "position_error_m": 0.3999196301441607,
+      "nis_sum": 573.3304592447935,
+      "nis_count": 549,
+      "trial": 51
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.732242071910465,
+      "position_error_m": 0.5235853544436387,
+      "nis_sum": 586.1388874557641,
+      "nis_count": 549,
+      "trial": 52
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.418373511330896,
+      "position_error_m": 0.11024838462453065,
+      "nis_sum": 523.6469521114677,
+      "nis_count": 549,
+      "trial": 53
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.495614520205655,
+      "position_error_m": 0.4328205792041287,
+      "nis_sum": 553.3693300288962,
+      "nis_count": 549,
+      "trial": 54
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.729143239331993,
+      "position_error_m": 0.2731549001014132,
+      "nis_sum": 547.2939436270359,
+      "nis_count": 549,
+      "trial": 55
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.087080234934673,
+      "position_error_m": 0.3512537003882494,
+      "nis_sum": 574.4279337456196,
+      "nis_count": 549,
+      "trial": 56
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 14.240308304468655,
+      "position_error_m": 0.6383918373695605,
+      "nis_sum": 539.8033543771128,
+      "nis_count": 549,
+      "trial": 57
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.422679690315714,
+      "position_error_m": 0.4128152933011266,
+      "nis_sum": 530.6459299968174,
+      "nis_count": 549,
+      "trial": 58
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.0717050653765177,
+      "position_error_m": 0.19082358413906111,
+      "nis_sum": 595.6870883141806,
+      "nis_count": 549,
+      "trial": 59
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 0.5742661921743046,
+      "position_error_m": 0.1691737484991728,
+      "nis_sum": 574.1710968491169,
+      "nis_count": 549,
+      "trial": 60
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.3199531295673308,
+      "position_error_m": 0.19157676272924273,
+      "nis_sum": 521.5222172471873,
+      "nis_count": 549,
+      "trial": 61
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.095587456402646,
+      "position_error_m": 0.36234574569448874,
+      "nis_sum": 590.3891942170426,
+      "nis_count": 549,
+      "trial": 62
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.12066421558054,
+      "position_error_m": 0.15115610074107308,
+      "nis_sum": 633.9978292621017,
+      "nis_count": 549,
+      "trial": 63
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.2676170062404,
+      "position_error_m": 0.3867752100201082,
+      "nis_sum": 546.7330057406264,
+      "nis_count": 549,
+      "trial": 64
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.097802881789323,
+      "position_error_m": 0.5464497470945465,
+      "nis_sum": 570.9210093013752,
+      "nis_count": 549,
+      "trial": 65
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.170965774600352,
+      "position_error_m": 0.357748749234043,
+      "nis_sum": 566.5283160985746,
+      "nis_count": 549,
+      "trial": 66
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.153928605850687,
+      "position_error_m": 0.24055805356551857,
+      "nis_sum": 556.5215706823262,
+      "nis_count": 549,
+      "trial": 67
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.638193439057519,
+      "position_error_m": 0.4040867807076124,
+      "nis_sum": 523.4860605370661,
+      "nis_count": 549,
+      "trial": 68
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.563223960668942,
+      "position_error_m": 0.8815800087999607,
+      "nis_sum": 577.6315392642497,
+      "nis_count": 549,
+      "trial": 69
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.940668986452755,
+      "position_error_m": 0.2738175011099922,
+      "nis_sum": 627.9676259460639,
+      "nis_count": 549,
+      "trial": 70
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 17.15427995480702,
+      "position_error_m": 0.8764787744115765,
+      "nis_sum": 567.4324138522259,
+      "nis_count": 549,
+      "trial": 71
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.03600671276851,
+      "position_error_m": 0.1314885444518774,
+      "nis_sum": 512.7716293915657,
+      "nis_count": 549,
+      "trial": 72
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.044746903971914,
+      "position_error_m": 0.9322684086154425,
+      "nis_sum": 553.7333870263536,
+      "nis_count": 549,
+      "trial": 73
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.937454603195539,
+      "position_error_m": 0.5144436454414134,
+      "nis_sum": 562.1054088459223,
+      "nis_count": 549,
+      "trial": 74
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.185560815019062,
+      "position_error_m": 0.07500779004817153,
+      "nis_sum": 529.4374578389879,
+      "nis_count": 549,
+      "trial": 75
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.4842571332298269,
+      "position_error_m": 0.19952965312602805,
+      "nis_sum": 579.2023316756986,
+      "nis_count": 549,
+      "trial": 76
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.044578103705621,
+      "position_error_m": 0.423425645618821,
+      "nis_sum": 479.67030299274643,
+      "nis_count": 549,
+      "trial": 77
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.290142844120632,
+      "position_error_m": 0.19416182340751326,
+      "nis_sum": 569.308869136335,
+      "nis_count": 549,
+      "trial": 78
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 14.076025716919466,
+      "position_error_m": 0.6879718902907691,
+      "nis_sum": 577.1239917919963,
+      "nis_count": 549,
+      "trial": 79
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.807895899844151,
+      "position_error_m": 0.20170524455544936,
+      "nis_sum": 562.6894507247332,
+      "nis_count": 549,
+      "trial": 80
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.5996307935516585,
+      "position_error_m": 0.2300772115363301,
+      "nis_sum": 522.1346944250446,
+      "nis_count": 549,
+      "trial": 81
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.8748758361449624,
+      "position_error_m": 0.5454202438816542,
+      "nis_sum": 565.8624985740366,
+      "nis_count": 549,
+      "trial": 82
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.059830583362081,
+      "position_error_m": 0.4133231955453714,
+      "nis_sum": 541.4281948642014,
+      "nis_count": 549,
+      "trial": 83
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.547887432715128,
+      "position_error_m": 0.348884128836026,
+      "nis_sum": 550.348762457663,
+      "nis_count": 549,
+      "trial": 84
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.63575379007479,
+      "position_error_m": 0.24246658172159266,
+      "nis_sum": 622.4076616473545,
+      "nis_count": 549,
+      "trial": 85
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.26395399316854,
+      "position_error_m": 0.2487854610096975,
+      "nis_sum": 586.3147727517666,
+      "nis_count": 549,
+      "trial": 86
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.133139236217328,
+      "position_error_m": 0.6565366712193937,
+      "nis_sum": 574.5758639074566,
+      "nis_count": 549,
+      "trial": 87
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.686335041999106,
+      "position_error_m": 0.7465458936738505,
+      "nis_sum": 463.43767304471754,
+      "nis_count": 549,
+      "trial": 88
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.361984932374686,
+      "position_error_m": 0.6409476815875456,
+      "nis_sum": 574.155360574393,
+      "nis_count": 549,
+      "trial": 89
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.259755882363383,
+      "position_error_m": 0.8030880776819241,
+      "nis_sum": 587.3820524682014,
+      "nis_count": 549,
+      "trial": 90
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.52518698435116,
+      "position_error_m": 0.7342490900284923,
+      "nis_sum": 587.4637226027648,
+      "nis_count": 549,
+      "trial": 91
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.035209216509632,
+      "position_error_m": 0.21695052301362805,
+      "nis_sum": 473.6127508580945,
+      "nis_count": 549,
+      "trial": 92
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 16.453540998338994,
+      "position_error_m": 0.5236230955605357,
+      "nis_sum": 576.4630973853261,
+      "nis_count": 549,
+      "trial": 93
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.326015571759346,
+      "position_error_m": 0.2392545216622372,
+      "nis_sum": 520.9094586672887,
+      "nis_count": 549,
+      "trial": 94
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.126032620027847,
+      "position_error_m": 0.14000001144045385,
+      "nis_sum": 523.1789339139791,
+      "nis_count": 549,
+      "trial": 95
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.57971023945156,
+      "position_error_m": 0.7689975418888548,
+      "nis_sum": 576.3878114707395,
+      "nis_count": 549,
+      "trial": 96
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.0843848032778185,
+      "position_error_m": 0.1831158018065279,
+      "nis_sum": 517.5540683218452,
+      "nis_count": 549,
+      "trial": 97
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.1179000464274,
+      "position_error_m": 0.48963434612466755,
+      "nis_sum": 513.8318665634663,
+      "nis_count": 549,
+      "trial": 98
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.690731777353113,
+      "position_error_m": 0.8898549738506373,
+      "nis_sum": 551.7696199268981,
+      "nis_count": 549,
+      "trial": 99
+     }
+    ],
+    "fallback_warnings": 0,
+    "wall_s": 144.31071209983202
+   },
+   "CKF5": {
+    "trials": [
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.060626637806898,
+      "position_error_m": 0.43478299181242147,
+      "nis_sum": 529.7536311186502,
+      "nis_count": 549,
+      "trial": 0
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.303502566527144,
+      "position_error_m": 0.14455944756361627,
+      "nis_sum": 552.9472797877395,
+      "nis_count": 549,
+      "trial": 1
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.157279084761388,
+      "position_error_m": 0.32994462366079996,
+      "nis_sum": 557.8514092934718,
+      "nis_count": 549,
+      "trial": 2
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.337159636795469,
+      "position_error_m": 0.27198702809841896,
+      "nis_sum": 540.3255776063295,
+      "nis_count": 549,
+      "trial": 3
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.526747653698488,
+      "position_error_m": 0.37090075193886946,
+      "nis_sum": 611.6420146261299,
+      "nis_count": 549,
+      "trial": 4
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.994120159667759,
+      "position_error_m": 0.5342369337296141,
+      "nis_sum": 555.8561273874939,
+      "nis_count": 549,
+      "trial": 5
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.568333602829767,
+      "position_error_m": 0.4717495091017572,
+      "nis_sum": 580.8490111960301,
+      "nis_count": 549,
+      "trial": 6
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.9924120765027489,
+      "position_error_m": 0.28343847675806816,
+      "nis_sum": 557.6883431088547,
+      "nis_count": 549,
+      "trial": 7
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.657563884489706,
+      "position_error_m": 0.39538411479843083,
+      "nis_sum": 467.61834770493084,
+      "nis_count": 549,
+      "trial": 8
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.347506057665334,
+      "position_error_m": 0.4482642611479031,
+      "nis_sum": 546.5525519492476,
+      "nis_count": 549,
+      "trial": 9
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 0.7995426298214461,
+      "position_error_m": 0.22625479415823674,
+      "nis_sum": 557.2478611871013,
+      "nis_count": 549,
+      "trial": 10
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.281831515781571,
+      "position_error_m": 0.4690035382077898,
+      "nis_sum": 602.0692584542176,
+      "nis_count": 549,
+      "trial": 11
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.0249338539857398,
+      "position_error_m": 0.21360864840522165,
+      "nis_sum": 461.3757354643833,
+      "nis_count": 549,
+      "trial": 12
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 15.738459612956635,
+      "position_error_m": 0.5636386710808216,
+      "nis_sum": 485.9679569531452,
+      "nis_count": 549,
+      "trial": 13
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.484587416423112,
+      "position_error_m": 0.4274724928742613,
+      "nis_sum": 498.1103545307099,
+      "nis_count": 549,
+      "trial": 14
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.054756687167225,
+      "position_error_m": 0.16345521865570173,
+      "nis_sum": 585.0544921761847,
+      "nis_count": 549,
+      "trial": 15
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.611850867243831,
+      "position_error_m": 0.14105292944614012,
+      "nis_sum": 539.6776989088095,
+      "nis_count": 549,
+      "trial": 16
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.136321136747114,
+      "position_error_m": 0.37760813856093606,
+      "nis_sum": 552.1080475342135,
+      "nis_count": 549,
+      "trial": 17
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.5526805647417645,
+      "position_error_m": 0.23651664819527027,
+      "nis_sum": 532.8171987692067,
+      "nis_count": 549,
+      "trial": 18
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.418289921969726,
+      "position_error_m": 0.1813710859234215,
+      "nis_sum": 494.6176106581418,
+      "nis_count": 549,
+      "trial": 19
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.2858721450940385,
+      "position_error_m": 0.31126338409758697,
+      "nis_sum": 523.680589972901,
+      "nis_count": 549,
+      "trial": 20
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.083784195047443,
+      "position_error_m": 0.30711129246828023,
+      "nis_sum": 580.2505409494714,
+      "nis_count": 549,
+      "trial": 21
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.836919741921697,
+      "position_error_m": 0.5365584700670806,
+      "nis_sum": 528.7465940791894,
+      "nis_count": 549,
+      "trial": 22
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.151013613437751,
+      "position_error_m": 0.40768222517062547,
+      "nis_sum": 535.4774425169069,
+      "nis_count": 549,
+      "trial": 23
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.526474722119687,
+      "position_error_m": 0.139526492462912,
+      "nis_sum": 574.3789784592798,
+      "nis_count": 549,
+      "trial": 24
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 17.58160100443996,
+      "position_error_m": 0.7411344958849957,
+      "nis_sum": 555.9189432645837,
+      "nis_count": 549,
+      "trial": 25
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.768291888386932,
+      "position_error_m": 0.4004994109225688,
+      "nis_sum": 568.4739042659521,
+      "nis_count": 549,
+      "trial": 26
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.4261239164346067,
+      "position_error_m": 0.022698043509994353,
+      "nis_sum": 605.0949031789421,
+      "nis_count": 549,
+      "trial": 27
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.924681293481167,
+      "position_error_m": 0.23509695841908282,
+      "nis_sum": 527.7457297630529,
+      "nis_count": 549,
+      "trial": 28
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.900014715403688,
+      "position_error_m": 0.3994114270944998,
+      "nis_sum": 607.267351554461,
+      "nis_count": 549,
+      "trial": 29
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.26838705183124,
+      "position_error_m": 0.4602424638944916,
+      "nis_sum": 532.4864876979061,
+      "nis_count": 549,
+      "trial": 30
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.707829075530539,
+      "position_error_m": 0.4353566457234048,
+      "nis_sum": 511.27496951024733,
+      "nis_count": 549,
+      "trial": 31
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.94072148288525,
+      "position_error_m": 0.28594591343274095,
+      "nis_sum": 555.8076407995857,
+      "nis_count": 549,
+      "trial": 32
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 19.13907029841462,
+      "position_error_m": 0.6568545283882916,
+      "nis_sum": 501.704571382219,
+      "nis_count": 549,
+      "trial": 33
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.46983738237707,
+      "position_error_m": 0.3781300448528141,
+      "nis_sum": 582.1775929122118,
+      "nis_count": 549,
+      "trial": 34
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.636801468697007,
+      "position_error_m": 0.7465452475217036,
+      "nis_sum": 542.7805115389792,
+      "nis_count": 549,
+      "trial": 35
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.048882644565957,
+      "position_error_m": 0.7987134844881505,
+      "nis_sum": 569.3960511995456,
+      "nis_count": 549,
+      "trial": 36
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.283974614431347,
+      "position_error_m": 0.15839475767132072,
+      "nis_sum": 483.1814707296895,
+      "nis_count": 549,
+      "trial": 37
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.265281406070701,
+      "position_error_m": 0.24892755640571215,
+      "nis_sum": 521.5873672717939,
+      "nis_count": 549,
+      "trial": 38
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.7189409928856927,
+      "position_error_m": 0.19625520798307533,
+      "nis_sum": 583.8418032147413,
+      "nis_count": 549,
+      "trial": 39
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.742422632724934,
+      "position_error_m": 0.22927125188581346,
+      "nis_sum": 527.0595578579555,
+      "nis_count": 549,
+      "trial": 40
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.09774347345879,
+      "position_error_m": 0.421938618466602,
+      "nis_sum": 549.176414468526,
+      "nis_count": 549,
+      "trial": 41
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.845466660299248,
+      "position_error_m": 0.2999136743684868,
+      "nis_sum": 526.9538512589018,
+      "nis_count": 549,
+      "trial": 42
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.064461783628668,
+      "position_error_m": 0.26393118381046893,
+      "nis_sum": 528.4199902098344,
+      "nis_count": 549,
+      "trial": 43
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.9723417148721833,
+      "position_error_m": 0.2960252180356746,
+      "nis_sum": 537.6217790779342,
+      "nis_count": 549,
+      "trial": 44
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.182701210193509,
+      "position_error_m": 0.3296502340907529,
+      "nis_sum": 503.84141771656766,
+      "nis_count": 549,
+      "trial": 45
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.7863767862550777,
+      "position_error_m": 0.2509922057805996,
+      "nis_sum": 548.308114906705,
+      "nis_count": 549,
+      "trial": 46
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.65020693550698,
+      "position_error_m": 0.47728233186083147,
+      "nis_sum": 548.7498493509318,
+      "nis_count": 549,
+      "trial": 47
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.8625727654981903,
+      "position_error_m": 0.3350527857603847,
+      "nis_sum": 528.6276676309963,
+      "nis_count": 549,
+      "trial": 48
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.874800912283773,
+      "position_error_m": 0.4992722515859714,
+      "nis_sum": 573.0693855156642,
+      "nis_count": 549,
+      "trial": 49
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.943359285096797,
+      "position_error_m": 0.595257635573146,
+      "nis_sum": 519.0834675509013,
+      "nis_count": 549,
+      "trial": 50
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.626711463746479,
+      "position_error_m": 0.40600822535798275,
+      "nis_sum": 573.3473442422855,
+      "nis_count": 549,
+      "trial": 51
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.785435228308808,
+      "position_error_m": 0.5206798118692709,
+      "nis_sum": 586.1437496692238,
+      "nis_count": 549,
+      "trial": 52
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.393299392890686,
+      "position_error_m": 0.10397322781107718,
+      "nis_sum": 523.79417152623,
+      "nis_count": 549,
+      "trial": 53
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.540672701294851,
+      "position_error_m": 0.43572394781610074,
+      "nis_sum": 553.3753279149987,
+      "nis_count": 549,
+      "trial": 54
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.609100847984037,
+      "position_error_m": 0.2564100358749994,
+      "nis_sum": 547.6015512667796,
+      "nis_count": 549,
+      "trial": 55
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.161855482228008,
+      "position_error_m": 0.33837867717371706,
+      "nis_sum": 574.5578860510843,
+      "nis_count": 549,
+      "trial": 56
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 14.312719218214742,
+      "position_error_m": 0.639146172361865,
+      "nis_sum": 539.8037891079257,
+      "nis_count": 549,
+      "trial": 57
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.2735243913988428,
+      "position_error_m": 0.3794616045273892,
+      "nis_sum": 531.2363820585923,
+      "nis_count": 549,
+      "trial": 58
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.280544823270916,
+      "position_error_m": 0.20441140017980924,
+      "nis_sum": 595.7924588589635,
+      "nis_count": 549,
+      "trial": 59
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 0.6573319805262633,
+      "position_error_m": 0.10937724361330813,
+      "nis_sum": 577.0868394666134,
+      "nis_count": 549,
+      "trial": 60
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.2621787132283953,
+      "position_error_m": 0.18414011466560296,
+      "nis_sum": 522.4722855211194,
+      "nis_count": 549,
+      "trial": 61
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 2.841880522046276,
+      "position_error_m": 0.3838529447766279,
+      "nis_sum": 592.3671823759191,
+      "nis_count": 549,
+      "trial": 62
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.982514933509888,
+      "position_error_m": 0.16992942385077175,
+      "nis_sum": 634.2717902176078,
+      "nis_count": 549,
+      "trial": 63
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.172022264597048,
+      "position_error_m": 0.3768207850714676,
+      "nis_sum": 547.0851882427656,
+      "nis_count": 549,
+      "trial": 64
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 6.744174868307404,
+      "position_error_m": 0.6177725055778593,
+      "nis_sum": 573.4980298712339,
+      "nis_count": 549,
+      "trial": 65
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.833153688777928,
+      "position_error_m": 0.3254208928477473,
+      "nis_sum": 567.0324636051985,
+      "nis_count": 549,
+      "trial": 66
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.151360889751089,
+      "position_error_m": 0.2437849253163716,
+      "nis_sum": 556.5272453154979,
+      "nis_count": 549,
+      "trial": 67
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.649992315311727,
+      "position_error_m": 0.40240825150485443,
+      "nis_sum": 523.4892143603337,
+      "nis_count": 549,
+      "trial": 68
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 10.570675657315439,
+      "position_error_m": 0.8784527031124213,
+      "nis_sum": 577.6361506537836,
+      "nis_count": 549,
+      "trial": 69
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.84721627120414,
+      "position_error_m": 0.2778269830761791,
+      "nis_sum": 628.0743363257957,
+      "nis_count": 549,
+      "trial": 70
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 15.34291527029879,
+      "position_error_m": 0.7666843091924957,
+      "nis_sum": 573.0687253841111,
+      "nis_count": 549,
+      "trial": 71
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.14158961013934,
+      "position_error_m": 0.13617914779255652,
+      "nis_sum": 512.9825068050359,
+      "nis_count": 549,
+      "trial": 72
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.197260645364313,
+      "position_error_m": 0.9476759595453232,
+      "nis_sum": 553.8625490295346,
+      "nis_count": 549,
+      "trial": 73
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.945670178819608,
+      "position_error_m": 0.4947428365416005,
+      "nis_sum": 562.4143236019057,
+      "nis_count": 549,
+      "trial": 74
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.155496095958225,
+      "position_error_m": 0.05717778393657852,
+      "nis_sum": 530.3810691584106,
+      "nis_count": 549,
+      "trial": 75
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 1.4991215551044068,
+      "position_error_m": 0.2044932998480078,
+      "nis_sum": 579.213921583915,
+      "nis_count": 549,
+      "trial": 76
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.140190136269142,
+      "position_error_m": 0.4249564671169686,
+      "nis_sum": 479.7298562917864,
+      "nis_count": 549,
+      "trial": 77
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.3443856495076285,
+      "position_error_m": 0.19518483930457817,
+      "nis_sum": 569.3094355494845,
+      "nis_count": 549,
+      "trial": 78
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 14.079146235144751,
+      "position_error_m": 0.7404340084812319,
+      "nis_sum": 578.4692293291992,
+      "nis_count": 549,
+      "trial": 79
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.897517470782958,
+      "position_error_m": 0.19605255903346355,
+      "nis_sum": 562.726513525987,
+      "nis_count": 549,
+      "trial": 80
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.613923501798051,
+      "position_error_m": 0.22945958370834602,
+      "nis_sum": 522.141243909492,
+      "nis_count": 549,
+      "trial": 81
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.915043493525615,
+      "position_error_m": 0.5584536346666955,
+      "nis_sum": 565.9545156730479,
+      "nis_count": 549,
+      "trial": 82
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.660532597420287,
+      "position_error_m": 0.4390311998467184,
+      "nis_sum": 541.7255221181601,
+      "nis_count": 549,
+      "trial": 83
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.038891187040375,
+      "position_error_m": 0.3519063078563825,
+      "nis_sum": 555.2943030706645,
+      "nis_count": 549,
+      "trial": 84
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.73130993925344,
+      "position_error_m": 0.24284829498277521,
+      "nis_sum": 622.4091930373348,
+      "nis_count": 549,
+      "trial": 85
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 4.275074301068767,
+      "position_error_m": 0.2468884146556632,
+      "nis_sum": 586.3187113311909,
+      "nis_count": 549,
+      "trial": 86
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 8.053251173417411,
+      "position_error_m": 0.6462480157603797,
+      "nis_sum": 574.6607295641055,
+      "nis_count": 549,
+      "trial": 87
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.862980946171373,
+      "position_error_m": 0.7501768004788222,
+      "nis_sum": 463.4435891995437,
+      "nis_count": 549,
+      "trial": 88
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 12.241955313992252,
+      "position_error_m": 0.6278280082757351,
+      "nis_sum": 574.3164007877247,
+      "nis_count": 549,
+      "trial": 89
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.238827896383883,
+      "position_error_m": 0.7949455821941711,
+      "nis_sum": 587.4275491304259,
+      "nis_count": 549,
+      "trial": 90
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 13.71599849369501,
+      "position_error_m": 0.8082739958622303,
+      "nis_sum": 590.0289470950875,
+      "nis_count": 549,
+      "trial": 91
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.016950131725132,
+      "position_error_m": 0.20874565649381793,
+      "nis_sum": 473.67936895194714,
+      "nis_count": 549,
+      "trial": 92
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 17.022797686125724,
+      "position_error_m": 0.5287329097177408,
+      "nis_sum": 576.6952467044337,
+      "nis_count": 549,
+      "trial": 93
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 5.329404672211644,
+      "position_error_m": 0.2379712789372941,
+      "nis_sum": 520.9130050698427,
+      "nis_count": 549,
+      "trial": 94
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.3184185969101403,
+      "position_error_m": 0.10651747030676409,
+      "nis_sum": 526.199235695904,
+      "nis_count": 549,
+      "trial": 95
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 7.1836481040090705,
+      "position_error_m": 0.7356180272029632,
+      "nis_sum": 576.9309116940324,
+      "nis_count": 549,
+      "trial": 96
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 3.068201081312459,
+      "position_error_m": 0.17671961144224363,
+      "nis_sum": 517.5740030725592,
+      "nis_count": 549,
+      "trial": 97
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 9.951998905716797,
+      "position_error_m": 0.4768946278355551,
+      "nis_sum": 514.0055471599587,
+      "nis_count": 549,
+      "trial": 98
+     },
+     {
+      "exception": null,
+      "finite": true,
+      "all_updates_accepted": true,
+      "nees": 11.678040440485331,
+      "position_error_m": 0.8756509082926823,
+      "nis_sum": 551.8612933483424,
+      "nis_count": 549,
+      "trial": 99
+     }
+    ],
+    "fallback_warnings": 0,
+    "wall_s": 813.9756239000708
+   }
+  },
+  "paired_mahalanobis": {
+   "CKF5_minus_CKF3": [
+    0.09405307851943477,
+    0.11281595960249728,
+    0.13300545124356425,
+    0.11585461893809217,
+    0.03719529067098527,
+    0.005908928683578264,
+    0.06374785550926848,
+    0.2590028665597139,
+    0.06936412004537194,
+    0.10309678408593183,
+    0.05085833635723401,
+    0.19694806228122907,
+    0.016467562271682265,
+    0.034137141785124094,
+    0.1789531735209911,
+    0.014054747329834617,
+    0.014873942884480627,
+    0.01941384591058785,
+    0.09764397897409442,
+    0.07625443931778893,
+    0.05278208763196106,
+    0.1351904935833212,
+    0.08140287003468953,
+    0.14839558636572556,
+    0.25128387284477055,
+    0.005282071392960383,
+    0.1798341112520083,
+    0.20583895701611765,
+    0.027538592691833667,
+    0.04379228960669223,
+    0.044535759089929586,
+    0.0012477231722578751,
+    0.08613721884792248,
+    0.08489901270306305,
+    0.1265811739551919,
+    0.2232466785449488,
+    0.19644006276223738,
+    0.0688615062171267,
+    0.15016482421636268,
+    0.01818130790918189,
+    0.04745764970959209,
+    0.05704885874070824,
+    0.025634174859785155,
+    0.23695142726919807,
+    0.00576121453195128,
+    0.05483736550431394,
+    0.020563225078684196,
+    0.2544676814076543,
+    0.00490458626576377,
+    0.05501303467473728,
+    0.06017920203283898,
+    0.026267826627952875,
+    0.013496922366943302,
+    0.07490445716065486,
+    0.01520133092021871,
+    0.10824445475121991,
+    0.07051283534132757,
+    0.003909425798611516,
+    0.14914406724621668,
+    0.06286280357686914,
+    0.3379356019359002,
+    0.19208513727472473,
+    0.27565669848593344,
+    0.10282647518883464,
+    0.11708099967466401,
+    0.31535909467126433,
+    0.1383445098064912,
+    0.014507725427974518,
+    0.010928012106039418,
+    0.013539800291756922,
+    0.06302078917316203,
+    0.46470439058188406,
+    0.08962367392737425,
+    0.07022311305986244,
+    0.1095440342758755,
+    0.1876821989980845,
+    0.02090238587962356,
+    0.04776148537055444,
+    0.005826788224532952,
+    0.22765687073216498,
+    0.037803303249310895,
+    0.015763612219575226,
+    0.05902986538631714,
+    0.10779228171331706,
+    0.4411603345132802,
+    0.007066290753269762,
+    0.01239043933853335,
+    0.05709193895560424,
+    0.01525316234134461,
+    0.0783214402924313,
+    0.04155141105610989,
+    0.3145606338881883,
+    0.050751476607262716,
+    0.09391991267822855,
+    0.011520181726805653,
+    0.34438606483666295,
+    0.1441869061725136,
+    0.02736304909755886,
+    0.08100622535072768,
+    0.05876165546577373
+   ],
+   "CKF5_minus_UT_alpha_0.35": [
+    0.21961114048060418,
+    0.28202561196585846,
+    0.31753348750342514,
+    0.2760565671495016,
+    0.08098968373964784,
+    0.01263527981026863,
+    0.15394534433051998,
+    0.621332929011863,
+    0.1702678197406644,
+    0.25389759882659924,
+    0.12515161505015646,
+    0.47361616290366626,
+    0.04458656176813892,
+    0.08226691388100289,
+    0.423369828414837,
+    0.03219383608164099,
+    0.03520773748124795,
+    0.0475540669454878,
+    0.23572457850478287,
+    0.19807351503778656,
+    0.13334691773521615,
+    0.33749417574898993,
+    0.20575933581667022,
+    0.3548596086580746,
+    0.6157936540204179,
+    0.011309674421572241,
+    0.44762396181133324,
+    0.4953790276364706,
+    0.06691166150740033,
+    0.1166811838917344,
+    0.10217409923478356,
+    0.006654536635234845,
+    0.2132915813429861,
+    0.20965375307343345,
+    0.31574946534011716,
+    0.5421393105323871,
+    0.4978624895468916,
+    0.17051737768060632,
+    0.3607287168834533,
+    0.04437185332052299,
+    0.12066350900757356,
+    0.14429226955561386,
+    0.05668268343155779,
+    0.5698268398320913,
+    0.01173528031774214,
+    0.13328422130682785,
+    0.05033507759645671,
+    0.6228955499040916,
+    0.012708400566798974,
+    0.12319100138626435,
+    0.1457952938681545,
+    0.07743662152333124,
+    0.03051336693679356,
+    0.1905074262840022,
+    0.04045493945142061,
+    0.2661660314484218,
+    0.18288083182815978,
+    0.010620261979205006,
+    0.3770320033426484,
+    0.1615380311611805,
+    0.8009749476936522,
+    0.45749376721922974,
+    0.6702630608811366,
+    0.24734332424031097,
+    0.26986923917547423,
+    0.7650098985099288,
+    0.33690644698649336,
+    0.03749778436376161,
+    0.022441097162361045,
+    0.03347454435834954,
+    0.15424307276094262,
+    1.1277666972642246,
+    0.22000294021081754,
+    0.17787555838465777,
+    0.2682578741526541,
+    0.47153268516161817,
+    0.045496952533444934,
+    0.11350500179529421,
+    0.007586205437654838,
+    0.5518136356346001,
+    0.08949362607717165,
+    0.03810719917981965,
+    0.146743466000142,
+    0.24779452171653024,
+    1.0499143317664847,
+    0.012885451444069449,
+    0.02873594578439302,
+    0.1334946060267571,
+    0.04378294762275735,
+    0.19568413340689644,
+    0.10390509928716428,
+    0.7690946902531013,
+    0.1263239893732858,
+    0.22360545203890694,
+    0.02789251872235683,
+    0.8052532247784496,
+    0.3542276678927212,
+    0.06340910984084563,
+    0.20421544038449632,
+    0.1566205656017099
+   ]
+  },
+  "source": {
+   "git_commit": "72e43e812d66c9cabddf65d8724134d0749ed1b8",
+   "git_dirty": false
+  },
+  "packages": {
+   "python": "3.13.2",
+   "numpy": "2.4.3",
+   "scipy": "1.17.1",
+   "spiceypy": "8.2.0",
+   "numba": "0.65.1",
+   "matplotlib": "3.10.7",
+   "lunar-od": null
+  }
+ }
+}

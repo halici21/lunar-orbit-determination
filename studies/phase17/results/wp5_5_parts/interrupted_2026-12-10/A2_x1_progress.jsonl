@@ -1,0 +1,5 @@
+{"evaluation": 1, "evaluation_kind": "residual", "cost": 264867303656.82034, "k_srp": 0.01, "elapsed_s": 1388.6381993293762}
+{"iteration": 1, "evaluation_kind": "jacobian_linearization", "cost": 264867303656.82034, "rms_m": 11657.576005573197, "k_srp": 0.01, "elapsed_s": 3847.0717689990997}
+{"evaluation": 3, "evaluation_kind": "residual", "cost": 170485497.92184561, "k_srp": 1.6773599339660628, "elapsed_s": 4158.993005037308}
+{"iteration": 2, "evaluation_kind": "jacobian_linearization", "cost": 170485497.92184561, "rms_m": 295.73447039439634, "k_srp": 1.6773599339660628, "elapsed_s": 6831.871828556061}
+{"evaluation": 5, "evaluation_kind": "residual", "cost": 166624.63828157805, "k_srp": 1.6687447920035927, "elapsed_s": 7096.235191583633}

@@ -16,7 +16,7 @@ from lunar_od.config import Station
 GOLDSTONE = Station("Goldstone", 35.4267, -116.8900, 1000.0, (0, 0, 0), 2.0, 1e-4, 1e-4)
 CANBERRA = Station("Canberra", -35.4014, 148.9817, 690.0, (0, 0, 0), 2.0, 1e-4, 1e-4)
 MADRID = Station("Madrid", 40.4314, -4.2481, 834.0, (0, 0, 0), 2.0, 1e-4, 1e-4)
-C = 299792458.0
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C
 LEGACY = json.loads((Path(__file__).parent / "fixtures" / "wp2_6_delta_dor_legacy_before.json").read_text())
 
 

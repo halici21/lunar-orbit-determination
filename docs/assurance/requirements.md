@@ -51,6 +51,7 @@ Doğrulama yöntemi: **T** test, **A** analiz, **I** inceleme, **D** gösterim. 
 | REQ-DATA-003 | Önseller puanlama referansından türetilmez. | I | 3.4 |
 | REQ-DATA-004 | Sonuç görüldükten sonraki ön-kayıt değişiklikleri [değişiklik günlüğüne](amendment-log.md) yazılır ve sonuç keşifsel sayılır. | I | 0.3 |
 | REQ-DATA-005 | UTDF okuyucu sayım tutarlılığını, verici/alıcı istasyon eşliğini ve artık saniyeleri denetler. | T | 5.6 |
+| REQ-DATA-006 | İkinci bağımsız gerçek veri seti (GRAIL TRK-2-34 iki yollu Doppler) en az iki yayda ön-kayıtlı okuyucu ve artık kapılarını geçer. | T | 5.5 |
 
 ## Arayüz (REQ-IO)
 

@@ -1,0 +1,262 @@
+{
+ "study": "F5 WP5.5: second real dataset - GRAIL DSN TRK-2-34 (TNF) two-way S-band Doppler, compared with the JPL reconstructed SPK (docs/assurance/vv-program.md, F5 table)",
+ "date": "2026-12-09",
+ "status": "APPROVED by the owner on 2026-12-09 (relayed verbatim by the parent session: \"Approve download + plan\"): the download list exactly as written, and the predeclaration and plan as written, including the GRAIL choice, days 2012-062 / 2012-100 (reserve 2012-122) and GL1800F degree 300. Committing a real-data excerpt as a test fixture still needs a separate owner approval. Recorded before any download and before any data value was read",
+ "approval_history": [
+  {
+   "date": "2026-12-09",
+   "commit": "6756959",
+   "event": "draft written before any download, code or result"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "owner approval of download and plan, recorded in the commit that adds this entry, before any download"
+  }
+ ],
+ "written": "2026-12-09, before any download, reader code, test or result. Read before writing: docs/assurance/vv-program.md (F5 table, standard procedure), studies/phase17/configs/lro_data_partition.json, wp5_6_utdf_hardening_predeclaration.json, phase_f2p_edited_refit_predeclaration.json, phase_f2h_lro_alongtrack_empirical_predeclaration.json, src/lunar_od/utdf.py (check_doppler_counts, A1 detector), counted_doppler_ssb.py, relativistic_light_time.py (UplinkRamp), dsn_stations.py, diagnostics.py (ljung_box_test), spice_loader.py, tests/levels.py and the LRO archive SIS lro_data/doc/lrors_arch_sis.htm. Looked at on the web, as directory listings, PDS labels, MD5 manifests, HTTP HEAD sizes and the TRK-2-34 document text only (no data file was fetched): the PDS Geosciences GRAIL RSS EDR volume grail_0201 (catalog/rss_edr_ds.cat, tnf/ and odf/ listings and labels, document/tnfsis.txt = 820-013 TRK-2-34 Rev J-1), the LGRS CDR volume grail_0101 MD5 manifest, the NAIF GRAIL SPICE volume grlsp_1000 (data/spk listing, spkinfo.txt, the sci_v02 label, index/checksum.tab). The ODF labels gave each day's DSN station numbers and time span",
+ "base": "branch f5/wp5-5-second-dataset from origin/main dfb24c1 (merge of PR #148)",
+ "question": "Does the project's frozen counted-Doppler pipeline, fed by a new TRK-2-34 reader, fit at least two independent real GRAIL two-way Doppler arcs to a post-fit RMS below 0.1 mm/s with white residuals (Ljung-Box p > 0.01), and how far is the fitted orbit from JPL's reconstructed GRAIL SPK?",
+ "dataset_choice": {
+  "chosen": "GRAIL (GRAIL-L-RSS-2-EDR-V1.0, volume grail_0201), DSN closed-loop Tracking and Navigation Files (TNF, format TRK-2-34)",
+  "why_not_lro_trk_2_34": "The LRO radio-science archive (LRO-L-RSS-1-TRACKING-V1.0, SIS lro_data/doc/lrors_arch_sis.htm) holds USN/White Sands UTDF tracking (TRK), weather, small-forces, laser-ranging and SPK files; its SIS says the DSN supported LRO only during commissioning and lists no TRK-2-34 product. No LRO TRK-2-34 archive was found, and any LRO dataset would sit next to the sealed hold-out",
+  "why_grail": "(1) the EDR volume archives the DSN TNF (TRK-2-34) files, the WP5.5/WP6.3 reader target; (2) the same volume has the ODF (TRK-2-18) of each day, derived by JPL from the TNF, an independent decoding oracle for the reader; (3) PDS publishes MD5 manifests for both volumes and NAIF a checksum table for the SPK; (4) JPL's GRAIL Science team reconstructed SPK grail_120301_120529_sci_v02.bsp covers the whole primary mission (label: based on the gravity model 900c9a, 2014); (5) the test name in the plan, test_grail_real_doppler_residual_rms, names GRAIL"
+ },
+ "independence_from_lro_holdout": "The sealed LRO hold-out (the held-out and excluded days listed in lro_data_partition.json) is not read, named as a path, listed or touched: this WP reads only files under the new GRAIL data folder. Different spacecraft (GRAIL-A/B vs LRO), year (2012 vs 2009), archive (PDS Geosciences GRAIL RSS EDR vs LRO RS), network (DSN 34 m vs USN/White Sands) and format (TRK-2-34 vs UTDF). No WP5.5 result changes a production model, prior, editing rule or solver setting of the LRO pipeline; if a WP5.5 finding later motivates such a change, WP5.4's predeclaration must list it as a post-WP5.5 change. WP5.5 is not WP5.4's one-time hold-out evaluation",
+ "data": {
+  "folder": "C:/Users/erayh/Documents/Python/lunar-orbit-determination/grail_data/wp5_5/ (new, empty, outside every repository; subfolders tnf/, odf/, thr/, spk/). Downloaded files are untrusted data: readers run with python -I and paths as arguments; no script is placed in or run from that folder",
+  "arcs": {
+   "A1": {
+    "spacecraft": "GRAIL-A",
+    "utc_day": "2012-03-02 (2012-062)",
+    "window_utc": "[2012-03-02T00:00:00, 2012-03-03T00:00:00)",
+    "dsn_stations_from_odf_label": [
+     24,
+     34,
+     54
+    ],
+    "role": "primary"
+   },
+   "A2": {
+    "spacecraft": "GRAIL-B",
+    "utc_day": "2012-04-09 (2012-100)",
+    "window_utc": "[2012-04-09T00:00:00, 2012-04-10T00:00:00)",
+    "dsn_stations_from_odf_label": [
+     65,
+     24,
+     54
+    ],
+    "role": "primary"
+   },
+   "R1": {
+    "spacecraft": "GRAIL-A",
+    "utc_day": "2012-05-01 (2012-122)",
+    "window_utc": "[2012-05-01T00:00:00, 2012-05-02T00:00:00)",
+    "dsn_stations_from_odf_label": [
+     34,
+     65,
+     24
+    ],
+    "role": "reserve; downloaded, opened only if A1 or A2 fails gate G0 (data sufficiency), never because of a residual value"
+   }
+  },
+  "arc_independence": "Each arc is fitted on its own (own epoch state, own K_SRP and empirical terms, no shared parameter or prior). A1 and A2 differ in spacecraft and are 38 days apart (different lunar-orbit geometry and solar phase); R1 is 60 days after A1. All three lie in the primary mapping phase (2012-03-01 to 2012-05-29) inside the sci_v02 SPK span and before the 2012-06-30 leap second. Stations that are not in lunar_od.dsn_stations (for example DSS-27) are excluded and counted; the three days were chosen from the ODF labels so that no such station appears",
+  "downloads": [
+   {
+    "file": "tnf/gralugf2012_062_0025smmmv1.tnf",
+    "bytes": 101125184,
+    "md5": "391299664906237EC12C2E9DF82E228A",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_062_0025smmmv1.tnf",
+    "arc": "A1"
+   },
+   {
+    "file": "tnf/gralugf2012_062_0025smmmv1.lbl",
+    "bytes": "about 2 kB",
+    "md5": "41993D211FE4C52E46C1C78C75A65C4E",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_062_0025smmmv1.lbl",
+    "arc": "A1"
+   },
+   {
+    "file": "tnf/grblugf2012_100_0325smmmv1.tnf",
+    "bytes": 64763848,
+    "md5": "23B7ADC0C1619DD3BE97AE9EE071E0D6",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/grblugf2012_100_0325smmmv1.tnf",
+    "arc": "A2"
+   },
+   {
+    "file": "tnf/grblugf2012_100_0325smmmv1.lbl",
+    "bytes": "about 2 kB",
+    "md5": "3DDCB2468B406A660D277CF9F724F243",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/grblugf2012_100_0325smmmv1.lbl",
+    "arc": "A2"
+   },
+   {
+    "file": "tnf/gralugf2012_122_1015smmmv1.tnf",
+    "bytes": 49094102,
+    "md5": "649A3CDFED5C4FB6CFE888B16F1BB715",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_122_1015smmmv1.tnf",
+    "arc": "R1"
+   },
+   {
+    "file": "tnf/gralugf2012_122_1015smmmv1.lbl",
+    "bytes": "about 2 kB",
+    "md5": "0ABF22FA61ADA64B9D041CFFD09554EF",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/tnf/gralugf2012_122_1015smmmv1.lbl",
+    "arc": "R1"
+   },
+   {
+    "file": "odf/gralugf2012_062_0141smmmv1.odf",
+    "bytes": 3628800,
+    "md5": "4E99A949B9455D075ED8D2C4D2EE6BEC",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_062_0141smmmv1.odf",
+    "arc": "A1 (reader oracle)"
+   },
+   {
+    "file": "odf/gralugf2012_062_0141smmmv1.lbl",
+    "bytes": 57681,
+    "md5": "CB28FB9F96B7B7BAB9206B028ACD9DBD",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_062_0141smmmv1.lbl",
+    "arc": "A1"
+   },
+   {
+    "file": "odf/grblugf2012_100_0434smmmv1.odf",
+    "bytes": 2338560,
+    "md5": "2F859C30201BA2095FEA9B1E6474437B",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_100_0434smmmv1.odf",
+    "arc": "A2 (reader oracle)"
+   },
+   {
+    "file": "odf/grblugf2012_100_0434smmmv1.lbl",
+    "bytes": 57674,
+    "md5": "BC57F10B729A70204BBC9B2A04EC2B94",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_100_0434smmmv1.lbl",
+    "arc": "A2"
+   },
+   {
+    "file": "odf/gralugf2012_122_1113smmmv1.odf",
+    "bytes": 1878912,
+    "md5": "8DBE8EEE17A3945E5ED16A0CC6F3C858",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_122_1113smmmv1.odf",
+    "arc": "R1 (reader oracle)"
+   },
+   {
+    "file": "odf/gralugf2012_122_1113smmmv1.lbl",
+    "bytes": 57672,
+    "md5": "B19D1DCD625E770CDE1CD6C5E4FAB4BB",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_122_1113smmmv1.lbl",
+    "arc": "R1"
+   },
+   {
+    "file": "thr/thr1b_2012_03_02_a_04.asc",
+    "bytes": 1906,
+    "md5": "A309642370259AFA4691AD8E4E6B6127",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_03_02/thr1b_2012_03_02_a_04.asc",
+    "arc": "A1 (thruster screening)"
+   },
+   {
+    "file": "thr/thr1b_2012_03_02_a_04.lbl",
+    "bytes": "about 10 kB",
+    "md5": "DE60D0801D484B5C816F674CA6961BB2",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_03_02/thr1b_2012_03_02_a_04.lbl",
+    "arc": "A1"
+   },
+   {
+    "file": "thr/thr1b_2012_04_09_b_04.asc",
+    "bytes": 987,
+    "md5": "199A846593EFC5EBD22C9F9EC39DC60F",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_04_09/thr1b_2012_04_09_b_04.asc",
+    "arc": "A2 (thruster screening)"
+   },
+   {
+    "file": "thr/thr1b_2012_04_09_b_04.lbl",
+    "bytes": "about 10 kB",
+    "md5": "5BB2E815D164EAF6DD9AAAD20ABC8D0D",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_04_09/thr1b_2012_04_09_b_04.lbl",
+    "arc": "A2"
+   },
+   {
+    "file": "thr/thr1b_2012_05_01_a_04.asc",
+    "bytes": 987,
+    "md5": "83C3DE3CB11479BEC097F9F81EC77C0B",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_05_01/thr1b_2012_05_01_a_04.asc",
+    "arc": "R1 (thruster screening)"
+   },
+   {
+    "file": "thr/thr1b_2012_05_01_a_04.lbl",
+    "bytes": "about 10 kB",
+    "md5": "B7E04427055795143DA8B8441965466C",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_05_01/thr1b_2012_05_01_a_04.lbl",
+    "arc": "R1"
+   },
+   {
+    "file": "spk/grail_120301_120529_sci_v02.bsp",
+    "bytes": 419504128,
+    "md5": "b67490df5ae1a0ed7999177a347001d8",
+    "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/grail-l-spice-6-v1.0/grlsp_1000/data/spk/grail_120301_120529_sci_v02.bsp",
+    "arc": "all (reference orbit)"
+   },
+   {
+    "file": "spk/grail_120301_120529_sci_v02.lbl",
+    "bytes": "about 1.6 kB",
+    "md5": "7b1f1b31002e247d7851654fb276d9c8",
+    "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/grail-l-spice-6-v1.0/grlsp_1000/data/spk/grail_120301_120529_sci_v02.lbl",
+    "arc": "all"
+   }
+  ],
+  "download_total_bytes": "642.5e6 (sum of the measured sizes; labels add about 40 kB)",
+  "md5_sources": "PDS Geosciences grail_0201_160506.md5 and grail_0101_230316.md5; NAIF grlsp_1000/index/checksum.tab (read on 2026-12-09)",
+  "provenance": "after the owner's approval: download each file once with curl --fail into its subfolder, check its MD5 against the source list (a mismatch stops the work), compute SHA-256, and commit studies/phase17/configs/wp5_5_grail_data_manifest.json with file, url, bytes, md5, sha256 and download UTC time. No data file is committed; a real-data excerpt for a test fixture is committed only with the owner's separate approval"
+ },
+ "reader_design": {
+  "module": "src/lunar_od/trk234.py (new, io layer, target <= 400 lines; WP6.3 shares it), public API in __all__, frozen dataclasses, errors derive from lunar_od.exceptions (created on first need), logging not print",
+  "framing": "820-013 TRK-2-34 Rev J-1 (document/tnfsis.txt). A TNF file is a sequence of tracking-data SFDUs. Each SFDU: 20-byte SFDU label (control authority 'NJPL', version '2', class 'I', data description 'C123'-'C127', big-endian UI-8 length of the rest), the aggregation CHDO label, the primary CHDO (chdo_type 2; major data class 6, minor data class 14; its format code names the data type), one secondary CHDO (types 132-136) and the tracking-data CHDO of that data type. The reader walks the file by the length fields, checks every fixed value, and fails closed on a wrong authority, version or class, a length that overruns the file, a trailing partial SFDU or an unknown CHDO type. The file-header SFDU (Appendix B) is decoded and recorded. Byte order and field formats (UI, RE-4/RE-8, RA) are taken from the tables, not guessed",
+  "data_types_decoded": "DT9 ramp (ramp start time, ramp_freq, ramp_rate, ramp_type) -> lunar_od.relativistic_light_time.UplinkRamp per uplink station; DT17 total count phase observable (time tag year/doy/seconds of day UTC, phase integer/fraction parts, reference receiver type, validity) -> counted Doppler over Tc; DT6 Doppler count (fallback, used for a station and pass only when DT17 is absent there; the choice is logged and reported); the secondary CHDO fields needed to select two-way S-band data: spacecraft ID, uplink and downlink station, bands, link/ways, validity flags. Every other data type (0, 1, 2, 3, 4, 5, 7, 8, 10-16) is framed, counted per type and skipped, not decoded",
+  "doppler_formation": "non-overlapping 10 s count intervals whose endpoints are DT17 samples at receive-time tags (UTC) that are integer multiples of 10 s; observable = -(c / (2 f_ref)) x (phase difference / Tc - bias) in m/s equivalent, with f_ref, bias and the sign convention taken from TRK-2-34 Table 3-23 notes and Moyer (2000) chapter 13 and stated in the module docstring with equation numbers before the ODF comparison is run; two-way only (uplink station == downlink station, ways = 2); three-way and one-way are counted and excluded",
+  "screening": "lunar_od.utdf's A1 discontinuity detector is generalised (extracted to a format-neutral function, behaviour of check_doppler_counts unchanged bit for bit, checked by its existing tests) and applied with its predeclared WP5.6 values: discontinuity 0.020 m/s, window 4, at least 6 neighbours; plus codes GAP (> 60 s between intervals of one pass starts a new run), RATE_OUT_OF_RANGE (|rdot| > 3000 m/s), INVALID_FLAG (any validity flag not set), NOT_TWO_WAY, STATION_NOT_IN_TABLE, OUTSIDE_WINDOW, ELEVATION_BELOW_MASK (model.elevation_mask) and THRUSTER (count interval within 60 s of a THR1B thruster event of that spacecraft). Flagged intervals are returned with their codes, not dropped silently; only intervals with no code are fitted. No residual-based editing, before or after the fit",
+  "odf_oracle": "src/lunar_od/odf.py (new, small): TRK-2-18 36-byte records (document/nav023_odf_2_18_rev3.htm), groups 1-4 and 8 enough to read two-way Doppler data records and the ramp group. Used only as a test oracle for the TNF reader",
+  "tests": "tests/test_trk234.py: synthetic SFDUs built in the test for DT6, DT9, DT17 and one skipped type (round trip exact), fail-closed negatives (bad authority, version, class, overrun length, truncated trailer, unknown CHDO); tests/test_odf.py likewise; both L0/L7 rows in tests/levels.py, no real data. A real excerpt (one SFDU of each used type) only if the owner approves committing it"
+ },
+ "model": {
+  "frozen_production_code": "src/lunar_od at dfb24c1; the WP5.5 reader, ODF oracle and study driver are new code. pipeline_commit = null until phase 2: after the reader gates R1-R3 pass, a dedicated commit writes that commit's SHA here and in the md file; nothing else changes in that commit. From then on any change to code that computes D1, C1 or G1-G3 is an amendment-log row and makes the result exploratory",
+  "driver": "studies/phase17/scripts/wp5_5_grail_od.py (new); it reuses phase_f2_lro_od.py's numerics by import (FD sensitivities A1, _fit_trf, MAX_ITER 30, rtol/atol 1e-12/1e-13, relative Gauss-Newton stop 1e-3 chi^2) and builds its own measurement rows from the TRK-2-34 reader",
+  "dynamics": "as F2p/F2h (the last LRO fit model): GL1800F (jggrx_1800f_sha.tab) to degree and order 300 in MOON_PA_DE440 with the exact-epoch rotation, Earth and Sun point masses from DE440 (gm_de440.tpc), cannonball SRP with conical shadow and K_SRP estimated (start 0.01 m^2/kg, K >= 0), along-track once-per-revolution empirical accelerations C_T, S_T with prior N(0, 1e-8 m/s^2), cross-track not estimated, PropagationProfile() defaults, 10 s output grid (QUALIFIED_GRID_S)",
+  "estimated_parameters": "per arc: epoch state (6, no prior), K_SRP, C_T, S_T (9 in total). No Doppler bias (DSN two-way Doppler is coherent; a constant offset is reported through D1's per-pass means, not absorbed)",
+  "start": "epoch = first usable interval start - 120 s (EPOCH_LEAD_S); initial guess = the sci_v02 SPK state at epoch (Moon-centred J2000) plus F2's OFFSET (1000 m on each position axis, 1 m/s on each velocity axis), so the fit must move away from the reference it is compared with",
+  "measurement": "RangeRatePhysicsConfig counted_doppler_model 'barycentric_dsn_media' (SSB light time, Sun and Earth Shapiro, default-climatology troposphere and ionosphere for the link frequencies), exact event-epoch station states from lunar_od.dsn_stations at the arc start (DSN 810-005 301 Rev P, ITRF93), uplink ramps from DT9, S-band turnaround ratio 240/221, count interval 10 s, transponder delay 0, station clock offset 0, output m/s equivalent; weight sigma 0.1 mm/s for every interval (the threshold value; it sets only the chi^2 scale of a Doppler-only fit with no informative state prior)",
+  "kernels": "naif0012.tls (2012-06-30 leap second is outside all arcs), de440.bsp, gm_de440.tpc, moon_pa_de440_200625.bpc + moon_de440_220930.txt, Earth orientation profile MEASURED (earth_000101_270128_261102.bpc after the predict kernel; Phase C3 owner decision for real data), plus spk/grail_120301_120529_sci_v02.bsp loaded only by this study; GRAIL-A/B NAIF IDs (-177/-181, UNVERIFIED until read from the SPK comments in phase 2)",
+  "elevation_mask": "10 deg, computed from the station and the computed spacecraft position (light-time corrected) of the reference SPK orbit for screening, so the mask does not depend on the fit",
+  "pipeline_commit": "33c96780da6cbc2936a98bb77a91fb6da9bb7594",
+  "pipeline_commit_note": "set 2026-12-09 before any residual was computed. R1 and R3 PASS; R2 FAIL as computed (studies/phase17/results/wp5_5_reader_gates.json): the ODF 1 s Doppler endpoints fall on half seconds that the archived TNF phase does not sample, and ODF ramp rates are rounded to 1e-9 Hz/s. Not a reader defect; the gate is unchanged and WP5.5 cannot PASS; D1, C1 and G1-G3 are still computed and reported. Owner decision pending"
+ },
+ "metrics": {
+  "residual": "post-fit residual of interval i: observed - computed (m/s equivalent) at the converged parameters, every usable interval of the arc, unweighted, mean not removed",
+  "rms": "sqrt(mean(residual^2)) over all usable intervals of the arc",
+  "ljung_box": "per pass (one station, consecutive usable intervals, a gap > 300 s starts a new pass; passes with >= 60 intervals), lunar_od.diagnostics.ljung_box_test(residuals in time order, max_lag=10, fitted_parameters=0); arc statistic Q = sum of the passes' Q, dof = sum of their dof, p = chi2.sf(Q, dof) (pooled portmanteau test, passes treated as independent). Passes with < 60 intervals are counted and left out of the test, not of the RMS",
+  "spk_replay_D1": "the same observable computed along the sci_v02 SPK orbit (no estimated parameter): RMS, pooled Ljung-Box p, per-pass mean and standard deviation; separates measurement-model and reader errors from dynamics errors",
+  "orbit_difference_C1": "fitted orbit minus sci_v02 SPK at the 10 s grid over the arc, in the radial / along-track / cross-track frame of the SPK orbit: RMS and max |.| per component and 3-D RMS"
+ },
+ "gates": {
+  "R1_TNF_FRAMING": "every SFDU of each downloaded TNF file is framed with no error and the file is consumed exactly; counts per data type, station, spacecraft ID and band are reported; the spacecraft ID of every two-way S-band DT17 record matches the file's spacecraft (GRAIL-A for A1/R1, GRAIL-B for A2)",
+  "R2_TNF_VS_ODF": "for every ODF two-way Doppler data record inside the arc window, the TNF-derived Doppler of the same station, receive time tag and count time agrees to <= 1e-6 Hz (the ODF's fractional field resolves 1e-9 Hz), for >= 99 % of the ODF records; every DT9 ramp segment equals the ODF ramp group's start time, frequency and rate to <= 1e-6 Hz and <= 1e-9 Hz/s. Unmatched records on either side are counted and reported",
+  "R3_UNIT_TESTS": "tests/test_trk234.py and tests/test_odf.py pass; utdf.py's existing tests pass unchanged after the A1 detector is extracted",
+  "G0_DATA_SUFFICIENCY": "precondition, decided from screening counts only (before any residual): after screening the arc has >= 2 passes, >= 2 DSN complexes and >= 3 h of usable 10 s Doppler. A primary arc that fails G0 is replaced by R1; if R1 also fails, WP5.5 reports < 2 arcs as computed",
+  "G1_RMS": "post-fit Doppler RMS < 1.0e-4 m/s (0.1 mm/s), per arc",
+  "G2_WHITENESS": "pooled Ljung-Box p > 0.01, per arc",
+  "G3_CONVERGENCE": "the fit ends Converged or STATIONARY by phase_f2_lro_od.py's relative rule",
+  "acceptance": "WP5.5 PASS if R1-R3 pass and at least 2 independent arcs (A1, A2, or R1 when it replaced a G0 failure) each pass G1, G2 and G3. Otherwise WP5.5 FAIL as computed, with every number reported"
+ },
+ "reported_not_gated": "D1 for each arc; C1 for each arc; pre-fit RMS (initial guess) and post-fit RMS per station and per pass; estimated K_SRP, C_T, S_T and their formal sigmas; screening counts by code; data-type counts; THR1B events in each window",
+ "expectations": "stated before any number, not gates: R2 exact agreement on most records if the observable definition is read correctly; G1 FAIL on both arcs. Reason: the F2 LRO fits at the same degree reached Doppler RMS of millimetres per second, GRAIL's mean altitude in the primary mission is lower (about 55 km, UNVERIFIED for these days), and the climatology media model is not the JPL TSAC calibration; G2 FAIL (real-data residuals with unmodelled gravity are correlated over a pass); D1 RMS lower than the G1 RMS; C1 3-D RMS between 1 m and 1 km (wide because no GRAIL fit was run before)",
+ "test": "tests/test_grail_real_doppler_residual_rms.py::test_grail_real_doppler_residual_rms (L5 real_data, tests/levels.py row): reads the per-arc residual series saved in studies/phase17/results/wp5_5_second_dataset.json, recomputes RMS and the pooled Ljung-Box p with the predeclared rules, and asserts G1 and G2 on >= 2 arcs. The test needs no kernel and no data download. If the computed result is a FAIL, the test is committed with xfail(strict=True) and a docs/assurance/amendment-log.md row, as the project rule requires; the threshold is not changed",
+ "requirements_matrix": "new row REQ-DATA-006 (second independent real dataset, T, WP5.5) in docs/assurance/requirements.md and verification-matrix.csv with the test above and the result JSON; a WP6.3 note that the reader exists",
+ "out_of_scope": "DSN range (DT7, DT14), angles (DT8), X-band one-way Radio Science Beacon and RSR open-loop data, LGRS KBR/KBRR inter-satellite data, TSAC ionosphere/troposphere calibration files (ION, TRO) and EOP files of the volume, three-way Doppler, any degree above 300 or another gravity field, any LRO data, the WP5.4 hold-out run, GRAIL extended mission",
+ "reject_if": "a gate fails: WP5.5 is reported as computed; a change to a gate, threshold, arc or model after its result is seen is an amendment-log row and the result is exploratory. A reader defect found by R1/R2 is fixed before pipeline_commit is set, and R1/R2 are rerun in full",
+ "agent_decisions": "agent decisions under the owner's delegation, flagged for review: (1) GRAIL instead of LRO TRK-2-34 (no LRO TRK-2-34 in PDS; LRO data sit next to the hold-out); (2) arcs A1 = GRAIL-A 2012-062, A2 = GRAIL-B 2012-100, reserve R1 = GRAIL-A 2012-122, chosen from labels only for station coverage within lunar_od.dsn_stations, file size and spacing; (3) one UTC day per arc; (4) the frozen F2p/F2h model at degree 300, applied unchanged, although degree 300 is expected to fail 0.1 mm/s; (5) 10 s count interval and a 0.1 mm/s weight; (6) the pooled per-pass Ljung-Box with 10 lags; (7) the ODF as reader oracle and THR1B as thruster screening; (8) climatology media, no TSAC files; (9) the SPK state plus F2 OFFSET as initial guess; (10) GL1800F and the sci_v02 SPK were themselves estimated with GRAIL data that include these days, so G1/G2 and C1 test consistency with JPL's solution, not prediction on unseen data",
+ "outputs": {
+  "reader": "src/lunar_od/trk234.py, src/lunar_od/odf.py",
+  "tests": "tests/test_trk234.py, tests/test_odf.py, tests/test_grail_real_doppler_residual_rms.py",
+  "manifest": "studies/phase17/configs/wp5_5_grail_data_manifest.json",
+  "driver": "studies/phase17/scripts/wp5_5_grail_od.py",
+  "results": "studies/phase17/results/wp5_5_second_dataset.json",
+  "report": "studies/phase17/reports/wp5_5_second_dataset.md (Turkish)"
+ }
+}

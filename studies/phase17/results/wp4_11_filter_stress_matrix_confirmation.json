@@ -1,0 +1,4711 @@
+{
+ "id": "WP4.11_FILTER_STRESS_MATRIX",
+ "stage": "confirmation",
+ "trials_per_cell": 300,
+ "seed_base": 42002,
+ "source_identity_sha256": "10876760e8e60e00103b7aabd1861fcf9f9b4b350b71d09f8da9ddefec6bd44c",
+ "per_bound_error": 0.0007142857142857143,
+ "cells": {
+  "C0": {
+   "name": "centre",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 4.581116819224462e-05,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    },
+    "V5_repeat": {
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9524130676306222,
+     "r_standard_error": 0.03082172890342772,
+     "r_bounds": [
+      0.8532025917160837,
+      1.0516235435451606
+     ],
+     "r_median": 0.872463279850348,
+     "exceedance": 0.05333333333333334,
+     "exceedance_lower": 0.02097119084468053,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.45344175566749373,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.6098251346085017,
+       "p95_m": 4.587811881599249,
+       "max_m": 7.491493654888923,
+       "rms_m": 2.408332214891126,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.006077314022952688,
+      "efficiency_rms_over_bound": 0.9237812062003516,
+      "cartesian_nees": {
+       "mean": 5.719405802106691,
+       "median": 5.166431058475366
+      },
+      "log_score_mean": -66.80972078815904,
+      "energy_score_mean_m": 1.3048530374375125,
+      "nci_db": 0.26632644393663096,
+      "inclination_db": -0.2219940399005332,
+      "prediction_24h": {
+       "nees_mean": 5.778330878614159,
+       "nees_median": 5.1889508830114845,
+       "position_median_m": 7.070170392181871
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9640122902565884,
+     "r_standard_error": 0.03223605848724766,
+     "r_bounds": [
+      0.8602493016796217,
+      1.0677752788335553
+     ],
+     "r_median": 0.8646073122050484,
+     "exceedance": 0.04666666666666667,
+     "exceedance_lower": 0.01693452177732456,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 5.6011883596665575,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.5927824384707496,
+       "p95_m": 4.6182464240597865,
+       "max_m": 7.467329633139984,
+       "rms_m": 2.4061887420753263,
+       "ratio_to_ref": 1.0077339278810684,
+       "ratio_ci95": [
+        0.9965419351840533,
+        1.0218921192102925
+       ]
+      },
+      "velocity_median_mps": 0.006076041315895693,
+      "efficiency_rms_over_bound": 0.9229590190074911,
+      "cartesian_nees": {
+       "mean": 5.768508474056714,
+       "median": 5.218040548903808
+      },
+      "log_score_mean": -66.76453012229545,
+      "energy_score_mean_m": 1.3032145032870543,
+      "nci_db": 0.30548232165986744,
+      "inclination_db": -0.1842986936276814,
+      "prediction_24h": {
+       "nees_mean": 5.7706096039613755,
+       "nees_median": 5.190717247636369,
+       "position_median_m": 7.14454550743235
+      },
+      "nis_per_component": [
+       1.0077224884875855,
+       0.9942536583426727,
+       1.0014149107984451,
+       1.0028333197566845
+      ],
+      "r_over_updates": {
+       "max": 1.04022484541287,
+       "fraction_outside_0.8_1.25": 0.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.016666666666666666
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.966721226511784,
+     "r_standard_error": 0.03172622536853109,
+     "r_bounds": [
+      0.8645993135053456,
+      1.0688431395182225
+     ],
+     "r_median": 0.8703449452997156,
+     "exceedance": 0.06,
+     "exceedance_lower": 0.025180168286225837,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.6643553973335171,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.6349969998644287,
+       "p95_m": 4.610626352810191,
+       "max_m": 7.496885190878662,
+       "rms_m": 2.408392445918151,
+       "ratio_to_ref": 1.0020202964508518,
+       "ratio_ci95": [
+        0.997623888272852,
+        1.0070149368549715
+       ]
+      },
+      "velocity_median_mps": 0.00608135092354156,
+      "efficiency_rms_over_bound": 0.9238043094460134,
+      "cartesian_nees": {
+       "mean": 5.822447992967664,
+       "median": 5.277898730658896
+      },
+      "log_score_mean": -66.76677889487203,
+      "energy_score_mean_m": 1.305306132194425,
+      "nci_db": 0.30921605612135505,
+      "inclination_db": -0.1736209406175435,
+      "prediction_24h": {
+       "nees_mean": 5.963614975105028,
+       "nees_median": 5.346059829592058,
+       "position_median_m": 7.157715035728119
+      },
+      "nis_per_component": [
+       1.0077251386696142,
+       0.9942520285922749,
+       1.0014149470312328,
+       1.0028333336073565
+      ],
+      "r_over_updates": {
+       "max": 1.0393887920881224,
+       "fraction_outside_0.8_1.25": 0.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.016666666666666666
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 1,
+     "r_mean": 0.9527774280774793,
+     "r_standard_error": 0.030924608979233773,
+     "r_bounds": [
+      0.853232653364218,
+      1.0523222027907406
+     ],
+     "r_median": 0.8768435458325253,
+     "exceedance": 0.05351170568561873,
+     "exceedance_lower": 0.021042395166157975,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 1.8740358360001603,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 1
+      },
+      "position": {
+       "median_m": 1.6084440976597505,
+       "p95_m": 4.601191323858139,
+       "max_m": 7.491586801960226,
+       "rms_m": 2.410352951206874,
+       "ratio_to_ref": 0.9999887103813881,
+       "ratio_ci95": [
+        0.9999392717746993,
+        1.0000389648237027
+       ]
+      },
+      "velocity_median_mps": 0.005937326217250137,
+      "efficiency_rms_over_bound": 0.9245563144763747,
+      "cartesian_nees": {
+       "mean": 5.721447373309175,
+       "median": 5.1723375095591235
+      },
+      "log_score_mean": -66.80862771177718,
+      "energy_score_mean_m": 1.3056688750180385,
+      "nci_db": 0.2669753564427374,
+      "inclination_db": -0.22105387669410553,
+      "prediction_24h": {
+       "nees_mean": 5.774625708091688,
+       "nees_median": 5.108079918256864,
+       "position_median_m": 6.875538937377674
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9524714424147938,
+     "r_standard_error": 0.0308269921220014,
+     "r_bounds": [
+      0.8532440249970329,
+      1.0516988598325547
+     ],
+     "r_median": 0.8729644979428903,
+     "exceedance": 0.05333333333333334,
+     "exceedance_lower": 0.02097119084468053,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 3.556871661999952,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.6133072875077914,
+       "p95_m": 4.583673372560028,
+       "max_m": 7.506994830837669,
+       "rms_m": 2.408746256206322,
+       "ratio_to_ref": 1.0016328902864111,
+       "ratio_ci95": [
+        0.9997079903148,
+        1.004595717202464
+       ]
+      },
+      "velocity_median_mps": 0.006107324672079129,
+      "efficiency_rms_over_bound": 0.923940022987838,
+      "cartesian_nees": {
+       "mean": 5.7197770097432326,
+       "median": 5.169922581072672
+      },
+      "log_score_mean": -66.80954566349956,
+      "energy_score_mean_m": 1.3050406615896422,
+      "nci_db": 0.2660962202596965,
+      "inclination_db": -0.2217397511683564,
+      "prediction_24h": {
+       "nees_mean": 5.748757043859131,
+       "nees_median": 5.101651314418472,
+       "position_median_m": 7.095760941423805
+      }
+     }
+    },
+    "SRUKF_ROBUST": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9639993485780549,
+     "r_standard_error": 0.03313530805743749,
+     "r_bounds": [
+      0.8573418118690216,
+      1.0706568852870881
+     ],
+     "r_median": 0.8754776497247954,
+     "exceedance": 0.06,
+     "exceedance_lower": 0.025180168286225837,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 5.797753137666829,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.6538851134567536,
+       "p95_m": 4.708642621284213,
+       "max_m": 7.963668937557207,
+       "rms_m": 2.4386758839018072,
+       "ratio_to_ref": 0.9918596689859388,
+       "ratio_ci95": [
+        0.911461700253661,
+        1.0793457798248862
+       ]
+      },
+      "velocity_median_mps": 0.006518252573685263,
+      "efficiency_rms_over_bound": 0.9354203442668989,
+      "cartesian_nees": {
+       "mean": 5.77532807853738,
+       "median": 5.17764971721577
+      },
+      "log_score_mean": -66.60504842622555,
+      "energy_score_mean_m": 1.3224713735552704,
+      "nci_db": 0.2776546617250697,
+      "inclination_db": -0.1810455819748191,
+      "prediction_24h": {
+       "nees_mean": 5.8039215623615,
+       "nees_median": 5.211725125464104,
+       "position_median_m": 7.548774808709189
+      },
+      "nis_per_component": [
+       0.7972337989685996,
+       0.8245456033203766,
+       0.7926051854633829,
+       0.7922739951439594
+      ],
+      "r_over_updates": {
+       "max": 1.0241546791307954,
+       "fraction_outside_0.8_1.25": 0.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.02
+     }
+    },
+    "SRUKF_DMC": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.431700072195808,
+     "r_standard_error": 0.021068632704932984,
+     "r_bounds": [
+      0.3638833353711403,
+      0.49951680902047574
+     ],
+     "r_median": 0.34785275827141,
+     "exceedance": 0.01,
+     "exceedance_lower": 0.0005664986560673581,
+     "label": "PESSIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 26.050002829666724,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 3.7693907014250185,
+       "p95_m": 11.474849857439207,
+       "max_m": 17.708562691049085,
+       "rms_m": 5.875521564418128,
+       "ratio_to_ref": 2.875458321178123,
+       "ratio_ci95": [
+        2.4902858039621294,
+        3.315195918714345
+       ]
+      },
+      "velocity_median_mps": 0.007666453812748624,
+      "efficiency_rms_over_bound": 2.2537158139039084,
+      "cartesian_nees": {
+       "mean": 2.590176643700407,
+       "median": 2.0871711733508427
+      },
+      "log_score_mean": -47.5551957622068,
+      "energy_score_mean_m": 3.5368883195060152,
+      "nci_db": 4.30040359952945,
+      "inclination_db": -4.30040359952945,
+      "prediction_24h": {
+       "nees_mean": 2.587695121318496,
+       "nees_median": 2.096633750605428,
+       "position_median_m": 90.72430319690666
+      },
+      "nis_per_component": [
+       0.9888013266787931,
+       0.8356330561047447,
+       1.0014072939920087,
+       1.0028249336183788
+      ],
+      "r_over_updates": {
+       "max": 1.0263152583395827,
+       "fraction_outside_0.8_1.25": 0.9493670886075949
+      },
+      "ljung_box_reject_fraction_1pct": 0.14666666666666667
+     }
+    }
+   }
+  },
+  "C1": {
+   "name": "prior 200 m",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 4.581116819224462e-05,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9572877257080944,
+     "r_standard_error": 0.030845186176345196,
+     "r_bounds": [
+      0.8580017443857609,
+      1.056573707030428
+     ],
+     "r_median": 0.904029329367827,
+     "exceedance": 0.05,
+     "exceedance_lower": 0.018929411290531016,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.26459452266673905,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.8278387670957823,
+       "p95_m": 6.117326359872606,
+       "max_m": 8.144784340676159,
+       "rms_m": 2.883563685614585,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.007185273235309793,
+      "efficiency_rms_over_bound": 0.9380871123785776,
+      "cartesian_nees": {
+       "mean": 5.762342305286439,
+       "median": 5.409851074261087
+      },
+      "log_score_mean": -66.62585913933795,
+      "energy_score_mean_m": 1.562130351696698,
+      "nci_db": 0.25772380480404905,
+      "inclination_db": -0.20172866281678387,
+      "prediction_24h": {
+       "nees_mean": 5.825728085953762,
+       "nees_median": 5.484298292901233,
+       "position_median_m": 8.429034781724718
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 3.911531440861569,
+     "r_standard_error": 0.6636133266239057,
+     "r_bounds": [
+      1.775460678449993,
+      6.047602203273145
+     ],
+     "r_median": 1.5790420756126695,
+     "exceedance": 0.35,
+     "exceedance_lower": 0.2649396616098237,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 3.9820283523329514,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 2.623122469764973,
+       "p95_m": 7.742617656112542,
+       "max_m": 15.807782065368098,
+       "rms_m": 4.049040341672061,
+       "ratio_to_ref": 1.42053540489763,
+       "ratio_ci95": [
+        1.2543044878920453,
+        1.6162992411819546
+       ]
+      },
+      "velocity_median_mps": 0.010592423051654844,
+      "efficiency_rms_over_bound": 1.3172424736004937,
+      "cartesian_nees": {
+       "mean": 23.570808809798308,
+       "median": 9.385981306727935
+      },
+      "log_score_mean": -55.45909833823117,
+      "energy_score_mean_m": 2.195470729456176,
+      "nci_db": 3.5932857626913317,
+      "inclination_db": 3.5343630781698208,
+      "prediction_24h": {
+       "nees_mean": 23.453027111710206,
+       "nees_median": 9.33841957490496,
+       "position_median_m": 12.44977894626344
+      },
+      "nis_per_component": [
+       1.0077083879121949,
+       0.9935516868610355,
+       1.0016386398297663,
+       1.0028213406924869
+      ],
+      "r_over_updates": {
+       "max": 3.933101635255362,
+       "fraction_outside_0.8_1.25": 0.6962025316455697
+      },
+      "ljung_box_reject_fraction_1pct": 0.023333333333333334
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 102.16550054123412,
+     "r_standard_error": 17.55104391183639,
+     "r_bounds": [
+      45.67134913441263,
+      158.65965194805563
+     ],
+     "r_median": 10.785918297417002,
+     "exceedance": 0.8066666666666666,
+     "exceedance_lower": 0.7253980161109377,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.4566625576669079,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 3.161362098401582,
+       "p95_m": 15.069807328746618,
+       "max_m": 38.437491930206605,
+       "rms_m": 6.909486357267832,
+       "ratio_to_ref": 1.8422557713065832,
+       "ratio_ci95": [
+        1.6015738566168065,
+        2.1278543622964197
+       ]
+      },
+      "velocity_median_mps": 0.013055075555642368,
+      "efficiency_rms_over_bound": 2.2478088960698943,
+      "cartesian_nees": {
+       "mean": 654.604118457504,
+       "median": 67.83888670086657
+      },
+      "log_score_mean": 236.99293173410686,
+      "energy_score_mean_m": 3.684111708113349,
+      "nci_db": 13.178682122522856,
+      "inclination_db": 13.178682122522856,
+      "prediction_24h": {
+       "nees_mean": 620.0074031349939,
+       "nees_median": 67.93145797625824,
+       "position_median_m": 15.566476988838865
+      },
+      "nis_per_component": [
+       1.007828633098458,
+       1.0537471699055325,
+       1.0016708830700416,
+       1.0028351728495233
+      ],
+      "r_over_updates": {
+       "max": 102.1655005412341,
+       "fraction_outside_0.8_1.25": 0.740506329113924
+      },
+      "ljung_box_reject_fraction_1pct": 0.02
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9573324199085308,
+     "r_standard_error": 0.03084855989071691,
+     "r_bounds": [
+      0.8580355791107452,
+      1.0566292607063164
+     ],
+     "r_median": 0.904227474726943,
+     "exceedance": 0.05,
+     "exceedance_lower": 0.018929411290531016,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 1.5829963433331675,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.8274962490990587,
+       "p95_m": 6.116479212341684,
+       "max_m": 8.144819334205012,
+       "rms_m": 2.883568362672138,
+       "ratio_to_ref": 1.000038227152134,
+       "ratio_ci95": [
+        0.9999787936785486,
+        1.00009828270058
+       ]
+      },
+      "velocity_median_mps": 0.007186439868712707,
+      "efficiency_rms_over_bound": 0.938088633928955,
+      "cartesian_nees": {
+       "mean": 5.762440373895723,
+       "median": 5.407280188112593
+      },
+      "log_score_mean": -66.62572505420559,
+      "energy_score_mean_m": 1.5621291821267436,
+      "nci_db": 0.2575976063520556,
+      "inclination_db": -0.2015389085275315,
+      "prediction_24h": {
+       "nees_mean": 5.810069947135625,
+       "nees_median": 5.493244203232826,
+       "position_median_m": 8.42983018010342
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 13,
+     "r_mean": 0.9680216199896795,
+     "r_standard_error": 0.03169258023574588,
+     "r_bounds": [
+      0.8659643534215169,
+      1.0700788865578421
+     ],
+     "r_median": 0.9100435589598006,
+     "exceedance": 0.05226480836236934,
+     "exceedance_lower": 0.019799793009101455,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 3.2366342666669032,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 13
+      },
+      "position": {
+       "median_m": 1.825391922885481,
+       "p95_m": 6.1741622112551875,
+       "max_m": 8.144442996036833,
+       "rms_m": 2.8994874071624954,
+       "ratio_to_ref": 0.999747289133274,
+       "ratio_ci95": [
+        0.9990653182448308,
+        1.0001737664961803
+       ]
+      },
+      "velocity_median_mps": 0.007191035168677326,
+      "efficiency_rms_over_bound": 0.9432674515677971,
+      "cartesian_nees": {
+       "mean": 5.827325821691023,
+       "median": 5.518288086793128
+      },
+      "log_score_mean": -66.59365718722084,
+      "energy_score_mean_m": 1.566943062748027,
+      "nci_db": 0.238051948845925,
+      "inclination_db": -0.15224977002414414,
+      "prediction_24h": {
+       "nees_mean": 5.90094458998851,
+       "nees_median": 5.5527662215392946,
+       "position_median_m": 8.447346899888831
+      }
+     }
+    }
+   }
+  },
+  "C2": {
+   "name": "prior 2 km",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 4.581116819224462e-05,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 0.9966666666666667,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9586422929110192,
+     "r_standard_error": 0.030844562096034867,
+     "r_bounds": [
+      0.8593583204086579,
+      1.0579262654133805
+     ],
+     "r_median": 0.90603303034727,
+     "exceedance": 0.05333333333333334,
+     "exceedance_lower": 0.02097119084468053,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.41687364166684954,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.8362248426168124,
+       "p95_m": 6.1699440785862825,
+       "max_m": 8.172890544914873,
+       "rms_m": 2.9016492971632943,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.0073935835210661585,
+      "efficiency_rms_over_bound": 0.9421113605772214,
+      "cartesian_nees": {
+       "mean": 5.770904953003432,
+       "median": 5.4244716159095905
+      },
+      "log_score_mean": -66.61977839522622,
+      "energy_score_mean_m": 1.5733058797413308,
+      "nci_db": 0.25447176579232444,
+      "inclination_db": -0.19568009717387094,
+      "prediction_24h": {
+       "nees_mean": 5.837748772991256,
+       "nees_median": 5.588602832001849,
+       "position_median_m": 8.693114624278628
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 761.0205777558492,
+     "r_standard_error": 165.58052350780537,
+     "r_bounds": [
+      228.04195767717806,
+      1293.9991978345204
+     ],
+     "r_median": 9.818779252521345,
+     "exceedance": 0.7633333333333333,
+     "exceedance_lower": 0.677690508834624,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 4.958250256333558,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 3.7701053625266066,
+       "p95_m": 33.35713805149746,
+       "max_m": 122.12149012178416,
+       "rms_m": 17.053329465625808,
+       "ratio_to_ref": 2.522980254131097,
+       "ratio_ci95": [
+        2.140693215341145,
+        2.9883135024132814
+       ]
+      },
+      "velocity_median_mps": 0.01562272135626849,
+      "efficiency_rms_over_bound": 5.5368977363801,
+      "cartesian_nees": {
+       "mean": 4749.066825409694,
+       "median": 59.887694604477176
+      },
+      "log_score_mean": 2217.473241839533,
+      "energy_score_mean_m": 7.1387718031254375,
+      "nci_db": 17.380102906999785,
+      "inclination_db": 17.380102906999785,
+      "prediction_24h": {
+       "nees_mean": 4568.534684982896,
+       "nees_median": 59.855946124088675,
+       "position_median_m": 28.656601278186095
+      },
+      "nis_per_component": [
+       1.0080997010773336,
+       1.7052708896726807,
+       1.0070874641248733,
+       1.0059505509772284
+      ],
+      "r_over_updates": {
+       "max": 764.4797048465988,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.023333333333333334
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 127330.98899486233,
+     "r_standard_error": 20210.271396450014,
+     "r_bounds": [
+      62277.1871823104,
+      192384.79080741428
+     ],
+     "r_median": 6375.972249551842,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.5890176756673221,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 44.1143839467131,
+       "p95_m": 262.38744297423295,
+       "max_m": 441.9139533290244,
+       "rms_m": 118.69951411299144,
+       "ratio_to_ref": 25.519054206497746,
+       "ratio_ci95": [
+        20.770212320106534,
+        31.323863052634977
+       ]
+      },
+      "velocity_median_mps": 0.18235452306810856,
+      "efficiency_rms_over_bound": 38.53951642266718,
+      "cartesian_nees": {
+       "mean": 1273963.9796841922,
+       "median": 62138.71551099773
+      },
+      "log_score_mean": 381923.30300965364,
+      "energy_score_mean_m": 76.6202099975453,
+      "nci_db": 43.546878318970606,
+      "inclination_db": 43.546878318970606,
+      "prediction_24h": {
+       "nees_mean": 764229.7649581289,
+       "nees_median": 38338.21270336723,
+       "position_median_m": 227.22126703691833
+      },
+      "nis_per_component": [
+       1.02934751265021,
+       17.378707251528393,
+       1.0121305348782987,
+       1.0112226888494027
+      ],
+      "r_over_updates": {
+       "max": 181404.50245655488,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.33
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.958621758824017,
+     "r_standard_error": 0.030842224859431954,
+     "r_bounds": [
+      0.8593453095321941,
+      1.05789820811584
+     ],
+     "r_median": 0.9055729526699712,
+     "exceedance": 0.05333333333333334,
+     "exceedance_lower": 0.02097119084468053,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 2.711166572333362,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.835785534222782,
+       "p95_m": 6.1698951367537145,
+       "max_m": 8.173384164730528,
+       "rms_m": 2.9015995239637573,
+       "ratio_to_ref": 1.0000084427529328,
+       "ratio_ci95": [
+        0.9999434006695516,
+        1.0000779795818475
+       ]
+      },
+      "velocity_median_mps": 0.0073947406820105335,
+      "efficiency_rms_over_bound": 0.9420952001484674,
+      "cartesian_nees": {
+       "mean": 5.770622239602702,
+       "median": 5.424243404944432
+      },
+      "log_score_mean": -66.61983437120534,
+      "energy_score_mean_m": 1.5732741384558442,
+      "nci_db": 0.2545948523900677,
+      "inclination_db": -0.1957955674721964,
+      "prediction_24h": {
+       "nees_mean": 5.863677407882534,
+       "nees_median": 5.526365532737055,
+       "position_median_m": 8.691040246784063
+      },
+      "iterations_median": 3.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 237,
+     "r_mean": 0.9656571346332202,
+     "r_standard_error": 0.06733800200803561,
+     "r_bounds": [
+      0.7408485944370897,
+      1.1904656748293507
+     ],
+     "r_median": 0.9318192946287516,
+     "exceedance": 0.047619047619047616,
+     "exceedance_lower": 0.00272926477746838,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 5.563957011333065,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 237
+      },
+      "position": {
+       "median_m": 2.2282264949465675,
+       "p95_m": 6.203918111206979,
+       "max_m": 6.8913103045182424,
+       "rms_m": 3.09220236839015,
+       "ratio_to_ref": 0.999796701210259,
+       "ratio_ci95": [
+        0.9991424282563938,
+        1.0004686596609016
+       ]
+      },
+      "velocity_median_mps": 0.009024043224941202,
+      "efficiency_rms_over_bound": 1.0039803856765694,
+      "cartesian_nees": {
+       "mean": 5.816315296221321,
+       "median": 5.7841724299148245
+      },
+      "log_score_mean": -66.59873583569514,
+      "energy_score_mean_m": 1.7123254498490916,
+      "nci_db": 0.6851443102127562,
+      "inclination_db": -0.20581857993042418,
+      "prediction_24h": {
+       "nees_mean": 5.908489107782605,
+       "nees_median": 5.638773000174203,
+       "position_median_m": 10.599430889183843
+      }
+     }
+    },
+    "BLS_LM_NIELSEN": {
+     "trials": 300,
+     "failed": 102,
+     "r_mean": 0.978878896141776,
+     "r_standard_error": 0.03844159507592762,
+     "r_bounds": [
+      0.854535662125075,
+      1.103222130158477
+     ],
+     "r_median": 0.9225402978296704,
+     "exceedance": 0.05555555555555555,
+     "exceedance_lower": 0.01719449046839055,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 4.815629614000063,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 102
+      },
+      "position": {
+       "median_m": 1.9464510767021639,
+       "p95_m": 6.199404437961821,
+       "max_m": 7.6083930161555635,
+       "rms_m": 2.9404552885288306,
+       "ratio_to_ref": 0.9998912750825114,
+       "ratio_ci95": [
+        0.9989329595679025,
+        1.0008410331760638
+       ]
+      },
+      "velocity_median_mps": 0.007493249855060108,
+      "efficiency_rms_over_bound": 0.9547109415671345,
+      "cartesian_nees": {
+       "mean": 5.891478240717758,
+       "median": 5.6196953668858205
+      },
+      "log_score_mean": -66.55906857872674,
+      "energy_score_mean_m": 1.5965981315656654,
+      "nci_db": 0.3040943183093792,
+      "inclination_db": -0.11025360617483654,
+      "prediction_24h": {
+       "nees_mean": 5.937205482067795,
+       "nees_median": 5.570684234782734,
+       "position_median_m": 8.866690753362427
+      }
+     }
+    }
+   }
+  },
+  "C3": {
+   "name": "prior 20 km",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 4.581116819224462e-05,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 0.51,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9587778532048841,
+     "r_standard_error": 0.030841722022552528,
+     "r_bounds": [
+      0.8595030224687974,
+      1.0580526839409707
+     ],
+     "r_median": 0.9025366010492345,
+     "exceedance": 0.05333333333333334,
+     "exceedance_lower": 0.02097119084468053,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 1.5546941790002164,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.8468497342012948,
+       "p95_m": 6.172908702187837,
+       "max_m": 8.172825761581356,
+       "rms_m": 2.9029790149656405,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.007402787370334145,
+      "efficiency_rms_over_bound": 0.9425244724408142,
+      "cartesian_nees": {
+       "mean": 5.771755387873544,
+       "median": 5.420234506292369
+      },
+      "log_score_mean": -66.61935150267401,
+      "energy_score_mean_m": 1.574184791889662,
+      "nci_db": 0.25417097440915937,
+      "inclination_db": -0.1951045531502089,
+      "prediction_24h": {
+       "nees_mean": 5.833383753213338,
+       "nees_median": 5.543201351942054,
+       "position_median_m": 8.689283364231569
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 19759.035189002738,
+     "r_standard_error": 8483.769514335223,
+     "r_bounds": [
+      -7548.93360481942,
+      47067.0039828249
+     ],
+     "r_median": 27.96036776059117,
+     "exceedance": 0.82,
+     "exceedance_lower": 0.7403364659242202,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 5.24657547433361,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 4.502293307105925,
+       "p95_m": 95.37848274811518,
+       "max_m": 837.4132445690785,
+       "rms_m": 80.24704893609322,
+       "ratio_to_ref": 3.786798098146044,
+       "ratio_ci95": [
+        3.1113781814836585,
+        4.6521423830853434
+       ]
+      },
+      "velocity_median_mps": 0.018620611996949303,
+      "efficiency_rms_over_bound": 26.054203999927527,
+      "cartesian_nees": {
+       "mean": 191395.77163817364,
+       "median": 167.86553268300622
+      },
+      "log_score_mean": 59211.63946453446,
+      "energy_score_mean_m": 23.424281906340724,
+      "nci_db": 23.77010514695487,
+      "inclination_db": 23.77010514695487,
+      "prediction_24h": {
+       "nees_mean": 118554.90323391736,
+       "nees_median": 169.11110537435354,
+       "position_median_m": 37.70428878826467
+      },
+      "nis_per_component": [
+       1.0134674829470733,
+       8.054546438048881,
+       1.026420722130127,
+       1.0180965885534121
+      ],
+      "r_over_updates": {
+       "max": 51744.4620135128,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.04
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 594589943.4069675,
+     "r_standard_error": 238932607.15645474,
+     "r_bounds": [
+      -174497921.2538991,
+      1363677808.0678341
+     ],
+     "r_median": 11398393.001949582,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.5830701306658254,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1174.7967667595099,
+       "p95_m": 6105.30106686525,
+       "max_m": 12442.700480071191,
+       "rms_m": 2897.0147495134875,
+       "ratio_to_ref": 620.8822283527384,
+       "ratio_ci95": [
+        504.07470539199187,
+        763.9175393375872
+       ]
+      },
+      "velocity_median_mps": 4.786621956899159,
+      "efficiency_rms_over_bound": 940.5880250466694,
+      "cartesian_nees": {
+       "mean": 63328531444.3237,
+       "median": 424583055.0342636
+      },
+      "log_score_mean": 1783769759.8521888,
+      "energy_score_mean_m": 1904.9875542808634,
+      "nci_db": 78.90534049809146,
+      "inclination_db": 78.90534049809146,
+      "prediction_24h": {
+       "nees_mean": 3566290694.6783147,
+       "nees_median": 68390691.9383626,
+       "position_median_m": 5666.131629712234
+      },
+      "nis_per_component": [
+       18.7328774674197,
+       8282.082398806016,
+       3.3059947369624276,
+       2.810490802349977
+      ],
+      "r_over_updates": {
+       "max": 739628174.9580051,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.97
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 63,
+     "r_mean": 0.9735149811731582,
+     "r_standard_error": 0.03470268897326629,
+     "r_bounds": [
+      0.8615310381247392,
+      1.0854989242215771
+     ],
+     "r_median": 0.9015432314626423,
+     "exceedance": 0.05485232067510549,
+     "exceedance_lower": 0.019041740365954227,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 8.802143116666654,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 63
+      },
+      "position": {
+       "median_m": 1.9157329596940942,
+       "p95_m": 6.185112025914378,
+       "max_m": 8.17276353603947,
+       "rms_m": 2.977932003086316,
+       "ratio_to_ref": 1.0000521066744343,
+       "ratio_ci95": [
+        0.9999404567748028,
+        1.0001650704383365
+       ]
+      },
+      "velocity_median_mps": 0.007497408078973394,
+      "efficiency_rms_over_bound": 0.9668598276817953,
+      "cartesian_nees": {
+       "mean": 5.86746407149034,
+       "median": 5.413236146939811
+      },
+      "log_score_mean": -66.5751461083807,
+      "energy_score_mean_m": 1.6220011770418288,
+      "nci_db": 0.24399786141758237,
+      "inclination_db": -0.11979421674625897,
+      "prediction_24h": {
+       "nees_mean": 5.938383732179387,
+       "nees_median": 5.531665706423966,
+       "position_median_m": 8.836569164820386
+      },
+      "iterations_median": 5.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 283,
+     "r_mean": 0.7700819717927034,
+     "r_standard_error": 0.07427838142124044,
+     "r_bounds": [
+      0.48443840121452303,
+      1.0557255423708838
+     ],
+     "r_median": 0.7527171402305219,
+     "exceedance": 0.0,
+     "exceedance_lower": 0.0,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 6.121677650999724,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 283
+      },
+      "position": {
+       "median_m": 1.9008786204780486,
+       "p95_m": 4.6378434797089545,
+       "max_m": 5.0153856035694275,
+       "rms_m": 2.458238122758911,
+       "ratio_to_ref": 0.999845419129772,
+       "ratio_ci95": [
+        0.9991573042881562,
+        1.0004245544868364
+       ]
+      },
+      "velocity_median_mps": 0.007444896246986589,
+      "efficiency_rms_over_bound": 0.7981282599160172,
+      "cartesian_nees": {
+       "mean": 4.64989339749,
+       "median": 4.595009310822549
+      },
+      "log_score_mean": -67.18544187810164,
+      "energy_score_mean_m": 1.3938107726753701,
+      "nci_db": 1.2979035642664623,
+      "inclination_db": -1.1901752615330874,
+      "prediction_24h": {
+       "nees_mean": 4.8636884460529775,
+       "nees_median": 4.887627676135916,
+       "position_median_m": 8.71096695129139
+      }
+     }
+    },
+    "BLS_LM_NIELSEN": {
+     "trials": 300,
+     "failed": 279,
+     "r_mean": 1.1126764619511662,
+     "r_standard_error": 0.12138383535238828,
+     "r_bounds": [
+      0.663972156740007,
+      1.5613807671623254
+     ],
+     "r_median": 1.0105051397633418,
+     "exceedance": 0.09523809523809523,
+     "exceedance_lower": 0.001866187716873174,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 6.591644633000057,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 279
+      },
+      "position": {
+       "median_m": 1.96464679693713,
+       "p95_m": 6.485657437370666,
+       "max_m": 6.870646683430893,
+       "rms_m": 3.3457211274359,
+       "ratio_to_ref": 0.9988553422460636,
+       "ratio_ci95": [
+        0.9963829517839241,
+        1.000229541660025
+       ]
+      },
+      "velocity_median_mps": 0.007756950151918877,
+      "efficiency_rms_over_bound": 1.0862717313193984,
+      "cartesian_nees": {
+       "mean": 6.736516581519153,
+       "median": 6.091095772119976
+      },
+      "log_score_mean": -66.15765285009533,
+      "energy_score_mean_m": 1.8405091382769163,
+      "nci_db": 0.8586942786022589,
+      "inclination_db": 0.22650032322833705,
+      "prediction_24h": {
+       "nees_mean": 6.704245753553098,
+       "nees_median": 6.272318829855663,
+       "position_median_m": 8.932530091651753
+      }
+     }
+    }
+   }
+  },
+  "C4": {
+   "name": "position measurements",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 1.2636184692382814e-06,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9627316229177377,
+     "r_standard_error": 0.031828381881213445,
+     "r_bounds": [
+      0.8602808835734667,
+      1.065182362262009
+     ],
+     "r_median": 0.8446139256376952,
+     "exceedance": 0.06333333333333334,
+     "exceedance_lower": 0.0273410019325575,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.1930655033333945,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 10.235877975687877,
+       "p95_m": 29.360075150422976,
+       "max_m": 43.95913714965381,
+       "rms_m": 15.06654972494645,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.012915266635609293,
+      "efficiency_rms_over_bound": 0.9585605994164667,
+      "cartesian_nees": {
+       "mean": 5.776448694071719,
+       "median": 5.075903727705338
+      },
+      "log_score_mean": -47.46466873301476,
+      "energy_score_mean_m": 8.437402387709396,
+      "nci_db": 0.35747050397950614,
+      "inclination_db": -0.18114189101234476,
+      "prediction_24h": {
+       "nees_mean": 5.776937677256301,
+       "nees_median": 5.072232439222985,
+       "position_median_m": 22.170195941819898
+      },
+      "iterations_median": 3.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9569305238138914,
+     "r_standard_error": 0.031541903995136365,
+     "r_bounds": [
+      0.8554019133841193,
+      1.0584591342436636
+     ],
+     "r_median": 0.8348006256398781,
+     "exceedance": 0.05,
+     "exceedance_lower": 0.018929411290531016,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 3.429028386333521,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 10.20104404634502,
+       "p95_m": 29.219875864587575,
+       "max_m": 44.03584566326632,
+       "rms_m": 15.073386563811827,
+       "ratio_to_ref": 1.0001838989830623,
+       "ratio_ci95": [
+        0.9967489140157628,
+        1.0034696748121787
+       ]
+      },
+      "velocity_median_mps": 0.01292727247572244,
+      "efficiency_rms_over_bound": 0.9589955712235857,
+      "cartesian_nees": {
+       "mean": 5.741775628331345,
+       "median": 5.010953941532812
+      },
+      "log_score_mean": -47.46102699601332,
+      "energy_score_mean_m": 8.440035110211387,
+      "nci_db": 0.3565999015785304,
+      "inclination_db": -0.20748013429531653,
+      "prediction_24h": {
+       "nees_mean": 5.7422077706067185,
+       "nees_median": 5.010648558964947,
+       "position_median_m": 22.03189290917632
+      },
+      "nis_per_component": [
+       1.0018307999488705,
+       0.9947690645878318,
+       1.0028418797098573
+      ],
+      "r_over_updates": {
+       "max": 1.0217442589237775,
+       "fraction_outside_0.8_1.25": 0.0
+      }
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9678174991121687,
+     "r_standard_error": 0.03191567058511136,
+     "r_bounds": [
+      0.8650857906541011,
+      1.0705492075702365
+     ],
+     "r_median": 0.8449866947395654,
+     "exceedance": 0.06333333333333334,
+     "exceedance_lower": 0.0273410019325575,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.3856753086667353,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 10.319339205893066,
+       "p95_m": 29.36450105899697,
+       "max_m": 43.928465670844126,
+       "rms_m": 15.081738421472851,
+       "ratio_to_ref": 1.0001429204128152,
+       "ratio_ci95": [
+        0.9954801761007538,
+        1.0045809756173865
+       ]
+      },
+      "velocity_median_mps": 0.012896739947890127,
+      "efficiency_rms_over_bound": 0.9595269312119006,
+      "cartesian_nees": {
+       "mean": 5.809209746732856,
+       "median": 5.0733751037811885
+      },
+      "log_score_mean": -47.449425413426056,
+      "energy_score_mean_m": 8.440814888447743,
+      "nci_db": 0.34198891176414997,
+      "inclination_db": -0.15795856719375284,
+      "prediction_24h": {
+       "nees_mean": 5.808605981727938,
+       "nees_median": 5.072052847964414,
+       "position_median_m": 22.237447734885674
+      },
+      "nis_per_component": [
+       1.0020465301759813,
+       0.9947690295693157,
+       1.002841834950341
+      ],
+      "r_over_updates": {
+       "max": 1.0264115068335566,
+       "fraction_outside_0.8_1.25": 0.0
+      }
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9627337692111898,
+     "r_standard_error": 0.0318286620599215,
+     "r_bounds": [
+      0.860282128014104,
+      1.0651854104082756
+     ],
+     "r_median": 0.8446026533721676,
+     "exceedance": 0.06333333333333334,
+     "exceedance_lower": 0.0273410019325575,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 1.137902390332941,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 10.23612685996003,
+       "p95_m": 29.360096437506918,
+       "max_m": 43.94396053600647,
+       "rms_m": 15.066412519008155,
+       "ratio_to_ref": 1.0000043479394713,
+       "ratio_ci95": [
+        0.9999938807484108,
+        1.000015622126464
+       ]
+      },
+      "velocity_median_mps": 0.012915259353232443,
+      "efficiency_rms_over_bound": 0.9585518701314707,
+      "cartesian_nees": {
+       "mean": 5.776460701565972,
+       "median": 5.075970956993187
+      },
+      "log_score_mean": -47.46466226535956,
+      "energy_score_mean_m": 8.43735088296216,
+      "nci_db": 0.3574768741106445,
+      "inclination_db": -0.18113304482302753,
+      "prediction_24h": {
+       "nees_mean": 5.776256631356296,
+       "nees_median": 5.075217799774592,
+       "position_median_m": 22.170766790798474
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9627336607308865,
+     "r_standard_error": 0.031828450747766975,
+     "r_bounds": [
+      0.8602826997156128,
+      1.0651846217461602
+     ],
+     "r_median": 0.8446042754381511,
+     "exceedance": 0.06333333333333334,
+     "exceedance_lower": 0.0273410019325575,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.9539396136664436,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 10.240512220816527,
+       "p95_m": 29.360088829376178,
+       "max_m": 43.94192069895088,
+       "rms_m": 15.066410883358827,
+       "ratio_to_ref": 0.999971975739281,
+       "ratio_ci95": [
+        0.9998696814766966,
+        1.0000414408028888
+       ]
+      },
+      "velocity_median_mps": 0.012915979943658389,
+      "efficiency_rms_over_bound": 0.9585517660685612,
+      "cartesian_nees": {
+       "mean": 5.776460437377611,
+       "median": 5.075922447150319
+      },
+      "log_score_mean": -47.46466261751102,
+      "energy_score_mean_m": 8.43737068334976,
+      "nci_db": 0.35747087795284943,
+      "inclination_db": -0.18113420725324939,
+      "prediction_24h": {
+       "nees_mean": 5.776695696312276,
+       "nees_median": 5.074860930747867,
+       "position_median_m": 22.170615537524903
+      }
+     }
+    }
+   }
+  },
+  "C5": {
+   "name": "position, prior 2 km",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 1.2636184692382814e-06,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 0.9966666666666667,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9578583189125905,
+     "r_standard_error": 0.03168051612415654,
+     "r_bounds": [
+      0.8558835370389417,
+      1.0598331007862394
+     ],
+     "r_median": 0.8401713357752428,
+     "exceedance": 0.04,
+     "exceedance_lower": 0.013104748530185199,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.26029910633364733,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 78.98370163747008,
+       "p95_m": 222.65339787885569,
+       "max_m": 334.06098751045704,
+       "rms_m": 118.32330383544559,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.31457781554943787,
+      "efficiency_rms_over_bound": 0.9945090262392124,
+      "cartesian_nees": {
+       "mean": 39.24730080248987,
+       "median": 8.4122517096373
+      },
+      "log_score_mean": -43.8556696499981,
+      "energy_score_mean_m": 64.50167080302941,
+      "nci_db": 0.3157645235301311,
+      "inclination_db": -0.19443177549270285,
+      "prediction_24h": {
+       "nees_mean": 5.747115637454228,
+       "nees_median": 5.0389233449028,
+       "position_median_m": 367.4710174474522
+      },
+      "iterations_median": 5.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.4665375452730187,
+     "r_standard_error": 0.06529287959307495,
+     "r_bounds": [
+      1.2563696575936476,
+      1.6767054329523898
+     ],
+     "r_median": 1.2022513789794527,
+     "exceedance": 0.19666666666666666,
+     "exceedance_lower": 0.12967493429004537,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 3.1159386593338665,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 101.20792811167755,
+       "p95_m": 254.48328784478406,
+       "max_m": 396.07713537284,
+       "rms_m": 133.10229521041987,
+       "ratio_to_ref": 1.1526181665079038,
+       "ratio_ci95": [
+        1.0413190987712908,
+        1.276309505822473
+       ]
+      },
+      "velocity_median_mps": 0.3754001040394127,
+      "efficiency_rms_over_bound": 1.1187266557736613,
+      "cartesian_nees": {
+       "mean": 11.627963094661888,
+       "median": 6.832418688257176
+      },
+      "log_score_mean": -41.151704501681984,
+      "energy_score_mean_m": 74.30974216261365,
+      "nci_db": 1.5810479872582577,
+      "inclination_db": 1.3237278487087456,
+      "prediction_24h": {
+       "nees_mean": 8.791806653779968,
+       "nees_median": 7.211657909146512,
+       "position_median_m": 447.015401967135
+      },
+      "nis_per_component": [
+       0.9960126531145267,
+       0.9951900616125497,
+       1.004032767204125
+      ],
+      "r_over_updates": {
+       "max": 1.4702617657860317,
+       "fraction_outside_0.8_1.25": 0.34810126582278483
+      }
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 12.124053044230045,
+     "r_standard_error": 1.6405791458000498,
+     "r_bounds": [
+      6.843277318109472,
+      17.40482877035062
+     ],
+     "r_median": 3.920736005967214,
+     "exceedance": 0.68,
+     "exceedance_lower": 0.588894877228831,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.35076229399996617,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 128.93229498930467,
+       "p95_m": 340.56179358208936,
+       "max_m": 538.549732270572,
+       "rms_m": 183.10629951668633,
+       "ratio_to_ref": 1.5311003971504655,
+       "ratio_ci95": [
+        1.3342873924771814,
+        1.7593502768350984
+       ]
+      },
+      "velocity_median_mps": 0.5172467350488539,
+      "efficiency_rms_over_bound": 1.5390110124363698,
+      "cartesian_nees": {
+       "mean": 209.201838783198,
+       "median": 56.397044244032
+      },
+      "log_score_mean": -10.724697443987282,
+      "energy_score_mean_m": 113.108033324574,
+      "nci_db": 7.377712822712498,
+      "inclination_db": 7.373493118315018,
+      "prediction_24h": {
+       "nees_mean": 72.7626044223139,
+       "nees_median": 23.575994269143933,
+       "position_median_m": 606.4543333092377
+      },
+      "nis_per_component": [
+       1.0282028639130847,
+       0.9956141091694782,
+       1.0049106363528495
+      ],
+      "r_over_updates": {
+       "max": 12.821681495236199,
+       "fraction_outside_0.8_1.25": 0.7658227848101266
+      }
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9578687196777469,
+     "r_standard_error": 0.03168156676492872,
+     "r_bounds": [
+      0.8558905559506222,
+      1.0598468834048715
+     ],
+     "r_median": 0.8398643153149492,
+     "exceedance": 0.04,
+     "exceedance_lower": 0.013104748530185199,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 1.3634575569996863,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 79.00584220152663,
+       "p95_m": 222.64039732869847,
+       "max_m": 334.06582899770984,
+       "rms_m": 118.32130720012262,
+       "ratio_to_ref": 1.0000088390401363,
+       "ratio_ci95": [
+        0.9999509484870357,
+        1.000066929239349
+       ]
+      },
+      "velocity_median_mps": 0.3146073895778261,
+      "efficiency_rms_over_bound": 0.9944922444913535,
+      "cartesian_nees": {
+       "mean": 39.232627384303655,
+       "median": 8.414668310345107
+      },
+      "log_score_mean": -43.85563834388473,
+      "energy_score_mean_m": 64.50061120370444,
+      "nci_db": 0.31580209362984346,
+      "inclination_db": -0.1943936441229861,
+      "prediction_24h": {
+       "nees_mean": 5.747219046798046,
+       "nees_median": 5.037589739900977,
+       "position_median_m": 367.5084365611832
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 206,
+     "r_mean": 0.9215736840349038,
+     "r_standard_error": 0.057458026785247036,
+     "r_bounds": [
+      0.732695924842423,
+      1.1104514432273846
+     ],
+     "r_median": 0.7932791704875206,
+     "exceedance": 0.010638297872340425,
+     "exceedance_lower": 7.601470447706968e-06,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 3.221110429999632,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 206
+      },
+      "position": {
+       "median_m": 84.92327966762338,
+       "p95_m": 259.9575817064388,
+       "max_m": 304.1236450085407,
+       "rms_m": 122.99603342137787,
+       "ratio_to_ref": 0.9998156824158859,
+       "ratio_ci95": [
+        0.9993332794594759,
+        1.000095401580224
+       ]
+      },
+      "velocity_median_mps": 0.336092424241223,
+      "efficiency_rms_over_bound": 1.0337833838657324,
+      "cartesian_nees": {
+       "mean": 45.581349495275354,
+       "median": 8.021172065179583
+      },
+      "log_score_mean": -43.96452854337739,
+      "energy_score_mean_m": 67.43701566269176,
+      "nci_db": 0.5015337113688645,
+      "inclination_db": -0.3554464502194774,
+      "prediction_24h": {
+       "nees_mean": 5.530217531624204,
+       "nees_median": 4.766200724684869,
+       "position_median_m": 390.79741402283923
+      }
+     }
+    },
+    "BLS_LM_NIELSEN": {
+     "trials": 300,
+     "failed": 47,
+     "r_mean": 0.9742498035622759,
+     "r_standard_error": 0.03564509001411188,
+     "r_bounds": [
+      0.8593119658719577,
+      1.089187641252594
+     ],
+     "r_median": 0.8491260668339354,
+     "exceedance": 0.043478260869565216,
+     "exceedance_lower": 0.013405987925429493,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 2.5939915446666904,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 47
+      },
+      "position": {
+       "median_m": 80.66246340183261,
+       "p95_m": 238.94864751734704,
+       "max_m": 334.06298059461955,
+       "rms_m": 120.42465399129277,
+       "ratio_to_ref": 1.0000102639760102,
+       "ratio_ci95": [
+        0.9998464519678354,
+        1.0002038337673984
+       ]
+      },
+      "velocity_median_mps": 0.32058993695256116,
+      "efficiency_rms_over_bound": 1.0121709037353441,
+      "cartesian_nees": {
+       "mean": 42.759523903198605,
+       "median": 8.190099423025483
+      },
+      "log_score_mean": -43.80650785964877,
+      "energy_score_mean_m": 65.662490640526,
+      "nci_db": 0.2978868234966595,
+      "inclination_db": -0.11830296011932037,
+      "prediction_24h": {
+       "nees_mean": 5.844769013074157,
+       "nees_median": 5.09732267858288,
+       "position_median_m": 373.31074424738813
+      }
+     }
+    }
+   }
+  },
+  "C6": {
+   "name": "24 h arc",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 0.008935315989333503,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.0124591305962687,
+     "r_standard_error": 0.035178173628081205,
+     "r_bounds": [
+      0.8992259191050707,
+      1.1256923420874667
+     ],
+     "r_median": 0.8553979617292138,
+     "exceedance": 0.06666666666666667,
+     "exceedance_lower": 0.02953582065706737,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 1.8709085363328632,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 0.5396301669664095,
+       "p95_m": 1.327510101378216,
+       "max_m": 2.4802831283068,
+       "rms_m": 0.7345637470922629,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.00015294105922175865,
+      "efficiency_rms_over_bound": 0.9793970242637426,
+      "cartesian_nees": {
+       "mean": 6.075691010274731,
+       "median": 5.123674646299872
+      },
+      "log_score_mean": -77.36554360018384,
+      "energy_score_mean_m": 0.40183030173547335,
+      "nci_db": 0.3029231931704438,
+      "inclination_db": 0.03669058764582214,
+      "prediction_24h": {
+       "nees_mean": 8.69297460519984,
+       "nees_median": 7.772768242178644,
+       "position_median_m": 0.3194376415661142
+      },
+      "iterations_median": 3.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 5.412276732529664,
+     "r_standard_error": 0.18274094027323076,
+     "r_bounds": [
+      4.824061330649297,
+      6.000492134410031
+     ],
+     "r_median": 5.044298789395711,
+     "exceedance": 0.86,
+     "exceedance_lower": 0.7860424790411188,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 22.329760519999883,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 0.5310294407596762,
+       "p95_m": 1.4370754286724694,
+       "max_m": 2.3749875492809114,
+       "rms_m": 0.7458317273177176,
+       "ratio_to_ref": 1.0240110409786412,
+       "ratio_ci95": [
+        0.9716093086695524,
+        1.0797378468649177
+       ]
+      },
+      "velocity_median_mps": 0.00016030583499763908,
+      "efficiency_rms_over_bound": 0.9944206710826305,
+      "cartesian_nees": {
+       "mean": 32.44933445230212,
+       "median": 30.242739453832613
+      },
+      "log_score_mean": -63.61631012892001,
+      "energy_score_mean_m": 0.41276360761193653,
+      "nci_db": 7.076144608961962,
+      "inclination_db": 7.076144608961962,
+      "prediction_24h": {
+       "nees_mean": 25.04484896423923,
+       "nees_median": 22.387639249930302,
+       "position_median_m": 0.31988965794195556
+      },
+      "nis_per_component": [
+       1.000528135751892,
+       1.003005718896583,
+       1.0046410131009929,
+       0.9963502447507274
+      ],
+      "r_over_updates": {
+       "max": 5.428665844741559,
+       "fraction_outside_0.8_1.25": 0.4520098441345365
+      },
+      "ljung_box_reject_fraction_1pct": 0.02
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.0127275551747266,
+     "r_standard_error": 0.03450252263991253,
+     "r_bounds": [
+      0.9016691618547729,
+      1.1237859484946804
+     ],
+     "r_median": 0.8682244452797264,
+     "exceedance": 0.06,
+     "exceedance_lower": 0.025180168286225837,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 2.7561892490003568,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 0.5462546941455353,
+       "p95_m": 1.3448077920387036,
+       "max_m": 2.4731525525706313,
+       "rms_m": 0.7342972678213356,
+       "ratio_to_ref": 1.0013260862895572,
+       "ratio_ci95": [
+        0.9936152925660593,
+        1.0090835601127808
+       ]
+      },
+      "velocity_median_mps": 0.00015461373163208844,
+      "efficiency_rms_over_bound": 0.9790417262981036,
+      "cartesian_nees": {
+       "mean": 6.076819172879034,
+       "median": 5.214765227253212
+      },
+      "log_score_mean": -77.36473953438421,
+      "energy_score_mean_m": 0.4019066199899743,
+      "nci_db": 0.3177112373930467,
+      "inclination_db": 0.03494762507573873,
+      "prediction_24h": {
+       "nees_mean": 8.313023504226539,
+       "nees_median": 7.176517335391824,
+       "position_median_m": 0.31182552806196606
+      },
+      "nis_per_component": [
+       1.0005289255345429,
+       1.0014904577228538,
+       1.0046410257417775,
+       0.9963502415403092
+      ],
+      "r_over_updates": {
+       "max": 1.0393887920881224,
+       "fraction_outside_0.8_1.25": 0.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.02
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 71,
+     "r_mean": 0.98763765183083,
+     "r_standard_error": 0.03984893856668904,
+     "r_bounds": [
+      0.8589930801488415,
+      1.1162822235128185
+     ],
+     "r_median": 0.8412841514578636,
+     "exceedance": 0.06986899563318777,
+     "exceedance_lower": 0.027603241192552107,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 10.627388864666719,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 71
+      },
+      "position": {
+       "median_m": 0.5164300746645039,
+       "p95_m": 1.3430195497179513,
+       "max_m": 2.4771115179611685,
+       "rms_m": 0.7398508240054991,
+       "ratio_to_ref": 1.0017607935317445,
+       "ratio_ci95": [
+        0.9996587792186121,
+        1.0039842394867924
+       ]
+      },
+      "velocity_median_mps": 0.0001473033429941425,
+      "efficiency_rms_over_bound": 0.9864463068023576,
+      "cartesian_nees": {
+       "mean": 5.92446845820578,
+       "median": 5.040364988735972
+      },
+      "log_score_mean": -77.44000804083142,
+      "energy_score_mean_m": 0.40201974870240065,
+      "nci_db": 0.35515899113472826,
+      "inclination_db": -0.07550501061035296,
+      "prediction_24h": {
+       "nees_mean": 7.7748894469812875,
+       "nees_median": 6.93187746786611,
+       "position_median_m": 0.30484202949319134
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 15,
+     "r_mean": 1.014101122829378,
+     "r_standard_error": 0.0363200355034864,
+     "r_bounds": [
+      0.897134298694481,
+      1.1310679469642748
+     ],
+     "r_median": 0.855943541631902,
+     "exceedance": 0.06666666666666667,
+     "exceedance_lower": 0.028806109968432882,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 12.508570990333295,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 15
+      },
+      "position": {
+       "median_m": 0.5211619713035749,
+       "p95_m": 1.319388054887257,
+       "max_m": 2.4798034684131065,
+       "rms_m": 0.7222881932310208,
+       "ratio_to_ref": 0.9940358924562184,
+       "ratio_ci95": [
+        0.9861209097101402,
+        0.9999093599494183
+       ]
+      },
+      "velocity_median_mps": 0.0001492346268504257,
+      "efficiency_rms_over_bound": 0.963029975154008,
+      "cartesian_nees": {
+       "mean": 6.085377526367093,
+       "median": 5.136018805366622
+      },
+      "log_score_mean": -77.36061762316922,
+      "energy_score_mean_m": 0.3941006141462163,
+      "nci_db": 0.31998022702982215,
+      "inclination_db": 0.040054874156923624,
+      "prediction_24h": {
+       "nees_mean": 8.585628755325315,
+       "nees_median": 7.353255422885785,
+       "position_median_m": 0.3035386309428716
+      }
+     }
+    }
+   }
+  },
+  "C7": {
+   "name": "gap",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 4.581116819224462e-05,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9996430180237739,
+     "r_standard_error": 0.03249429334629274,
+     "r_bounds": [
+      0.8950488105575664,
+      1.1042372254899815
+     ],
+     "r_median": 0.8869325365140247,
+     "exceedance": 0.04666666666666667,
+     "exceedance_lower": 0.01693452177732456,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.22763785700013006,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.8046722041905676,
+       "p95_m": 5.797049579538043,
+       "max_m": 9.374352027967197,
+       "rms_m": 3.0352166329688024,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.007444265792218404,
+      "efficiency_rms_over_bound": 0.9889524336756826,
+      "cartesian_nees": {
+       "mean": 6.020067925349631,
+       "median": 5.305677346022637
+      },
+      "log_score_mean": -64.9085546715706,
+      "energy_score_mean_m": 1.6457464100884525,
+      "nci_db": 0.26317422305918825,
+      "inclination_db": -0.013167294264710427,
+      "prediction_24h": {
+       "nees_mean": 6.025837335730257,
+       "nees_median": 5.356005455098154,
+       "position_median_m": 8.662469437681949
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.993968777021034,
+     "r_standard_error": 0.03316561424393688,
+     "r_bounds": [
+      0.8872136892889813,
+      1.1007238647530868
+     ],
+     "r_median": 0.8839779221883162,
+     "exceedance": 0.043333333333333335,
+     "exceedance_lower": 0.014991145015335819,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 2.1906149559997234,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.801532330648923,
+       "p95_m": 5.787740015910551,
+       "max_m": 9.377354802422085,
+       "rms_m": 3.0349292090454583,
+       "ratio_to_ref": 1.000339421546069,
+       "ratio_ci95": [
+        0.9996766834792326,
+        1.0010347233208854
+       ]
+      },
+      "velocity_median_mps": 0.007445824293058871,
+      "efficiency_rms_over_bound": 0.9888587834942095,
+      "cartesian_nees": {
+       "mean": 5.963465495510763,
+       "median": 5.308517567170018
+      },
+      "log_score_mean": -64.85928428104191,
+      "energy_score_mean_m": 1.6456522243698726,
+      "nci_db": 0.31107052928100226,
+      "inclination_db": -0.050918728908902706,
+      "prediction_24h": {
+       "nees_mean": 5.948228092633234,
+       "nees_median": 5.2485096754853755,
+       "position_median_m": 8.64018918862228
+      },
+      "nis_per_component": [
+       1.0122901750736157,
+       1.000038636408376,
+       1.0012059903930572,
+       1.0094906474390606
+      ],
+      "r_over_updates": {
+       "max": 1.0263152593072407,
+       "fraction_outside_0.8_1.25": 0.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.02
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.0196713348066344,
+     "r_standard_error": 0.034299027998340906,
+     "r_bounds": [
+      0.9092679599088995,
+      1.1300747097043693
+     ],
+     "r_median": 0.8911254722232849,
+     "exceedance": 0.043333333333333335,
+     "exceedance_lower": 0.014991145015335819,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.24771270333289674,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.8056284953647435,
+       "p95_m": 5.790645269794217,
+       "max_m": 9.380076525244533,
+       "rms_m": 3.035201088584257,
+       "ratio_to_ref": 1.0008475282925051,
+       "ratio_ci95": [
+        1.000009024655353,
+        1.0017639391466167
+       ]
+      },
+      "velocity_median_mps": 0.007444103497723271,
+      "efficiency_rms_over_bound": 0.988947368911356,
+      "cartesian_nees": {
+       "mean": 6.167597146054636,
+       "median": 5.4529500314082435
+      },
+      "log_score_mean": -64.84846962552996,
+      "energy_score_mean_m": 1.6458640756430452,
+      "nci_db": 0.31687824175776635,
+      "inclination_db": 0.06144298542618458,
+      "prediction_24h": {
+       "nees_mean": 6.221163172994695,
+       "nees_median": 5.599381913953762,
+       "position_median_m": 8.643249060134789
+      },
+      "nis_per_component": [
+       1.0122897624875102,
+       1.0000268781005952,
+       1.0012059932740205,
+       1.0094906482437647
+      ],
+      "r_over_updates": {
+       "max": 1.044175569666636,
+       "fraction_outside_0.8_1.25": 0.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.02
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9996584709677707,
+     "r_standard_error": 0.032494310288793286,
+     "r_bounds": [
+      0.8950642089662206,
+      1.1042527329693208
+     ],
+     "r_median": 0.8871797285885354,
+     "exceedance": 0.04666666666666667,
+     "exceedance_lower": 0.01693452177732456,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.6938912286670044,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.804665738530379,
+       "p95_m": 5.796993825590975,
+       "max_m": 9.374316515353177,
+       "rms_m": 3.0352120064695827,
+       "ratio_to_ref": 0.9999968594503693,
+       "ratio_ci95": [
+        0.9999879951508687,
+        1.00000520416435
+       ]
+      },
+      "velocity_median_mps": 0.007444328325433042,
+      "efficiency_rms_over_bound": 0.9889509262420408,
+      "cartesian_nees": {
+       "mean": 6.020113563681898,
+       "median": 5.306704614098203
+      },
+      "log_score_mean": -64.90850832585399,
+      "energy_score_mean_m": 1.6457427427370497,
+      "nci_db": 0.2631047326022887,
+      "inclination_db": -0.013083854695749636,
+      "prediction_24h": {
+       "nees_mean": 6.028899430515597,
+       "nees_median": 5.275626009644041,
+       "position_median_m": 8.662765936989105
+      },
+      "iterations_median": 1.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.9996398344092726,
+     "r_standard_error": 0.03249223165465445,
+     "r_bounds": [
+      0.8950522632161069,
+      1.1042274056024384
+     ],
+     "r_median": 0.886517300076167,
+     "exceedance": 0.04666666666666667,
+     "exceedance_lower": 0.01693452177732456,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 2.152991347666442,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.8046966359335324,
+       "p95_m": 5.797014816037102,
+       "max_m": 9.374326112426276,
+       "rms_m": 3.035349176067949,
+       "ratio_to_ref": 0.9999382412003864,
+       "ratio_ci95": [
+        0.9996313882926569,
+        1.0001846238253502
+       ]
+      },
+      "velocity_median_mps": 0.007443881396322594,
+      "efficiency_rms_over_bound": 0.9889956196608425,
+      "cartesian_nees": {
+       "mean": 6.020060540716768,
+       "median": 5.305496702619813
+      },
+      "log_score_mean": -64.90856422080054,
+      "energy_score_mean_m": 1.6458176852225863,
+      "nci_db": 0.2631338345517641,
+      "inclination_db": -0.013167477221912154,
+      "prediction_24h": {
+       "nees_mean": 6.028332837836974,
+       "nees_median": 5.340531835187733,
+       "position_median_m": 8.662403818534338
+      }
+     }
+    }
+   }
+  },
+  "C8": {
+   "name": "gap, prior 2 km",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 4.581116819224462e-05,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.013580042308613,
+     "r_standard_error": 0.03242176735733522,
+     "r_bounds": [
+      0.9092192850133285,
+      1.1179407996038975
+     ],
+     "r_median": 0.9423316812723836,
+     "exceedance": 0.05333333333333334,
+     "exceedance_lower": 0.02097119084468053,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.33323010166694683,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 2.4781690125707843,
+       "p95_m": 7.953075136171818,
+       "max_m": 13.152499191067252,
+       "rms_m": 4.013498718955132,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.010243679962459992,
+      "efficiency_rms_over_bound": 1.0329142583235909,
+      "cartesian_nees": {
+       "mean": 6.14117745235307,
+       "median": 5.583386687210323
+      },
+      "log_score_mean": -64.62151966534593,
+      "energy_score_mean_m": 2.1859070548366306,
+      "nci_db": 0.2743612633451711,
+      "inclination_db": 0.04528118050682971,
+      "prediction_24h": {
+       "nees_mean": 6.11561348223692,
+       "nees_median": 5.645907823801751,
+       "position_median_m": 11.884136227219276
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 21.689469279150813,
+     "r_standard_error": 4.542125598991528,
+     "r_bounds": [
+      7.069055098249915,
+      36.30988346005171
+     ],
+     "r_median": 1.63446538427084,
+     "exceedance": 0.4066666666666667,
+     "exceedance_lower": 0.31766809504632615,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 2.181553103333766,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 2.844188757046072,
+       "p95_m": 8.829567135850857,
+       "max_m": 22.676975113657143,
+       "rms_m": 4.644842951332462,
+       "ratio_to_ref": 1.1227084451701694,
+       "ratio_ci95": [
+        1.0398176565833623,
+        1.2141789964860987
+       ]
+      },
+      "velocity_median_mps": 0.011713310046416263,
+      "efficiency_rms_over_bound": 1.195397045835899,
+      "cartesian_nees": {
+       "mean": 130.21764548496304,
+       "median": 9.796601599688518
+      },
+      "log_score_mean": 3.6635965703980236,
+      "energy_score_mean_m": 2.527044176668339,
+      "nci_db": 6.197597197549655,
+      "inclination_db": 6.18914869606618,
+      "prediction_24h": {
+       "nees_mean": 130.2660617784693,
+       "nees_median": 9.653316121395623,
+       "position_median_m": 35.43745843439233
+      },
+      "nis_per_component": [
+       1.010386143172351,
+       1.0957061929839649,
+       1.0080130724455674,
+       1.0106017985093776
+      ],
+      "r_over_updates": {
+       "max": 71.2259020700174,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.03333333333333333
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 123781.38763038853,
+     "r_standard_error": 19644.873048268346,
+     "r_bounds": [
+      60547.51744400048,
+      187015.25781677658
+     ],
+     "r_median": 8331.883477154617,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.2590048799999931,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 5.295020274420583,
+       "p95_m": 48.98298699176897,
+       "max_m": 222.1143294729614,
+       "rms_m": 25.6789808195271,
+       "ratio_to_ref": 2.495947136031184,
+       "ratio_ci95": [
+        2.1361336110989404,
+        2.926943076501737
+       ]
+      },
+      "velocity_median_mps": 0.020376432692248696,
+      "efficiency_rms_over_bound": 6.608743962577573,
+      "cartesian_nees": {
+       "mean": 765274.6113690309,
+       "median": 50364.250424313024
+      },
+      "log_score_mean": 371276.47499976127,
+      "energy_score_mean_m": 10.72254296052749,
+      "nci_db": 42.366905370347,
+      "inclination_db": 42.366905370347,
+      "prediction_24h": {
+       "nees_mean": 742831.7537997633,
+       "nees_median": 50086.03605279661,
+       "position_median_m": 55.474750494907155
+      },
+      "nis_per_component": [
+       1.0458542522760583,
+       3.9603176279503614,
+       1.0118927174078747,
+       1.013368347267169
+      ],
+      "r_over_updates": {
+       "max": 318450.12151373405,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.5333333333333333
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.0135507918853577,
+     "r_standard_error": 0.03242168853076135,
+     "r_bounds": [
+      0.9091902883208725,
+      1.117911295449843
+     ],
+     "r_median": 0.9429721383650826,
+     "exceedance": 0.05333333333333334,
+     "exceedance_lower": 0.02097119084468053,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.9626417533339312,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 2.478173134948725,
+       "p95_m": 7.953182564118059,
+       "max_m": 13.152493081394136,
+       "rms_m": 4.013489669133702,
+       "ratio_to_ref": 0.9999982483979778,
+       "ratio_ci95": [
+        0.9999875941112446,
+        1.0000079311043988
+       ]
+      },
+      "velocity_median_mps": 0.01024366107107209,
+      "efficiency_rms_over_bound": 1.0329119292610336,
+      "cartesian_nees": {
+       "mean": 6.140927487153391,
+       "median": 5.5849053944609945
+      },
+      "log_score_mean": -64.62163307313693,
+      "energy_score_mean_m": 2.185901754498228,
+      "nci_db": 0.27435127555765604,
+      "inclination_db": 0.04515102187674614,
+      "prediction_24h": {
+       "nees_mean": 6.109015300944657,
+       "nees_median": 5.638936215714738,
+       "position_median_m": 11.884095876275893
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 227,
+     "r_mean": 1.0677653145000605,
+     "r_standard_error": 0.06781383421948109,
+     "r_bounds": [
+      0.842828821501967,
+      1.292701807498154
+     ],
+     "r_median": 0.9282805589929762,
+     "exceedance": 0.0821917808219178,
+     "exceedance_lower": 0.014598510962197516,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 4.2664118183329025,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 227
+      },
+      "position": {
+       "median_m": 2.2676005882622583,
+       "p95_m": 8.002357587825355,
+       "max_m": 11.451927946370567,
+       "rms_m": 4.063612640100469,
+       "ratio_to_ref": 0.9999130584996925,
+       "ratio_ci95": [
+        0.9997764166655101,
+        1.0000304121323778
+       ]
+      },
+      "velocity_median_mps": 0.01136386971574004,
+      "efficiency_rms_over_bound": 1.045811579916607,
+      "cartesian_nees": {
+       "mean": 6.514361267031674,
+       "median": 5.535564244495381
+      },
+      "log_score_mean": -64.458964147096,
+      "energy_score_mean_m": 2.2162289435871965,
+      "nci_db": 0.5922418561109748,
+      "inclination_db": 0.2155039708040162,
+      "prediction_24h": {
+       "nees_mean": 6.479906312128366,
+       "nees_median": 5.57591292969089,
+       "position_median_m": 13.226594501614608
+      }
+     }
+    },
+    "BLS_LM_NIELSEN": {
+     "trials": 300,
+     "failed": 100,
+     "r_mean": 1.0436790553407898,
+     "r_standard_error": 0.04020846490926285,
+     "r_bounds": [
+      0.9136394425845702,
+      1.1737186680970093
+     ],
+     "r_median": 0.9266263233013601,
+     "exceedance": 0.06,
+     "exceedance_lower": 0.01977767945260559,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 3.7487195593341314,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 100
+      },
+      "position": {
+       "median_m": 2.298475442823783,
+       "p95_m": 7.814563748249291,
+       "max_m": 13.152457873202408,
+       "rms_m": 3.975731555575273,
+       "ratio_to_ref": 1.0000863581783415,
+       "ratio_ci95": [
+        0.999840985297559,
+        1.0003163461521294
+       ]
+      },
+      "velocity_median_mps": 0.009505301954006513,
+      "efficiency_rms_over_bound": 1.0231944990105373,
+      "cartesian_nees": {
+       "mean": 6.313817388296527,
+       "median": 5.530612084191898
+      },
+      "log_score_mean": -64.53122311596239,
+      "energy_score_mean_m": 2.156584569160066,
+      "nci_db": 0.3532977081151213,
+      "inclination_db": 0.16378130140475164,
+      "prediction_24h": {
+       "nees_mean": 6.294196150237106,
+       "nees_median": 5.617960317260952,
+       "position_median_m": 11.177806445015289
+      }
+     }
+    }
+   }
+  },
+  "C9": {
+   "name": "coloured noise",
+   "kind": "noise_mismatch",
+   "valid": true,
+   "controls": {
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    },
+    "V2_known_answer": {
+     "mean_nees": 62.86748524266726,
+     "standard_error": 2.0793078916494228,
+     "expected": 62.81264937613469,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 10.477914207111208,
+     "r_standard_error": 0.3465513152749038,
+     "r_bounds": [
+      9.362418025019721,
+      11.593410389202695
+     ],
+     "r_median": 9.03462792654613,
+     "exceedance": 0.9833333333333333,
+     "exceedance_lower": 0.9447066235868292,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.19845591966659412,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 4.46322434643468,
+       "p95_m": 13.50559157052945,
+       "max_m": 21.28651119275748,
+       "rms_m": 6.840144267880165,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.017520503370587776,
+      "efficiency_rms_over_bound": 2.623723040906304,
+      "cartesian_nees": {
+       "mean": 63.45105820079733,
+       "median": 54.8258591606231
+      },
+      "log_score_mean": -38.23321763810979,
+      "energy_score_mean_m": 4.313301354593989,
+      "nci_db": 10.090817129354093,
+      "inclination_db": 10.090817129354093,
+      "prediction_24h": {
+       "nees_mean": 62.86538128742742,
+       "nees_median": 54.89477770937607,
+       "position_median_m": 20.633221437407883
+      },
+      "iterations_median": 2.5
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 10.553559007275757,
+     "r_standard_error": 0.35508875776478593,
+     "r_bounds": [
+      9.410582091213502,
+      11.696535923338011
+     ],
+     "r_median": 9.036198365766946,
+     "exceedance": 0.9866666666666667,
+     "exceedance_lower": 0.9501405827688202,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 3.3125049346668916,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 4.49740576016154,
+       "p95_m": 13.493363247740806,
+       "max_m": 21.205585388715026,
+       "rms_m": 6.8333253306926265,
+       "ratio_to_ref": 1.003519087225192,
+       "ratio_ci95": [
+        0.9987784915541459,
+        1.0086316216020557
+       ]
+      },
+      "velocity_median_mps": 0.017418004336573,
+      "efficiency_rms_over_bound": 2.621107452416826,
+      "cartesian_nees": {
+       "mean": 62.747408255257966,
+       "median": 55.065300738470384
+      },
+      "log_score_mean": -37.99655068907256,
+      "energy_score_mean_m": 4.310584904621096,
+      "nci_db": 10.115679544448197,
+      "inclination_db": 10.115679544448197,
+      "prediction_24h": {
+       "nees_mean": 63.043031430474315,
+       "nees_median": 53.96262641990687,
+       "position_median_m": 20.423257574749975
+      },
+      "nis_per_component": [
+       0.9443152111253045,
+       0.6726955997004902,
+       0.9913753409700972,
+       0.9731575734257513
+      ],
+      "r_over_updates": {
+       "max": 10.553559007275746,
+       "fraction_outside_0.8_1.25": 0.9810126582278481
+      },
+      "ljung_box_reject_fraction_1pct": 0.9933333333333333
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 10.537577847873882,
+     "r_standard_error": 0.35115277174628007,
+     "r_bounds": [
+      9.407270274511786,
+      11.667885421235978
+     ],
+     "r_median": 9.018468843073672,
+     "exceedance": 0.9833333333333333,
+     "exceedance_lower": 0.9447066235868292,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.395547619000184,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 4.471432228819529,
+       "p95_m": 13.493010401355978,
+       "max_m": 21.292182273877863,
+       "rms_m": 6.840779467947067,
+       "ratio_to_ref": 1.0032757700769237,
+       "ratio_ci95": [
+        0.999173665044664,
+        1.0080284510020492
+       ]
+      },
+      "velocity_median_mps": 0.017638807725630017,
+      "efficiency_rms_over_bound": 2.6239666891373723,
+      "cartesian_nees": {
+       "mean": 62.939314821870795,
+       "median": 55.04486270624014
+      },
+      "log_score_mean": -38.05414380027665,
+      "energy_score_mean_m": 4.315127375202535,
+      "nci_db": 10.112389555252044,
+      "inclination_db": 10.112389555252044,
+      "prediction_24h": {
+       "nees_mean": 63.20420480131275,
+       "nees_median": 54.68672248823947,
+       "position_median_m": 20.67907598530706
+      },
+      "nis_per_component": [
+       0.9443172423414569,
+       0.6727687891852518,
+       0.9913755302304488,
+       0.9731575693025852
+      ],
+      "r_over_updates": {
+       "max": 10.53757784787389,
+       "fraction_outside_0.8_1.25": 0.9810126582278481
+      },
+      "ljung_box_reject_fraction_1pct": 0.9933333333333333
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 3,
+     "r_mean": 10.500636094557857,
+     "r_standard_error": 0.3487191664127746,
+     "r_bounds": [
+      9.378054863682173,
+      11.62321732543354
+     ],
+     "r_median": 9.084663893687697,
+     "exceedance": 0.9831649831649831,
+     "exceedance_lower": 0.9441593268859694,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 1.2127920573328932,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 3
+      },
+      "position": {
+       "median_m": 4.483862085875764,
+       "p95_m": 13.52174816353091,
+       "max_m": 21.28641395462963,
+       "rms_m": 6.85540751826263,
+       "ratio_to_ref": 1.0000055375394992,
+       "ratio_ci95": [
+        0.999990702907736,
+        1.0000195652502322
+       ]
+      },
+      "velocity_median_mps": 0.017581275713046473,
+      "efficiency_rms_over_bound": 2.6295776749811504,
+      "cartesian_nees": {
+       "mean": 63.593091099629284,
+       "median": 55.15965069928087
+      },
+      "log_score_mean": -38.165052261374896,
+      "energy_score_mean_m": 4.326065324372907,
+      "nci_db": 10.100149768627142,
+      "inclination_db": 10.100149768627142,
+      "prediction_24h": {
+       "nees_mean": 63.146983215295954,
+       "nees_median": 55.10035819726463,
+       "position_median_m": 20.653967615412284
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 10.478267660784635,
+     "r_standard_error": 0.3465613134983213,
+     "r_bounds": [
+      9.362739295926675,
+      11.593796025642595
+     ],
+     "r_median": 9.033778887682661,
+     "exceedance": 0.9833333333333333,
+     "exceedance_lower": 0.9447066235868292,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 2.186193285999713,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 4.4633537902516744,
+       "p95_m": 13.506105136521755,
+       "max_m": 21.284638786360706,
+       "rms_m": 6.840749421056591,
+       "ratio_to_ref": 1.0002391990070567,
+       "ratio_ci95": [
+        0.9998559171753391,
+        1.0007407959138785
+       ]
+      },
+      "velocity_median_mps": 0.01750690472273453,
+      "efficiency_rms_over_bound": 2.62395516383677,
+      "cartesian_nees": {
+       "mean": 63.45310399814106,
+       "median": 54.82418811908023
+      },
+      "log_score_mean": -38.23215727618743,
+      "energy_score_mean_m": 4.313769905203273,
+      "nci_db": 10.090952284224203,
+      "inclination_db": 10.090952284224203,
+      "prediction_24h": {
+       "nees_mean": 62.81279895545779,
+       "nees_median": 54.679323322612355,
+       "position_median_m": 20.6111525260018
+      }
+     }
+    }
+   }
+  },
+  "C10": {
+   "name": "outliers",
+   "kind": "noise_mismatch",
+   "valid": true,
+   "controls": {
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 8.506033165783178,
+     "r_standard_error": 0.37587143585065264,
+     "r_bounds": [
+      7.29615995749352,
+      9.715906374072835
+     ],
+     "r_median": 6.907502210526557,
+     "exceedance": 0.8833333333333333,
+     "exceedance_lower": 0.8134556925755666,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.21824422833378776,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 3.843233256961163,
+       "p95_m": 13.738401912185807,
+       "max_m": 27.98692335215607,
+       "rms_m": 6.696763860147825,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.01472968873292176,
+      "efficiency_rms_over_bound": 2.568725592804458,
+      "cartesian_nees": {
+       "mean": 51.510233871021036,
+       "median": 40.668921917107426
+      },
+      "log_score_mean": -44.14885766164679,
+      "energy_score_mean_m": 3.956603184149103,
+      "nci_db": 9.275273083187807,
+      "inclination_db": 9.275273083187807,
+      "prediction_24h": {
+       "nees_mean": 51.12155363625812,
+       "nees_median": 40.380985245734976,
+       "position_median_m": 17.208486240601722
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 8.657166051413299,
+     "r_standard_error": 0.38439248790216185,
+     "r_bounds": [
+      7.41986486749088,
+      9.894467235335718
+     ],
+     "r_median": 7.078917731171585,
+     "exceedance": 0.89,
+     "exceedance_lower": 0.8214131575757109,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 3.701962286333146,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 3.820162844589151,
+       "p95_m": 13.5521500108297,
+       "max_m": 27.62266862740463,
+       "rms_m": 6.685128692559396,
+       "ratio_to_ref": 1.0040978064226376,
+       "ratio_ci95": [
+        0.9957174388026108,
+        1.0141289137369573
+       ]
+      },
+      "velocity_median_mps": 0.014811725200686278,
+      "efficiency_rms_over_bound": 2.5642626083861444,
+      "cartesian_nees": {
+       "mean": 50.99139487964184,
+       "median": 41.21475100263879
+      },
+      "log_score_mean": -43.68535092420978,
+      "energy_score_mean_m": 3.9474813513186473,
+      "nci_db": 9.368808011841363,
+      "inclination_db": 9.368808011841363,
+      "prediction_24h": {
+       "nees_mean": 51.791577912182,
+       "nees_median": 40.886589973974985,
+       "position_median_m": 17.450154374461068
+      },
+      "nis_per_component": [
+       9.00673390369168,
+       8.51475453361317,
+       8.965938250161349,
+       8.87300265837273
+      ],
+      "r_over_updates": {
+       "max": 8.85732383842298,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.06666666666666667
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 8.64778836857257,
+     "r_standard_error": 0.38529859749476,
+     "r_bounds": [
+      7.407570555145231,
+      9.88800618199991
+     ],
+     "r_median": 6.776706130626655,
+     "exceedance": 0.8866666666666667,
+     "exceedance_lower": 0.8174268113466336,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.44318451433306716,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 3.812124628007939,
+       "p95_m": 13.455905441776451,
+       "max_m": 27.648914583087937,
+       "rms_m": 6.6847144898490924,
+       "ratio_to_ref": 1.0082029338107772,
+       "ratio_ci95": [
+        0.9987614950517887,
+        1.0190892609934534
+       ]
+      },
+      "velocity_median_mps": 0.014706836055208825,
+      "efficiency_rms_over_bound": 2.564103729691183,
+      "cartesian_nees": {
+       "mean": 51.20479894247014,
+       "median": 41.04262558676725
+      },
+      "log_score_mean": -43.72367605646549,
+      "energy_score_mean_m": 3.9499879540372573,
+      "nci_db": 9.377458307019367,
+      "inclination_db": 9.377458307019367,
+      "prediction_24h": {
+       "nees_mean": 51.93896308040036,
+       "nees_median": 40.15910657781371,
+       "position_median_m": 17.414251839892533
+      },
+      "nis_per_component": [
+       9.006735938175394,
+       8.514878591255089,
+       8.965938186210382,
+       8.873002677562175
+      ],
+      "r_over_updates": {
+       "max": 8.839816634713486,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.06666666666666667
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 2,
+     "r_mean": 8.469029675801117,
+     "r_standard_error": 0.3773931202277646,
+     "r_bounds": [
+      7.2541814130702535,
+      9.683877938531982
+     ],
+     "r_median": 6.825558866747574,
+     "exceedance": 0.8825503355704698,
+     "exceedance_lower": 0.8122548517100194,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 1.371013896999745,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 2
+      },
+      "position": {
+       "median_m": 3.8668497783442035,
+       "p95_m": 13.768540044795754,
+       "max_m": 27.986880943894715,
+       "rms_m": 6.716082715150978,
+       "ratio_to_ref": 0.9999961845259401,
+       "ratio_ci95": [
+        0.9999754498520235,
+        1.0000157829493397
+       ]
+      },
+      "velocity_median_mps": 0.01466198334154177,
+      "efficiency_rms_over_bound": 2.576135864139482,
+      "cartesian_nees": {
+       "mean": 51.287003863958915,
+       "median": 40.53462991613685
+      },
+      "log_score_mean": -44.25986800498527,
+      "energy_score_mean_m": 3.97367420432997,
+      "nci_db": 9.254786148063804,
+      "inclination_db": 9.254786148063804,
+      "prediction_24h": {
+       "nees_mean": 50.84165430739661,
+       "nees_median": 40.52595648577004,
+       "position_median_m": 17.123114437821933
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 8.505934366551664,
+     "r_standard_error": 0.37585564360100554,
+     "r_bounds": [
+      7.296111991121128,
+      9.715756741982199
+     ],
+     "r_median": 6.908709948187077,
+     "exceedance": 0.8833333333333333,
+     "exceedance_lower": 0.8134556925755666,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 2.0921557313330896,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 3.871042307744997,
+       "p95_m": 13.736863140822791,
+       "max_m": 27.986997531585196,
+       "rms_m": 6.696356863942783,
+       "ratio_to_ref": 0.9997052839790566,
+       "ratio_ci95": [
+        0.9993841083408567,
+        1.0000287483030166
+       ]
+      },
+      "velocity_median_mps": 0.014797707427322948,
+      "efficiency_rms_over_bound": 2.568569478360243,
+      "cartesian_nees": {
+       "mean": 51.5088612879625,
+       "median": 40.73154154666926
+      },
+      "log_score_mean": -44.149154057026074,
+      "energy_score_mean_m": 3.956253360937098,
+      "nci_db": 9.275220913270065,
+      "inclination_db": 9.275220913270065,
+      "prediction_24h": {
+       "nees_mean": 51.07580194206675,
+       "nees_median": 40.834610935058066,
+       "position_median_m": 17.33056455017364
+      }
+     }
+    },
+    "SRUKF_ROBUST": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.290818419988805,
+     "r_standard_error": 0.08519322555426734,
+     "r_bounds": [
+      1.0165943335199399,
+      1.5650425064576703
+     ],
+     "r_median": 0.9246771174841195,
+     "exceedance": 0.11333333333333333,
+     "exceedance_lower": 0.06289594010435261,
+     "label": "UNRESOLVED",
+     "report_only": {
+      "elapsed_mean_s": 3.777872344999972,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.781901665009739,
+       "p95_m": 5.487524981484656,
+       "max_m": 8.262228348999193,
+       "rms_m": 2.7681670797495292,
+       "ratio_to_ref": 0.44301167866786084,
+       "ratio_ci95": [
+        0.3794405276257729,
+        0.5170881630790337
+       ]
+      },
+      "velocity_median_mps": 0.006956417816011743,
+      "efficiency_rms_over_bound": 1.0618056379778686,
+      "cartesian_nees": {
+       "mean": 7.75409020856097,
+       "median": 5.538595482335735
+      },
+      "log_score_mean": -65.53683978244936,
+      "energy_score_mean_m": 1.5004252872391963,
+      "nci_db": 1.0253688887645556,
+      "inclination_db": 0.967324702938937,
+      "prediction_24h": {
+       "nees_mean": 7.764009563054139,
+       "nees_median": 5.56482861661587,
+       "position_median_m": 8.167416885355511
+      },
+      "nis_per_component": [
+       1.193076757452022,
+       1.324380693516832,
+       1.1760053242152768,
+       1.1709740024439492
+      ],
+      "r_over_updates": {
+       "max": 3.7198858083837707,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.07333333333333333
+     }
+    }
+   }
+  },
+  "C11": {
+   "name": "J2 omitted",
+   "kind": "dynamics_mismatch",
+   "valid": true,
+   "controls": {
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    },
+    "V3_stressor": {
+     "r_mean": 0.9486449578611941,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 165722.08916275518,
+     "r_standard_error": 19.090754914590885,
+     "r_bounds": [
+      165660.63891489338,
+      165783.53941061697
+     ],
+     "r_median": 165697.17133711072,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.27617165300034685,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 51.652238408699716,
+       "p95_m": 55.74646791364381,
+       "max_m": 58.89113303879818,
+       "rms_m": 51.79398318232162,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.050853991512566435,
+      "efficiency_rms_over_bound": 19.866988433839804,
+      "cartesian_nees": {
+       "mean": 988780.3756819989,
+       "median": 988679.9298097971
+      },
+      "log_score_mean": 497096.59964947344,
+      "energy_score_mean_m": 50.35115150167558,
+      "nci_db": 52.72692295519393,
+      "inclination_db": 52.72692295519393,
+      "prediction_24h": {
+       "nees_mean": 5505238195.297614,
+       "nees_median": 5505239456.358698,
+       "position_median_m": 49.14745565656351
+      },
+      "iterations_median": 3.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 162431.33060105814,
+     "r_standard_error": 96.06427025865297,
+     "r_bounds": [
+      162122.11426862574,
+      162740.54693349055
+     ],
+     "r_median": 162473.93384145683,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 3.946277529333456,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 57.92500531438804,
+       "p95_m": 62.026431518360916,
+       "max_m": 65.21482831205171,
+       "rms_m": 58.061764599906176,
+       "ratio_to_ref": 1.1213436441196358,
+       "ratio_ci95": [
+        1.1201565465201684,
+        1.1225394065029366
+       ]
+      },
+      "velocity_median_mps": 0.024589750991723922,
+      "efficiency_rms_over_bound": 22.271166164111193,
+      "cartesian_nees": {
+       "mean": 970803.2651266332,
+       "median": 970760.1572113973
+      },
+      "log_score_mean": 487224.393760239,
+      "energy_score_mean_m": 56.535561018998536,
+      "nci_db": 52.64316608626636,
+      "inclination_db": 52.64316608626636,
+      "prediction_24h": {
+       "nees_mean": 5440905036.151031,
+       "nees_median": 5442703165.381472,
+       "position_median_m": 18.42769881754907
+      },
+      "nis_per_component": [
+       1.9825387409628172,
+       38.90762613565194,
+       1.001435842771389,
+       1.002926829796487
+      ],
+      "r_over_updates": {
+       "max": 5570937.296392586,
+       "fraction_outside_0.8_1.25": 0.9936708860759493
+      },
+      "ljung_box_reject_fraction_1pct": 1.0
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 165014.38090519284,
+     "r_standard_error": 22.512602924694793,
+     "r_bounds": [
+      164941.91624698913,
+      165086.84556339655
+     ],
+     "r_median": 165015.71405023246,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.4681906703329878,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 57.944909432351395,
+       "p95_m": 62.090067320681115,
+       "max_m": 65.27478507920809,
+       "rms_m": 58.09090516082499,
+       "ratio_to_ref": 1.1219097217264011,
+       "ratio_ci95": [
+        1.1207452434555267,
+        1.1230803782034267
+       ]
+      },
+      "velocity_median_mps": 0.024323382697062995,
+      "efficiency_rms_over_bound": 22.282343817405238,
+      "cartesian_nees": {
+       "mean": 986241.4747769469,
+       "median": 986279.4249216688
+      },
+      "log_score_mean": 494973.5347879384,
+      "energy_score_mean_m": 56.56507002360104,
+      "nci_db": 52.714235051138274,
+      "inclination_db": 52.714235051138274,
+      "prediction_24h": {
+       "nees_mean": 5504121417.033588,
+       "nees_median": 5504115300.318838,
+       "position_median_m": 18.11761781098192
+      },
+      "nis_per_component": [
+       1.9826028803116427,
+       38.90701901930417,
+       1.0014358984421412,
+       1.002926805474485
+      ],
+      "r_over_updates": {
+       "max": 5672325.25155934,
+       "fraction_outside_0.8_1.25": 0.9936708860759493
+      },
+      "ljung_box_reject_fraction_1pct": 1.0
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 165722.44631222982,
+     "r_standard_error": 19.090691030026168,
+     "r_bounds": [
+      165660.99627000277,
+      165783.89635445687
+     ],
+     "r_median": 165697.8648081614,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 1.5206863603333962,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 51.65176473967949,
+       "p95_m": 55.74636350034753,
+       "max_m": 58.890444611420094,
+       "rms_m": 51.793693304536156,
+       "ratio_to_ref": 0.999994397073615,
+       "ratio_ci95": [
+        0.9999934747398393,
+        0.9999952381865534
+       ]
+      },
+      "velocity_median_mps": 0.050854972602019086,
+      "efficiency_rms_over_bound": 19.866877243345133,
+      "cartesian_nees": {
+       "mean": 988782.4057360803,
+       "median": 988681.4431292542
+      },
+      "log_score_mean": 497097.6710978954,
+      "energy_score_mean_m": 50.350861829456264,
+      "nci_db": 52.726990120342286,
+      "inclination_db": 52.726990120342286,
+      "prediction_24h": {
+       "nees_mean": 5505241792.964344,
+       "nees_median": 5505241162.493467,
+       "position_median_m": 49.14871592655966
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 165722.02071840444,
+     "r_standard_error": 19.089918973366196,
+     "r_bounds": [
+      165660.5731613108,
+      165783.46827549807
+     ],
+     "r_median": 165697.45428682826,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 2.4226626119999857,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 51.65169603922777,
+       "p95_m": 55.74957711101947,
+       "max_m": 58.89089166158459,
+       "rms_m": 51.79518466758376,
+       "ratio_to_ref": 1.000020576906515,
+       "ratio_ci95": [
+        0.9999888114895793,
+        1.0000557394930103
+       ]
+      },
+      "velocity_median_mps": 0.05087040136441327,
+      "efficiency_rms_over_bound": 19.867449296131905,
+      "cartesian_nees": {
+       "mean": 988780.270248215,
+       "median": 988671.6097512982
+      },
+      "log_score_mean": 497096.39431641775,
+      "energy_score_mean_m": 50.35228486708653,
+      "nci_db": 52.72664856219158,
+      "inclination_db": 52.72664856219158,
+      "prediction_24h": {
+       "nees_mean": 5505244646.73591,
+       "nees_median": 5505243313.411318,
+       "position_median_m": 49.16666226598169
+      }
+     }
+    },
+    "SRUKF_DMC": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 6.117696105155661,
+     "r_standard_error": 0.045695445521657635,
+     "r_bounds": [
+      5.970609388783097,
+      6.264782821528224
+     ],
+     "r_median": 6.135759386882361,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 17.805948541666535,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 45.4501133668887,
+       "p95_m": 53.960688801696016,
+       "max_m": 61.55628069711539,
+       "rms_m": 45.3535145267343,
+       "ratio_to_ref": 0.8628395273861659,
+       "ratio_ci95": [
+        0.8477288485952733,
+        0.8778638583819294
+       ]
+      },
+      "velocity_median_mps": 0.013910565236435073,
+      "efficiency_rms_over_bound": 17.39657182504857,
+      "cartesian_nees": {
+       "mean": 36.703470858383696,
+       "median": 36.80918973600756
+      },
+      "log_score_mean": -30.496816002962927,
+      "energy_score_mean_m": 38.43721184249286,
+      "nci_db": 8.442993489630432,
+      "inclination_db": 8.442993489630432,
+      "prediction_24h": {
+       "nees_mean": 137048584.09490636,
+       "nees_median": 137049908.5515806,
+       "position_median_m": 592.2326166253738
+      },
+      "nis_per_component": [
+       1.0683321304799385,
+       1.012054201603686,
+       1.0014325007148288,
+       1.0028326006508768
+      ],
+      "r_over_updates": {
+       "max": 14.321160401237725,
+       "fraction_outside_0.8_1.25": 0.9936708860759493
+      },
+      "ljung_box_reject_fraction_1pct": 0.0033333333333333335
+     }
+    }
+   }
+  },
+  "C12": {
+   "name": "SRP omitted",
+   "kind": "dynamics_mismatch",
+   "valid": true,
+   "controls": {
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 466.89596443645297,
+     "r_standard_error": 1.0157913515611747,
+     "r_bounds": [
+      463.62628596598114,
+      470.1656429069248
+     ],
+     "r_median": 466.09450891314896,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.22162713133341944,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.6716154691074578,
+       "p95_m": 5.079007259348169,
+       "max_m": 8.024564261956387,
+       "rms_m": 2.5491772707468763,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.008400073492185602,
+      "efficiency_rms_over_bound": 0.9778061512562243,
+      "cartesian_nees": {
+       "mean": 2791.9230326092024,
+       "median": 2786.122683411886
+      },
+      "log_score_mean": 1331.0209470877878,
+      "energy_score_mean_m": 1.4603574198259843,
+      "nci_db": 27.24204920320942,
+      "inclination_db": 27.24204920320942,
+      "prediction_24h": {
+       "nees_mean": 62040.5623877048,
+       "nees_median": 62034.53161309795,
+       "position_median_m": 9.849987277154568
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 461.934081035322,
+     "r_standard_error": 1.0570298588877143,
+     "r_bounds": [
+      458.53166205731117,
+      465.3365000133328
+     ],
+     "r_median": 460.9806281717519,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 3.726607068333251,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.6379732356626389,
+       "p95_m": 5.104452051961998,
+       "max_m": 8.013881927359101,
+       "rms_m": 2.5398812013519265,
+       "ratio_to_ref": 0.9973530951254117,
+       "ratio_ci95": [
+        0.9931953583166029,
+        1.0016605533006568
+       ]
+      },
+      "velocity_median_mps": 0.00834147845676161,
+      "efficiency_rms_over_bound": 0.9742403914555245,
+      "cartesian_nees": {
+       "mean": 2762.453592458121,
+       "median": 2754.3667165978886
+      },
+      "log_score_mean": 1316.1446560366492,
+      "energy_score_mean_m": 1.454045273081524,
+      "nci_db": 27.19470245400813,
+      "inclination_db": 27.19470245400813,
+      "prediction_24h": {
+       "nees_mean": 61723.91845720064,
+       "nees_median": 61737.06047221939,
+       "position_median_m": 9.800461381265512
+      },
+      "nis_per_component": [
+       1.007919412139426,
+       1.4099066362687847,
+       1.0014125688603859,
+       1.0028325548633124
+      ],
+      "r_over_updates": {
+       "max": 464.99922262999104,
+       "fraction_outside_0.8_1.25": 0.8037974683544303
+      },
+      "ljung_box_reject_fraction_1pct": 0.5466666666666666
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 464.49970553666975,
+     "r_standard_error": 1.0412876659117538,
+     "r_bounds": [
+      461.1479582929402,
+      467.8514527803993
+     ],
+     "r_median": 463.3819048785873,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.4406571996663115,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.6696117417590992,
+       "p95_m": 5.09094568495534,
+       "max_m": 8.011233716981872,
+       "rms_m": 2.547054958752636,
+       "ratio_to_ref": 1.000122225741862,
+       "ratio_ci95": [
+        0.9983566974010181,
+        1.0019591425598928
+       ]
+      },
+      "velocity_median_mps": 0.008367986366996755,
+      "efficiency_rms_over_bound": 0.97699208087098,
+      "cartesian_nees": {
+       "mean": 2777.583044839759,
+       "median": 2773.149228168298
+      },
+      "log_score_mean": 1323.8314069144071,
+      "energy_score_mean_m": 1.45938419807436,
+      "nci_db": 27.219502929881347,
+      "inclination_db": 27.219502929881347,
+      "prediction_24h": {
+       "nees_mean": 62004.67735029716,
+       "nees_median": 62000.0118979174,
+       "position_median_m": 9.893201443612224
+      },
+      "nis_per_component": [
+       1.0079198728041616,
+       1.409807084824957,
+       1.0014126019955474,
+       1.0028325576360833
+      ],
+      "r_over_updates": {
+       "max": 468.1831210626718,
+       "fraction_outside_0.8_1.25": 0.8037974683544303
+      },
+      "ljung_box_reject_fraction_1pct": 0.5433333333333333
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 466.9104898874037,
+     "r_standard_error": 1.0159137632946122,
+     "r_bounds": [
+      463.64041739210705,
+      470.1805623827003
+     ],
+     "r_median": 466.1298787291398,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 1.2479701176662639,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.6714172234793239,
+       "p95_m": 5.078303359635776,
+       "max_m": 8.02402766626607,
+       "rms_m": 2.5491172943320786,
+       "ratio_to_ref": 0.9999867133913218,
+       "ratio_ci95": [
+        0.9999685855493963,
+        1.0000051501322595
+       ]
+      },
+      "velocity_median_mps": 0.0083998974147129,
+      "efficiency_rms_over_bound": 0.9777831456739948,
+      "cartesian_nees": {
+       "mean": 2792.010740594675,
+       "median": 2786.090755356732
+      },
+      "log_score_mean": 1331.0645234485355,
+      "energy_score_mean_m": 1.460319236561755,
+      "nci_db": 27.24216706284436,
+      "inclination_db": 27.24216706284436,
+      "prediction_24h": {
+       "nees_mean": 62043.17670424722,
+       "nees_median": 62030.75223039635,
+       "position_median_m": 9.849090208095202
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 466.90262239243776,
+     "r_standard_error": 1.0157697585871588,
+     "r_bounds": [
+      463.63301342647804,
+      470.1722313583975
+     ],
+     "r_median": 466.1029375952896,
+     "exceedance": 1.0,
+     "exceedance_lower": 0.9761417913952172,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 2.4637677366665836,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 1.6715364618034487,
+       "p95_m": 5.077214502996705,
+       "max_m": 8.038854083483809,
+       "rms_m": 2.5491788277157705,
+       "ratio_to_ref": 0.9998621355231245,
+       "ratio_ci95": [
+        0.9993677873328496,
+        1.0003139894975457
+       ]
+      },
+      "velocity_median_mps": 0.008399213832775542,
+      "efficiency_rms_over_bound": 0.9778067484739147,
+      "cartesian_nees": {
+       "mean": 2791.964221490066,
+       "median": 2786.181217820097
+      },
+      "log_score_mean": 1331.0409209580637,
+      "energy_score_mean_m": 1.46028990072805,
+      "nci_db": 27.242004002710896,
+      "inclination_db": 27.242004002710896,
+      "prediction_24h": {
+       "nees_mean": 62039.63375044027,
+       "nees_median": 62040.63409524627,
+       "position_median_m": 9.84655693373821
+      }
+     }
+    },
+    "SRUKF_DMC": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 0.43148323496773844,
+     "r_standard_error": 0.0210472777388379,
+     "r_bounds": [
+      0.3637352365436994,
+      0.4992312333917775
+     ],
+     "r_median": 0.34851326320963844,
+     "exceedance": 0.01,
+     "exceedance_lower": 0.0005664986560673581,
+     "label": "PESSIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 16.751541143332968,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 3.7936471777358687,
+       "p95_m": 11.423699003712699,
+       "max_m": 17.590654542858324,
+       "rms_m": 5.867572938854536,
+       "ratio_to_ref": 2.2318894071694597,
+       "ratio_ci95": [
+        1.9881561709006836,
+        2.502773514907231
+       ]
+      },
+      "velocity_median_mps": 0.007644895748071102,
+      "efficiency_rms_over_bound": 2.2506669027672435,
+      "cartesian_nees": {
+       "mean": 2.5888756566241384,
+       "median": 2.0911355286043154
+      },
+      "log_score_mean": -47.55584664334918,
+      "energy_score_mean_m": 3.5295162101571327,
+      "nci_db": 4.300418478959863,
+      "inclination_db": -4.300418478959863,
+      "prediction_24h": {
+       "nees_mean": 1410.3721558676102,
+       "nees_median": 1408.0963717987702,
+       "position_median_m": 93.02355715984199
+      },
+      "nis_per_component": [
+       0.9887934560373236,
+       0.8356654467095268,
+       1.001407268229783,
+       1.0028248589224131
+      ],
+      "r_over_updates": {
+       "max": 1.0263152583395827,
+       "fraction_outside_0.8_1.25": 0.9493670886075949
+      },
+      "ljung_box_reject_fraction_1pct": 0.14666666666666667
+     }
+    }
+   }
+  },
+  "C13": {
+   "name": "centre, held-out orbit",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 0.0008175538823707029,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 1.0,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.0203535289147958,
+     "r_standard_error": 0.03559281880171782,
+     "r_bounds": [
+      0.9057856374275128,
+      1.1349214204020788
+     ],
+     "r_median": 0.8721596327169882,
+     "exceedance": 0.06,
+     "exceedance_lower": 0.025180168286225837,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.18936195366613295,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 7.078277537498872,
+       "p95_m": 18.97324824389764,
+       "max_m": 39.26028560877361,
+       "rms_m": 10.414165047970082,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.004920958747739328,
+      "efficiency_rms_over_bound": 1.0044663466170212,
+      "cartesian_nees": {
+       "mean": 6.128994276453381,
+       "median": 5.229981605634238
+      },
+      "log_score_mean": -67.14751226099776,
+      "energy_score_mean_m": 5.721939344692126,
+      "nci_db": 0.22928367172121947,
+      "inclination_db": 0.08331588711297312,
+      "prediction_24h": {
+       "nees_mean": 6.169475920505919,
+       "nees_median": 5.396552780700684,
+       "position_median_m": 6.811215036280115
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.0251775412851734,
+     "r_standard_error": 0.03603773137032673,
+     "r_bounds": [
+      0.909177543642835,
+      1.1411775389275118
+     ],
+     "r_median": 0.8858253382935293,
+     "exceedance": 0.06666666666666667,
+     "exceedance_lower": 0.02953582065706737,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 3.0908681373329214,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 7.034179585633469,
+       "p95_m": 19.062979491595673,
+       "max_m": 39.45521721409315,
+       "rms_m": 10.410339736871451,
+       "ratio_to_ref": 1.0000864800751537,
+       "ratio_ci95": [
+        0.9829603578587498,
+        1.0184650706811176
+       ]
+      },
+      "velocity_median_mps": 0.004901133031479321,
+      "efficiency_rms_over_bound": 1.0040973879682753,
+      "cartesian_nees": {
+       "mean": 6.145779487942932,
+       "median": 5.313953825056831
+      },
+      "log_score_mean": -67.13099389258518,
+      "energy_score_mean_m": 5.7186396186974395,
+      "nci_db": 0.2463158425553578,
+      "inclination_db": 0.10282922008323515,
+      "prediction_24h": {
+       "nees_mean": 6.227407156751338,
+       "nees_median": 5.451728014523404,
+       "position_median_m": 6.755909557943177
+      },
+      "nis_per_component": [
+       1.0061492022112994,
+       0.9933234683104287,
+       1.0020640718815337,
+       1.0031128222124988
+      ],
+      "r_over_updates": {
+       "max": 1.0308329811693406,
+       "fraction_outside_0.8_1.25": 0.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.013333333333333334
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.0237488684143823,
+     "r_standard_error": 0.03587468005298596,
+     "r_bounds": [
+      0.9082737082606401,
+      1.1392240285681243
+     ],
+     "r_median": 0.8817949475537676,
+     "exceedance": 0.06333333333333334,
+     "exceedance_lower": 0.0273410019325575,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.3586172723326793,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 7.186360532776359,
+       "p95_m": 18.91529163995202,
+       "max_m": 39.24643603535214,
+       "rms_m": 10.440752594071203,
+       "ratio_to_ref": 1.003072521610382,
+       "ratio_ci95": [
+        0.9793030688765124,
+        1.025310789748339
+       ]
+      },
+      "velocity_median_mps": 0.004935478936939932,
+      "efficiency_rms_over_bound": 1.0070307668249485,
+      "cartesian_nees": {
+       "mean": 6.155673300840005,
+       "median": 5.35795172134621
+      },
+      "log_score_mean": -67.13741557037305,
+      "energy_score_mean_m": 5.744595670029316,
+      "nci_db": 0.23932547693010633,
+      "inclination_db": 0.09725227857722028,
+      "prediction_24h": {
+       "nees_mean": 6.14240862303509,
+       "nees_median": 5.4031274688840885,
+       "position_median_m": 6.9125697972848545
+      },
+      "nis_per_component": [
+       1.0061467452795552,
+       0.993317341477884,
+       1.002063959584431,
+       1.0031128749616276
+      ],
+      "r_over_updates": {
+       "max": 1.0308330280735025,
+       "fraction_outside_0.8_1.25": 0.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.016666666666666666
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.020290980402598,
+     "r_standard_error": 0.03558912068585186,
+     "r_bounds": [
+      0.9057349925900309,
+      1.134846968215165
+     ],
+     "r_median": 0.87220863082393,
+     "exceedance": 0.06,
+     "exceedance_lower": 0.025180168286225837,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 1.0448698713331153,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 7.077746587086553,
+       "p95_m": 18.973185788902676,
+       "max_m": 39.25944447988768,
+       "rms_m": 10.41423694065622,
+       "ratio_to_ref": 1.0000092892560486,
+       "ratio_ci95": [
+        0.9999470849666177,
+        1.0000643263705429
+       ]
+      },
+      "velocity_median_mps": 0.00492168340790642,
+      "efficiency_rms_over_bound": 1.004473280805548,
+      "cartesian_nees": {
+       "mean": 6.1286436017705315,
+       "median": 5.230280095647842
+      },
+      "log_score_mean": -67.14769991316481,
+      "energy_score_mean_m": 5.721998429233598,
+      "nci_db": 0.22895717891159184,
+      "inclination_db": 0.08304524722581305,
+      "prediction_24h": {
+       "nees_mean": 6.15492857550104,
+       "nees_median": 5.437423433235516,
+       "position_median_m": 6.810792345580651
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.0203519504361052,
+     "r_standard_error": 0.03558112335591354,
+     "r_bounds": [
+      0.9058217048170314,
+      1.134882196055179
+     ],
+     "r_median": 0.8717549807702021,
+     "exceedance": 0.06,
+     "exceedance_lower": 0.025180168286225837,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 2.260411490333014,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 7.077103409344209,
+       "p95_m": 18.976826918665612,
+       "max_m": 39.259451807087814,
+       "rms_m": 10.412917321648022,
+       "ratio_to_ref": 1.000075997946041,
+       "ratio_ci95": [
+        0.9972719727520702,
+        1.0034275669651254
+       ]
+      },
+      "velocity_median_mps": 0.00492211071638299,
+      "efficiency_rms_over_bound": 1.004346001001744,
+      "cartesian_nees": {
+       "mean": 6.128966871604113,
+       "median": 5.227559810139606
+      },
+      "log_score_mean": -67.14751699245353,
+      "energy_score_mean_m": 5.7213911751687005,
+      "nci_db": 0.22916192199765903,
+      "inclination_db": 0.08335505474223777,
+      "prediction_24h": {
+       "nees_mean": 6.174238181506333,
+       "nees_median": 5.376518026626112,
+       "position_median_m": 6.810139359715899
+      }
+     }
+    }
+   }
+  },
+  "C14": {
+   "name": "prior 2 km, held-out orbit",
+   "kind": "matched",
+   "valid": true,
+   "controls": {
+    "V0_reference": {
+     "label": "CONSISTENT",
+     "pass": true
+    },
+    "V4_model_identity": {
+     "max_sigma": 0.0008175538823707029,
+     "pass": true
+    },
+    "V1_solver": {
+     "fraction": 1.0,
+     "two_starts_within_0.05_sigma": 0.7,
+     "pass": true
+    }
+   },
+   "estimators": {
+    "REF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.019072645573026,
+     "r_standard_error": 0.03402888422155824,
+     "r_bounds": [
+      0.9095388225665536,
+      1.128606468579498
+     ],
+     "r_median": 0.884147523065943,
+     "exceedance": 0.05,
+     "exceedance_lower": 0.018929411290531016,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 0.8712880966669279,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 10.378133072998569,
+       "p95_m": 24.97683492102517,
+       "max_m": 40.95412120198623,
+       "rms_m": 13.838553907238245,
+       "ratio_to_ref": 1.0,
+       "ratio_ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "velocity_median_mps": 0.007143605133921654,
+      "efficiency_rms_over_bound": 1.0013636856540968,
+      "cartesian_nees": {
+       "mean": 6.1367267253961355,
+       "median": 5.418297261870302
+      },
+      "log_score_mean": -66.86388605529157,
+      "energy_score_mean_m": 7.702131924251244,
+      "nci_db": 0.21431395037387024,
+      "inclination_db": 0.0837560218675162,
+      "prediction_24h": {
+       "nees_mean": 6.15851308945353,
+       "nees_median": 5.389081615396905,
+       "position_median_m": 10.022186826023766
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "SRUKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 5.820414898440217,
+     "r_standard_error": 1.4003168041958234,
+     "r_bounds": [
+      1.3130072507159802,
+      10.327822546164453
+     ],
+     "r_median": 1.3771572974950987,
+     "exceedance": 0.27,
+     "exceedance_lower": 0.19283528156021956,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 4.443050610333109,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 16.089440917538692,
+       "p95_m": 58.330573383072625,
+       "max_m": 192.97903366832838,
+       "rms_m": 30.097949345258623,
+       "ratio_to_ref": 1.5728865901239317,
+       "ratio_ci95": [
+        1.3372246785737343,
+        1.84735577223381
+       ]
+      },
+      "velocity_median_mps": 0.011258772452896087,
+      "efficiency_rms_over_bound": 2.1779005009500527,
+      "cartesian_nees": {
+       "mean": 39.4556806417518,
+       "median": 8.155177227731805
+      },
+      "log_score_mean": -50.59730178720051,
+      "energy_score_mean_m": 15.309030871247082,
+      "nci_db": 3.9140732303570673,
+      "inclination_db": 3.9140732303570673,
+      "prediction_24h": {
+       "nees_mean": 34.840309967041215,
+       "nees_median": 8.491095011799715,
+       "position_median_m": 15.730860720725195
+      },
+      "nis_per_component": [
+       1.007308428616705,
+       1.0369345336919837,
+       1.0033217902639997,
+       1.0031614301157272
+      ],
+      "r_over_updates": {
+       "max": 152.7048240884382,
+       "fraction_outside_0.8_1.25": 0.9808917197452229
+      },
+      "ljung_box_reject_fraction_1pct": 0.006666666666666667
+     }
+    },
+    "EKF": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 487.33705662696536,
+     "r_standard_error": 78.02198050181289,
+     "r_bounds": [
+      236.1961215537593,
+      738.4779917001714
+     ],
+     "r_median": 52.99366424727468,
+     "exceedance": 0.9433333333333334,
+     "exceedance_lower": 0.8879409660871597,
+     "label": "OPTIMISTIC",
+     "report_only": {
+      "elapsed_mean_s": 0.5036272603334024,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 62.93632080504637,
+       "p95_m": 337.6968065722254,
+       "max_m": 685.7172434458103,
+       "rms_m": 158.70536812718572,
+       "ratio_to_ref": 7.065514282900582,
+       "ratio_ci95": [
+        5.858975703180872,
+        8.528497326219647
+       ]
+      },
+      "velocity_median_mps": 0.04536999116748307,
+      "efficiency_rms_over_bound": 11.483988386807164,
+      "cartesian_nees": {
+       "mean": 5249.938967542983,
+       "median": 452.32151394807386
+      },
+      "log_score_mean": 1391.9044875260713,
+      "energy_score_mean_m": 104.07421970889816,
+      "nci_db": 20.29613428151754,
+      "inclination_db": 20.29613428151754,
+      "prediction_24h": {
+       "nees_mean": 2916.123545600658,
+       "nees_median": 317.66119422177707,
+       "position_median_m": 61.1680105971069
+      },
+      "nis_per_component": [
+       1.0121979440270206,
+       2.877698999672417,
+       1.0046444391527474,
+       1.0031866032496761
+      ],
+      "r_over_updates": {
+       "max": 487.3370566269653,
+       "fraction_outside_0.8_1.25": 1.0
+      },
+      "ljung_box_reject_fraction_1pct": 0.12
+     }
+    },
+    "IEKS": {
+     "trials": 300,
+     "failed": 0,
+     "r_mean": 1.0191209663157663,
+     "r_standard_error": 0.03403153679450032,
+     "r_bounds": [
+      0.9095786050788526,
+      1.12866332755268
+     ],
+     "r_median": 0.8841343125511127,
+     "exceedance": 0.05,
+     "exceedance_lower": 0.018929411290531016,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 1.9237599526664417,
+      "warnings_total": 0,
+      "failures": {},
+      "position": {
+       "median_m": 10.377511390109367,
+       "p95_m": 24.97664003819136,
+       "max_m": 40.95470471889499,
+       "rms_m": 13.838571737384736,
+       "ratio_to_ref": 0.99997157365475,
+       "ratio_ci95": [
+        0.9998622250301856,
+        1.0000674602389916
+       ]
+      },
+      "velocity_median_mps": 0.007143589736800704,
+      "efficiency_rms_over_bound": 1.001364975851131,
+      "cartesian_nees": {
+       "mean": 6.137014457517832,
+       "median": 5.417472745430668
+      },
+      "log_score_mean": -66.86374013293607,
+      "energy_score_mean_m": 7.702148359213931,
+      "nci_db": 0.21446066637530412,
+      "inclination_db": 0.08395017856484138,
+      "prediction_24h": {
+       "nees_mean": 6.137204372873104,
+       "nees_median": 5.374929622320659,
+       "position_median_m": 10.021759677475963
+      },
+      "iterations_median": 2.0
+     }
+    },
+    "BLS_LM": {
+     "trials": 300,
+     "failed": 122,
+     "r_mean": 0.9814605058830758,
+     "r_standard_error": 0.039931860913339313,
+     "r_bounds": [
+      0.8520872699948053,
+      1.110833741771346
+     ],
+     "r_median": 0.8476939658990055,
+     "exceedance": 0.03932584269662921,
+     "exceedance_lower": 0.00815997404748096,
+     "label": "NOT_ROBUST",
+     "report_only": {
+      "elapsed_mean_s": 4.800270046000078,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 122
+      },
+      "position": {
+       "median_m": 10.649653595558945,
+       "p95_m": 25.311802077688004,
+       "max_m": 40.95383838299509,
+       "rms_m": 14.120593093336213,
+       "ratio_to_ref": 1.0001267515122083,
+       "ratio_ci95": [
+        0.9998637853762565,
+        1.0004364572133542
+       ]
+      },
+      "velocity_median_mps": 0.0072364273178534355,
+      "efficiency_rms_over_bound": 1.0217721619141937,
+      "cartesian_nees": {
+       "mean": 5.919268213298805,
+       "median": 5.134891596563623
+      },
+      "log_score_mean": -66.97672239443521,
+      "energy_score_mean_m": 7.8835050411437555,
+      "nci_db": 0.2665469053675309,
+      "inclination_db": -0.07417143455498901,
+      "prediction_24h": {
+       "nees_mean": 5.968669559010841,
+       "nees_median": 5.235195327544719,
+       "position_median_m": 10.273364090648975
+      }
+     }
+    },
+    "BLS_LM_NIELSEN": {
+     "trials": 300,
+     "failed": 3,
+     "r_mean": 1.0203201011689453,
+     "r_standard_error": 0.03436026893775695,
+     "r_bounds": [
+      0.9097090516124973,
+      1.1309311507253934
+     ],
+     "r_median": 0.8827162337482322,
+     "exceedance": 0.050505050505050504,
+     "exceedance_lower": 0.019123406247101803,
+     "label": "CONSISTENT",
+     "report_only": {
+      "elapsed_mean_s": 3.857597582333207,
+      "warnings_total": 0,
+      "failures": {
+       "not converged": 3
+      },
+      "position": {
+       "median_m": 10.377941613087684,
+       "p95_m": 24.982467419868218,
+       "max_m": 40.953543767024975,
+       "rms_m": 13.849627110932609,
+       "ratio_to_ref": 1.0004107713463128,
+       "ratio_ci95": [
+        0.9994940074256489,
+        1.0014112277434737
+       ]
+      },
+      "velocity_median_mps": 0.007140798283529334,
+      "efficiency_rms_over_bound": 1.0021649474143728,
+      "cartesian_nees": {
+       "mean": 6.144666104990225,
+       "median": 5.36245042088582
+      },
+      "log_score_mean": -66.86014367896725,
+      "energy_score_mean_m": 7.7048651307831175,
+      "nci_db": 0.2208589270246169,
+      "inclination_db": 0.08836879492295509,
+      "prediction_24h": {
+       "nees_mean": 6.159384840582094,
+       "nees_median": 5.260793781472867,
+       "position_median_m": 10.0099299237673
+      }
+     }
+    }
+   }
+  }
+ },
+ "verdict": "MATRIX_COMPLETE",
+ "domain": {
+  "SRUKF": [
+   "C0",
+   "C4",
+   "C7",
+   "C13"
+  ],
+  "EKF": [
+   "C0",
+   "C4",
+   "C6",
+   "C7",
+   "C13"
+  ],
+  "IEKS": [
+   "C0",
+   "C1",
+   "C2",
+   "C4",
+   "C5",
+   "C7",
+   "C8",
+   "C13",
+   "C14"
+  ],
+  "BLS_LM": [
+   "C0",
+   "C1",
+   "C4",
+   "C6",
+   "C7",
+   "C13"
+  ],
+  "BLS_LM_NIELSEN": [
+   "C14"
+  ],
+  "SRUKF_ROBUST": [
+   "C0"
+  ],
+  "SRUKF_DMC": []
+ },
+ "decisions": {
+  "D1_large_prior_work": "supported",
+  "D2_coloured_noise_work": "supported",
+  "D3_physical_Q_or_adaptive_DMC": "supported",
+  "D4_robust_default_study": "undecided",
+  "D5_bls_damping_default_study": "undecided"
+ },
+ "hypotheses": {
+  "H1": true,
+  "H2": false,
+  "H3": true,
+  "H4": true
+ },
+ "provenance": {
+  "git_commit": "298028f1b3d811186a13626676b0e5694ab612bc",
+  "git_dirty": false,
+  "python": "3.13.2",
+  "kernels": [
+   {
+    "file": "naif0012.tls.txt",
+    "type": "TEXT",
+    "sha256": "sha256:678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b"
+   },
+   {
+    "file": "moon_de440_220930.txt",
+    "type": "TEXT",
+    "sha256": "sha256:73eb6b216c06a27c3419c4cfeaded7ffce46a714e3d4f9f5142dda51c0710f76"
+   },
+   {
+    "file": "moon_pa_de440_200625.bpc",
+    "type": "PCK",
+    "sha256": "sha256:60cd55aa401ea2ea97360636f567554bfe4e37bb829f901b4460a455dfaf783f"
+   },
+   {
+    "file": "de440.bsp",
+    "type": "SPK",
+    "sha256": "sha256:a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5"
+   },
+   {
+    "file": "earth_assoc_itrf93.tf.txt",
+    "type": "TEXT",
+    "sha256": "sha256:aab7bbc19b8a69bad11988ee1b4812a3963812a03a029c2776863e680719b336"
+   },
+   {
+    "file": "moon_080317.tf.txt",
+    "type": "TEXT",
+    "sha256": "sha256:78732477b96f9863e7b0d65bcee3c22b8707ca5ed0db56d1173319cb2e8c7993"
+   },
+   {
+    "file": "earth_000101_270128_261102.bpc",
+    "type": "PCK",
+    "sha256": "sha256:feed146c1ba6fba13f1e579371d34b67f6c134612d158db27cec019892bca5ab"
+   },
+   {
+    "file": "earth_2025_250826_2125_predict.bpc",
+    "type": "PCK",
+    "sha256": "sha256:f5ed4d1f460dbcf40bf24f657ab9021718048e18fb723093bfd229066b4e3a49"
+   },
+   {
+    "file": "moon_pa_de421_1900-2050.bpc",
+    "type": "PCK",
+    "sha256": "sha256:656f90616403d75a75f0cd6c8830fc5b44f8cb4facb5ccb8915e752b397520cf"
+   },
+   {
+    "file": "gm_de440.tpc",
+    "type": "TEXT",
+    "sha256": "sha256:924ddf4fb9ead9fe8a1aa55780bcabde40b09d00065d58226e24b68d8092f140"
+   },
+   {
+    "file": "pck00010.tpc.txt",
+    "type": "TEXT",
+    "sha256": "sha256:59468328349aa730d18bf1f8d7e86efe6e40b75dfb921908f99321b3a7a701d2"
+   }
+  ],
+  "workers": 8,
+  "packages": {
+   "numpy": "2.4.3",
+   "scipy": "1.17.1",
+   "spiceypy": "8.2.0",
+   "numba": "0.65.1"
+  }
+ }
+}

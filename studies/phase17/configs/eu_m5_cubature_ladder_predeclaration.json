@@ -1,0 +1,65 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M5_CUBATURE_LADDER",
+  "declared": "2026-12-09",
+  "declared_before_any_gate_computation": true,
+  "status": "APPROVED_BY_OWNER",
+  "subject": "feature/estimation-uncertainty (EU M5: src/lunar_od/cubature_rules.py + UnscentedTransformConfig.point_rule)",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M5. Motivation: F4 phase gate G3b (docs/validation/f4-phase-gate-2026-12-06.md) measured SR-UKF final-epoch ANEES 7.957 at the default alpha 1e-3, outside the 99 % interval [5.145, 6.930], against 5.756 at alpha 0.35. This study asks whether parameter-free cubature point sets (third and fifth degree) are chi-square consistent on the same problem, and how large the fifth-degree correction is.",
+  "data": {
+    "kind": "synthetic only (Level-0 truth); no LRO data is read",
+    "lro_holdout": "not touched",
+    "problem": "tests.test_ekf_smoother._arc('position', duration_s=3601.0): 100 km circular-ish lunar orbit, three synthetic stations, range/azimuth/elevation every 60 s (61 epochs), noise 1 m / 1e-5 rad / 1e-5 rad; P0 diag(200 m, 0.2 m/s)^2; rtol 1e-12, atol 1e-13 (the F4 G3 configuration)",
+    "seeds": "new base seed 20261209, trials 0..99, per-trial streams SeedSequence([20261209, trial]).spawn(2) (noise, cold start); bases already seen (20261206, 20261102, 7) are not reused"
+  },
+  "variants": {
+    "UT_alpha_1e-3": "UnscentedTransformConfig() (default, F4 G3b)",
+    "UT_alpha_0.35": "UnscentedTransformConfig(alpha=0.35) (F4 G3)",
+    "CKF3": "UnscentedTransformConfig(point_rule='cubature3')",
+    "CKF5": "UnscentedTransformConfig(point_rule='cubature5')"
+  },
+  "common_random_numbers": "all four variants run on the same 100 measurement realisations and cold starts",
+  "gates": {
+    "G1_robustness": {
+      "question": "Do the cubature filters run without failure on the F4 problem?",
+      "pass": [
+        "CKF3 and CKF5: 0 uncaught exceptions, 0 non-finite final states or covariances, all updates accepted, in all 100 trials"
+      ]
+    },
+    "G2_chi_square_consistency": {
+      "question": "Are CKF3 and CKF5 chi-square consistent?",
+      "method": "UKF final-epoch ANEES (6 dof per trial, 100 trials) and ANIS per measurement component, against lunar_od.diagnostics.chi_square_average_interval, as in studies/phase17/scripts/f4_phase_gate.py",
+      "pass": [
+        "CKF3 ANEES and ANIS inside the two-sided 99 % per-statistic interval (ANEES [5.1453, 6.9298])",
+        "CKF5 ANEES and ANIS inside the same interval"
+      ]
+    }
+  },
+  "report_only": [
+    "UT alpha 1e-3 and alpha 0.35 ANEES/ANIS on the new seed (replication of F4 G3/G3b; not gated)",
+    "every statistic against the exact two-sided 95 % interval",
+    "paired per-trial final-state difference CKF5 - CKF3 and CKF5 - UT(0.35), as Mahalanobis length in the CKF5 final covariance: median, p95, max (size of the fifth-degree correction)",
+    "paired per-trial final position error norm per variant: median, p95",
+    "SR-UKF Cholesky-downdate fallback warnings per variant (CKF5 has negative axis weights for n = 6)",
+    "wall time per variant"
+  ],
+  "hypotheses_stated_before_computation": [
+    "H1: CKF3 behaves like UT alpha 0.35 (both are third-degree rules with O(1) spread); G2 passes for CKF3.",
+    "H2: CKF5 differs from CKF3 by much less than 1 sigma on this 1 h arc (weak nonlinearity at 200 m prior); G2 passes for CKF5.",
+    "H3: the F4 alpha 1e-3 optimism replicates on the new seed (ANEES above 6.93)."
+  ],
+  "verdict_rule": "PASS if G1 and G2 pass; FAIL if G1 fails or both CKF variants fail G2; PARTIAL if exactly one CKF variant fails G2. Hypotheses H1-H3 are reported as SUPPORTED / NOT SUPPORTED and do not change the verdict.",
+  "outputs": "studies/phase17/results/eu_m5_cubature_ladder.json (statistics, intervals, per-trial NEES lists, provenance via lunar_od.run_provenance); report docs/validation/eu-m5-cubature-ladder-<date>.md",
+  "script": "studies/phase17/scripts/eu_m5_cubature_ladder.py",
+  "compute_budget": "single process; measured in F4: ~170 s per UT variant for 100 trials; CKF3 uses 12 points (UT 13), CKF5 uses 73 points, estimate ~25-35 min in total. Measured before approval: one smoke trial on seed 1 (not a gate seed), all four variants, 19 s wall including imports, while the commit tier ran in parallel; only the exception list was printed",
+  "fail_reporting": "a failed sub-criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": {
+    "date": "2026-12-09",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "gate definition G1-G2, verdict rule, report-only items and seed approved as drafted",
+      "filters.py EU M5 re-freeze (cb70043b -> 7d925cd0) authorized"
+    ]
+  }
+}
