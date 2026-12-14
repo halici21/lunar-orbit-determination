@@ -5,7 +5,8 @@
     "db37656": "Fix desktop preflight: load SPICE kernels through the package loader",
     "7e58187": "Desktop preflight: report a missing kernel file as \"Dosya eksik\"",
     "946bfc0": "D5: two-column Senaryo with a live preview of the submitted JSON",
-    "c686d43": "D5 review fixes: plan check, pre-run lock, field reveal, units"
+    "c686d43": "D5 review fixes: plan check, pre-run lock, field reveal, units",
+    "e180cd6": "Reveal a field near the end of the form and bring back the action row"
   },
   "owner_decision": "2026-12-12 22:43 UTC, answer \"D5'i ikiye böl\": D5 is the layout, live preview, byte-identical JSON and validation; the orbit designer hand-off, initial-state and epoch fields and the geometry preview are D5b (re-freeze, own approval).",
   "byte_preserved_files_changed": [],
@@ -26,13 +27,29 @@
     "real_job": "tests/test_scenario_preview.py::test_a_real_desktop_job_runs_the_previewed_submission_and_force_model (qt spice)"
   },
   "checks": {
-    "status": "pending: the desktop, commit and pr tiers run on the docs commit after it is made"
+    "tested_commit": "5bdf43c",
+    "tree": "clean",
+    "date": "2026-12-14",
+    "env": "LUNAR_OD_MOTION=0, QT_QPA_PLATFORM=offscreen; pr tier with LUNAR_OD_GRAVITY_ROOT set to a local GRAIL coefficient folder",
+    "desktop": "python tools/run_tier.py desktop: exit 0, 482 passed, 1 skipped (Orekit not installed), 136 s",
+    "commit": "python tools/run_tier.py commit: exit 0, 1758 passed, 13 skipped, 15 xfailed (documented as-computed FAILs), 41 subtests passed, 515 s",
+    "pr": "python tools/run_tier.py pr: exit 0, 1124 passed, 8 skipped, 16 xfailed (documented as-computed FAILs), 7 subtests passed, 7913 s",
+    "check_repository": "exit 0",
+    "git_diff_check": "clean"
+  },
+  "focused_checks_on_e180cd6": {
+    "tests": "the same six files: 122 passed (test_scenario_preview: 48)",
+    "check_repository": "exit 0",
+    "git_diff_check": "clean",
+    "reveal_probes": "reviewer's probes (5 sizes, 5 fields, all 15 fields from the page top with default and collapsed steps, draft restore from a scrolled page) and the 30-case probe: the marked field shows whole in every case; the action row stays in view except for the last fields of the form in windows of 1280 x 860 and smaller",
+    "layout_passes": "1, 2, 3, 4, 5 and 8 passes probed; 4 settle every case, 8 kept",
+    "mutations": "c686d43 reveal: 4 of the 11 reveal and restore tests fail; one layout pass: 1 fails"
   },
   "focused_checks_on_c686d43": {
     "tests": "test_scenario_preview, test_units, test_environment_readiness, test_run_workspace_resume, test_workspace_appearance, test_desktop_workflow: 115 passed",
     "check_repository": "exit 0",
     "git_diff_check": "clean",
-    "execution_payload_differential": "60 085 generated forms (seed 20261214): same message or payload as the pre-refactor function, 0 differences, 18 outcome kinds",
+    "execution_payload_differential": "60 085 generated forms (seed 20261214): same message or payload as the pre-refactor function, 0 differences, 18 outcome kinds; the third review found 1152 differences, all integer durations above 2^53 days (not a form value), now converted through a float",
     "reveal_probe": "5 window sizes x 6 fields and paths: 30/30 field whole and action row in view; 25/30 fail without the layout step",
     "mutations": "every review fix has a test that fails without it (first round 11/11; reveal 4/4; plan-row text 2/2 earlier texts)"
   },
@@ -66,7 +83,7 @@
   "reviews": {
     "first": "8 agents on 324d1b5 (four dimensions, one adversarial verifier each)",
     "second": "7 agents on the fixes; 13 findings confirmed, all fixed in c686d43",
-    "third": "stopped before it reported (usage limit); not repeated"
+    "third": "1 agent on c686d43: 2 reveal defects (a field near the end of the form hidden in windows of 1024 x 700 and smaller; a page scrolled past the action row did not come back) and 2 nits (differential claim too broad; os.PathLike hints), all fixed in e180cd6"
   },
   "sources": {
     "nist_sp811_2008": "Thompson and Taylor (2008), NIST SP 811, section 4.3 Table 5 (kilo = 10^3) and section 5.1.1 Table 6 (1 h = 3600 s; 1 d = 24 h = 86 400 s); read on the NIST chapter pages, DOI 10.6028/NIST.SP.811e2008"
@@ -82,7 +99,7 @@
       900
     ],
     "motion": "off (end states)",
-    "tested_code": "c686d43",
+    "tested_code": "e180cd6",
     "user_paths": "none visible (checked by eye; the no-kernel view names the file, not the folder)",
     "files": {
       "docs/images/desktop-d5-scenario-invalid-workspace-light.png": "998ce7317489cbf68185e8c267c09b2d53d6efd94ab369646912183c409af71c",

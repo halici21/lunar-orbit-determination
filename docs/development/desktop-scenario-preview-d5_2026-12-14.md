@@ -64,7 +64,7 @@ Three reviews ran. The first two had four dimensions each, and a verifier per di
 tried to refute each finding: the first (eight agents) reviewed the D5 commit (`324d1b5`,
 later amended to `946bfc0`), the second (seven agents) its fixes. Their confirmed findings
 are fixed in `c686d43`. A third, single-agent review of `c686d43` found two more reveal
-defects, fixed in the next commit (below the table). Each fix has a test that fails without
+defects, fixed in `e180cd6` (below the table). Each fix has a test that fails without
 it:
 
 | Finding | Fix |
@@ -153,6 +153,12 @@ The other palettes:
     reads the grid expression from the byte-preserved runner.
   - A marked arc field stays visible in the mode that hides it; the keyboard order
     follows the screen geometry; a job that cannot be written leaves no folder.
+  - Reveal: at 1280 × 860, 1024 × 700 and 760 × 420, an archived run opened from
+    *Sonuçlar* with an invalid arc stride, duration or start mode shows the marked field
+    whole; for the first two the start button and its hint stay in view. Restoring an
+    invalid draft with the page scrolled to its end brings back the field and the action
+    row (1024 × 700, 760 × 420). The offscreen platform has no fonts, so the tests judge
+    vertical geometry only.
   - The fingerprint is a SHA-256 value and depends on the force model only.
   - Collapsed-step summaries; only SPICE errors open the settings panel, with their
     number; the form, `Aç…`, `Önceki taslağa dön`, the archive load and the draft
