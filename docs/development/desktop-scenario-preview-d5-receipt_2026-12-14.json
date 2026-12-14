@@ -1,0 +1,96 @@
+{
+  "record": "desktop-scenario-preview-d5_2026-12-14.md",
+  "base_commit": "2ced0fb3d1ba7c085fd898ce70d5025c5689373a",
+  "code_commits": {
+    "db37656": "Fix desktop preflight: load SPICE kernels through the package loader",
+    "7e58187": "Desktop preflight: report a missing kernel file as \"Dosya eksik\"",
+    "946bfc0": "D5: two-column Senaryo with a live preview of the submitted JSON",
+    "c686d43": "D5 review fixes: plan check, pre-run lock, field reveal, units"
+  },
+  "owner_decision": "2026-12-12 22:43 UTC, answer \"D5'i ikiye böl\": D5 is the layout, live preview, byte-identical JSON and validation; the orbit designer hand-off, initial-state and epoch fields and the geometry preview are D5b (re-freeze, own approval).",
+  "byte_preserved_files_changed": [],
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen, LUNAR_OD_MOTION=0 (tests/conftest.py)",
+    "python": "3.13.2",
+    "pyqt5": "5.15.11",
+    "qt": "5.15.2",
+    "pyqtgraph": "0.14.0",
+    "pytest": "9.1.1",
+    "numpy": "2.4.3",
+    "spiceypy": "8.2.0",
+    "profile": "requirements/windows.txt installed in a worktree .venv, package installed with pip install -e ."
+  },
+  "done_when": {
+    "criterion": "preview and submitted JSON are byte-identical for the same inputs (brief §10)",
+    "test": "tests/test_scenario_preview.py::test_preview_is_byte_identical_to_the_submitted_json_and_the_job_runs_it",
+    "real_job": "tests/test_scenario_preview.py::test_a_real_desktop_job_runs_the_previewed_submission_and_force_model (qt spice)"
+  },
+  "checks": {
+    "status": "pending: the desktop, commit and pr tiers run on the docs commit after it is made"
+  },
+  "focused_checks_on_c686d43": {
+    "tests": "test_scenario_preview, test_units, test_environment_readiness, test_run_workspace_resume, test_workspace_appearance, test_desktop_workflow: 115 passed",
+    "check_repository": "exit 0",
+    "git_diff_check": "clean",
+    "execution_payload_differential": "60 085 generated forms (seed 20261214): same message or payload as the pre-refactor function, 0 differences, 18 outcome kinds",
+    "reveal_probe": "5 window sizes x 6 fields and paths: 30/30 field whole and action row in view; 25/30 fail without the layout step",
+    "mutations": "every review fix has a test that fails without it (first round 11/11; reveal 4/4; plan-row text 2/2 earlier texts)"
+  },
+  "timing": {
+    "script": "scratchpad time_preview.py (not in the repository); development PC, idle CPU, 2026-12-14",
+    "form_change_cached_ms": {
+      "median": 0.18,
+      "max": 0.31,
+      "n": 50
+    },
+    "form_change_force_identity_recomputed_ms": {
+      "median": 0.58,
+      "max": 1.23,
+      "n": 30
+    },
+    "largest_spin_limit_plan": {
+      "windows": 17520,
+      "fresh_median_ms": 49.9,
+      "fresh_max_ms": 53.1,
+      "cached_median_ms": 0.98,
+      "n": 5
+    },
+    "opened_file_plan": {
+      "windows": 249573,
+      "fresh_median_ms": 663,
+      "fresh_max_ms": 674,
+      "cached_median_ms": 0.85,
+      "n": 3
+    }
+  },
+  "reviews": {
+    "first": "8 agents on 324d1b5 (four dimensions, one adversarial verifier each)",
+    "second": "7 agents on the fixes; 13 findings confirmed, all fixed in c686d43",
+    "third": "stopped before it reported (usage limit); not repeated"
+  },
+  "sources": {
+    "nist_sp811_2008": "Thompson and Taylor (2008), NIST SP 811, section 4.3 Table 5 (kilo = 10^3) and section 5.1.1 Table 6 (1 h = 3600 s; 1 d = 24 h = 86 400 s); read on the NIST chapter pages, DOI 10.6028/NIST.SP.811e2008"
+  },
+  "captures": {
+    "commands": [
+      "python tools/capture_desktop_shell.py OUT --view scenario",
+      "python tools/capture_desktop_shell.py OUT --view scenario-invalid",
+      "python tools/capture_desktop_shell.py OUT --view scenario-spice"
+    ],
+    "size_px": [
+      1440,
+      900
+    ],
+    "motion": "off (end states)",
+    "tested_code": "c686d43",
+    "user_paths": "none visible (checked by eye; the no-kernel view names the file, not the folder)",
+    "files": {
+      "docs/images/desktop-d5-scenario-invalid-workspace-light.png": "dbce262aea50c07358b850687a29fb2f0c344d41a3d9056f67e809f66f8f3c3b",
+      "docs/images/desktop-d5-scenario-invalid-workspace.png": "4f0227343082f2f509bd5756f2e7a9211a43219d852974f46c6bac50a5e05302",
+      "docs/images/desktop-d5-scenario-spice-workspace-light.png": "88d4a9d14b24ac91164872e6d34dd9392fcd084c774943dde301e746170e79fb",
+      "docs/images/desktop-d5-scenario-spice-workspace.png": "16302d132cef106a9733add4b5985d971f82265908e1ab7881382c7e228509a7",
+      "docs/images/desktop-d5-scenario-workspace-light.png": "32b57acb5bdd5ceb63f7cd6e571c84616150cfea6bb5fda74a2b07442c818342",
+      "docs/images/desktop-d5-scenario-workspace.png": "064cdc110e6465cff45a4d958fbc8d4716aa545495212fc8042ad35eb426474a"
+    }
+  }
+}

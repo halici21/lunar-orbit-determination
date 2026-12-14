@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- Senaryo two-column layout and live preview (D5): four steps (Yörünge ve epok,
+  İstasyonlar ve ölçümler, Kuvvet modeli, Kestirici) on the left; on the right a live
+  preview with form validation, epoch (UTC), frame, initial-state source, seeds, the
+  truth force-model terms and fingerprint, and the planned arc windows. An invalid form
+  blocks `Koşuyu başlat` and names the field; a SPICE error shows an ErrorPanel with an
+  Ayarlar › Ortam button. See `docs/development/desktop-scenario-preview-d5_2026-12-14.md`.
+- **Breaking (desktop):** the Senaryo JSON preview is the submission document
+  `lunar-od-desktop-submission-v1` (`schema`, `config`, `options`, `form`). It is
+  byte-identical to the new `submission.json` that `prepare_desktop_job` writes into each
+  job folder; before, the preview showed the form alone. `Kaydet…` and `Aç…` still use
+  the form, so `Aç…` refuses a document copied with `Kopyala` and names its fields.
+- **Breaking (desktop):** `execution_payload` checks the 250 000 planned-window limit on
+  the runner's grid end, as `planned_segments` does, not on the duration alone;
+  `submission_text` refuses text that UTF-8 cannot write; the preview refuses a
+  prescribed plan in which no window can become an arc. The runner refused all three
+  later.
+- New `src/lunar_od/units.py` (common layer): `m_to_km`, `h_to_s`, `days_to_h` and
+  `days_to_s`, tested against NIST SP 811 (2008), section 4.3, Table 5 and section 5.1.1,
+  Table 6 (`nist_sp811_2008` in `docs/references.bib`).
+- Desktop preflight: the SPICE check of the environment probe failed on every machine
+  since WP7.4 (a relative import in the path-loaded `spice_loader.py`), so
+  `Koşuyu başlat` always opened Ayarlar. It now uses the package loader with its
+  manifest check. A kernel file missing from an existing folder is reported as
+  "Dosya eksik" instead of the OS text.
 - Koşu stages and live arc chart (D4): a scenario job prints `LUNAR_OD_STAGE` events
   (`desktop_app/services/run_stages.py`); the Koşu page shows kernel yükleme → ölçüm
   üretimi → yay çözümü i/N → rapor and one point per finished arc (BLS-LM and SRIF

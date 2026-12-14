@@ -30,6 +30,7 @@ with the commands, screenshots and checks that verified it.
 
 | Date | Area | Record |
 |---|---|---|
+| 2026-12-14 | Desktop scenario preview | [Senaryo two-column layout and live preview (D5)](desktop-scenario-preview-d5_2026-12-14.md) |
 | 2026-12-12 | Desktop run stages | [Koşu stages and live arc chart (D4)](desktop-run-stages-d4_2026-12-12.md) |
 | 2026-12-12 | Desktop trust panel | [Çözüm trust panel on the tutorial and LRO records (D3)](desktop-trust-panel-d3_2026-12-12.md) |
 | 2026-12-12 | Desktop motion | [Motion, reduced-motion setting and softer surfaces (M1)](desktop-motion-m1_2026-12-12.md) |
