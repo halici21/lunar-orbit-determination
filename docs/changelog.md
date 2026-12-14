@@ -2,6 +2,63 @@
 
 ## Unreleased
 
+- Tests: two EU M7 cases of `tests/test_sqrt_update.py::test_qr_update_removes_the_downdate_digit_loss_of_eu_m7`
+  changed (`wide_250` -> `wide_194`, `project_43` -> `project_35`). The downdate error is round-off and depends on the
+  OpenBLAS kernel the CPU selects: `wide_250` gave 1.07e-6 with SkylakeX but 2.35e-7 with Haswell/Zen, so its 1e-6
+  precondition failed on some CI runners. Every case now keeps a downdate error of at least 5e-6 with each of eight
+  kernels; the criterion and the threshold are unchanged (owner-approved, docs/assurance/amendment-log.md).
+- `kalman_conditioning` takes `covariance_update` (`"downdate"` default, unchanged; `"qr"`) and `ukf_conditioning`
+  takes the run's `config`. The `"qr"` estimate is the running maximum of `max(prediction_loss(P+), eps sqrt(rho))`
+  from the stored covariances; before, every SR-UKF run was judged by the downdate rule `eps rho`, which on the 700
+  EU M7b cases gives 173 false alarms for QR runs (new estimate: 0 missed, 0 false; report-only replay,
+  docs/validation/eu-m7-qr-conditioning-2026-12-13.md). A QR run judged without its config keeps the old estimate.
+- `tools/run_tier.py` and `tools/run_public_checks.py` set the pytest child's `PYTHONPATH` to this checkout's `src`
+  instead of removing it. Without it, `import lunar_od` resolved to the checkout pip-installed (editable) in the
+  virtual environment, so a run in a linked worktree that shares a venv tested another checkout's source. An
+  inherited `PYTHONPATH` is still discarded. Each runner builds the environment in a new `child_environment`
+  function; tier selections, the public test list and the data isolation are unchanged. CI installs the same
+  checkout, so there the same code is tested.
+- `filters.py` EU M7 stage 2 (owner-authorised re-freeze `2115361d...` -> `53f6955e...`): new opt-in
+  `UnscentedTransformConfig.covariance_update`. `"downdate"` (default) is bitwise unchanged; `"qr"` forms the SR-UKF
+  posterior factor by one QR of the sigma-point array (`lunar_od.sqrt_update.qr_measurement_update`) instead of `m`
+  rank-one Cholesky downdates. On the 212 EU M7 H1 cases its error is at most 1.2e-4 of the downdate error (median
+  6.4e-6). It raises `SquareRootUpdateError` (a `LunarODError` and `numpy.linalg.LinAlgError`) instead of
+  re-factoring when an intermediate is not positive definite or the sigma points do not reproduce the prior.
+  `ukf_update` (standard form) refuses `"qr"`.
+- `filters.py` EU M8 follow-up (owner-authorised re-freeze `1b5a0c48...` -> `2115361d...`):
+  - `chi_square_nis_gate(dimension, sigma=...)` now takes the quantile from the upper tail `erfc(sigma / sqrt 2)`
+    (`tail_probability.chi2_quantile_from_sigma`): accurate to 20 sigma, no refusal from 8.26 sigma. At 3 sigma the
+    gate moves by 3 to 9 ulp (dimensions 1, 2, 3, 6) and is now within 1.5 ulp of the mpmath value. The
+    `probability=` path is unchanged.
+  - **Behaviour change:** `_cholupdate_lower` raises `numpy.linalg.LinAlgError` for non-finite input and for a zero
+    diagonal of the factor instead of returning NaN or wrong finite values. Inside the SR-UKF such a factor now takes
+    the existing re-factorisation fallback (with its logged warning); a non-finite covariance still ends non-finite,
+    as `assess_ukf_operational_stability` reports. Factors with entries from 1e-300 to 1e300 are rescaled by a power
+    of two (EU M8 D1-D5). Results for finite factors with entries in [2^-500, 2^500] are bitwise unchanged.
+  - New opt-in `UKFAdaptiveConfig.robust_weight_covariance`: `"innovation"` (default, unchanged) normalises the robust
+    weight by `S`, `"measurement"` by `R` (EU M4 finding 3: for range rate `S` is about 57 `R`, so outliers are nearly
+    invisible against `S`). With `"measurement"` inliers are also down-weighted while `S` is much larger than `R`.
+- `docs/assurance/proof-to-code.md` maps seven Kalman update theorems machine-checked in Lean 4 + Mathlib (project
+  `lean_spec`: Joseph form equals the standard form and stays positive semidefinite for any gain, the information
+  form (Woodbury), and convergence of the scalar Riccati recursion) to `ekf.ekf_update` and
+  `information_spectrum.information_spectrum`; `tests/test_kalman_lean.py` checks that the code computes the same
+  expressions (ADR 0001, M9).
+- `estimators._equilibrated_condition` (design or factor input) no longer overflows for columns scaled beyond
+  about 1e154 or loses digits below about 1e-154: such columns are first scaled by a power of two, so designs
+  scaled 1e-300 to 1e300 give the unit-scale condition number instead of `(inf, 0)` (EU M8 defect D6). Other
+  inputs give bit-identical results. `estimators.py` re-frozen `96d7cab7…` -> `d5b51aa6…` (owner-authorized).
+- **Breaking (positional construction only):** `LjungBoxDiagnostics` gains `log_p_value`, the natural-log
+  p-value from `tail_probability.chi2_log_sf`, placed after `p_value`. It stays finite where `p_value` underflows
+  to 0 (AR(1) n 2000, phi 0.99: `p_value` 0, `log_p_value` -9059.6). `p_value` is unchanged bit for bit.
+  `diagnostics.py` re-frozen `56b109e6…` -> `0cb17628…` (owner-authorized).
+- **Breaking (WP7.7):** `lunar_od.tnf_doppler.C_LIGHT_MPS` and `lunar_od.utdf.C_LIGHT_MPS` are removed;
+  `tnf_doppler`, `utdf` and `counted_doppler_ssb` take the speed of light from
+  `lunar_od.constants.SPEED_OF_LIGHT_M_S` (same value, 299792458 m/s; results are bitwise unchanged).
+  Tests, examples and the unrecorded study scripts (`wp2_4_s4_measure`, `wp2_6_*`, `wp2_7_survey`,
+  `wp5_5_*`) import it too. Seven copies stay in byte-frozen modules under a drift guard in
+  `tests/test_constants.py`, which also fails if a new literal copy appears in the package. New:
+  `docs/development/authoritative-implementations.md` (which module owns Doppler, range, light time,
+  ephemeris and frames) and `docs/development/repository-size-2026-12.md` (size report; no file moved).
 - `lunar_od.information_spectrum`: `information_spectrum` gives the singular values of the prior-whitened design
   `W^1/2 H L` (`P0 = L L^T`), the directions in which the data dominate the prior, the posterior covariance (by SVD,
   never the normal matrix) and the posterior/prior standard-deviation ratio per parameter (ADR 0001, M8).

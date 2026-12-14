@@ -6,8 +6,8 @@ import pytest
 
 import lunar_od.ekf as ekf
 from lunar_od.filters import (
-    SquareRootUKFState, UKFAdaptiveConfig, UnscentedTransformConfig, run_lunar_ukf, square_root_ukf_predict,
-    square_root_ukf_update,
+    SquareRootUKFState, UKFAdaptiveConfig, UnscentedTransformConfig, _sigma_points_from_sqrt, run_lunar_ukf,
+    square_root_ukf_predict, square_root_ukf_update,
 )
 from lunar_od.kalman_conditioning import (
     ConditioningError, ekf_conditioning, kalman_conditioning, prediction_loss, ukf_conditioning, update_loss,
@@ -63,6 +63,32 @@ def test_joseph_estimate_reads_both_covariances_and_not_the_innovation():
     np.testing.assert_array_equal(in_updated.updated_loss, in_predicted.predicted_loss)
     last = kalman_conditioning(s, r, [good] * 3, [good, good, bad])
     assert last.degraded_steps == (2,)  # the loss of the last update is seen
+
+
+def test_qr_estimate_reads_the_updated_covariance_and_the_square_root_of_rho():
+    good, bad = np.eye(2), np.array([[1.0, 1.0 - 1e-13], [1.0 - 1e-13, 1.0]])  # eps / (1 - c^2) = 1e-3
+    s, r = np.array([1e20 * np.eye(2)] * 3), np.array([np.eye(2)] * 3)  # eps rho = 2.2e4, eps sqrt(rho) = 2.2e-6
+    qr = kalman_conditioning(s, r, None, [good] * 3, covariance_update="qr")
+    assert qr.form == "qr" and qr.predicted_loss is None
+    np.testing.assert_array_equal(qr.updated_loss, prediction_loss([good] * 3))
+    np.testing.assert_allclose(qr.loss_estimate, EPS * 1e10, rtol=1e-12)  # round-off of the eigenvalue
+    assert qr.degraded_steps == () and kalman_conditioning(s, r).degraded_steps == (0, 1, 2)
+    assert kalman_conditioning(s, r, None, [good, bad, good], covariance_update="qr").degraded_steps == (1, 2)
+    # eps sqrt(rho) = 2.2e-2 in the accepted first update; the rejected ones hold eps and the running maximum
+    rejected = kalman_conditioning(s * 1e8, r, None, [good] * 3, accepted=[True, False, False], covariance_update="qr")
+    assert rejected.degraded_steps == (0, 1, 2) and rejected.update_loss[1] == EPS
+
+
+def test_qr_form_refuses_the_wrong_covariances():
+    good = np.array([np.eye(2)] * 2)
+    with pytest.raises(ConditioningError, match="no predicted_covariances"):
+        kalman_conditioning(good, good, good, good, covariance_update="qr")
+    with pytest.raises(ConditioningError, match="takes updated_covariances"):
+        kalman_conditioning(good, good, covariance_update="qr")
+    with pytest.raises(ConditioningError, match="one matrix per update"):
+        kalman_conditioning(good, good, None, good[:1], covariance_update="qr")
+    with pytest.raises(ConditioningError, match="'downdate' or 'qr'"):
+        kalman_conditioning(good, good, covariance_update="joseph")
 
 
 def test_malformed_histories_raise():
@@ -138,6 +164,55 @@ def test_downdate_loss_against_exact_arithmetic(sigma0, flagged):
     assert bool(joseph.degraded_steps) is flagged
 
 
+def _exact_vector_update(lower, h, r):
+    """Exact ``P- - P- H^T S^-1 H P-`` for ``P- = lower lower^T`` (Gauss-Jordan on ``S``)."""
+    n, m = lower.shape[0], h.shape[0]
+    lo, hh, rr = ([[Fraction(float(v)) for v in row] for row in a] for a in (lower, h, r))
+    p = [[sum(lo[i][k] * lo[j][k] for k in range(n)) for j in range(n)] for i in range(n)]
+    ph = [[sum(p[i][k] * hh[j][k] for k in range(n)) for j in range(m)] for i in range(n)]
+    rows = [[sum(hh[i][k] * ph[k][j] for k in range(n)) + rr[i][j] for j in range(m)] + [ph[j][i] for j in range(n)]
+            for i in range(m)]
+    for c in range(m):
+        rows[c] = [v / rows[c][c] for v in rows[c]]
+        for i in range(m):
+            if i != c:
+                rows[i] = [a - rows[i][c] * b for a, b in zip(rows[i], rows[c])]
+    return [[p[i][j] - sum(ph[i][k] * rows[k][m + j] for k in range(m)) for j in range(n)] for i in range(n)]
+
+
+def _largest_relative_variance_error(p, exact):
+    """Largest |relative variance error| of ``p`` over all directions; the difference is formed exactly."""
+    n = len(exact)
+    difference = np.array([[float(Fraction(float(p[i, j])) - exact[i][j]) for j in range(n)] for i in range(n)])
+    root = np.linalg.cholesky(np.array([[float(v) for v in row] for row in exact]))
+    whitened = np.linalg.solve(root, np.linalg.solve(root, difference).T)
+    return float(np.max(np.abs(np.linalg.eigvalsh(0.5 * (whitened + whitened.T)))))
+
+
+@pytest.mark.parametrize(("sigma_r", "r_variance"), [(1e3, 1.0), (1e6, 1e-6), (7e6, 1e-6), (1e7, 1e-10), (1e5, 1e-12)])
+def test_qr_loss_against_exact_arithmetic(sigma_r, r_variance):
+    # position update of a correlated six-state prior; rho = 1 + sigma_r^2 / r reaches 1e34
+    rng = np.random.default_rng(3)
+    lower = np.diag([sigma_r] * 3 + [1e-3 * sigma_r] * 3) @ (np.tril(0.3 * rng.normal(size=(6, 6)), -1) + np.eye(6))
+    h, r = np.hstack([np.eye(3), np.zeros((3, 3))]), r_variance * np.eye(3)
+    exact = _exact_vector_update(lower, h, r)
+    errors, reports = {}, {}
+    for form in ("qr", "downdate"):
+        config = UnscentedTransformConfig(point_rule="cubature3", covariance_update=form)
+        points, wm, wc = _sigma_points_from_sqrt(np.zeros(6), lower, config)
+        state, diag = square_root_ukf_update(SquareRootUKFState(np.zeros(6), lower), points, wm, wc, np.zeros(3),
+                                             lambda v: h @ v, r, config=config)
+        errors[form] = _largest_relative_variance_error(state.p, exact)
+        reports[form] = kalman_conditioning([diag.innovation_covariance], [r], None,
+                                            [state.p] if form == "qr" else None, covariance_update=form)
+    # an order of magnitude, as for the downdate above: measured 0.52 .. 3.1 in these five cases
+    estimate = reports["qr"].loss_estimate[0]
+    assert estimate / 30.0 < errors["qr"] < 30.0 * estimate
+    if sigma_r**2 / r_variance > 1e10:
+        # the downdate estimate would flag what the QR update did not lose
+        assert errors["downdate"] > 1e3 * errors["qr"] and reports["downdate"].loss_estimate[0] > 1e3 * estimate
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Adapters
 # ---------------------------------------------------------------------------------------------------------
@@ -177,6 +252,23 @@ def test_adapters_rebuild_the_noise_of_the_run(monkeypatch, measurement_type):
     np.testing.assert_allclose(ukf_report.update_loss[0], report.update_loss[0], rtol=0.05)
     assert np.all(ukf_report.update_loss >= EPS * (1.0 - 1e-9))  # S - R is positive semidefinite
     assert report.degraded_steps == () and ukf_report.degraded_steps == ()
+
+
+@pytest.mark.parametrize("measurement_type", ["position", "range_rate"])
+def test_ukf_adapter_takes_the_update_form_from_the_config(measurement_type):
+    args = _lunar_arguments(measurement_type)
+    config = UnscentedTransformConfig(covariance_update="qr")
+    result = run_lunar_ukf(*args, config=config)
+    report = ukf_conditioning(result, args[1], args[4], config=config)
+    assert report.form == "qr" and report.predicted_loss is None
+    np.testing.assert_array_equal(report.updated_loss, prediction_loss(result.covariances))
+    expected = np.maximum.accumulate(np.maximum(report.updated_loss, np.sqrt(EPS * report.update_loss)))
+    np.testing.assert_array_equal(report.loss_estimate, expected)
+    # without its config the run is judged as a downdate run, from the same update_loss
+    downdate = ukf_conditioning(result, args[1], args[4])
+    assert downdate.form == "downdate"
+    np.testing.assert_array_equal(downdate.update_loss, report.update_loss)
+    assert report.degraded_steps == () and downdate.degraded_steps == ()
 
 
 def test_large_prior_is_flagged_in_the_square_root_filter_run():

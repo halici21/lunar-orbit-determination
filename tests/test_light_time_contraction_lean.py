@@ -38,8 +38,8 @@ import numpy as np
 import numpy.typing as npt
 import pytest
 
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT_MPS
 from lunar_od.measurements import (
-    C_LIGHT_MPS,
     ONE_WAY_LIGHT_TIME_EQUATION_TOLERANCE_S,
     ONE_WAY_LIGHT_TIME_TOLERANCE_S,
     solve_one_way_light_time,

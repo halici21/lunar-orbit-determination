@@ -20,6 +20,8 @@ from pathlib import Path
 
 import numpy as np
 
+from lunar_od.constants import SPEED_OF_LIGHT_M_S
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import phase_f2_lro_od as F2  # noqa: E402
@@ -44,7 +46,7 @@ def _elevation_deg(pb, iv, sc) -> float:
     import spiceypy as spice
     tm = 0.5 * (iv["t_a"] + iv["t_b"])
     st = pb.link(iv["station"])[0](tm)
-    rho = sc.state(tm - np.linalg.norm(sc.state(tm)[:3] - st[:3]) / G.C_LIGHT_MPS)[:3] - st[:3]
+    rho = sc.state(tm - np.linalg.norm(sc.state(tm)[:3] - st[:3]) / SPEED_OF_LIGHT_M_S)[:3] - st[:3]
     from lunar_od.dsn_stations import dsn_station
     site = dsn_station(iv["station"], pb.payload["et0"], sigma_range_m=1.0, sigma_angle_rad=1e-3)
     lat, lon = site.lat_rad, site.lon_rad          # WGS84 geodetic
@@ -104,7 +106,7 @@ def screen(payload: dict, workers: int, run_start_s: float = 0.0) -> dict:
     for k, i in enumerate(cand):
         iv = ivs[i]
         ramp = pb.link(iv["station"])[4]
-        v_restored[i] = iv["obs"] + G.C_LIGHT_MPS / (2.0 * ramp.reference_hz * G.COUNT_TIME_S) \
+        v_restored[i] = iv["obs"] + SPEED_OF_LIGHT_M_S / (2.0 * ramp.reference_hz * G.COUNT_TIME_S) \
             * ramp.offset_integral(*t1[k])
         spk_comp[i] = float(comp[k])
         elev[i] = _elevation_deg(pb, iv, sc)

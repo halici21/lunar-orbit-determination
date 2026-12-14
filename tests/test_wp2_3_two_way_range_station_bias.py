@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 
 from lunar_od.config import Station
+from lunar_od.constants import SPEED_OF_LIGHT_M_S
 
 STATIONS = (
     Station("Goldstone", 35.4267, -116.8900, 1000.0, (0, 0, 0), 2.0, 1e-4, 1e-4),
@@ -212,7 +213,7 @@ def test_delay_effect_matches_moon_centred_m3(arc):
         sid = int(obs[i, 2]) - 1
         up = rlt.solve_two_way(obs[i, 0], stations[sid], sc, eph_b, model, **kw[sid]).uplink
         u = up.rel / np.linalg.norm(up.rel)
-        frame[i] = d_m3[i] * float(u @ np.asarray(eph_b.moon_state(up.t_rx_s))[3:6]) / 299792458.0
+        frame[i] = d_m3[i] * float(u @ np.asarray(eph_b.moon_state(up.t_rx_s))[3:6]) / SPEED_OF_LIGHT_M_S
     assert np.max(np.abs(d_ssb - d_m3)) > 1e-3        # the raw bound fails as computed (3.8 mm)
     assert np.max(np.abs(d_ssb - d_m3 - frame)) < 1.5e-3, np.max(np.abs(d_ssb - d_m3 - frame))
 
@@ -524,7 +525,7 @@ def test_constant_frequency_offset_matches_the_closed_form(arc):
     v0, _, (a, b) = rlt.counted_doppler(T_MID_S, TC_S, st, sc, eph_b, model, **kw)
     v1, _, _ = rlt.counted_doppler(T_MID_S, TC_S, st, sc, eph_b, model, uplink_ramp=off, **kw)
     t1_span = TC_S - (b.round_trip_s - a.round_trip_s)
-    expected = -299792458.0 / (2.0 * F_REF_HZ * TC_S) * 1e3 * t1_span
+    expected = -SPEED_OF_LIGHT_M_S / (2.0 * F_REF_HZ * TC_S) * 1e3 * t1_span
     assert abs((v1 - v0) - expected) <= 1e-12 * abs(expected), ((v1 - v0), expected)
 
 
@@ -550,7 +551,7 @@ def test_ramp_correction_matches_receive_time_quadrature(arc):
             t3 = 0.5 * (hi - lo) * x + 0.5 * (hi + lo)
             dt1_dt3 = 1.0 - (round_trip(t3 + h) - round_trip(t3 - h)) / (2.0 * h)
             total += 0.5 * (hi - lo) * w * (ramp.frequency_hz(t3 - round_trip(t3)) - F_REF_HZ) * dt1_dt3
-    oracle = -299792458.0 / (2.0 * F_REF_HZ * TC_S) * total
+    oracle = -SPEED_OF_LIGHT_M_S / (2.0 * F_REF_HZ * TC_S) * total
     assert abs((v1 - v0) - oracle) <= 1e-6 * abs(oracle), ((v1 - v0), oracle)
 
 

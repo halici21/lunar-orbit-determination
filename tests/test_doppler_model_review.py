@@ -28,7 +28,7 @@ from lunar_od import (
     two_way_counted_doppler_observable,
 )
 
-C_LIGHT = 299792458.0
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT
 
 from lunar_od.radiometrics import _interp_vector, interp_state_history
 

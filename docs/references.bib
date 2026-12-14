@@ -1,6 +1,19 @@
 % Bibliography for source-code docstrings (see .claude/rules/engineering-rules.md,
 % "Sources and bibliography"). Add one entry per new citation key.
 
+@article{bates1980,
+  author  = {Bates, Douglas M. and Watts, Donald G.},
+  title   = {Relative Curvature Measures of Nonlinearity},
+  journal = {Journal of the Royal Statistical Society: Series B},
+  volume  = {42},
+  number  = {1},
+  pages   = {1--16},
+  year    = {1980},
+  doi     = {10.1111/j.2517-6161.1980.tb01094.x},
+  note    = {Bibliographic record checked on 2026-12-11; full text not opened. Discussion pages not counted.
+             Cited by studies/phase17/configs/wp4_12_ieks_start_predeclaration.md.},
+}
+
 @techreport{ccsds502b3,
   author      = {{Consultative Committee for Space Data Systems}},
   title       = {Orbit Data Messages},
@@ -74,7 +87,7 @@
   year    = {2009},
   doi     = {10.1109/TAC.2009.2019800},
   note    = {Third-degree spherical-radial cubature rule, 2n points. Metadata checked against Crossref
-             2026-12-09. Cited by src/lunar_od/cubature_rules.py.},
+             2026-12-09. Cited by src/lunar_od/cubature_rules.py and src/lunar_od/sqrt_update.py.},
 }
 
 @article{jia2013,
@@ -199,8 +212,8 @@
   number  = {11},
   pages   = {1508--1511},
   year    = {1973},
-  doi     = {10.2514/3.50631},
-  note    = {Engine under test in tests/test_wp5_2_gravity_vs_pyshtools.py.},
+  doi     = {10.2514/3.50619},
+  note    = {Engine under test in tests/test_wp5_2_gravity_vs_pyshtools.py. DOI corrected 2026-12-12 (Crossref); the WP5.2 predeclaration keeps the earlier wrong DOI 10.2514/3.50631 as recorded.},
 }
 
 @article{wieczorek_meschede_2018,
@@ -687,6 +700,22 @@
              src/lunar_od/student_t_dof.py.},
 }
 
+@techreport{nasa_std_7009a,
+  author      = {{National Aeronautics and Space Administration}},
+  title       = {Standard for Models and Simulations},
+  type        = {NASA Technical Standard},
+  number      = {NASA-STD-7009A},
+  institution = {National Aeronautics and Space Administration},
+  year        = {2016},
+  month       = jul,
+  url         = {https://ntrs.nasa.gov/api/citations/20160011121/downloads/20160011121.pdf},
+  note        = {Approved 2016-07-13; supersedes NASA-STD-7009 (Baseline). Appendix E (M&S
+                 Credibility Assessment), tables 3-6, requirement [M&S 31], section 4.1.4.
+                 Title, number, date and appendix E read from the NTRS copy on 2026-12-12.
+                 Publisher address and the Baseline factor names are UNVERIFIED (not read).
+                 Cited by docs/assurance/credibility-assessment.md.},
+}
+
 @book{golub2013,
   author    = {Golub, Gene H. and Van Loan, Charles F.},
   title     = {Matrix Computations},
@@ -717,4 +746,67 @@
   year    = {1986},
   doi     = {10.1016/0021-9991(86)90046-X},
   note    = {Modified Lentz algorithm for continued fractions. Cited by src/lunar_od/tail_probability.py.},
+}
+
+@inproceedings{vandermerwe2001,
+  author    = {Van der Merwe, R. and Wan, E. A.},
+  title     = {The square-root unscented {Kalman} filter for state and parameter-estimation},
+  booktitle = {2001 IEEE International Conference on Acoustics, Speech, and Signal Processing. Proceedings},
+  volume    = {6},
+  pages     = {3461--3464},
+  year      = {2001},
+  doi       = {10.1109/ICASSP.2001.940586},
+  note      = {Square-root UKF: QR of the weighted sigma-point deviations and rank-one Cholesky updates and
+               downdates of the factor. Metadata checked against Crossref 2026-12-12 (Crossref lists no issue
+               year; 2001 is the conference year). Cited by src/lunar_od/sqrt_update.py.},
+}
+
+@article{park1995,
+  author  = {Park, P. and Kailath, T.},
+  title   = {New square-root algorithms for {Kalman} filtering},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {40},
+  number  = {5},
+  pages   = {895--899},
+  year    = {1995},
+  doi     = {10.1109/9.384225},
+  note    = {Array (pre-array / post-array) form of the square-root Kalman update by one orthogonal
+             triangularisation. Metadata checked against Crossref 2026-12-12; the equation numbers of the array
+             are UNVERIFIED. Cited by src/lunar_od/sqrt_update.py.},
+}
+
+@book{anderson1979,
+  author    = {Anderson, Brian D. O. and Moore, John B.},
+  title     = {Optimal Filtering},
+  publisher = {Prentice-Hall},
+  address   = {Englewood Cliffs, NJ},
+  year      = {1979},
+  isbn      = {978-0-13-638122-8},
+  note      = {Riccati recursion and steady-state Kalman filter; chapter number UNVERIFIED. ISBN checked against
+               Open Library 2026-12-12. Cited by docs/assurance/proof-to-code.md (EU M9).},
+}
+
+@article{kaminski1971,
+  author  = {Kaminski, P. G. and Bryson, A. E. and Schmidt, S. F.},
+  title   = {Discrete square root filtering: A survey of current techniques},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {16},
+  number  = {6},
+  pages   = {727--736},
+  year    = {1971},
+  doi     = {10.1109/TAC.1971.1099816},
+  note    = {Square-root covariance filters: a factor has the square root of the covariance's condition number.
+             Metadata checked against Crossref 2026-12-13; the section that states the condition-number argument
+             is UNVERIFIED (text not read). Cited by src/lunar_od/kalman_conditioning.py.},
+}
+
+@article{wilcoxon1945,
+  author  = {Wilcoxon, Frank},
+  title   = {Individual Comparisons by Ranking Methods},
+  journal = {Biometrics Bulletin},
+  volume  = {1},
+  number  = {6},
+  pages   = {80--83},
+  year    = {1945},
+  doi     = {10.2307/3001968},
 }

@@ -14,7 +14,7 @@ Onayı indirmeden ve hiçbir veri değerini okumadan önce bu commit ile kaydett
 
 ## 1. Görev
 
-[V&V programı](../../../docs/assurance/vv-program.md) F5 tablosu, WP5.5:
+[V&V programı](../../../docs/plans/active/vv-program.md) F5 tablosu, WP5.5:
 GRAIL veya LRO DSN TRK-2-34 okuyucusu, JPL yeniden yapılandırılmış SPK ile karşılaştırma,
 `test_grail_real_doppler_residual_rms` (L5; RMS < 0.1 mm/s, Ljung–Box p > 0.01). Kabul: ≥ 2 bağımsız gerçek yay.
 

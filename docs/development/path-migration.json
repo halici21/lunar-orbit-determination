@@ -39,7 +39,7 @@
       "byte_preserved": false
     },
     "PYQT5_DESKTOP_APP_BRIEF.md": {
-      "path": "docs/development/PYQT5_DESKTOP_APP_BRIEF.md",
+      "path": "docs/plans/archive/pyqt5-desktop-app-brief.md",
       "original_sha256": "71838402bfe4822b484dbbf9904a23a8724036774337e2579c8aa42c7b79ab8c",
       "byte_preserved": false
     },
@@ -2502,10 +2502,13 @@
     },
     "lunar_od/diagnostics.py": {
       "path": "src/lunar_od/diagnostics.py",
-      "original_sha256": "56b109e651264c070b16e4a0523e0881da49985736dec913b2d850d0cbaac477",
+      "original_sha256": "0cb17628d93dcc835ba86f306678d953974866487638fab7609da88ab122c2e0",
       "byte_preserved": true,
+      "refrozen_from_sha256": "56b109e651264c070b16e4a0523e0881da49985736dec913b2d850d0cbaac477",
+      "note": "Re-frozen 2026-12-12 for the EU M8 follow-up (owner-authorized): LjungBoxDiagnostics gains log_p_value, the natural-log p-value from tail_probability.chi2_log_sf, finite where p_value underflows to 0; p_value and every other field are unchanged bit for bit; all previous identities and historical scientific results retained.",
       "refrozen_history_sha256": [
-        "e5f2e07ba1056b5e27d040966136b6f497c26e86a21f21e176cf3f7e4dd49324"
+        "e5f2e07ba1056b5e27d040966136b6f497c26e86a21f21e176cf3f7e4dd49324",
+        "56b109e651264c070b16e4a0523e0881da49985736dec913b2d850d0cbaac477"
       ]
     },
     "lunar_od/dynamics.py": {
@@ -2541,10 +2544,10 @@
     },
     "lunar_od/estimators.py": {
       "path": "src/lunar_od/estimators.py",
-      "original_sha256": "96d7cab7a0406230f928575a52ef357ccc99cccb334aa543e0800f00d6351966",
+      "original_sha256": "d5b51aa6cd5cdd15f7ffc91685fe2d2e051f2f1e09c13172492eb38f44b84a77",
       "byte_preserved": true,
-      "refrozen_from_sha256": "104592bbaf31197ba395266603c82c55ec8983d30148ddd93eda2642fba989b1",
-      "note": "Re-frozen for Phase 17-HARDEN-D30 (2026-10-22), Phase C1-I two_way_light_time_ssb dispatch (2026-10-22) and Phase D2 propagation_profile (2026-10-23), all authorized by the owner; refrozen_from_sha256 is the identity before D2, refrozen_history_sha256 lists every earlier identity in order. Re-frozen 2026-10-26 for explicit common profiles and SRP force binding; prior hashes and historical scientific results retained. Qualification remains separate. Re-frozen 2026-10-26: explicit MAP candidate/objective consistency; historical data and gates unchanged. Re-frozen 2026-11-01 for V&V programme F4 WP4.1 (EST-01/02/03, owner-authorized): the SRIF estimators score incumbent and trials on one propagation path and (two-way) on the MAP objective, halve rejected steps and certify stationarity by the Gauss-Newton decrement; QR step, priors, posteriors and BLS-LM unchanged. All previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.2 (independent-assessment programme, EST-04/05): convergence declared only after a caller-tolerance re-linearisation certified by the Gauss-Newton decrement; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.3 (independent-assessment programme, EST-06/07): batch posteriors by design QR; one equilibrated singularity criterion for BLS-LM and SRIF; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.2b (EST-08): opt-in gain-ratio LM damping; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.5b (EST-15): Gauss-Markov whitening in batch BLS-LM; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 1 station bias; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 1b SRIF station bias; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 3 per-pass bias; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 4 time-tag bias; all previous identities and historical scientific results retained. Re-frozen 2026-11-06 for F2 WP2.5 slice 2 (companion Jacobian, apparent_one_way_ssb); all previous identities and historical scientific results retained. Re-frozen 2026-11-06 for F4 WP4.2-R: BLS-LM no early-iteration loosening; undamped condition reported; all previous identities and historical scientific results retained. Re-frozen 2026-11-10 for V&V programme F3 WP3.2 S1 (DYN-06, REQ-DYN-007; owner-delegated 2026-11-08): batch estimators forward the opt-in lunar tide; all previous identities and historical scientific results retained. Re-frozen 2026-11-11 for F3 WP3.2 S2 (opt-in lunar albedo/IR radiation pressure, DYN-07); all previous identities and historical scientific results retained. Re-frozen 2026-11-21 for the merge of F3 WP3.2 (S1 + S2) with main: the union of both authorized change sets, no new edits; all previous identities, including both parents', and historical scientific results retained. Re-frozen 2026-11-26 for F3 WP3.2 S3 (opt-in Earth shadow on the spacecraft, REQ-DYN-007); the default path is byte-identical; all previous identities and historical scientific results retained. Re-frozen 2026-11-27 for F3 WP3.2 S4 (opt-in SRP light-time package: Poynting-Robertson force, Sun at emission, lunar shadow at the ray crossing; REQ-DYN-007); the default path is byte-identical; all previous identities and historical scientific results retained.",
+      "refrozen_from_sha256": "96d7cab7a0406230f928575a52ef357ccc99cccb334aa543e0800f00d6351966",
+      "note": "Re-frozen for Phase 17-HARDEN-D30 (2026-10-22), Phase C1-I two_way_light_time_ssb dispatch (2026-10-22) and Phase D2 propagation_profile (2026-10-23), all authorized by the owner; refrozen_from_sha256 is the identity before D2, refrozen_history_sha256 lists every earlier identity in order. Re-frozen 2026-10-26 for explicit common profiles and SRP force binding; prior hashes and historical scientific results retained. Qualification remains separate. Re-frozen 2026-10-26: explicit MAP candidate/objective consistency; historical data and gates unchanged. Re-frozen 2026-11-01 for V&V programme F4 WP4.1 (EST-01/02/03, owner-authorized): the SRIF estimators score incumbent and trials on one propagation path and (two-way) on the MAP objective, halve rejected steps and certify stationarity by the Gauss-Newton decrement; QR step, priors, posteriors and BLS-LM unchanged. All previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.2 (independent-assessment programme, EST-04/05): convergence declared only after a caller-tolerance re-linearisation certified by the Gauss-Newton decrement; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.3 (independent-assessment programme, EST-06/07): batch posteriors by design QR; one equilibrated singularity criterion for BLS-LM and SRIF; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.2b (EST-08): opt-in gain-ratio LM damping; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.5b (EST-15): Gauss-Markov whitening in batch BLS-LM; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 1 station bias; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 1b SRIF station bias; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 3 per-pass bias; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F2 WP2.3 slice 4 time-tag bias; all previous identities and historical scientific results retained. Re-frozen 2026-11-06 for F2 WP2.5 slice 2 (companion Jacobian, apparent_one_way_ssb); all previous identities and historical scientific results retained. Re-frozen 2026-11-06 for F4 WP4.2-R: BLS-LM no early-iteration loosening; undamped condition reported; all previous identities and historical scientific results retained. Re-frozen 2026-11-10 for V&V programme F3 WP3.2 S1 (DYN-06, REQ-DYN-007; owner-delegated 2026-11-08): batch estimators forward the opt-in lunar tide; all previous identities and historical scientific results retained. Re-frozen 2026-11-11 for F3 WP3.2 S2 (opt-in lunar albedo/IR radiation pressure, DYN-07); all previous identities and historical scientific results retained. Re-frozen 2026-11-21 for the merge of F3 WP3.2 (S1 + S2) with main: the union of both authorized change sets, no new edits; all previous identities, including both parents', and historical scientific results retained. Re-frozen 2026-11-26 for F3 WP3.2 S3 (opt-in Earth shadow on the spacecraft, REQ-DYN-007); the default path is byte-identical; all previous identities and historical scientific results retained. Re-frozen 2026-11-27 for F3 WP3.2 S4 (opt-in SRP light-time package: Poynting-Robertson force, Sun at emission, lunar shadow at the ray crossing; REQ-DYN-007); the default path is byte-identical; all previous identities and historical scientific results retained. Re-frozen 2026-12-12 for the EU M8 follow-up D6 (owner-authorized): _equilibrated_condition scales design columns whose largest entry is outside [2**-480, 2**480] by a power of two before the column norm; every other input is unchanged bit for bit; all previous identities and historical scientific results retained.",
       "refrozen_history_sha256": [
         "7bf66dcd79b482bbda751de1e6b52fccd0000ddfe64df1d1502aa48be5235ff6",
         "1499aaf138232e83e53d37f9f22ef69b70d9f0ddfb66080d3a8b903b6d2f6dbd",
@@ -2566,15 +2569,16 @@
         "d0e69634591679bedcfb4b68f0a9a86abeb7fb52240f6293f89aefdfca770873",
         "b84b317bd193e973282b0a356834faf5e733659df85e0ef8abd4b0421021cef1",
         "e58847732ae2af80871f6ae75eb1d42bf3a2f433a202a04a870d942b270313e0",
-        "104592bbaf31197ba395266603c82c55ec8983d30148ddd93eda2642fba989b1"
+        "104592bbaf31197ba395266603c82c55ec8983d30148ddd93eda2642fba989b1",
+        "96d7cab7a0406230f928575a52ef357ccc99cccb334aa543e0800f00d6351966"
       ]
     },
     "lunar_od/filters.py": {
       "path": "src/lunar_od/filters.py",
-      "original_sha256": "1b5a0c4894d784cedc42f36b048694502a1e5c90f970aef0bc12233099e91420",
+      "original_sha256": "53f6955e1f7b6de3e09759368c6218ba98e80f0a9d0ebdd8ff0a36d51c12fe16",
       "byte_preserved": true,
-      "refrozen_from_sha256": "1e36958c89ebf1cfea5d9bd96f7c1feaa4fe798b0c0f4699a315a8866b3a6763",
-      "note": "Re-frozen for Phase 17-HARDEN-D18/D19 (interpolation bounds), authorized by the owner on 2026-10-21; previous identity kept in refrozen_from_sha256. Re-frozen 2026-10-26: Reviewed time/force/media derivative consistency correction; historical scientific results unchanged. All previous source identities retained; this is not scientific requalification. Re-frozen 2026-10-26 for explicit common profiles and SRP force binding; prior hashes and historical scientific results retained. Qualification remains separate. Re-frozen 2026-11-01 for F4 WP4.4a (independent-assessment programme, EST-11/12): deviation-form unscented mean; unit-free on-demand jitter; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.4b: filters.py Schmidt consider states + regularisation once (EST-13); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.8c: filters.py UKF DMC (EST-21); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for V&V programme F1 WP1.1 (MEAS-04, owner-authorized): UKF counted-Doppler Earth/rotation histories are rotation-preserving instead of linearly interpolated; all previous identities and historical scientific results retained. Re-frozen 2026-11-02 for the owner-requested branch consolidation: the separately re-frozen WP4.8c and WP1.1 changes merged into one file (no new edits); both branch identities retained in refrozen_history_sha256. Re-frozen 2026-12-04 for F4 WP4.4 (V&V programme, EST-10): a failed SR-UKF Cholesky downdate is re-factored from the explicit covariance with a logged warning instead of raising; all previous identities and historical scientific results retained. Re-frozen 2026-12-10 for the F4 SR-UKF default alpha (owner-authorized, predeclared study PASS): UnscentedTransformConfig.alpha 1e-3 -> 0.35 and its docstring; results of calls that relied on the library default change, all others are unchanged; all previous identities retained. Re-frozen 2026-12-09 for EU M5 (estimation and uncertainty programme, docs/adr/0001; owner-authorized 2026-12-09): additive UnscentedTransformConfig.point_rule field; 'cubature3'/'cubature5' dispatch sigma_points and _sigma_points_from_sqrt to lunar_od.cubature_rules; the default 'unscented' path is unchanged; cb70043b... retained in refrozen_history_sha256; all historical scientific results retained. Re-frozen 2026-12-10 for the merge of main into PR #147 (owner-authorized 2026-12-10): the separately re-frozen EU M5 (7d925cd0...) and default-alpha (1e36958c...) changes merged into one file (no new edits; the class docstring keeps main's alpha text and the point_rule paragraph); both branch identities retained in refrozen_history_sha256.",
+      "refrozen_from_sha256": "2115361d634de54d8ae041355ccb96d67765555049125f8f867860fe30d82a49",
+      "note": "Re-frozen for Phase 17-HARDEN-D18/D19 (interpolation bounds), authorized by the owner on 2026-10-21; previous identity kept in refrozen_from_sha256. Re-frozen 2026-10-26: Reviewed time/force/media derivative consistency correction; historical scientific results unchanged. All previous source identities retained; this is not scientific requalification. Re-frozen 2026-10-26 for explicit common profiles and SRP force binding; prior hashes and historical scientific results retained. Qualification remains separate. Re-frozen 2026-11-01 for F4 WP4.4a (independent-assessment programme, EST-11/12): deviation-form unscented mean; unit-free on-demand jitter; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.4b: filters.py Schmidt consider states + regularisation once (EST-13); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F4 WP4.8c: filters.py UKF DMC (EST-21); all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for V&V programme F1 WP1.1 (MEAS-04, owner-authorized): UKF counted-Doppler Earth/rotation histories are rotation-preserving instead of linearly interpolated; all previous identities and historical scientific results retained. Re-frozen 2026-11-02 for the owner-requested branch consolidation: the separately re-frozen WP4.8c and WP1.1 changes merged into one file (no new edits); both branch identities retained in refrozen_history_sha256. Re-frozen 2026-12-04 for F4 WP4.4 (V&V programme, EST-10): a failed SR-UKF Cholesky downdate is re-factored from the explicit covariance with a logged warning instead of raising; all previous identities and historical scientific results retained. Re-frozen 2026-12-10 for the F4 SR-UKF default alpha (owner-authorized, predeclared study PASS): UnscentedTransformConfig.alpha 1e-3 -> 0.35 and its docstring; results of calls that relied on the library default change, all others are unchanged; all previous identities retained. Re-frozen 2026-12-09 for EU M5 (estimation and uncertainty programme, docs/adr/0001; owner-authorized 2026-12-09): additive UnscentedTransformConfig.point_rule field; 'cubature3'/'cubature5' dispatch sigma_points and _sigma_points_from_sqrt to lunar_od.cubature_rules; the default 'unscented' path is unchanged; cb70043b... retained in refrozen_history_sha256; all historical scientific results retained. Re-frozen 2026-12-10 for the merge of main into PR #147 (owner-authorized 2026-12-10): the separately re-frozen EU M5 (7d925cd0...) and default-alpha (1e36958c...) changes merged into one file (no new edits; the class docstring keeps main's alpha text and the point_rule paragraph); both branch identities retained in refrozen_history_sha256. Re-frozen 2026-12-12 for the EU M8 follow-up (owner-authorized 2026-12-12 for exactly these changes): chi_square_nis_gate sigma path from the upper tail erfc(sigma/sqrt 2) via tail_probability.chi2_quantile_from_sigma (accurate to 20 sigma; the gate at 3 sigma moves by 3 to 9 ulp for dimensions 1, 2, 3, 6); _cholupdate_lower power-of-two rescaling outside [2^-500, 2^500] and explicit LinAlgError for a zero factor diagonal and non-finite input (EU M8 D1-D5, bitwise unchanged inside that range); opt-in UKFAdaptiveConfig.robust_weight_covariance (default 'innovation' unchanged; EU M4 finding 3); default results bitwise unchanged apart from the NIS-gate rounding; 1b5a0c48... retained in refrozen_history_sha256. Re-frozen 2026-12-12 for EU M7 stage 2 (owner-authorized 2026-12-12 for this change only, 'SR-UKF QR guncellemesi'): opt-in UnscentedTransformConfig.covariance_update; the default 'downdate' path of square_root_ukf_update is bitwise unchanged (verbatim-copy test, 400 random cases); 'qr' forms the posterior factor by one QR of the sigma-point array in lunar_od.sqrt_update and fails closed; ukf_update refuses 'qr'; 2115361d... retained in refrozen_history_sha256.",
       "refrozen_history_sha256": [
         "1e5f9ca98616ef0c83260691254a4c58eda99c1396d84fea097a7fbeeeca7ee0",
         "d92d9975a7ef5ab49ee6723904261a8210643d19a5c55a2069ece6de38d8aa42",
@@ -2587,7 +2591,9 @@
         "3e79c72efbca37b494bfa0bb9f16c2e491713e5939480368dac12fbd7327f42d",
         "cb70043b02bdfe456698e2d9715ac63ca487c93931a030da2cce75e5c7b40f4d",
         "7d925cd0102dd9b1935e3d173c45407fa7944439db6e6f17da3622900243162f",
-        "1e36958c89ebf1cfea5d9bd96f7c1feaa4fe798b0c0f4699a315a8866b3a6763"
+        "1e36958c89ebf1cfea5d9bd96f7c1feaa4fe798b0c0f4699a315a8866b3a6763",
+        "1b5a0c4894d784cedc42f36b048694502a1e5c90f970aef0bc12233099e91420",
+        "2115361d634de54d8ae041355ccb96d67765555049125f8f867860fe30d82a49"
       ]
     },
     "lunar_od/force_contract.py": {
@@ -2920,7 +2926,7 @@
       ]
     },
     "plan.md": {
-      "path": "docs/development/plan.md",
+      "path": "docs/plans/archive/performance-optimization-plan.md",
       "original_sha256": "c3b5e1ba84787a5bcb1415b0a9f70a76fab30276f2837ddb36ff1de3c9ab4dfe",
       "byte_preserved": false
     },
@@ -3259,6 +3265,21 @@
       "original_sha256": "c01be0192b2f3e79277c18f2bd60ebf713c255a613618f9d69ced9b8e0e65c9b",
       "byte_preserved": true,
       "introduced_at": "a00f776"
+    },
+    "docs/assurance/vv-program.md": {
+      "path": "docs/plans/active/vv-program.md",
+      "original_sha256": "05483700d6dcf14201697002d2a9cd47f8eacba1c0873e33ba81f4ab22bbc2f8",
+      "byte_preserved": false
+    },
+    "docs/development/plan.md": {
+      "path": "docs/plans/archive/performance-optimization-plan.md",
+      "original_sha256": "4e6b785799cdf884f2fc55de01beba50b59fa91a27f8b1b01eea9ffcdee7fe18",
+      "byte_preserved": false
+    },
+    "docs/development/PYQT5_DESKTOP_APP_BRIEF.md": {
+      "path": "docs/plans/archive/pyqt5-desktop-app-brief.md",
+      "original_sha256": "56f4ac5b5d3cdefc024406f9fe675b45d73f4fc23ded0e3151c357fc50c3666d",
+      "byte_preserved": false
     }
   }
 }

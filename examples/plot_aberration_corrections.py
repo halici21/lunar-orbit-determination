@@ -33,7 +33,8 @@ from lunar_od import (  # noqa: E402
     range_rate_stations,
 )
 
-C_LIGHT = 299792458.0
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT  # noqa: E402
+
 PYTHON_PORT = Path(__file__).resolve().parents[1]
 FIXTURE = PYTHON_PORT / "fixtures" / "spice_snapshots.json"
 OUT = PYTHON_PORT / "docs" / "figures" / "aberration_corrections.png"
