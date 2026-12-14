@@ -3,13 +3,14 @@
 Left column (about 480 px): template, scenario identity and four steps: 1 Yörünge ve
 epok, 2 İstasyonlar ve ölçümler, 3 Kuvvet modeli, 4 Kestirici. Each step shows a
 one-line summary while collapsed. Right column: the live preview
-(``widgets.scenario_preview_panel``) with the JSON that the start button submits. One
+(``widgets.scenario_preview_panel``) with the JSON that the start button submits, and
+the geometry preview (``widgets.scenario_geometry_panel``, D5b). One
 action row: Koşuyu başlat (primary), Kaydet…, Aç….
 
 The form fields come from ``scenario_builder_page.ui``; this module moves them into the
 steps and adds read-only rows. The action row stands above both columns. It sets on the
 page: ``steps`` (key → StepSection), ``action_bar``,
-``preview``, ``preview_toggle``, ``advanced_form_toggle``, ``advanced_form``,
+``preview``, ``geometry``, ``preview_toggle``, ``advanced_form_toggle``, ``advanced_form``,
 ``run_hint``, the epoch edit ``epochEdit`` (UTC), ``fixtureOrbitButton``, and the read-only
 labels ``initial_value``,
 ``force_on_value``, ``force_off_value``, ``srp_value`` and ``fingerprint_value``.
@@ -25,6 +26,7 @@ from PyQt5.QtWidgets import (QBoxLayout, QComboBox, QDateTimeEdit, QFormLayout, 
                              QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from styles.workspace_light import set_role
+from widgets.scenario_geometry_panel import ScenarioGeometryPanel
 from widgets.scenario_preview_panel import ScenarioPreviewPanel
 from widgets.step_section import StepSection
 
@@ -220,6 +222,8 @@ def _preview_column(page: ScenarioBuilderController) -> QScrollArea:
     column = QVBoxLayout(holder)
     column.setContentsMargins(20, 12, 4, 12)
     column.addWidget(page.preview)
+    page.geometry = ScenarioGeometryPanel(holder)
+    column.addWidget(page.geometry)
     scroll = QScrollArea()
     scroll.setObjectName("previewScroll")
     scroll.setWidgetResizable(True)

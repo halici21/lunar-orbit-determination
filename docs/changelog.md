@@ -9,7 +9,10 @@
   `fixtures/spice_snapshots.json`. Both or neither; without them the fixture's epoch and
   state are used and every result is bit-identical. `run_configured_scenario` turns the
   elements into the MCI J2000 state with SPICE `sxform` and the truth GM (new
-  `src/lunar_od/initial_orbit.py`, Vallado 2013 Algorithm 10). New identities of
+  `src/lunar_od/initial_orbit.py`, Vallado 2013 Algorithm 10). `run_configured_scenario`
+  also takes `measurement_callback` (default `None`): it sees the truth, the visibility
+  mask and the measurement arcs before the solve and may stop the run (the Senaryo
+  geometry preview, `desktop_app/services/scenario_geometry.py`). New identities of
   `src/lunar_od/scenario_config.py` and `examples/run_scenario_config.py` in
   `docs/development/path-migration.json` and the R2 protection gate.
 - The run provenance (`*_run_provenance.json`) records `run_options.initial_state_mci_j2000_m_mps`
@@ -26,6 +29,10 @@
   gönder". `desktop_app/environment_probe.py` takes `--epoch-utc`, and the pre-run check
   samples the kernels from the form's epoch. New `units.km_to_m`, `units.deg_to_rad`,
   `units.rad_to_deg` (NIST SP 811 Table 6).
+- Desktop D5b: "Geometri önizlemesi" on the Senaryo preview column computes, in its own
+  process (`desktop_app/geometry_probe.py`), the form's truth orbit (3D), the station
+  contact plan and the measurement rows per station, from the runner's own measurement
+  stage; it solves nothing. `StoredOrbit` takes an optional `title`.
 
 - Senaryo two-column layout and live preview (D5): four steps (Yörünge ve epok,
   İstasyonlar ve ölçümler, Kuvvet modeli, Kestirici) on the left; on the right a live

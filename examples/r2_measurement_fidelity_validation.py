@@ -1164,7 +1164,7 @@ DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256 = {
     "lunar_od/scenario_config.py":
         "74608330d74f9e68feb36c8b50e150453f02771262755791ee0637598764eae6",
     "examples/run_scenario_config.py":
-        "8b7813b096e062ebc3a64aae1cbcf5c6230b3d1d1f2848dc8ef5ece8977a5691",
+        "af07cf5decc894a0a8ec444e36c3e5a9cbb5bc094c07f39b82a9bcc461368931",
 }
 
 def current_source_path(relative_path: str) -> str:

@@ -107,10 +107,14 @@ def run_configured_scenario(
     artifact_callback=None,
     stage_callback=None,
     arc_callback=None,
+    measurement_callback=None,
 ):
     # D4: stage_callback(stage, arc_count) marks the kernel, measurement, solve
     # and report stages; arc_callback goes to run_batch_arc_sequence. Both only
     # observe the run (desktop Koşu page); None leaves it unchanged.
+    # D5b: measurement_callback(**geometry) sees the truth, the visibility mask and the
+    # measurement arcs before the solve (desktop Senaryo geometry preview); it may stop
+    # the run by raising. None leaves the run unchanged.
     # R0A runtime defense-in-depth: directly constructed ScenarioConfig objects
     # bypass loader validation, so the Earth-J2 fail-closed gate must also fire
     # here, before any file access, SPICE load, or propagation call.
@@ -300,6 +304,12 @@ def run_configured_scenario(
         arcs = tuple(_with_estimator_ephemeris(arc, estimator_ephemeris) for arc in arcs)
         if options.get("max_arcs") is not None:
             arcs = arcs[:options["max_arcs"]]
+        if measurement_callback is not None:
+            measurement_callback(
+                t_eval_s=t_eval_s, truth=truth, stations=tuple(stations),
+                visibility_mask=vis_mask_raw, segments=(seg_starts, seg_ends),
+                arcs=arcs, measurement_type=config.measurement_type, epoch_utc=epoch_utc,
+            )
         if desktop_options is not None and not arcs:
             raise ValueError("Seçilen zaman, ağ ve yay ayarlarıyla ölçüm yayı oluşmadı.")
         _report_stage(stage_callback, "solve", len(arcs))

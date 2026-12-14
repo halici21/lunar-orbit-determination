@@ -260,6 +260,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_scenario_comparison.py": (_M, ""),
     "test_scenario_config.py": (_C, ""),
     "test_scenario_config_harmonics.py": (_C, ""),
+    "test_scenario_geometry.py": (_C, "qt"),
     "test_scenario_preview.py": (_C, "qt"),
     "test_scenario_progress_callbacks.py": (_C, "numba"),
     "test_scenario_reproducibility_wp1_6.py": (_G, "spice"),
@@ -366,6 +367,8 @@ NODE_LEVELS: dict[str, tuple[str, str]] = {
     # D5: the desktop preflight against the installed kernels; a positive check the mocked probe tests lacked.
     "tests/test_environment_readiness.py::test_real_probe_accepts_the_installed_kernels_with_their_manifest_check": (_C, "qt spice"),
     "tests/test_environment_readiness.py::test_real_probe_rejects_a_spice_valid_kernel_the_manifest_does_not_know": (_C, "qt spice"),
+    "tests/test_scenario_geometry.py::test_the_preview_rows_are_the_rows_a_full_run_estimates_from": (_X, "qt spice"),
+    "tests/test_scenario_geometry.py::test_the_page_computes_the_geometry_in_its_own_process": (_C, "qt spice"),
     "tests/test_scenario_preview.py::test_a_real_desktop_job_runs_the_previewed_submission_and_force_model": (_C, "qt spice"),
     # SIMD-sensitive gate replays: their recorded verdicts hold on the reference platform only
     # (tests/reference_platform.py; measured in studies/phase17/results/wp7_1_platform_gate_values/).

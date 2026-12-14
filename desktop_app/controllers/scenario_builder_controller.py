@@ -17,6 +17,7 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import QDateTime, QEvent, QPoint, Qt, QTimer
 from PyQt5 import uic
 
+from controllers.scenario_geometry_controller import ScenarioGeometryController
 from controllers.scenario_layout import EPOCH_FORMAT, build_scenario_layout, field_label
 from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
 from services.scenario_preview import ScenarioPreview, scenario_preview
@@ -104,6 +105,7 @@ class ScenarioBuilderController(QWidget):
         self._reveal_timer.timeout.connect(self._reveal_invalid)
         self._setup()
         build_scenario_layout(self)
+        self.geometry_runner = ScenarioGeometryController(self.geometry, self._widgets_to_model, self)
         self.epochEdit.dateTimeChanged.connect(self._on_epoch_edited)
         self.fixtureOrbitButton.clicked.connect(self.use_fixture_orbit)
         self._model_to_widgets(self._current_model)
@@ -325,6 +327,7 @@ class ScenarioBuilderController(QWidget):
         self.preview.set_labels(self._choice_labels())
         self.preview.set_preview(preview, field_label(self, widget) if widget is not None else "")
         self.fixtureOrbitButton.setEnabled(preview.initial_orbit is not None)
+        self.geometry_runner.form_changed(preview.submission if preview.valid else None)
         self.initial_value.setText(initial_summary(preview))
         self._show_force(preview)
         self._update_arc_count(preview)
@@ -589,6 +592,10 @@ class ScenarioBuilderController(QWidget):
         self.steps["orbit"].set_expanded(True)
         self._update_json()
         return True
+
+    def shutdown(self) -> None:
+        """Stop the geometry process when the window closes."""
+        self.geometry_runner.shutdown()
 
     def _form_locked(self) -> bool:
         """While the pre-run check runs, the form stays as submitted; the status bar says so."""
