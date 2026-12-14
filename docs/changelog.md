@@ -148,6 +148,12 @@
   inherited `PYTHONPATH` is still discarded. Each runner builds the environment in a new `child_environment`
   function; tier selections, the public test list and the data isolation are unchanged. CI installs the same
   checkout, so there the same code is tested.
+- `lunar_od.lunar_radiation`: the cap quadrature takes its azimuth axis from the Sun direction projected on the
+  nadir tangent plane, not from a fixed seed axis that switched at `|z_x| = 0.9`. The old switch made the sum jump
+  by up to 4.5e-4 of the acceleration. `LunarRadiationOptions` now defaults to 120 x 144 nodes (was 60 x 72). The
+  worst error against the adaptive cap integral falls from 6.8e-4 to 9.0e-5, the 6-, 42- and 48-state paths now
+  agree to 3.3e-6 m (L_G6 passes), and a call costs about 4x more (estimate). The acceleration with LRP on changes
+  by up to about 7e-4 relative (estimate from the two errors); paths with LRP off do not change (WP3.2 S2-B/S2-D).
 - `filters.py` EU M7 stage 2 (owner-authorised re-freeze `2115361d...` -> `53f6955e...`): new opt-in
   `UnscentedTransformConfig.covariance_update`. `"downdate"` (default) is bitwise unchanged; `"qr"` forms the SR-UKF
   posterior factor by one QR of the sigma-point array (`lunar_od.sqrt_update.qr_measurement_update`) instead of `m`
