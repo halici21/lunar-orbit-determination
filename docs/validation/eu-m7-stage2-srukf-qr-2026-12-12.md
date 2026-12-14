@@ -66,7 +66,7 @@ Testler (`tests/test_sqrt_update.py`, L0; `tests/test_sqrt_update_contract.py`, 
 | Doğrusal Gauss modeli, `Fraction` ile tam Kalman güncellemesi, 4 kural × 4 durum | QR ve downdate D < 1e-12 |
 | Schur tümleyeni özdeşliği, 4 kural × 20 durum, `W - I` yaklaşık 1e-4 | sapma < 1e-12 × en büyük öğe |
 | Hiperbolik adımın kökü, Pisagor üçlüleriyle tam aritmetik | tam eşitlik |
-| M7 kapı durumları wide_155, wide_189, wide_039, wide_250, project_043 | QR ≤ 0.01 × downdate, hepsi PASS |
+| M7 kapı durumları wide_155, wide_189, wide_039, wide_194, project_035 (2026-12-14'e kadar wide_250 ve project_043; [amendment-log](../assurance/amendment-log.md)) | QR ≤ 0.01 × downdate, hepsi PASS |
 | Doğrusal olmayan menzil ve menzil hızı, 4 kural × 5 ayar × 4 öncül | fark ≤ 10 (eps + ‖W − I‖) ρ |
 | Varsayılan yol, eski fonksiyonun kopyasına karşı 400 durum | bit bit aynı |
 | Ret yolları: sonlu olmayan girdi, üçgen olmayan çarpan, R, moment, belirsiz `J`, şekil | hepsi hata verir |
