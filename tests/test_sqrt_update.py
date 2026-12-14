@@ -253,12 +253,18 @@ def _filter_history(steps, p0, q, cfg):
 #: error in (1e-6, 1)): (case, kind, sigma_r [m], sigma_v [m/s], R factor, q [m^2/s^3]). The first three have the
 #: largest QR / downdate ratios of the production QR form over all 212 H1 cases (EU M7 stage 2 report); the last two
 #: add a position case with process noise and a project-range case.
+#: The downdate error is round-off, and its size depends on the OpenBLAS kernel that the CPU selects: the earlier
+#: wide_250 gave 1.07e-6 with SkylakeX but 2.35e-7 with Haswell/Zen, so the precondition below failed on some CI
+#: runners. Every case here keeps a downdate error of at least 5 x 1e-6 with each of the kernels SkylakeX (also
+#: Cooperlake, SapphireRapids), Haswell (also Zen), Sandybridge, Nehalem and Prescott (OPENBLAS_CORETYPE, measured
+#: 2026-12-14): smallest 2.4e-5 (wide_155), 1.2e-3 (wide_189), 6.2e-4 (wide_39), 1.4e-2 (wide_194), 7.95e-6
+#: (project_35; the largest that any project H1 case keeps).
 M7_CASES = (
     ("wide_155", "range_rate", 17.418008357067855, 0.03848443635968181, 2.8647940044361986e-06, 4.392622570331207e-07),
     ("wide_189", "range_rate", 336385.0736255261, 298.99115250376786, 1.0, 0.0),
     ("wide_39", "range_rate", 184630.15581703422, 102.8752040096726, 1.0, 7.52616867080507e-08),
-    ("wide_250", "position", 5761.148819383518, 3.175778246400708, 0.04338177413097334, 1.4596450498196897e-08),
-    ("project_43", "range_rate", 8202.257414255659, 5.242031250297397, 1.0, 1.8420221698211627e-07),
+    ("wide_194", "position", 1218545.5560490913, 2538.854280141719, 0.06614052056919648, 1.7179233498187228e-07),
+    ("project_35", "range_rate", 16699.380954627253, 18.030238635198995, 1.0, 3.6618717315321225e-10),
 )
 
 
