@@ -485,6 +485,7 @@
  ],
  "amendments": [
   "A1 2026-12-14 (before results): the joint fit stacks the rows of arcs 1 and 2 instead of joining their grids (docs/assurance/amendment-log.md)",
-  "A2 2026-12-14 (before results): V2 (a) chains the WP4.10-R study arc fit from arc 3 on, from the production arc-2 report, with the I3 process noise (docs/assurance/amendment-log.md)"
+  "A2 2026-12-14 (before results): V2 (a) chains the WP4.10-R study arc fit from arc 3 on, from the production arc-2 report, with the I3 process noise (docs/assurance/amendment-log.md)",
+  "A3 2026-12-14 (after the spent-seed V2 result, before any confirmation run; owner approved option A): the two propagations of the joint fit (arc-2 report, arc-3 prior) integrate at JOINT_FIT_RTOL / JOINT_FIT_ATOL; V2 (b) compares with the C2TH development records (C2T with the handover propagated at 1e-13 / 1e-14); the first propagation of the V2 (a) study chain uses the same tolerances; the candidate is re-measured on the spent bases 41010 and 41008 with the C2T rules before the confirmation (docs/assurance/amendment-log.md)"
  ]
 }
