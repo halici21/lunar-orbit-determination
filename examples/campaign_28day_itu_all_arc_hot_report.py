@@ -5,9 +5,9 @@ runtime modest by estimating representative arcs only; this report estimates
 every ITU visibility arc with at least four visible samples using hot-start
 handoff.
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/campaign_28day_itu_all_arc_hot_report.py
+    python examples/campaign_28day_itu_all_arc_hot_report.py
 """
 
 from __future__ import annotations
@@ -36,10 +36,12 @@ from lunar_od import (  # noqa: E402
     write_scenario_summary_csv,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def main() -> None:
     args = _parse_args()
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     initial = fixture["initial_state"]
     constants = fixture["constants"]
@@ -137,7 +139,7 @@ def main() -> None:
         atol=args.atol,
     )
 
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     suffix = f"maxiter{args.max_iter}"
     detail_csv = write_scenario_summary_csv([scenario], out_dir / f"campaign_28day_itu_all_arc_hot_{suffix}_rr_od_summary.csv")
     arc_csv = _write_arc_csv(t_eval_s, arcs, scenario, out_dir / f"campaign_28day_itu_all_arc_hot_{suffix}_errors.csv")

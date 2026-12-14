@@ -8,9 +8,9 @@ This report separates two different questions:
 The plot places UKF state error as a time history, BLS arc-end solutions as
 markers, and visibility arc spans as shaded regions.
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/sequential_tracking_comparison.py --duration-days 1 --measurement-noise
+    python examples/sequential_tracking_comparison.py --duration-days 1 --measurement-noise
 """
 
 from __future__ import annotations
@@ -35,6 +35,8 @@ from lunar_od import (  # noqa: E402
 )
 
 from baseline_bls_ukf_comparison import _build_experiment, _cold_start_bank  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
@@ -79,7 +81,7 @@ def main() -> None:
     ukf_rows = _run_online_ukf(args, experiment, arcs, cold_bank)
 
     suffix = _suffix(args)
-    out_dir = Path("python_port") / "results" / "sequential_tracking"
+    out_dir = ROOT / "results" / "sequential_tracking"
     ukf_csv = _write_dict_csv(ukf_rows, out_dir / f"sequential_tracking_{suffix}_ukf_updates.csv")
     bls_csv = _write_dict_csv(bls_rows, out_dir / f"sequential_tracking_{suffix}_bls_arc_markers.csv")
     plot_path = _plot_tracking(args, arcs, ukf_rows, bls_rows, out_dir / f"sequential_tracking_{suffix}.png")

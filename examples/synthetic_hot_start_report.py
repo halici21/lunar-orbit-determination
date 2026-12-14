@@ -1,8 +1,8 @@
 """Generate a visible cold-vs-hot SRIF demo report.
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/synthetic_hot_start_report.py
+    python examples/synthetic_hot_start_report.py
 """
 
 from __future__ import annotations
@@ -24,6 +24,8 @@ from lunar_od import (
     run_srif_arc_sequence,
     write_scenario_summary_csv,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
@@ -98,7 +100,7 @@ def main() -> None:
         atol=1e-13,
     )
 
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     csv_path = write_scenario_summary_csv([cold, hot], out_dir / "synthetic_hot_start_summary.csv")
     fig_path = plot_scenario_comparison(
         [cold, hot],

@@ -132,6 +132,21 @@
   Owner-authorized re-freeze `511641de...` -> `978c82ce...`. The coverage check in
   `lunar_od.ephemeris` is unchanged.
 
+- **Fix: two-way Doppler examples keep their SPICE kernels.**
+  `compare_range_rate_physics.py`, `quick_two_way_spice_campaign.py`,
+  `two_way_doppler_bls_ukf_comparison.py` and `bls_7day_ablation_appendix.py` unloaded the
+  kernels before the two-way Doppler residuals were evaluated, which need the ITRF93 station
+  states, and stopped with `StationStateEvaluationError` (`SPICE(FRAMEDATANOTFOUND)`). They
+  now unload the kernels after the last evaluation. `quick_two_way_spice_campaign.py` and
+  `two_way_doppler_bls_ukf_comparison.py` with `--max-arcs 100` then raised
+  `EphemerisCoverageError`; they now sample the ephemeris one hour past the last truth epoch.
+  Their default-argument summary CSVs do not change.
+- **Fix: examples run from the repository root.** Sixteen examples looked for
+  `python_port/fixtures` and wrote `python_port/results` below the working directory. They
+  now resolve `fixtures/` and `results/` from the script's location. `run_all_experiments.py`
+  runs `<repository>/examples/<script>` from the repository root in a checkout of any name,
+  and lists its expected outputs relative to the repository root. **Breaking:** its
+  `run_experiments` takes `repo_root` instead of `project_root`.
 - Tests: two EU M7 cases of `tests/test_sqrt_update.py::test_qr_update_removes_the_downdate_digit_loss_of_eu_m7`
   changed (`wide_250` -> `wide_194`, `project_43` -> `project_35`). The downdate error is round-off and depends on the
   OpenBLAS kernel the CPU selects: `wide_250` gave 1.07e-6 with SkylakeX but 2.35e-7 with Haswell/Zen, so its 1e-6
