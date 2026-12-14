@@ -73,11 +73,13 @@ def test_process_noise_of_the_parity_chain_is_the_predeclared_default():
     np.testing.assert_array_equal(driver.Q_I3, arc_handoff.handoff_process_noise(None))
 
 
-def test_parity_records_are_the_ones_the_predeclaration_names():
-    text = SPEC["validity_controls"]["V2_parity"]
+def test_parity_records_are_the_ones_amendment_a3_names():
+    text = SPEC["validity_controls"]["V2_parity_A3"]
     names = {"P3_ELLIPTIC": "P3", "P5_GLOBAL_BIAS": "P5", "P6_OUTLIERS": "P6", "P11_POSITION_OUTLIERS": "P11"}
-    assert all(f"{names[n]} {digest[:8]}" in text for n, digest in driver.C2T_SHA256.items())
-    assert str(driver.C2T_BASE) in text and driver.PARITY_TRIALS == 20
+    assert all(f"{names[n]} {digest[:8]}" in text for n, digest in driver.C2TH_SHA256.items())
+    assert str(driver.PARITY_BASE) in text and driver.PARITY_TRIALS == 20
+    folder = "results/wp4_10i3_c2th_41010"
+    assert folder in text and driver.C2TH_RECORDS.as_posix().endswith(folder)
 
 
 def test_limits_are_those_of_wp4_10i2():
@@ -86,7 +88,7 @@ def test_limits_are_those_of_wp4_10i2():
 
 def test_confirmation_uses_seeds_and_orbits_that_no_earlier_run_used():
     seeds = DESIGN["seeds"]
-    spent = set(range(41001, 41012))                                          # WP4.10-R, -I, -I2 and C2/C2W/C2T
+    spent = set(range(41001, 41012))                                          # WP4.10-R, -I, -I2 and C2/C2W/C2T/C2TH
     assert set(seeds["development_bases"]) <= spent and seeds["spent_bootstrap_seed"] in spent
     assert not {seeds["confirmation_base"], seeds["bootstrap_seed"]} & spent
     former = {tuple(s.get("initial_state_mci_m_mps", ())) for spec in (first.load_spec(), second.load_spec())

@@ -78,7 +78,7 @@ def trial(k: int, seed: int, design: dict) -> dict:
 
 def main() -> int:
     design = driver.load_spec()["design"]
-    seeds = [t.seed for t in make_trial_specs(20, driver.C2T_BASE)]
+    seeds = [t.seed for t in make_trial_specs(20, driver.PARITY_BASE)]
     (parity_file,) = glob.glob(str(driver.ROOT / "results/wp4_10i3_checkpoints/development_eeaf38fa326a/parity.npz"))
     with np.load(parity_file) as parity:
         worst = {key: float(parity[key].max()) for key in parity.files}

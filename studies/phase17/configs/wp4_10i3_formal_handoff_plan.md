@@ -290,6 +290,27 @@ Tanı ([betik](../scripts/wp4_10i3_v2_diagnosis.py),
 Sonuç: aday, devir yayılımında kendi kesinliğinden büyük bir tümleme hatası taşır. Bu bir V2 kusuru değil,
 adayın sayısal bir kusurudur. 3. yayın öncül ortalaması denemeye göre 0,4–0,7 σ kayar.
 
+### A3 ve C2-TH yeniden ölçümü (2026-12-14, harcanmış tohumlar)
+
+Sahip 2026-12-14 tarihinde A seçeneğini onayladı ("Evet, sıkılaştır"). Değişikliği sonuçtan önce
+[A3](../../../docs/assurance/amendment-log.md) olarak yazdım (`34d3fa9`). Üretim değişikliği `ef23d29`: ortak çözümün
+iki yayılımı (2. yay raporu, 3. yay öncülü) 1e-13 / 1e-14 ile tümlenir. Geliştirme betiği C2-TH değişkenini aynı
+commit'te aldı; tahminleri koşudan önce yazdım.
+
+C2-TH, C2-T'nin aynısıdır; yalnız devir yayılımı sıkıdır. Kayıtlar:
+[`wp4_10i3_c2th_41010.json`](../results/wp4_10i3_c2th_41010.json) ve
+[`wp4_10i3_c2th_41008.json`](../results/wp4_10i3_c2th_41008.json) (kaynak `ef23d29`, temiz ağaç; 41010 48 dakika,
+41008 24 dakika, 14 işçi).
+
+| Taban | Kural | Başarısız deneme | C2-T'ye göre en büyük değişim (G1, G3 üst sınırı, NEES/6 ortalaması) |
+|---|---|---:|---:|
+| 41010 (on iki senaryo) | tuttu | 0 | 0,020 |
+| 41008 (altı senaryo, 200'er deneme) | tuttu | 0 | 0,014 |
+
+Tahminler tuttu. P3'te 3. yayın NEES/6 ortalaması 0,919'dan 0,910'a indi. P6 (41010, 2. yay) ve P11 (41008,
+6. yay, deneme 8) kuyrukları duruyor: 41008 P11 en büyük NEES/6 yine 1,269'dur. Bu kuyruklar devir yayılımından
+gelmez.
+
 ## Sahip kararları
 
 | Karar | A (önerilen) | B |
