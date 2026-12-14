@@ -7,8 +7,10 @@ orbit, visibility mask and measurement arcs, and solves nothing. It loads SPICE,
 desktop calls it in a separate process (``desktop_app/geometry_probe.py``).
 
 ``summarize_geometry`` turns the runner's arrays into a JSON document
-(``GEOMETRY_SCHEMA``); ``geometry_from_json`` checks one. Units: s from the run epoch,
-m in the MCI J2000 frame. A measurement row holds the observables of
+(``GEOMETRY_SCHEMA``); ``geometry_from_json`` checks one. The document stays small on a
+long, fine grid: the runner's uniform time grid is its step and sample count, and the
+visibility of each station its contact windows (``visibility_mask`` rebuilds the mask).
+Units: s from the run epoch, m in the MCI J2000 frame. A measurement row holds the observables of
 ``OBSERVABLES[measurement_type]`` followed by the 1-based station id, the row layout of
 ``lunar_od.measurements`` and ``lunar_od.two_way_range``.
 """
@@ -28,7 +30,7 @@ if TYPE_CHECKING:
     from models.scenario_model import ScenarioModel
 
 __all__ = ["GEOMETRY_SCHEMA", "OBSERVABLES", "compute_scenario_geometry", "contact_windows",
-           "geometry_from_json", "summarize_geometry"]
+           "geometry_from_json", "summarize_geometry", "visibility_mask"]
 
 GEOMETRY_SCHEMA = "lunar-od-scenario-geometry-v1"
 #: Observables of one measurement row (lunar_od.measurements, lunar_od.two_way_range).
@@ -68,6 +70,10 @@ def summarize_geometry(*, t_eval_s: NDArray[np.float64], truth: NDArray[np.float
                        arcs: Sequence[Any], measurement_type: str, epoch_utc: str) -> dict:
     """JSON document of one run's measurement stage (``measurement_callback`` arguments)."""
     t = np.asarray(t_eval_s, dtype=float)
+    step = float(t[1] - t[0]) if t.size > 1 else 0.0
+    if t[0] != 0.0 or not np.array_equal(t, np.arange(t.size) * step):
+        # The runner's grid is np.arange(0, end + step, step), i * step exactly.
+        raise ValueError("Geometri önizlemesi düzgün aralıklı, 0 s'de başlayan bir zaman ızgarası bekler.")
     mask = np.asarray(visibility_mask, dtype=bool).reshape(t.size, len(stations))
     names = [station.name for station in stations]
     stride = max(1, math.ceil(t.size / _MAX_ORBIT_POINTS))
@@ -77,9 +83,8 @@ def summarize_geometry(*, t_eval_s: NDArray[np.float64], truth: NDArray[np.float
     return {
         "schema": GEOMETRY_SCHEMA, "epoch_utc": epoch_utc, "measurement_type": measurement_type,
         "observables": list(OBSERVABLES[measurement_type]), "frame": "MCI J2000",
-        "t_s": t.tolist(), "orbit_t_s": t[keep].tolist(),
-        "orbit_m": np.asarray(truth, dtype=float)[keep, :3].tolist(),
-        "stations": names, "visibility": mask.T.astype(int).tolist(),
+        "sample_step_s": step, "n_samples": int(t.size), "orbit_t_s": t[keep].tolist(),
+        "orbit_m": np.asarray(truth, dtype=float)[keep, :3].tolist(), "stations": names,
         "contacts": {name: contact_windows(t, mask[:, i]) for i, name in enumerate(names)},
         "segments": [[float(t[a]), float(t[b])] for a, b in zip(*segments)],
         "arcs": arc_rows, "rows_by_station": totals,
@@ -108,15 +113,26 @@ def compute_scenario_geometry(model: ScenarioModel) -> dict:
     raise RuntimeError("Koşucu ölçüm aşamasına ulaşmadan bitti; geometri alınamadı.")
 
 
+def visibility_mask(geometry: dict) -> NDArray[np.bool_]:
+    """(stations, samples) mask of a geometry document, rebuilt from its contact windows."""
+    step, mask = geometry["sample_step_s"], np.zeros((len(geometry["stations"]), geometry["n_samples"]), dtype=bool)
+    for row, name in enumerate(geometry["stations"]):
+        for first, last in geometry["contacts"][name]:
+            mask[row, round(first / step):round(last / step) + 1] = True
+    return mask
+
+
 def geometry_from_json(document: object) -> dict:
     """``document`` when it is a geometry summary of this schema; ``ValueError`` otherwise."""
-    keys = {"schema", "epoch_utc", "measurement_type", "observables", "frame", "t_s", "orbit_t_s", "orbit_m",
-            "stations", "visibility", "contacts", "segments", "arcs", "rows_by_station"}
+    keys = {"schema", "epoch_utc", "measurement_type", "observables", "frame", "sample_step_s", "n_samples",
+            "orbit_t_s", "orbit_m", "stations", "contacts", "segments", "arcs", "rows_by_station"}
     if not isinstance(document, dict) or set(document) != keys or document["schema"] != GEOMETRY_SCHEMA:
         raise ValueError("Geometri önizlemesi sözleşmesi geçersiz.")
-    n, stations = len(document["t_s"]), document["stations"]
-    if (len(document["orbit_m"]) != len(document["orbit_t_s"]) or len(document["visibility"]) != len(stations)
-            or any(len(row) != n for row in document["visibility"])
-            or set(document["rows_by_station"]) != set(stations)):
+    stations, n, step = document["stations"], document["n_samples"], document["sample_step_s"]
+    end = (n - 1) * step if isinstance(n, int) and isinstance(step, (int, float)) else -1.0
+    windows = [w for name in stations for w in document["contacts"].get(name, ())]
+    if (len(document["orbit_m"]) != len(document["orbit_t_s"]) or set(document["contacts"]) != set(stations)
+            or set(document["rows_by_station"]) != set(stations) or n < 1 or (n > 1 and not step > 0)
+            or any(not 0.0 <= first <= last <= end for first, last in windows)):
         raise ValueError("Geometri önizlemesinin dizi boyutları uyuşmuyor.")
     return document

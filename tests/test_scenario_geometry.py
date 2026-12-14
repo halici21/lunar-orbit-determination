@@ -22,7 +22,7 @@ from PyQt5.QtWidgets import QApplication
 from models.scenario_model import ScenarioModel
 from services.scenario_execution import execution_payload, submission_text
 from services.scenario_geometry import (GEOMETRY_SCHEMA, OBSERVABLES, compute_scenario_geometry, contact_windows,
-                                        geometry_from_json, summarize_geometry)
+                                        geometry_from_json, summarize_geometry, visibility_mask)
 from widgets.scenario_geometry_panel import ScenarioGeometryPanel, count_rows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,11 +43,16 @@ def _arc(arc_id, times, station_ids, station_column):
     return SimpleNamespace(arc_id=arc_id, t_pass_s=np.asarray(times, dtype=float), obs_data=rows)
 
 
-def _document(measurement_type="range_rate", n=10):
-    t = np.arange(n) * 60.0
-    truth = np.column_stack([np.full(n, 1.8e6), np.arange(n) * 1.0e3, np.zeros(n), np.ones((n, 3))])
+def _mask(n):
     mask = np.zeros((n, 2), dtype=bool)
     mask[1:4, 0] = mask[6:9, 0] = mask[2:9, 1] = True
+    return mask
+
+
+def _document(measurement_type="range_rate", n=10, t=None):
+    t = np.arange(n) * 60.0 if t is None else t
+    truth = np.column_stack([np.full(n, 1.8e6), np.arange(n) * 1.0e3, np.zeros(n), np.ones((n, 3))])
+    mask = _mask(n)
     column = len(OBSERVABLES[measurement_type]) + 1
     arcs = (_arc(0, [60.0, 120.0, 180.0], [1, 1, 2], column), _arc(3, [360.0, 420.0], [2, 2], column))
     stations = (SimpleNamespace(name="A"), SimpleNamespace(name="B"))
@@ -77,6 +82,12 @@ def test_rows_are_counted_per_station_from_the_documented_column(measurement_typ
     assert document["contacts"] == {"A": [[60.0, 180.0], [360.0, 480.0]], "B": [[120.0, 480.0]]}
     assert document["segments"] == [[60.0, 180.0], [360.0, 480.0]]
     assert geometry_from_json(json.loads(json.dumps(document))) == document
+    np.testing.assert_array_equal(visibility_mask(document), _mask(10).T)
+
+
+def test_a_grid_that_is_not_the_runners_is_refused():
+    with pytest.raises(ValueError, match="düzgün aralıklı"):
+        _document(t=np.array([0.0, 60.0, 130.0, 180.0, 240.0, 300.0, 360.0, 420.0, 480.0, 540.0]))
 
 
 def test_the_orbit_is_thinned_but_keeps_both_ends():
@@ -84,12 +95,14 @@ def test_the_orbit_is_thinned_but_keeps_both_ends():
     # ceil(7001 / 3000) = 3: every third sample, plus the last one.
     assert len(document["orbit_t_s"]) == len(range(0, 7001, 3)) + 1
     assert document["orbit_t_s"][0] == 0.0 and document["orbit_t_s"][-1] == 7000 * 60.0
-    assert len(document["t_s"]) == 7001 and len(document["visibility"][0]) == 7001
+    assert document["n_samples"] == 7001 and document["sample_step_s"] == 60.0
+    assert visibility_mask(document).shape == (2, 7001)
 
 
 @pytest.mark.parametrize("change", [
-    lambda d: d.update(schema="other"), lambda d: d.pop("arcs"),
-    lambda d: d["visibility"][0].pop(), lambda d: d["orbit_m"].pop(), lambda d: d["rows_by_station"].pop("A"),
+    lambda d: d.update(schema="other"), lambda d: d.pop("arcs"), lambda d: d["contacts"].pop("B"),
+    lambda d: d["contacts"]["A"].append([480.0, 600.0]), lambda d: d.update(n_samples=0),
+    lambda d: d["orbit_m"].pop(), lambda d: d["rows_by_station"].pop("A"),
 ])
 def test_a_malformed_geometry_document_is_refused(change):
     document = _document()

@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import QFormLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt5.QtWidgets import QGridLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from lunar_od.units import m_to_km
 from services.scenario_preview import FIXTURE_PATH, ScenarioPreview
@@ -113,15 +113,20 @@ class ScenarioPreviewPanel(QWidget):
         self._spice_layout.addWidget(self.settings_button, 0, Qt.AlignLeft)
         self.spice_box.setVisible(False)
         layout.addWidget(self.spice_box)
-        form = QFormLayout()
-        form.setLabelAlignment(Qt.AlignLeft)
+        # A grid, not a QFormLayout: the form layout's height for width left wrapped values
+        # (initial state, force model, plan) one line short once a block stands below (D5b).
+        form = QGridLayout()
+        form.setColumnStretch(1, 1)
+        form.setHorizontalSpacing(SPACING_PX[4])
         self.values: dict[str, QLabel] = {}
         for key, label in _ROWS:
             value = QLabel()
             value.setTextFormat(Qt.PlainText)
             value.setWordWrap(True)
             value.setTextInteractionFlags(Qt.TextSelectableByMouse)
-            form.addRow(_caption(label), value)
+            row = len(self.values)
+            form.addWidget(_caption(label), row, 0, Qt.AlignLeft | Qt.AlignTop)
+            form.addWidget(value, row, 1)
             self.values[key] = value
         layout.addLayout(form)
         layout.addWidget(json_toggle, 0, Qt.AlignLeft)

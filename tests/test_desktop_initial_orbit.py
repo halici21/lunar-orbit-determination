@@ -231,3 +231,26 @@ def test_a_real_desktop_job_starts_from_the_sent_orbit(tmp_path):
     gm = FIXTURE["constants"]["mu_moon_km3_s2"] * km_to_m(1.0) ** 3
     assert np.dot(pa_state[3:], pa_state[3:]) == pytest.approx(
         gm * (2.0 / r - 1.0 / orbit["semi_major_axis_m"]), rel=1e-7)
+
+
+def test_an_opened_form_with_a_malformed_orbit_is_invalid_and_the_page_stays_usable(page, app):
+    # Review finding (D5b): the preview summarized the raw dict and raised KeyError in a Qt slot.
+    model = replace(page._widgets_to_model(), epoch_utc=EPOCH, initial_orbit={"frame": "MOON_PA_DE440"})
+    preview = scenario_preview(model)
+    assert not preview.valid and preview.initial_orbit is None and preview.error_widget == "initial_value"
+    page._model_to_widgets(model)
+    page._update_json()
+    page.seedSpin.setValue(page.seedSpin.value() + 1)
+    app.processEvents()
+    assert not page.runScenarioBtn.isEnabled() and "MCI J2000" in page.initial_value.text()
+
+
+@pytest.mark.parametrize("epoch", ["1999-12-31 23:59:59", "2125-01-01 00:00:00", "2016-12-31 23:59:60",
+                                   "2027-06-01 12:00:00.5"])
+def test_an_epoch_the_edit_cannot_show_is_refused(epoch):
+    # Review finding (D5b): the edit (2000 to 2124, whole seconds) showed another epoch than the model's.
+    model = _with_orbit(epoch=epoch)
+    with pytest.raises(ValueError, match=r"^Epok \(UTC\): form 2000-01-01 00:00:00 ile 2124-12-31 23:59:59"):
+        execution_payload(model)
+    assert scenario_preview(model).error_widget == "epochEdit"
+    assert normalized_initial_conditions("2027-06-01T12:00:00", fixture_initial_orbit())[0] == "2027-06-01T12:00:00"

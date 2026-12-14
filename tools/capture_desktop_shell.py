@@ -12,7 +12,10 @@ the Koşu page after its third arc, still running or just cancelled. ``--view sc
 ``--view scenario-invalid`` and ``--view scenario-spice`` capture the Senaryo page (D5) after
 the startup environment check: a valid form with its JSON preview open, an arc longer than
 its stride (the field is marked and the start button blocked), or a kernel folder that is
-an empty temporary folder (the probe's real error opens the SPICE ErrorPanel). Settings go to a
+an empty temporary folder (the probe's real error opens the SPICE ErrorPanel). ``--view
+scenario-orbit`` sends an orbit designer orbit to the Senaryo page (D5b); ``--view
+scenario-geometry`` and ``--view scenario-contacts`` then compute its geometry preview (needs
+the SPICE kernels) and show the 3D orbit or the contact plan. Settings go to a
 temporary ini file; the user's own settings are not read or written. Motion is off. Each palette is
 captured in its own process: as in the application, the palette is applied before any
 page module computes its styles.
@@ -58,7 +61,8 @@ def _settle(app: QApplication, until=lambda: True, timeout_s: float = LOAD_TIMEO
 VIEWS = {"shell": "desktop-d2-shell", "tests": "desktop-test-evidence", "trust": "desktop-d3-trust-tutorial",
          "lro": "desktop-d3-trust-lro", "run": "desktop-d4-run-running", "run-cancelled": "desktop-d4-run-cancelled",
          "scenario": "desktop-d5-scenario", "scenario-invalid": "desktop-d5-scenario-invalid",
-         "scenario-spice": "desktop-d5-scenario-spice"}
+         "scenario-spice": "desktop-d5-scenario-spice", "scenario-orbit": "desktop-d5b-scenario-orbit",
+         "scenario-geometry": "desktop-d5b-scenario-geometry", "scenario-contacts": "desktop-d5b-scenario-contacts"}
 #: The run captures wait for this many finished arcs of the five-arc job.
 RUN_CAPTURE_ARCS = 3
 RUN_TIMEOUT_S = 600.0
@@ -96,9 +100,28 @@ def _capture_scenario(app: QApplication, window: QMainWindow, path: Path, view: 
         page.preview_toggle.setChecked(True)
     elif view == "scenario-invalid":
         page.arcDurSpin.setValue(page.arcStrideSpin.value() + 1.0)
+    else:
+        _send_orbit_and_compute(app, window, page, view)
     _settle(app)
     if not window.grab().save(str(path)):
         raise OSError(f"could not write {path}")
+
+
+def _send_orbit_and_compute(app: QApplication, window: QMainWindow, page, view: str) -> None:
+    """D5b: an orbit from the designer, and for the geometry views its computed preview."""
+    from PyQt5.QtWidgets import QScrollArea
+    from services.initial_orbit_form import designer_orbit
+    if not window.send_orbit_to_scenario(designer_orbit(100.0, 0.02, 88.0, 30.0, 90.0, 0.0)):
+        raise RuntimeError("the Senaryo form refused the orbit")
+    if view == "scenario-orbit":
+        return
+    page.geometry_runner.start()
+    _settle(app, lambda: not page.geometry_runner.worker.is_running, RUN_TIMEOUT_S)
+    if page.geometry.geometry is None:
+        raise RuntimeError(page.geometry.status.text())
+    page.geometry.tabs.setCurrentIndex(0 if view == "scenario-geometry" else 1)
+    _settle(app)
+    page.findChild(QScrollArea, "previewScroll").ensureWidgetVisible(page.geometry.tabs, 0, 0)
 
 
 def _capture_run(app: QApplication, window, path: Path, view: str, output_dir: Path) -> None:

@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
+from services.initial_orbit_form import normalized_initial_conditions
 from services.project_paths import PYTHON_PORT
 from services.scenario_execution import planned_segments, runner_time_grid, submission_text
 
@@ -170,7 +171,10 @@ def _planned_arcs(config: dict, options: dict) -> tuple[int | None, int | None]:
 def scenario_preview(model: ScenarioModel) -> ScenarioPreview:
     """Preview of ``model``; an invalid form gives the message and the widget it names."""
     epoch, radius, speed = _fixture()
-    orbit = model.initial_orbit if isinstance(model.initial_orbit, dict) else None
+    try:  # only a checked orbit is summarized; the error itself comes from submission_text below
+        orbit = (normalized_initial_conditions(model.epoch_utc, model.initial_orbit) or (None, None))[1]
+    except (ValueError, TypeError):
+        orbit = None
     fixture = {"epoch_utc": model.epoch_utc if isinstance(model.epoch_utc, str) else epoch,
                "initial_radius_m": radius, "initial_speed_mps": speed, "initial_orbit": orbit}
     try:

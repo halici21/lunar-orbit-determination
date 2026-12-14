@@ -25,6 +25,7 @@ from PyQt5.QtWidgets import (QBoxLayout, QComboBox, QDateTimeEdit, QFormLayout, 
                              QLineEdit,
                              QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
+from services.initial_orbit_form import EPOCH_RANGE_UTC
 from styles.workspace_light import set_role
 from widgets.scenario_geometry_panel import ScenarioGeometryPanel
 from widgets.scenario_preview_panel import ScenarioPreviewPanel
@@ -97,9 +98,6 @@ def _body(*parts: QWidget | QLayout) -> QWidget:
 
 #: UTC text of the epoch edit, the str2et form ``lunar_od.initial_orbit`` takes.
 EPOCH_FORMAT = "yyyy-MM-dd HH:mm:ss"
-# Earth orientation for the stations: the high-precision file from 2000-01-01, the long
-# prediction file to 2125 (spice_loader); the pre-run check tests the run's own span.
-_EPOCH_RANGE = ("2000-01-01 00:00:00", "2124-12-31 23:59:59")
 
 
 def _epoch_edit() -> QDateTimeEdit:
@@ -107,7 +105,7 @@ def _epoch_edit() -> QDateTimeEdit:
     edit.setObjectName("epochEdit")
     edit.setTimeSpec(Qt.UTC)
     edit.setDisplayFormat(EPOCH_FORMAT)
-    low, high = (QDateTime.fromString(text, EPOCH_FORMAT) for text in _EPOCH_RANGE)
+    low, high = (QDateTime.fromString(text, EPOCH_FORMAT) for text in EPOCH_RANGE_UTC)
     for value in (low, high):
         value.setTimeSpec(Qt.UTC)
     edit.setDateTimeRange(low, high)

@@ -135,8 +135,9 @@ class ScenarioGeometryPanel(QWidget):
     def _show_contacts(self, geometry: dict) -> None:
         from controllers.visibility_controller import _draw_gantt
         from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
-        t = np.asarray(geometry["t_s"], dtype=float)
-        figure = _draw_gantt({"t_eval_s": t, "raw_mask": np.asarray(geometry["visibility"], dtype=bool),
+        from services.scenario_geometry import visibility_mask
+        t = np.arange(geometry["n_samples"]) * geometry["sample_step_s"]
+        figure = _draw_gantt({"t_eval_s": t, "raw_mask": visibility_mask(geometry),
                               "station_names": geometry["stations"],
                               "duration_days": float(t[-1] / S_PER_DAY) if t.size else 0.0})
         if self._canvas is not None:

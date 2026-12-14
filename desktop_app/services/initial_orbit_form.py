@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
+from datetime import datetime
 from functools import lru_cache
 
 from lunar_od.constants import R_MOON_M
@@ -21,12 +22,17 @@ from lunar_od.initial_orbit import MoonPaOrbit, initial_orbit_from_mapping, vali
 from lunar_od.units import deg_to_rad, km_to_m, m_to_km, rad_to_deg
 from services.project_paths import PYTHON_PORT
 
-__all__ = ["DEFAULT_ORBIT_FRAME", "designer_orbit", "fixture_epoch_utc", "fixture_initial_orbit",
+__all__ = ["DEFAULT_ORBIT_FRAME", "EPOCH_RANGE_UTC", "designer_orbit", "fixture_epoch_utc", "fixture_initial_orbit",
            "normalized_initial_conditions", "orbit_summary"]
 
 FIXTURE_PATH = PYTHON_PORT / "fixtures" / "spice_snapshots.json"
 #: Lunar orientation of an orbit made on the desktop (``lunar_od.initial_orbit``).
 DEFAULT_ORBIT_FRAME = "MOON_PA_DE440"
+#: Epochs the form takes. Station Earth orientation comes from the high-precision file from
+#: 2000-01-01 and the long prediction file to 2125 (``lunar_od.spice_loader``); the pre-run
+#: check tests the run's own span. Whole seconds, no leap second: the epoch edit shows them.
+EPOCH_RANGE_UTC = ("2000-01-01 00:00:00", "2124-12-31 23:59:59")
+_EPOCH_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 
 @lru_cache(maxsize=1)
@@ -77,11 +83,25 @@ def normalized_initial_conditions(epoch_utc: object, orbit: object) -> tuple[str
         epoch = validate_epoch_utc(epoch_utc)
     except ValueError as exc:
         raise ValueError(f"Epok (UTC): {exc}") from exc
+    _require_form_epoch(str(epoch))
     try:
         parsed = initial_orbit_from_mapping(orbit)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"Başlangıç yörüngesi: {exc}") from exc
     return str(epoch), asdict(parsed)
+
+
+def _require_form_epoch(epoch: str) -> None:
+    """The epoch edit's range and resolution (``EPOCH_RANGE_UTC``); ``ValueError`` otherwise."""
+    try:
+        datetime.strptime(epoch.replace("T", " "), _EPOCH_FORMAT)
+    except ValueError:
+        within = False
+    else:
+        within = EPOCH_RANGE_UTC[0] <= epoch.replace("T", " ") <= EPOCH_RANGE_UTC[1]
+    if not within:
+        raise ValueError(f"Epok (UTC): form {EPOCH_RANGE_UTC[0]} ile {EPOCH_RANGE_UTC[1]} arasında, tam saniyeli "
+                         f"bir epok alır; {epoch!r} bu aralıkta değil veya saniye kesiri ya da artık saniye içeriyor.")
 
 
 def orbit_summary(orbit: dict) -> str:

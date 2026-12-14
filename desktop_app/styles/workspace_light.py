@@ -95,21 +95,21 @@ QPushButton[primary="true"] {{ color:{C.ON_ACCENT}; background:{C.NAV_ACTIVE}; b
 QPushButton[primary="true"]:hover {{ background:{C.NAV_ACTIVE_FG}; border-color:{C.NAV_ACTIVE_FG}; }}
 QPushButton[primary="true"]:disabled {{ color:{C.TEXT_MUTED}; background:{C.BG_PANEL}; border-color:{C.BORDER_MAIN}; }}
 
-QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {{ background:{C.BG_FIELD}; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; border-radius:8px; padding:5px 10px; min-height:22px; selection-background-color:{C.BG_ACTIVE}; selection-color:{C.TEXT_PRIMARY}; }}
-QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {{ border-color:{C.TEXT_MUTED}; }}
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {{ border-color:{C.NAV_ACTIVE}; }}
-QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {{ color:{C.TEXT_MUTED}; border-color:{C.BORDER_MAIN}; }}
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateTimeEdit {{ background:{C.BG_FIELD}; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; border-radius:8px; padding:5px 10px; min-height:22px; selection-background-color:{C.BG_ACTIVE}; selection-color:{C.TEXT_PRIMARY}; }}
+QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover, QDateTimeEdit:hover {{ border-color:{C.TEXT_MUTED}; }}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateTimeEdit:focus {{ border-color:{C.NAV_ACTIVE}; }}
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QDateTimeEdit:disabled {{ color:{C.TEXT_MUTED}; border-color:{C.BORDER_MAIN}; }}
 QLineEdit[readOnly="true"] {{ background:transparent; border-color:{C.BORDER_MAIN}; color:{C.TEXT_SECONDARY}; }}
 QComboBox {{ padding-right:28px; }}
 QComboBox::drop-down {{ border:0; width:26px; subcontrol-origin:padding; subcontrol-position:center right; }}
 QComboBox::down-arrow {{ image:url("{down}"); width:14px; height:14px; }}
 QComboBox QAbstractItemView {{ background:{C.BG_PANEL}; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; padding:4px; outline:0; selection-background-color:{C.BG_ACTIVE}; selection-color:{C.TEXT_PRIMARY}; }}
-QSpinBox, QDoubleSpinBox {{ padding-right:24px; }}
-QSpinBox::up-button, QDoubleSpinBox::up-button {{ subcontrol-origin:border; subcontrol-position:top right; width:22px; border:0; background:transparent; }}
-QSpinBox::down-button, QDoubleSpinBox::down-button {{ subcontrol-origin:border; subcontrol-position:bottom right; width:22px; border:0; background:transparent; }}
-QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{ image:url("{up}"); width:11px; height:11px; }}
-QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{ image:url("{down}"); width:11px; height:11px; }}
-QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {{ background:{C.BG_HOVER}; border-radius:6px; }}
+QSpinBox, QDoubleSpinBox, QDateTimeEdit {{ padding-right:24px; }}
+QSpinBox::up-button, QDoubleSpinBox::up-button, QDateTimeEdit::up-button {{ subcontrol-origin:border; subcontrol-position:top right; width:22px; border:0; background:transparent; }}
+QSpinBox::down-button, QDoubleSpinBox::down-button, QDateTimeEdit::down-button {{ subcontrol-origin:border; subcontrol-position:bottom right; width:22px; border:0; background:transparent; }}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow, QDateTimeEdit::up-arrow {{ image:url("{up}"); width:11px; height:11px; }}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QDateTimeEdit::down-arrow {{ image:url("{down}"); width:11px; height:11px; }}
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover, QDateTimeEdit::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover, QDateTimeEdit::down-button:hover {{ background:{C.BG_HOVER}; border-radius:6px; }}
 
 QCheckBox {{ spacing:8px; background:transparent; }}
 QCheckBox::indicator {{ width:16px; height:16px; border:1px solid {C.BORDER_MID}; border-radius:4px; background:{C.BG_FIELD}; }}
