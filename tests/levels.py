@@ -180,6 +180,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_wp4_10_handoff_core.py": (_A, ""),
     "test_wp4_10i_formal_handoff.py": (_A, ""),
     "test_wp4_10i2_formal_handoff.py": (_A, ""),
+    "test_wp4_10i3_formal_handoff.py": (_A, ""),
     "test_wp4_10r_map_core.py": (_A, ""),
     "test_wp4_11_stress_core.py": (_A, ""),
     "test_wp4_12_handover_core.py": (_A, ""),

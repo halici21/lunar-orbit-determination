@@ -16,7 +16,9 @@
  "base": {
   "branch": "main",
   "commit_at_draft": "f00aaa9",
-  "rule": "the main commit that is merged into f4/formal-handoff-i before the candidate is frozen; its full hash goes into the report"
+  "rule": "the main commit that is merged into f4/formal-handoff-i before the candidate is frozen; its full hash goes into the report",
+  "commit": "820ea35bd13764559d84bca42c75b7a78dee8ad3",
+  "commit_note": "filled in by the rule on 2026-12-14: origin/main at the merge d888c4a"
  },
  "follows": "WP4.10-I2 (NOT_QUALIFIED): G3 failed in the held-out P9 (upper bound 1.376)",
  "requirement": "REQ-EST-003",
@@ -480,5 +482,9 @@
   "the joint fit is not a proof of a global minimum; the mask search stays a local search",
   "D1 and D2 have no C2T development record; their results are diagnostic only",
   "truth and estimator share one force model; synthetic data only; no LRO data and no sealed day is read"
+ ],
+ "amendments": [
+  "A1 2026-12-14 (before results): the joint fit stacks the rows of arcs 1 and 2 instead of joining their grids (docs/assurance/amendment-log.md)",
+  "A2 2026-12-14 (before results): V2 (a) chains the WP4.10-R study arc fit from arc 3 on, from the production arc-2 report, with the I3 process noise (docs/assurance/amendment-log.md)"
  ]
 }
