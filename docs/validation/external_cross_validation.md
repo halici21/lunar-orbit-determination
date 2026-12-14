@@ -1,6 +1,6 @@
 # External cross-validation (Orekit oracle)
 
-This page describes the external oracle that F5 WP5.1 of the [V&V programme](../assurance/vv-program.md)
+This page describes the external oracle that F5 WP5.1 of the [V&V programme](../plans/active/vv-program.md)
 made permanent. It is the evidence for acceptance criterion AC-3 in
 [intended use](../assurance/intended-use.md): against an independent reference, with constants, frames and
 time aligned, dynamics agree to < 1 mm/day, two-way range to < 1 mm and counted Doppler to < 1 µm/s.

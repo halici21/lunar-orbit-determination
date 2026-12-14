@@ -3,7 +3,7 @@
 Makine okunur kayıt: [`f3_phase_gate_predeclaration.json`](f3_phase_gate_predeclaration.json).
 Konu: `origin/main` `f2fa7f4` (WP3.1–WP3.4 birleşik). Hiçbir kapı hesabı yapılmadı.
 
-[V&V programı](../../../docs/assurance/vv-program.md) F3 için faz kapısı metni vermez (F4 gibi).
+[V&V programı](../../../docs/plans/active/vv-program.md) F3 için faz kapısı metni vermez (F4 gibi).
 Bu taslak kapıları F3 tablosunun iki sütunundan türetir: "Kehanet / test" (kehanet sütunu) ve
 "Kabul" (kabul sütunu). Ek kaynaklar: F3 REQ satırları, standart prosedürün 4–6. maddeleri ve F4
 kapı deseni (`fcaed34`, `fbcb1dd`). Sahip onaylamadan hesap başlamaz.

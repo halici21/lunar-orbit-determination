@@ -3,7 +3,7 @@
 **Konu:** `origin/main` @ `c57d174` (F2 WP2.1–WP2.7 birleşmiş). Kapı dalı `f2/phase-gate`.
 Dalda kod değişikliği yalnız F2 sürücüsünün tek satırlık onarımıdır (`c03f597`, aşağıda).
 
-**Program tanımı** ([vv-program.md](../assurance/vv-program.md), F2 faz kapısı): gerçek LRO fit
+**Program tanımı** ([vv-program.md](../plans/active/vv-program.md), F2 faz kapısı): gerçek LRO fit
 günlerinde artık RMS/bias'ın F2p'ye göre değişimi raporlanır; hold-out'a dokunulmaz.
 
 **Ön-kayıt:** [`studies/phase17/configs/f2_phase_gate_predeclaration.json`](../../studies/phase17/configs/f2_phase_gate_predeclaration.json),

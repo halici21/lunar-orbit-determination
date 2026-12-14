@@ -14,12 +14,12 @@ read the dated files as history, not as current instructions.
 | [Releases and DOI](releases.md) | Release gate, automated publication, Zenodo account step |
 | [Maintenance and verification automation](maintenance.md) | Recurring checks and dependency upkeep |
 | [Root layout cleanup](root-layout-cleanup.md) | Old root commands and their current equivalents |
-| [Performance optimization plan](plan.md) | Open performance items |
+| [Plans](../plans/README.md) | Active work plans and the archive of finished ones |
 
 ## Desktop application
 
 - [Desktop result workflow](../../desktop_app/RESULT_WORKFLOW.md): the six pages and how earlier page names map to them.
-- Design briefs from the first desktop iterations: [PyQt5 brief](PYQT5_DESKTOP_APP_BRIEF.md),
+- Design briefs from the first desktop iterations: [PyQt5 brief](../plans/archive/pyqt5-desktop-app-brief.md),
   [desktop app brief](PYQT5_DESKTOP_APP_README.md), [interface design notes (Türkçe)](UI_README.md).
 
 ### Desktop change records
