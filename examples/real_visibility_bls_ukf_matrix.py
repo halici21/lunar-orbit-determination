@@ -8,9 +8,9 @@ This is the fragmented-tracking counterpart of the synthetic baseline:
 - gap stitching off/on
 - offline BLS-LM vs sequential SR-UKF over identical arcs
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/real_visibility_bls_ukf_matrix.py --duration-days 7 --measurement-noise
+    python examples/real_visibility_bls_ukf_matrix.py --duration-days 7 --measurement-noise
 """
 
 from __future__ import annotations
@@ -53,11 +53,18 @@ from baseline_bls_ukf_comparison import (  # noqa: E402
     _scenario_reduced_chi_square,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
+#: Ephemeris table length past the last truth epoch [s]. The estimators propagate with VODE Adams, which
+#: steps past the requested epoch and interpolates back (55 s past it, measured in this report), and
+#: MoonCenteredEphemeris refuses queries more than 10 s outside its table.
+EPHEMERIS_TAIL_S = 3600.0
+
 
 def main() -> None:
     args = _parse_args()
     context = _build_spice_context(args)
-    out_dir = Path("python_port") / "results" / "real_visibility_bls_ukf"
+    out_dir = ROOT / "results" / "real_visibility_bls_ukf"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     scenarios = []
@@ -162,7 +169,7 @@ def _parse_args() -> argparse.Namespace:
 
 
 def _build_spice_context(args: argparse.Namespace) -> dict:
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     initial = fixture["initial_state"]
     constants = fixture["constants"]
@@ -174,7 +181,7 @@ def _build_spice_context(args: argparse.Namespace) -> dict:
     mu_sun = float(np.asarray(constants["mu_sun_km3_s2"]).reshape(-1)[0] * 1e9)
     duration_h = float(args.duration_days) * 24.0
     t_eval_s = np.arange(0.0, duration_h * 3600.0 + float(args.sample_step_s), float(args.sample_step_s))
-    t_ephem_s = np.arange(0.0, duration_h * 3600.0 + float(args.ephem_step_s), float(args.ephem_step_s))
+    t_ephem_s = np.arange(0.0, duration_h * 3600.0 + EPHEMERIS_TAIL_S + float(args.ephem_step_s), float(args.ephem_step_s))
 
     import spiceypy as spice
 

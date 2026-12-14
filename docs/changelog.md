@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Fix: eight SPICE example reports run again.** `formal_handoff_report.py`,
+  `formal_bias_handoff_report.py`, `formal_handoff_process_noise_report.py`,
+  `long_visibility_od_report.py`, `long_visibility_rr_od_report.py`,
+  `long_visibility_rr_noise_bias_report.py`, `thesis_factorial_report.py` and
+  `real_visibility_bls_ukf_matrix.py` sampled the ephemeris only up to the last truth
+  epoch and stopped with `EphemerisCoverageError` when VODE Adams stepped past it. They
+  now sample one hour further. They also find `fixtures/` and write `results/` from the
+  script's location, so they run from the repository root. The coverage check in
+  `lunar_od.ephemeris` is unchanged.
+
 - Tests: two EU M7 cases of `tests/test_sqrt_update.py::test_qr_update_removes_the_downdate_digit_loss_of_eu_m7`
   changed (`wide_250` -> `wide_194`, `project_43` -> `project_35`). The downdate error is round-off and depends on the
   OpenBLAS kernel the CPU selects: `wide_250` gave 1.07e-6 with SkylakeX but 2.35e-7 with Haswell/Zen, so its 1e-6
