@@ -1,7 +1,7 @@
 # Güvenilirlik değerlendirmesi (NASA-STD-7009A, WP8.1)
 
 **Tarih:** 2026-12-12. **Konu:** `origin/main` @ `b74129a` (PR #171 birleşmiş).
-**İş paketi:** [V&V programı](vv-program.md) F8, WP8.1.
+**İş paketi:** [V&V programı](../plans/active/vv-program.md) F8, WP8.1.
 **Standart:** NASA-STD-7009A, *Standard for Models and Simulations*, onay 2016-07-13
 (`docs/references.bib` anahtarı `nasa_std_7009a`). Faktörler ve seviyeler Ek E'dedir (Tablo 3–6).
 
@@ -313,7 +313,7 @@ uygulanır. Seviye 3: süreç sıkı denetlenir; uyum resmi belgelenir; süreç 
 uygulanır.
 
 **Kanıt.**
-- Süreç ve roller: [vv-program.md](vv-program.md) WP prosedürü (ön-kayıt, önce başarısız test, kapılar,
+- Süreç ve roller: [vv-program.md](../plans/active/vv-program.md) WP prosedürü (ön-kayıt, önce başarısız test, kapılar,
   sahip onayı, merge sahipte); [engineering-rules.md](../../.claude/rules/engineering-rules.md)
   (2026-12-04, PR #130); [CONTRIBUTING.md](../../.github/CONTRIBUTING.md);
   [PR şablonu](../../.github/pull_request_template.md).
@@ -346,7 +346,7 @@ uyguladım. Bu uygulama `UNVERIFIED`'dır.
 - `origin/main`'de 1010 commit var. Commit yazar alanında iki ad biçimi var: biri `CITATION.cff`'teki
   adla aynıdır, öteki onun kısa biçimidir.
 - 725 commit mesajı bir yapay zekâ kod asistanının `Co-Authored-By` satırını taşır.
-- Süreç sahibin onayını ve birleştirmesini ister ([vv-program.md](vv-program.md) prosedür 7).
+- Süreç sahibin onayını ve birleştirmesini ister ([vv-program.md](../plans/active/vv-program.md) prosedür 7).
 
 **Kaydedilmeyen şeyler.** Kişilerin eğitimi, deneyimi ya da nitelikleri; bağımsız gözden geçiren rolü;
 yapay zekâ asistanlarının ürettiği işin hangi kişi tarafından hangi ölçütle incelendiği. Bunlar hakkında

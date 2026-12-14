@@ -39,7 +39,7 @@
       "byte_preserved": false
     },
     "PYQT5_DESKTOP_APP_BRIEF.md": {
-      "path": "docs/development/PYQT5_DESKTOP_APP_BRIEF.md",
+      "path": "docs/plans/archive/pyqt5-desktop-app-brief.md",
       "original_sha256": "71838402bfe4822b484dbbf9904a23a8724036774337e2579c8aa42c7b79ab8c",
       "byte_preserved": false
     },
@@ -2926,7 +2926,7 @@
       ]
     },
     "plan.md": {
-      "path": "docs/development/plan.md",
+      "path": "docs/plans/archive/performance-optimization-plan.md",
       "original_sha256": "c3b5e1ba84787a5bcb1415b0a9f70a76fab30276f2837ddb36ff1de3c9ab4dfe",
       "byte_preserved": false
     },
@@ -3265,6 +3265,21 @@
       "original_sha256": "c01be0192b2f3e79277c18f2bd60ebf713c255a613618f9d69ced9b8e0e65c9b",
       "byte_preserved": true,
       "introduced_at": "a00f776"
+    },
+    "docs/assurance/vv-program.md": {
+      "path": "docs/plans/active/vv-program.md",
+      "original_sha256": "05483700d6dcf14201697002d2a9cd47f8eacba1c0873e33ba81f4ab22bbc2f8",
+      "byte_preserved": false
+    },
+    "docs/development/plan.md": {
+      "path": "docs/plans/archive/performance-optimization-plan.md",
+      "original_sha256": "4e6b785799cdf884f2fc55de01beba50b59fa91a27f8b1b01eea9ffcdee7fe18",
+      "byte_preserved": false
+    },
+    "docs/development/PYQT5_DESKTOP_APP_BRIEF.md": {
+      "path": "docs/plans/archive/pyqt5-desktop-app-brief.md",
+      "original_sha256": "56f4ac5b5d3cdefc024406f9fe675b45d73f4fc23ded0e3151c357fc50c3666d",
+      "byte_preserved": false
     }
   }
 }
