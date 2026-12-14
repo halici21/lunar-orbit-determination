@@ -115,15 +115,15 @@ Orekit noktaları yeniden üretilir, farklar ön-kayıttaki aralıkta; hata büt
 | WP7.4 | Kernel manifesti (ad + SHA-256 + kaynak URL) `spice_loader.py` yüklemede doğrular; tüm çıktılara yazılır | Yanlış kernel → hata |
 | WP7.5 | ruff + mypy (önce `src/lunar_od` çekirdek), coverage (kritik modüller ≥ %80: radiometrics, estimators, filters, dynamics, relativistic_light_time), eksik test dosyaları (`test_radiometrics.py`, `test_propagation_contract.py`, `test_measurement_contracts.py`, `test_constants.py` IAU 2015/IERS 2010'a karşı) | CI'da eşik |
 | WP7.6 | Bağımlılık: numba/numpy üst sınırları, `pyproject` extras (desktop, accelerated, dev, examples), hash'li kilit dosyası, Linux pin seti | `pip check` yeşil |
-| WP7.7 | Tekilleştirme: `C_LIGHT` tek kaynak (`constants`), yetkili sayılan Doppler/efemeris uygulamaları belgelenir; büyük çalışma artefaktları release asset/LFS; `archive/` WIP kopyaları dala | Depo boyutu raporu |
+| WP7.7 | Tekilleştirme: `C_LIGHT` tek kaynak (`constants`), yetkili sayılan Doppler/efemeris uygulamaları belgelenir; büyük çalışma artefaktları release asset/LFS; `archive/` WIP kopyaları dala (sonuç **KISMEN**, PR #179: `tnf_doppler`, `utdf`, `counted_doppler_ssb`, testler, örnekler ve hash'i kayıtlı olmayan çalışma betikleri `constants.SPEED_OF_LIGHT_M_S` kullanır, değer bitwise aynı; byte-frozen 7 modüldeki kopyalar `test_constants.py` sapma korumasıyla kalır; [yetkili uygulamalar](../development/authoritative-implementations.md); artefakt taşıma, `archive/` taşıma ve korumalı kopyaların silinmesi sahip kararında: [depo boyutu raporu](../development/repository-size-2026-12.md)) | Depo boyutu raporu |
 
 ### F8 — Güvenilirlik değerlendirmesi ve sürüm (NASA-STD-7009A)
 
 | WP | İş |
 |---|---|
-| WP8.1 | 8 faktörlü güvenilirlik tablosu (verification, validation, input pedigree, results UQ, results robustness, use history, M&S management, people qualifications), her faktör için kanıt bağlantısı |
+| WP8.1 | 8 faktörlü güvenilirlik tablosu, NASA-STD-7009A Ek E faktörleri (data pedigree, verification, validation, input pedigree, uncertainty characterization, results robustness, M&S history, M&S process/product management), her faktör için kanıt bağlantısı; people qualifications 7009A faktörü değildir, ayrı satırda raporlanır (düzeltme 2026-12-12: ilk liste 7009A ile uyuşmuyordu) (sonuç: [değerlendirme](credibility-assessment.md), PR #176; seviyeler 1, 1, 1, 1, 1, 2, 1, 2; people qualifications 0) |
 | WP8.2 | UQ raporu: sayısal hata bütçesini **ölçüm → yörünge doğruluğu** bütçesine genişlet (model hatası terimleri F2/F3'ten, consider analizi F4'ten) |
-| WP8.3 | ECSS/NASA belge seti (hafif): SRS = `requirements.md`, ICD (veri formatları, çerçeve/zaman sözleşmeleri), SVVP (bu program), SVR (doğrulama matrisi çıktısı) |
+| WP8.3 | ECSS/NASA belge seti (hafif): SRS = `requirements.md`, ICD (veri formatları, çerçeve/zaman sözleşmeleri), SVVP (bu program), SVR (doğrulama matrisi çıktısı) (sonuç **KISMEN**, PR #175: [belge seti](document-set.md) ve [ICD](../development/icd.md); açık: SVR üreteci yok, matris `status` sütunu serbest metin, ICD'de 8 BİLİNMİYOR, senaryo JSON'unda epoch yok (REQ-IO-003 ile çelişki)) |
 | WP8.4 | Sürüm `0.2.0`: değerlendirme raporu, izlenebilirlik matrisi kapalı, risk kaydı güncel |
 
 ### Faz bağımlılıkları ve paralellik
