@@ -32,6 +32,9 @@ if TYPE_CHECKING:
 UI_PATH = DESKTOP_APP_DIR / "ui" / "pages" / "scenario_builder_page.ui"
 # Space kept below a revealed field so its border and the next row edge show (layout choice).
 _REVEAL_MARGIN_PX = 12
+# Layout passes before a reveal. Measured: 4 settle every probed form state (5 window sizes,
+# draft restore with the page scrolled, steps collapsed; D5 record); 8 leaves margin.
+_SETTLE_PASSES = 8
 
 # Readable labels for the stored identifiers; the identifier stays in itemData.
 _CHOICES = {
@@ -376,32 +379,49 @@ class ScenarioBuilderController(QWidget):
         self._reveal_timer.start(0)
 
     def _reveal_invalid(self) -> None:
-        """Scroll the whole marked field into the visible part of the form column.
+        """Scroll the whole marked field into view, keeping the action row in view if it can.
 
         A step or row that ``_mark_invalid`` just opened has no geometry until the posted
         layout requests run, so they run first. ``QScrollArea.ensureWidgetVisible`` keeps only
-        a spin box's text cursor in view, so the field rectangle is scrolled here. When the
-        window's page scroll area clips the form column, the page scrolls no further than the
-        top of the action row, so the start button and its reason stay in view; the form
-        column scrolls the rest.
+        a spin box's text cursor in view, so the field rectangle is scrolled here. The window's
+        page scroll area first comes back to the top of the action row if the user scrolled
+        past it, then scrolls down at most to it; the form column scrolls the rest. Only when
+        the form column cannot scroll further (a field near its end in a short window) does
+        the page scroll past the action row; the start button's hint still names the field.
         """
         widget = self._invalid_widget
         if widget is None:
             return
-        QApplication.sendPostedEvents(None, QEvent.LayoutRequest)
+        self._settle_layouts()
         _scroll_into_view(self.formScroll, widget)
         outer = self._page_scroll_area()
         if outer is None:
             return
-        top = widget.mapTo(outer.viewport(), QPoint(0, 0)).y()
-        overflow = top + widget.height() + _REVEAL_MARGIN_PX - outer.viewport().height()
         page_bar = outer.verticalScrollBar()
-        room = self.action_bar.mapTo(outer.widget(), QPoint(0, 0)).y() - page_bar.value()
-        page_step = max(0, min(overflow, room))
+        bar_top = self.action_bar.mapTo(outer.widget(), QPoint(0, 0)).y()
+        page_bar.setValue(min(page_bar.value(), bar_top))
+        overflow = (widget.mapTo(outer.viewport(), QPoint(0, 0)).y() + widget.height()
+                    + _REVEAL_MARGIN_PX - outer.viewport().height())
+        page_step = max(0, min(overflow, bar_top - page_bar.value()))
         page_bar.setValue(page_bar.value() + page_step)
-        if overflow > page_step:
+        overflow -= page_step
+        if overflow > 0:
             form_bar = self.formScroll.verticalScrollBar()
-            form_bar.setValue(form_bar.value() + overflow - page_step)
+            room = widget.mapTo(self.formScroll.viewport(), QPoint(0, 0)).y() - _REVEAL_MARGIN_PX
+            form_step = max(0, min(overflow, form_bar.maximum() - form_bar.value(), room))
+            form_bar.setValue(form_bar.value() + form_step)
+            overflow -= form_step
+        if overflow > 0:
+            page_bar.setValue(page_bar.value() + overflow)
+
+    def _settle_layouts(self) -> None:
+        """Run the posted layout requests, one nesting level per pass.
+
+        A request climbs one level per pass (field row, step, form, page, window stack), and a
+        word-wrapped label that a pass resizes posts a new one, so one pass is not enough.
+        """
+        for _ in range(_SETTLE_PASSES):
+            QApplication.sendPostedEvents(None, QEvent.LayoutRequest)
 
     def _page_scroll_area(self) -> QScrollArea | None:
         """The nearest scroll area that holds this page (the window's page area), if any."""

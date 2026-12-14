@@ -265,26 +265,62 @@ def _shown_whole(widget: QWidget) -> bool:
     return shown.width() > 0 and shown.height() == widget.height()
 
 
-# 1280 × 860: the page area clips the form column by 73 px; 760 × 420: the window minimum.
-@pytest.mark.parametrize("size", [(1280, 860), (760, 420)])
-@pytest.mark.parametrize("change", [{"arc_mode": "visibility", "arc_stride_h": 0.0}, {"duration_days": -1.0}])
-def test_a_marked_field_is_revealed_whole_and_the_action_row_stays_in_view(app, tmp_path, monkeypatch,
-                                                                           size, change):
+def _main_window(tmp_path, monkeypatch, size):
     import app as desktop
     from controllers.environment_controller import EnvironmentController
     settings = QSettings(str(tmp_path / "window.ini"), QSettings.IniFormat)
     monkeypatch.setattr(desktop, "QSettings", lambda *args: settings)
     monkeypatch.setattr(EnvironmentController, "refresh", lambda self, **kwargs: True)
     window = desktop.MainWindow()
+    window.resize(*size)
+    window.show()
+    return window
+
+
+def _settle(app):
+    for _ in range(5):
+        app.processEvents()
+
+
+# 1280 × 860 and 1024 × 700: the page area clips the form column; 760 × 420: the window minimum.
+# The last change marks the last field of the form, which a short window shows only by
+# scrolling the page past the action row; the other two keep both in view.
+@pytest.mark.parametrize("size", [(1280, 860), (1024, 700), (760, 420)])
+@pytest.mark.parametrize("change", [{"arc_mode": "visibility", "arc_stride_h": 0.0}, {"duration_days": -1.0},
+                                    {"estimator_type": "bls_lm", "start_mode": "sqrt_formal"}])
+def test_a_marked_field_is_revealed_whole_and_the_action_row_stays_in_view(app, tmp_path, monkeypatch,
+                                                                           size, change):
+    window = _main_window(tmp_path, monkeypatch, size)
     try:
-        window.resize(*size)
-        window.show()
         window.navigate("console")  # Sonuçlar › Ayarları düzenle opens the page from another one
         window.edit_archived_scenario(_archived("arsiv_kosu", **change))
-        for _ in range(5):
-            app.processEvents()
+        _settle(app)
         page = window._pages["scenario"]
         assert page._invalid_widget is not None and _shown_whole(page._invalid_widget)
+        if "start_mode" not in change:
+            assert _shown_whole(page.runScenarioBtn) and _shown_whole(page.run_hint)
+    finally:
+        window.close()
+
+
+@pytest.mark.parametrize("size", [(1024, 700), (760, 420)])
+def test_restoring_an_invalid_draft_from_a_scrolled_page_brings_back_field_and_action_row(app, tmp_path,
+                                                                                          monkeypatch, size):
+    window = _main_window(tmp_path, monkeypatch, size)
+    try:
+        window.navigate("scenario")
+        page = window._pages["scenario"]
+        page._model_to_widgets(replace(ScenarioModel(), arc_mode="visibility", arc_stride_h=0.0))
+        page._update_json()
+        window.navigate("console")
+        window.edit_archived_scenario(_archived("arsiv_kosu"))
+        _settle(app)
+        bar = window.pageScroll.verticalScrollBar()
+        bar.setValue(bar.maximum())  # the user scrolled the page past the action row
+        _settle(app)
+        page.restore_draft_button.click()
+        _settle(app)
+        assert page._invalid_widget is page.arcStrideSpin and _shown_whole(page.arcStrideSpin)
         assert _shown_whole(page.runScenarioBtn) and _shown_whole(page.run_hint)
     finally:
         window.close()

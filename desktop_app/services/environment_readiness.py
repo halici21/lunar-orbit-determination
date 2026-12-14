@@ -100,7 +100,7 @@ def _kernel_file(directory: Path | None, name: str) -> dict:
     return item
 
 
-def _output_dir_check(output_dir: str) -> dict:
+def _output_dir_check(output_dir: str | os.PathLike[str]) -> dict:
     """Write permission at the nearest existing folder of ``output_dir``; nothing is created."""
     target = Path(output_dir).expanduser()
     if not target.is_absolute():
@@ -131,9 +131,10 @@ def _spice_step(directory: Path | None, duration_h: float | None, state_step_s: 
         return {"name": "SPICE yükleme / örnek epoklar", "status": "error", "detail": str(exc)}
 
 
-def inspect_environment(*, kernel_dir: str | None = None, duration_h: float | None = None,
-                        state_step_s: float = 600.0, ephemeris_step_s: float = 3600.0,
-                        output_dir: str | None = None) -> dict:
+def inspect_environment(*, kernel_dir: str | os.PathLike[str] | None = None,
+                        duration_h: float | None = None, state_step_s: float = 600.0,
+                        ephemeris_step_s: float = 3600.0,
+                        output_dir: str | os.PathLike[str] | None = None) -> dict:
     """Return a structured report without creating folders or changing source data."""
     checks = _runtime_checks()
     # Read the canonical loader without importing lunar_od's eager scientific API.

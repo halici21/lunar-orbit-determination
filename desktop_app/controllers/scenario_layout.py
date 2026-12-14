@@ -251,7 +251,8 @@ def build_scenario_layout(page: ScenarioBuilderController) -> None:
     page.splitter.setSizes([FORM_COLUMN_PX, 640])
     root.setStretchFactor(page.splitter, 1)
     # Above the columns: the shell gives every page at least 720 px, so a bottom row can fall
-    # below a 900 px window; here the start button and its reason are always in view.
+    # below a 900 px window; here the start button and its reason stay in view. Only a short
+    # window that must show a marked field near the end of the form scrolls past them.
     page.action_bar = _action_bar(page)
     root.insertWidget(root.indexOf(page.splitter), page.action_bar)
     _set_tab_order(page)
