@@ -1,9 +1,10 @@
 {
  "study": "F5 WP5.4: one-time frozen evaluation on the sealed LRO hold-out days (docs/assurance/vv-program.md, F5 table; acceptance criteria AC-4 and AC-5 of docs/assurance/intended-use.md)",
  "date": "2026-12-14",
- "status": "DRAFT_AWAITING_OWNER: owner decisions K1-K5 are open. No hold-out file is downloaded, listed or read. No driver code exists. No number of this study is computed.",
+ "status": "APPROVED_PLAN: the owner chose A for every decision K1-K5 on 2026-12-14. Next phase: P2 (driver and rehearsal on development days). No hold-out file is downloaded, listed or read. No driver code exists. No number of this study is computed. The download list (P3) needs a separate owner approval.",
  "approval_history": [
-  {"date": "2026-12-14", "event": "draft written before any download, driver code or result"}
+  {"date": "2026-12-14", "event": "draft written before any download, driver code or result"},
+  {"date": "2026-12-14", "event": "owner approval, verbatim: \"Yes, all A\" (answer to: do you accept the recommended A option for each of K1-K5?). Recorded before any download, driver code or result. It sets K1-K5 = A and approves the plan of 9a7053d as written: phases, model, arc design, editing, validity checks, gates and expectations. Agent decisions (1)-(6) were not asked separately; they stand as written. The approval does not cover the download list (P3) or committing real data as a fixture."}
  ],
  "written": "2026-12-14, before any download, driver code or result. Read before writing: docs/assurance/vv-program.md (F5 table, standard procedure), docs/assurance/intended-use.md (AC-4, AC-5), docs/assurance/amendment-log.md (2026-12-06 WP5.6 owner decision), studies/phase17/configs/lro_data_partition.json, studies/phase17/scripts/lro_data_partition.py, tests/test_lro_data_partition.py, studies/phase17/scripts/phase_f2_lro_od.py, studies/phase17/scripts/phase_f1_lro_residuals.py, studies/phase17/scripts/phase_c7i_tide_refit.py, docs/validation/f2-phase-gate-2026-12-05.md, studies/phase17/configs/phase_f2o_doppler_interval_editing_predeclaration.json, studies/phase17/reports/wp5_6_utdf_hardening.md, studies/phase17/configs/wp5_5_second_dataset_predeclaration.json",
  "base": "branch f5/wp5-4-holdout-predeclaration from origin/main 802e61e (merge of PR #196)",
@@ -19,6 +20,7 @@
   "editing": "owner decision 2026-12-06 (amendment log, WP5.6): the WP5.4 predeclaration MUST take Doppler intervals from lunar_od.utdf.check_doppler_counts with the A1 detector and use only 'usable' intervals."
  },
  "owner_decisions": {
+  "decided": "2026-12-14, owner: K1 = A, K2 = A, K3 = A, K4 = A, K5 = A",
   "K1_timing": {
    "A (recommended)": "spend the hold-out now with the pipeline below. F1-F4 phase gates are computed (F1 PARTIAL, F2 PASS, F3 FAIL, F4 PARTIAL); the result is an untuned measurement of the distance to AC-4/AC-5.",
    "B": "keep the hold-out sealed until named F3/F4 open items change the LRO pipeline; WP5.4 waits."

@@ -1,10 +1,18 @@
-# WP5.4 tek seferlik hold-out değerlendirmesi — ön-kayıt taslağı (sahip kararı bekliyor)
+# WP5.4 tek seferlik hold-out değerlendirmesi — ön-kayıt (sahip onaylı 2026-12-14)
 
 Makine okunur kayıt: [`wp5_4_predeclaration.json`](wp5_4_predeclaration.json).
 Konu: `origin/main` `802e61e`. Dal: `f5/wp5-4-holdout-predeclaration`.
 
-**Durum: TASLAK.** K1–K5 kararları sahipte. Hiçbir hold-out dosyasını indirmedim, listelemedim ve okumadım.
-Sürücü kodu yok. Bu çalışmanın hiçbir sayısını hesaplamadım.
+Taslağı `9a7053d` ile yazdım. O anda hiçbir hold-out dosyasını indirmemiş, listelememiş ve okumamıştım.
+Sürücü kodu yoktu. Bu çalışmanın hiçbir sayısını hesaplamamıştım.
+
+**Sahip onayı (2026-12-14, sözcüğü sözcüğüne): "Yes, all A".**
+Soru şuydu: K1–K5'in her birinde önerilen A seçeneğini kabul ediyor musunuz?
+Onay K1–K5 = A kararını verir ve `9a7053d` planını yazıldığı gibi onaylar.
+Plan şunları kapsar: aşamalar, model, yay tasarımı, ayıklama, geçerlilik denetimleri, kapılar, beklentiler.
+Ajan kararları (1)–(6) ayrıca sorulmadı. Yazıldığı gibi kalırlar.
+İndirme listesi (P3) ve gerçek veriyi fixture olarak commit etmek ayrı sahip onayı ister.
+Onayı hiçbir veri indirmeden, sürücü yazmadan ve sayı hesaplamadan önce bu commit ile kaydettim. Sıradaki aşama P2'dir.
 
 Bu belge hold-out günlerini sayıyla yazmaz. Günler [`lro_data_partition.json`](lro_data_partition.json)
 dosyasındadır. `tests/test_lro_data_partition.py` bu kuralı denetler.
@@ -44,7 +52,7 @@ Kabul ölçütleri [kullanım amacındadır](../../../docs/assurance/intended-us
 
 ## 3. Sahip kararları (K1–K5)
 
-Önerilen seçenek her satırda A'dır.
+Önerilen seçenek her satırda A'dır. **Sahip kararı (2026-12-14): K1–K5'in hepsi A.**
 
 | Karar | A (öneri) | B |
 |---|---|---|
