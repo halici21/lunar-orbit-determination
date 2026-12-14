@@ -215,12 +215,15 @@ def test_a_real_desktop_job_starts_from_the_sent_orbit(tmp_path):
     options = json.loads(provenance.read_text(encoding="utf-8"))["run_options"]
     assert options["initial_state_source"] == "initial_orbit_moon_pa"
     import spiceypy as spice
+
+    from tests import spice_pool
+    saved = spice_pool.snapshot()
     spice_loader.load_spice_kernels()
     try:  # back to the body-fixed frame with SPICE's own inverse state transformation
         pa_state = np.asarray(spice.sxform("J2000", "MOON_PA_DE440", spice.str2et(EPOCH))) @ np.asarray(
             options["initial_state_mci_j2000_m_mps"])
     finally:
-        spice.kclear()
+        spice_pool.restore(saved)
     # The position of a conic does not depend on GM: equal to the elements' position within
     # float64 round-off of the 6x6 product on a 1.9e6 m vector (1e-6 m).
     expected = keplerian_state(MoonPaOrbit(**orbit), 1.0)

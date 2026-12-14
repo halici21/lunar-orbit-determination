@@ -201,13 +201,15 @@ def test_the_de421_frame_at_the_fixture_epoch_reproduces_the_fixture_state():
     import spiceypy as spice
 
     from lunar_od.spice_loader import load_spice_kernels
+    from tests import spice_pool
+    saved = spice_pool.snapshot()
     load_spice_kernels()
     try:
         et = spice.str2et(_FIXTURE["epoch_utc"])
         state = initial_state_mci_j2000(_fixture_orbit("MOON_PA_DE421"), et, _INITIAL["mu_moon_m3_s2"])
         de440 = initial_state_mci_j2000(_fixture_orbit("MOON_PA_DE440"), et, _INITIAL["mu_moon_m3_s2"])
     finally:
-        spice.kclear()
+        spice_pool.restore(saved)
     # Same leapseconds and DE421 orientation kernel as the MATLAB export: measured 0.0 m and
     # 3.6e-15 m/s apart, so the bound is float64 round-off of a 6x6 product.
     np.testing.assert_allclose(state[:3], _INITIAL["state_mci_j2000_m_mps"][:3], rtol=0, atol=1e-6)
