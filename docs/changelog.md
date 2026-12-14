@@ -38,6 +38,11 @@
     cases are not qualified.
   The reported first arc, `cold`, `hot` and every SR-UKF mode are unchanged. See
   [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md).
+- Tests: two EU M7 cases of `tests/test_sqrt_update.py::test_qr_update_removes_the_downdate_digit_loss_of_eu_m7`
+  changed (`wide_250` -> `wide_194`, `project_43` -> `project_35`). The downdate error is round-off and depends on the
+  OpenBLAS kernel the CPU selects: `wide_250` gave 1.07e-6 with SkylakeX but 2.35e-7 with Haswell/Zen, so its 1e-6
+  precondition failed on some CI runners. Every case now keeps a downdate error of at least 5e-6 with each of eight
+  kernels; the criterion and the threshold are unchanged (owner-approved, docs/assurance/amendment-log.md).
 - `kalman_conditioning` takes `covariance_update` (`"downdate"` default, unchanged; `"qr"`) and `ukf_conditioning`
   takes the run's `config`. The `"qr"` estimate is the running maximum of `max(prediction_loss(P+), eps sqrt(rho))`
   from the stored covariances; before, every SR-UKF run was judged by the downdate rule `eps rho`, which on the 700
