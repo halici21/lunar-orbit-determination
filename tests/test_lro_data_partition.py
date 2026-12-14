@@ -1,6 +1,7 @@
 """WP0.4: LRO hold-out days are sealed and every tracking reader enforces it."""
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -41,6 +42,17 @@ def test_unseal_needs_the_predeclared_value(monkeypatch):
         P.require_readable_day("2009264", part)
     monkeypatch.setenv("LUNAR_OD_LRO_HOLDOUT_UNSEAL", "studies/phase17/configs/wp5_4_predeclaration.json")
     P.require_readable_day("2009264", part)
+
+
+def test_wp5_4_unseal_follows_the_predeclaration():
+    """WP5.4: the hold-out unseals only for the predeclaration, and only once its pipeline commit is frozen."""
+    path = "studies/phase17/configs/wp5_4_predeclaration.json"
+    pre = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    required = P.load_partition()["holdout"]["unseal"]["required_value"]
+    if pre["model"]["pipeline_commit"] is None:
+        assert required is None
+    else:
+        assert required == path
 
 
 @pytest.mark.parametrize("module,reader", [("phase_f1_lro_residuals", "read_day"),

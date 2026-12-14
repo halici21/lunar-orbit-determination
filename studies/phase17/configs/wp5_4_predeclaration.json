@@ -1,0 +1,118 @@
+{
+ "study": "F5 WP5.4: one-time frozen evaluation on the sealed LRO hold-out days (docs/assurance/vv-program.md, F5 table; acceptance criteria AC-4 and AC-5 of docs/assurance/intended-use.md)",
+ "date": "2026-12-14",
+ "status": "DRAFT_AWAITING_OWNER: owner decisions K1-K5 are open. No hold-out file is downloaded, listed or read. No driver code exists. No number of this study is computed.",
+ "approval_history": [
+  {"date": "2026-12-14", "event": "draft written before any download, driver code or result"}
+ ],
+ "written": "2026-12-14, before any download, driver code or result. Read before writing: docs/assurance/vv-program.md (F5 table, standard procedure), docs/assurance/intended-use.md (AC-4, AC-5), docs/assurance/amendment-log.md (2026-12-06 WP5.6 owner decision), studies/phase17/configs/lro_data_partition.json, studies/phase17/scripts/lro_data_partition.py, tests/test_lro_data_partition.py, studies/phase17/scripts/phase_f2_lro_od.py, studies/phase17/scripts/phase_f1_lro_residuals.py, studies/phase17/scripts/phase_c7i_tide_refit.py, docs/validation/f2-phase-gate-2026-12-05.md, studies/phase17/configs/phase_f2o_doppler_interval_editing_predeclaration.json, studies/phase17/reports/wp5_6_utdf_hardening.md, studies/phase17/configs/wp5_5_second_dataset_predeclaration.json",
+ "base": "branch f5/wp5-4-holdout-predeclaration from origin/main 802e61e (merge of PR #196)",
+ "question": "Does the frozen LRO pipeline, fitted on hold-out tracking data it has never seen, predict a further unseen hold-out day with white residuals that are consistent with its own covariance (AC-4), and does its orbit agree with the LOLA precision orbit to radial RMS < 1 m and 3D RMS <= 10 m on those days (AC-5)?",
+ "known_before_writing": {
+  "partition": "lro_data_partition.json lists the development days, the four sealed hold-out days and one excluded manoeuvre day (MOI-2). This file names no hold-out day; the driver takes the days from the partition at run time.",
+  "data_on_disk": "only development days are in lro_data/trk/lro_no_01/. The hold-out tracking files are not on disk. Development days hold 72-147 UTDF files and 429-1000 KiB each.",
+  "manoeuvres": "lro_data/sff holds FDF manoeuvre files for MOI-1, MOI-2, MOI-3, MOI-4 and SK02a. By file name, none of them lies between MOI-1 and MOI-2. Momentum unloads are not in that folder: UNKNOWN.",
+  "reference_orbits": "lro_data/spk/lro_no_01_grgm900c_l600.bsp (LOLA team precision orbit, the AC-5 reference and F1-F2 reference) and lrorg_2009169_2010001_v01.bsp (FDF reconstructed orbit). Coverage of the hold-out window by the LOLA SPK is not checked yet: UNKNOWN (validity check V5).",
+  "development_record": "F2 phase gate C3 (main, TRF, no tide; docs/validation/f2-phase-gate-2026-12-05.md): fit days 2009-260..262, range RMS 1.0303 m, Doppler RMS 2.0356 mm/s; LOLA RIC RMS on the fit arc 2.0013 / 9.9161 / 12.2547 m (3D 15.89 m); prediction day 2009-263: range RMS 5.2128 m, Doppler RMS 5.6178 mm/s, RIC RMS 1.883 / 5.053 / 2.903 m (3D 6.12 m); per-pass lag-1 autocorrelation median 0.337 (range) and 0.125 (Doppler).",
+  "tide": "C7 classed the lunar solid tide MATERIAL for LRO (C7_TIDE_MATERIAL). The C7-I driver adds it to F2's propagation; its gates G_OFF (bit-exact at scale 0) and G_LIN (0.23 m vs 0.95 m limit) passed (5ce675f). The C7-I refit result is not on main: no development-day fit with the tide exists.",
+  "covariance": "RD-06: Doppler residuals are lag-1 correlated 0.74-0.81 under white weighting, so formal sigmas are 2.5-3x optimistic on development days.",
+  "editing": "owner decision 2026-12-06 (amendment log, WP5.6): the WP5.4 predeclaration MUST take Doppler intervals from lunar_od.utdf.check_doppler_counts with the A1 detector and use only 'usable' intervals."
+ },
+ "owner_decisions": {
+  "K1_timing": {
+   "A (recommended)": "spend the hold-out now with the pipeline below. F1-F4 phase gates are computed (F1 PARTIAL, F2 PASS, F3 FAIL, F4 PARTIAL); the result is an untuned measurement of the distance to AC-4/AC-5.",
+   "B": "keep the hold-out sealed until named F3/F4 open items change the LRO pipeline; WP5.4 waits."
+  },
+  "K2_force_model": {
+   "A (recommended)": "F2p recipe plus the lunar solid tide (k2, k3; Earth and Sun) through the C7-I substitution in phase_c7i_tide_refit.py. C7 classed the tide MATERIAL; the rehearsal RH gives its first development-day fit.",
+   "B": "F2p recipe without the tide, as recorded by the F2 phase gate C3 (the only configuration with a complete development record)."
+  },
+  "K3_editing": {
+   "A (recommended)": "A1-usable intervals only (fixed by the owner), then F2o's rule once against the fitted orbit on every hold-out day, then one refit on the edited data (the F2p pattern). Range is not edited.",
+   "B": "A1-usable intervals only; no residual editing."
+  },
+  "K4_start_state": {
+   "A (recommended)": "propagate the rehearsal posterior (development fit, frozen model) to the hold-out arc epoch; no reference orbit enters the start. A second start offset by F2's OFFSET (1000 m, 1 m/s) checks start independence (V3).",
+   "B": "LOLA SPK state at the hold-out epoch plus F2's OFFSET, as on development days. This puts the AC-5 reference into the start."
+  },
+  "K5_AC4_normalisation": {
+   "A (recommended)": "normalise each prediction residual by its innovation sigma s_i = sqrt(sigma_w^2 + H_i P H_i^T), P the formal posterior covariance of every estimated parameter. This tests covariance realism (the chi-square of the programme text).",
+   "B": "normalise by the fit weight sigma_w only (1 m range, 2 mm/s Doppler). This tests the prediction error against the noise level, not the covariance."
+  }
+ },
+ "phases": {
+  "P0_draft": "this commit: predeclaration only.",
+  "P1_approval": "a separate commit records the owner's K1-K5 answers in status and approval_history. No number is computed before it.",
+  "P2_driver_and_rehearsal": "write studies/phase17/scripts/wp5_4_holdout.py. Run rehearsal RH on development days only (fit 2009-260..262, predict 2009-263) with the K2-K5 choices; compute RH1-RH3 and every G metric on 2009-263 as the development reference. If RH1 or RH2 fails, stop: owner decision, no unsealing.",
+  "P2_freeze": "one commit after RH passes: pipeline_commit = the driver commit SHA in this file and the MD; lro_data_partition.json holdout.unseal.required_value = 'studies/phase17/configs/wp5_4_predeclaration.json'; tests/test_lro_data_partition.py accepts exactly that value and only when pipeline_commit is set; SHA-256 of every kernel, gravity file, reference SPK and development input in a run manifest. After this commit every change to code that computes V1-V5 or G1-G4 is an amendment-log row and the result is exploratory.",
+  "P3_download": "a separate owner approval of the download list (file names, source URL, sizes measured by HTTP HEAD before asking). Source: PDS LRO-L-RSS-1-TRACKING-V1.0, volume lro_no_01, trk/<day> for the hold-out days of the partition, and the volume's FDF ancillary list for V4. Target folder lro_data/trk/lro_no_01/. The SHA-256 manifest of the downloaded files is committed before any file is decoded.",
+  "P4_run": "one run with LUNAR_OD_LRO_HOLDOUT_UNSEAL set to the predeclaration path; V1-V5, then G1-G4; report; holdout.status = 'spent' in the partition. A crash before any G value exists may be rerun with the same command (execution detail). A G value is computed once."
+ },
+ "model": {
+  "frozen_production_code": "src/lunar_od at 802e61e plus whatever main holds at the freeze; pipeline_commit = null until P2_freeze.",
+  "pipeline_commit": null,
+  "driver": "studies/phase17/scripts/wp5_4_holdout.py (new, P2). It imports phase_f2_lro_od.py (Problem, solve, _fit_trf, predict) and, for K2 = A, the C7-I tide substitution. Day lists come from lro_data_partition.json at run time; no hold-out day is written in any script or config.",
+  "dynamics": "GL1800F degree and order 300, frame MOON_PA_DE440; DE440 Earth and Sun point masses; cannonball SRP with conical shadow, K_SRP estimated (start 0.01 m^2/kg, K >= 0); once-per-revolution empirical accelerations C_T, S_T estimated, C_N, S_N pinned by a 1e-11 m/s^2 prior (F2h); lunar solid tide only for K2 = A.",
+  "estimated_parameters": "epoch state (6, no prior), K_SRP, range bias per PAD 103/105/126, one Doppler bias, C_T, S_T, C_N, S_N (15).",
+  "priors": "F2H_PRIORS of phase_f2_lro_od.py unchanged: K_SRP N(0.010, 0.005); range biases PAD 103 N(489.161 m, 3 m), PAD 105 N(476.891 m, 3 m), PAD 126 N(474.509 m, 3 m) (F1 M_FULL per-station mean residuals on 2009-260); C_T, S_T N(0, 1e-8 m/s^2); C_N, S_N N(0, 1e-11 m/s^2). The bias means come from development-day LOLA residuals (RD-03); on hold-out days they are independent of the AC-5 scoring reference.",
+  "weights": "sigma_w = 1 m (range, SIGMA_M) and 2 mm/s (Doppler, SIGMA_DOP).",
+  "measurement": "phase_f2_lro_od.py default on main (F2 gate): relativistic_light_time.solve_two_way / counted_doppler, DSN_C2_LIGHT_TIME_MODEL (SSB light time + Shapiro), MediaModel at the record frequencies, solid-tide station displacement, STATIONS of phase_f1_lro_residuals.py (WGS-84 table). Opt-in F2 features stay off.",
+  "numerics": "TRF solver with certified stationarity (SOLVER_BACKEND 'trf'), rtol/atol 1e-12/1e-13, DOP853, 10 s grid, exact-epoch stations, FD steps A1 of phase_f2_lro_od.py, MAX_ITER 30.",
+  "kernels": "load_spice_kernels(ephemeris='DE440'), earth_latest_high_prec.bpc, naif0012; SHA-256 of each recorded at P2_freeze.",
+  "stations_outside_model": "records of a PAD other than 103, 105, 126 are excluded from fit and scoring and counted per day and PAD in the report."
+ },
+ "arc_design": {
+  "fit_days": "the first three hold-out days of lro_data_partition.json in ascending order, one arc",
+  "prediction_day": "the fourth hold-out day; not used in the fit, the editing scale of the fit or any choice",
+  "epoch": "first usable record of the fit arc - 120 s (EPOCH_LEAD_S)",
+  "rehearsal": "the same design on development days: fit 2009-260, 2009-261, 2009-262; predict 2009-263"
+ },
+ "editing": {
+  "doppler_intervals": "lunar_od.utdf.check_doppler_counts with the A1 detector (threshold 20 mm/s, window +/-4 intervals, at least 6 neighbours; owner-accepted 2026-12-06), max_range_rate 3000 m/s; only 'usable' intervals enter.",
+  "residual_editing_K3_A": "F2o rule (phase_f2o_doppler_interval_editing_predeclaration.json): residual against the converged orbit and its Doppler bias, running median over 9 intervals within the pass, sigma_rob = 1.4826 MAD, edit if |residual - median| > 5 max(sigma_rob, 2 mm/s). Applied once on fit days after the first fit, then one refit; applied once on the prediction day against the prediction. Edited intervals are listed with UTC, PAD, residual and threshold.",
+  "range": "not edited"
+ },
+ "validity_checks": {
+  "V1_DATA": "fit arc: at least 6 passes with A1-usable Doppler from PADs 103/105/126; prediction day: at least 2 such passes with at least 60 usable intervals each. A pass = one PAD, a gap > 600 s starts a new pass.",
+  "V2_CONVERGENCE": "every fit ends certified STATIONARY: phase_f2_lro_od._certified_stationary is true (solver 'trf', status 'STATIONARY', numerical_diagnostics.stationary true; the F2 gate G1 rule).",
+  "V3_START_INDEPENDENCE": "the fit from the second start reaches a trajectory within 0.10 m (maximum position difference over the fit arc, 10 s grid) of the first. 0.10 m is 1/10 of the AC-5 radial bound, so start dependence cannot move the G3 verdict by more than that.",
+  "V4_NO_MANOEUVRE": "no FDF manoeuvre or momentum-unload record of the PDS volume overlaps the fit arc or the prediction day.",
+  "V5_REFERENCE_COVERAGE": "the LOLA SPK covers every epoch of the fit arc and the prediction day (spkcov; coverage only, read at P2_freeze before any tracking file exists on disk)."
+ },
+ "rehearsal_gates": {
+  "RH1": "rehearsal fit certified STATIONARY (V2 rule).",
+  "RH2": "rehearsal post-fit range RMS <= 2 m and Doppler RMS <= 5 mm/s (F2 G3 limits).",
+  "RH3": "record only: every G metric on 2009-263 (development reference, written before unsealing)."
+ },
+ "metrics": {
+  "residual": "observed - computed at the converged parameters, with the fitted range biases and Doppler bias applied, every usable record, not de-meaned.",
+  "whiteness": "per pass (>= 60 samples), lunar_od.diagnostics.ljung_box_test(max_lag=10, fitted_parameters=0); pooled per observable type: Q summed over passes, dof summed, p = chi-square upper tail (WP5.5 convention). Passes with < 60 samples are left out of the test, not of RMS.",
+  "consistency": "per observable type on the prediction day: T = sum_i (r_i / s_i)^2 over n residuals; s_i per K5. H_i is computed by the same partials code as the fit rows.",
+  "ric": "fit orbit (or prediction) - LOLA SPK on a 10 s grid, in the RIC frame of the LOLA orbit; RMS and maximum per component, 3D RMS.",
+  "reported_not_gated": "fit-day post-fit RMS, mean and Ljung-Box per PAD and pass; prediction-day RMS and mean per PAD; NRMS with sigma_w only (if K5 = A) or with s_i (if K5 = B); estimated parameters and formal sigmas; edited and excluded counts per code and PAD; comparison with the rehearsal (RH3) and with the F2 gate C3 record; RIC against the FDF orbit lrorg_2009169_2010001_v01.bsp."
+ },
+ "gates": {
+  "G1_AC4_WHITENESS": "prediction day, Doppler and range separately: pooled Ljung-Box p > 0.01. A type with no testable pass is NOT_TESTABLE; Doppler must be testable (V1).",
+  "G2_AC4_CONSISTENCY": "prediction day, Doppler and range separately: T inside the two-sided 99 % chi-square interval [chi2_0.005(n), chi2_0.995(n)].",
+  "G3_AC5_FIT_ARC": "fit arc against LOLA: radial RMS < 1 m and 3D RMS <= 10 m.",
+  "G4_AC5_PREDICTION": "prediction day against LOLA: radial RMS < 1 m and 3D RMS <= 10 m."
+ },
+ "verdict": {
+  "INVALID_SETUP": "any of V1-V5 fails; no AC-4 or AC-5 claim, every computed number reported.",
+  "AC4": "PASS if G1 and G2 pass for every testable observable type; otherwise FAIL.",
+  "AC5": "PASS if G3 and G4 pass; otherwise FAIL.",
+  "WP5.4": "WP54_PASS (AC4 and AC5 PASS), WP54_FAIL_AC4, WP54_FAIL_AC5 or WP54_FAIL_BOTH, as computed."
+ },
+ "expectations": "stated before any hold-out number, not gates, from the development record above (no tide): G3 FAIL (fit-arc radial RMS 2.00 m, 3D 15.9 m); G4 FAIL on radial (1.88 m) with 3D inside (6.1 m); G2 FAIL (prediction RMS 5.2 m and 5.6 mm/s against sigma_w 1 m and 2 mm/s; formal sigmas 2.5-3x optimistic, RD-06); G1 FAIL at least for range (lag-1 up to 0.73). Expected verdict WP54_FAIL_BOTH. The value of WP5.4 is an independent, untuned measurement of the distance to AC-4/AC-5.",
+ "requirements_matrix": "P4 adds rows AC-4 and AC-5 to docs/assurance/verification-matrix.csv with the result as computed, and updates REQ-DATA-001/002 (hold-out spent).",
+ "out_of_scope": "LRO days outside the partition; opt-in F2 measurement features (ramps, measured EOP profile, transponder delay, refraction); LRP (PR #178 open); DMC smoother (F3); any change to production code.",
+ "reject_if": "a gate fails: WP5.4 is reported as computed. A change to a gate, threshold, day, model, editing rule or prior after any hold-out file is downloaded is an amendment-log row, and the result counts as exploratory and cannot serve AC-4 or AC-5.",
+ "agent_decisions": "flagged for owner review: (1) the 3 + 1 day split mirrors F2p; (2) the Ljung-Box pooling copies WP5.5; (3) V3's 0.10 m bound is 1/10 of the AC-5 radial bound; (4) AC-5 is gated on the fit arc and on the prediction day separately; (5) records of PADs outside the model are excluded, not fitted; (6) the rehearsal is mandatory for both K2 options, so the development reference uses the frozen driver.",
+ "outputs": {
+  "script": "studies/phase17/scripts/wp5_4_holdout.py (P2)",
+  "rehearsal": "studies/phase17/results/wp5_4_rehearsal.json (P2)",
+  "results": "studies/phase17/results/wp5_4_holdout.json (P4)",
+  "report": "studies/phase17/reports/wp5_4_holdout.md (P4)",
+  "manifest": "studies/phase17/results/wp5_4_run_manifest.json (P2_freeze and P3)"
+ }
+}
