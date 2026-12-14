@@ -134,6 +134,10 @@ on the reference platform stays a FAIL, and an off-platform PASS is not evidence
 `campaign` data is a separate case: hosted runners never have it, so those tests
 still skip there. They run in the local kernel-backed full regression.
 
+Git history is a hosted-runner requirement too: the golden provenance tests
+(`test_r2_measurement_fidelity.py`, `test_desktop_bridge_provenance.py`) read recorded
+commits, so the nightly workflow checks out the full history (`fetch-depth: 0`).
+
 ## Cadence
 
 [`tools/run_tier.py`](../../tools/run_tier.py) defines each tier; run

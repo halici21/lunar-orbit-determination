@@ -1,0 +1,369 @@
+{
+ "schema": "lunar_od.predeclaration/1",
+ "id": "WP4.13_SRUKF_LONG_ARC",
+ "declared": "2026-12-12",
+ "declared_before_any_confirmation_run": true,
+ "status": "APPROVED_BY_OWNER",
+ "owner_approval": {
+  "date": "2026-12-12",
+  "approved_draft_commit": "44b9d25",
+  "answer": "Onayla, K1–K4 = A",
+  "K1_candidates": "A",
+  "K2_trials": "A",
+  "K3_production_default": "A",
+  "K4_held_out_cell": "A"
+ },
+ "requirement": "REQ-EST-007, REQ-EST-009; motivation: WP4.11 C6 (SR-UKF NEES/6 5.4 on a 24 h arc) and WP4.12 (IEKS to SR-UKF about 1.3 on every 12 h range-rate arc)",
+ "question": "Is the SR-UKF optimism on long arcs with a small prior and a correct model caused by the integration error of sigma points that are propagated one by one, and does an existing option remove it without harm?",
+ "production_code": "unchanged",
+ "known_beforehand": {
+  "development_base": 43001,
+  "status": "not evidence; it chose the mechanism, the candidates and the cells; the probe scripts were not committed",
+  "probe_12h_20m_range_rate_28_trials_mean_r": {
+   "EKF": 1.095,
+   "SRUKF alpha 0.35, tolerance 1e-12": 1.473,
+   "square-root form replaced by the standard form": 1.501,
+   "cubature3": 1.626,
+   "cubature5": 1.642,
+   "alpha 1": 1.624,
+   "alpha 0.05": 1.085,
+   "STM prediction (use_stm_linearization)": 1.095,
+   "STM prediction, alpha 0.05": 1.095
+  },
+  "probe_12h_tolerance_28_trials_mean_r": {
+   "1e-11": 1.644,
+   "1e-12": 1.473,
+   "1e-13": 1.143,
+   "1e-13 alpha 1": 1.143,
+   "1e-14": 1.111,
+   "EKF 1e-13": 1.095,
+   "note": "rtol = atol in every row; the production default is rtol 1e-11, atol 1e-12, which the probe did not run"
+  },
+  "probe_24_trials_mean_r": {
+   "24h_20m": {
+    "SRUKF 1e-12": 4.968,
+    "SRUKF 1e-13": 1.259,
+    "SRUKF STM 1e-12": 0.992,
+    "EKF": 0.991
+   },
+   "4h_20m": {
+    "SRUKF 1e-12": 1.202,
+    "SRUKF 1e-13": 1.204,
+    "SRUKF STM 1e-12": 1.198,
+    "EKF": 1.198
+   },
+   "4h_position_20m": {
+    "SRUKF 1e-12": 0.857,
+    "SRUKF 1e-13": 0.858,
+    "SRUKF STM 1e-12": 0.877,
+    "EKF": 0.877
+   }
+  },
+  "one_step_check": "from an EKF state after 6 h, the sigma-point covariance after 60 s agrees with Phi P Phi' within generalised eigenvalues 0.9998-1.0002 at tolerance 1e-12; after 3 h it is off by up to 5000 times at alpha 0.05 and tolerance 1e-12, and within 0.94-1.25 at 1e-13",
+  "reading": "the error grows with arc length and with the tolerance, not with the sigma spread at a fixed tight tolerance; the EKF integrates its STM in the same ODE as the state and does not show it; the mechanism is a hypothesis until this study",
+  "held_out_orbit_O4": "defined for this study; only the observation count, the gaps and the noise-free residual at the truth are read before approval; no estimator is run"
+ },
+ "design": {
+  "experimental_unit": "one seeded trial",
+  "trials_per_cell": 300,
+  "centre": {
+   "measurement_type": "range_rate",
+   "range_rate_physics": "geometric_instantaneous",
+   "arc_duration_h": 12,
+   "sample_step_s": 60,
+   "prior_sigma_position_m": 20,
+   "prior_sigma_velocity_mps": "1e-3 1/s times the position sigma",
+   "orbit": "O1",
+   "truth": "same dynamics as the estimator",
+   "noise": "white Gaussian, station sigmas"
+  },
+  "geometry": "setup of WP4.10: DE440 ephemeris, network 'multi', elevation mask and lunar occultation",
+  "orbits": {
+   "O1": "fixtures/spice_snapshots.json, 100 km circular polar",
+   "O4": {
+    "note": "40 x 250 km, 88 deg inclination, node 220 deg, argument of periapsis 300 deg, at periapsis, MCI J2000 axes; held out",
+    "initial_state_mci_m_mps": [
+     -715314.164893,
+     -530093.539086,
+     -1538335.868828,
+     -1113.000345,
+     -972.791477,
+     852.74966
+    ]
+   }
+  },
+  "cells": {
+   "L12": {
+    "name": "12 h, range-rate",
+    "changes": {
+     "arc_duration_h": 12,
+     "measurement_type": "range_rate",
+     "orbit": "O1"
+    },
+    "kind": "matched",
+    "role": true
+   },
+   "L24": {
+    "name": "24 h, range-rate",
+    "changes": {
+     "arc_duration_h": 24,
+     "measurement_type": "range_rate",
+     "orbit": "O1"
+    },
+    "kind": "matched",
+    "role": true
+   },
+   "L12P": {
+    "name": "12 h, position",
+    "changes": {
+     "arc_duration_h": 12,
+     "measurement_type": "position",
+     "orbit": "O1"
+    },
+    "kind": "matched",
+    "role": true
+   },
+   "L12H": {
+    "name": "12 h, range-rate, held-out orbit",
+    "changes": {
+     "arc_duration_h": 12,
+     "measurement_type": "range_rate",
+     "orbit": "O4"
+    },
+    "kind": "matched",
+    "role": true
+   },
+   "S4": {
+    "name": "4 h, range-rate",
+    "changes": {
+     "arc_duration_h": 4,
+     "measurement_type": "range_rate",
+     "orbit": "O1"
+    },
+    "kind": "matched",
+    "role": true
+   },
+   "S4P": {
+    "name": "4 h, position",
+    "changes": {
+     "arc_duration_h": 4,
+     "measurement_type": "position",
+     "orbit": "O1"
+    },
+    "kind": "matched",
+    "role": true
+   }
+  },
+  "cell_roles": {
+   "long_arc": [
+    "L12",
+    "L24",
+    "L12P",
+    "L12H"
+   ],
+   "no_harm": [
+    "S4",
+    "S4P"
+   ]
+  },
+  "reference": {
+   "REF": "as WP4.11 with its amendment A1"
+  },
+  "estimators": {
+   "SRUKF_T11": {
+    "filter": "run_lunar_ukf",
+    "alpha": 0.35,
+    "rtol": 1e-11,
+    "atol": 1e-12,
+    "role": "comparison: production default tolerance"
+   },
+   "SRUKF_T12": {
+    "filter": "run_lunar_ukf",
+    "alpha": 0.35,
+    "rtol": 1e-12,
+    "atol": 1e-12,
+    "role": "comparison: WP4.11 and WP4.12 setting"
+   },
+   "SRUKF_T13": {
+    "filter": "run_lunar_ukf",
+    "alpha": 0.35,
+    "rtol": 1e-13,
+    "atol": 1e-13,
+    "role": "candidate"
+   },
+   "SRUKF_STM": {
+    "filter": "run_lunar_ukf",
+    "alpha": 0.35,
+    "rtol": 1e-12,
+    "atol": 1e-12,
+    "use_stm_linearization": true,
+    "role": "candidate"
+   },
+   "EKF": {
+    "filter": "run_lunar_ekf",
+    "rtol": 1e-12,
+    "atol": 1e-12,
+    "role": "comparison"
+   }
+  },
+  "all_filters": "square-root form, no process noise, no adaptive option; start is the prior of the trial",
+  "gated_pairs": 12,
+  "tolerances": {
+   "rtol": 1e-12,
+   "atol": 1e-12,
+   "note": "truth, measurements and REF"
+  },
+  "comparison_epoch": "last observation epoch of the arc",
+  "seeds": {
+   "scheme": "SeedSequence([base, trial]).spawn(3): noise, initial error, stressor",
+   "development_base": 43001,
+   "confirmation_base": 44002,
+   "bootstrap_seed": 44003
+  },
+  "common_random_numbers": "trial i uses the same normal draws in every cell and for every estimator"
+ },
+ "metric": {
+  "r": "orbit-frame NEES / 6 (wp4_10_handoff_core.orbit_frame_nees)",
+  "exceedance": "fraction of trials with NEES above the chi-square(6) 95 % point 12.5916"
+ },
+ "thresholds": {
+  "family_error": 0.05,
+  "r_low": 0.8,
+  "r_high": 1.25,
+  "exceedance_limit": 0.1216,
+  "exceedance_limit_source": "chi2.sf(12.5916/1.25, 6)",
+  "failed_run_fraction_max": 0.05,
+  "g2_rms_ratio_max": 1.1,
+  "v1_fraction_min": 0.99,
+  "v1_sigma_max": 0.05,
+  "v4_sigma_max": 0.01,
+  "control_trials": 3,
+  "per_bound_error": "0.05/12",
+  "dose_test_level": 0.025
+ },
+ "labels_first_match": {
+  "NOT_ROBUST": "more than 5 % failed runs: exception, non-finite result, covariance not positive definite, or no convergence",
+  "OPTIMISTIC": "lower t bound of mean r > 1.25, or lower Clopper-Pearson bound of the exceedance > 0.1216",
+  "PESSIMISTIC": "upper t bound of mean r < 0.80",
+  "CONSISTENT": "both t bounds of mean r inside [0.80, 1.25]",
+  "UNRESOLVED": "otherwise"
+ },
+ "gates": {
+  "G1": "label CONSISTENT in every cell",
+  "G2": "RMS position error over that of REF, same trials: 97.5 % upper bound of a paired bootstrap (10000 resamples) <= 1.10 in every cell",
+  "scope": "a candidate passes when both gates hold in all six cells"
+ },
+ "mechanism": {
+  "M1_problem": "SRUKF_T12 is OPTIMISTIC in L24",
+  "M2_dose": "in L24 the per-trial log NEES of SRUKF_T11 exceeds that of SRUKF_T12, and that of SRUKF_T12 exceeds that of SRUKF_T13: one-sided Wilcoxon signed-rank tests, each at 0.025",
+  "M3_linear_prediction": "in L24 the mean r of SRUKF_STM lies within 0.05 of that of the EKF",
+  "verdict": "SUPPORTED when M1, M2 and M3 hold; otherwise NOT_SUPPORTED, with the failed parts named"
+ },
+ "operating_characteristics": {
+  "method": "40 000 simulated cells per row, NEES = r times chi-square(6), numpy default_rng(1), one candidate-cell pair; computed before declaration",
+  "N300": {
+   "CONSISTENT": {
+    "1.0": 0.9999,
+    "1.05": 0.9971,
+    "1.1": 0.9046,
+    "1.25": 0.0068,
+    "1.4": 0.0,
+    "1.5": 0.0,
+    "0.8": 0.0023
+   },
+   "OPTIMISTIC": {
+    "1.0": 0.0,
+    "1.05": 0.0,
+    "1.1": 0.0,
+    "1.25": 0.0053,
+    "1.4": 0.751,
+    "1.5": 0.9964,
+    "0.8": 0.0
+   }
+  },
+  "N200": {
+   "CONSISTENT": {
+    "1.0": 0.9938,
+    "1.05": 0.962,
+    "1.1": 0.7346,
+    "1.25": 0.0074,
+    "1.4": 0.0,
+    "1.5": 0.0,
+    "0.8": 0.0023
+   },
+   "OPTIMISTIC": {
+    "1.0": 0.0,
+    "1.05": 0.0,
+    "1.1": 0.0,
+    "1.25": 0.0056,
+    "1.4": 0.5228,
+    "1.5": 0.9539,
+    "0.8": 0.0
+   }
+  }
+ },
+ "validity_controls": {
+  "V0_reference": "REF is CONSISTENT in every cell",
+  "V1_solver": "last REF step <= 0.05 sigma in >= 99 % of the fits",
+  "V4_model_identity": "noise-free whitened residual at the truth <= 0.01 sigma",
+  "V5_repeat": "trials 0-2 of S4 repeat bit for bit",
+  "failure": "INVALID_SETUP"
+ },
+ "verdict": {
+  "QUALIFIED_BOTH": "both candidates pass",
+  "QUALIFIED_STM": "only SRUKF_STM passes",
+  "QUALIFIED_T13": "only SRUKF_T13 passes",
+  "NOT_QUALIFIED": "none passes",
+  "INVALID_SETUP": "a validity control fails",
+  "mechanism": "reported beside the verdict"
+ },
+ "consequences": {
+  "a candidate passes": "propose a separate production package for the SR-UKF prediction on long arcs (a default for the STM prediction or the tolerance, or one ODE for all sigma points with common steps); no default changes here",
+  "mechanism SUPPORTED": "the WP4.11 C6 and WP4.12 SR-UKF results are marked as caused by the prediction integration; IEKS to SR-UKF with the remedy becomes a candidate for a later study",
+  "NOT_QUALIFIED": "no remedy is recommended; the mechanism result decides the next diagnosis"
+ },
+ "hypotheses": {
+  "H1": "SRUKF_STM passes both gates in all six cells",
+  "H2": "SRUKF_T13 is not CONSISTENT in L24",
+  "H3": "SRUKF_T12 is not CONSISTENT in L12P (the effect does not depend on the measurement type)",
+  "H4": "mechanism SUPPORTED"
+ },
+ "report_only": [
+  "r per update",
+  "position error",
+  "NIS per component",
+  "run time",
+  "the generalised eigenvalues of the final covariance of each SR-UKF against that of the EKF, per trial",
+  "SRUKF_T11 labels"
+ ],
+ "owner_decisions": {
+  "K1_candidates": {
+   "A_recommended": "SRUKF_STM and SRUKF_T13",
+   "B": "SRUKF_STM only"
+  },
+  "K2_trials": {
+   "A_recommended": 300,
+   "B": 200
+  },
+  "K3_production_default": {
+   "A_recommended": "include SRUKF_T11 as a comparison",
+   "B": "leave it out (about 15 % less time)"
+  },
+  "K4_held_out_cell": {
+   "A_recommended": "L12H is gated",
+   "B": "report only"
+  }
+ },
+ "compute_budget": "estimate from development times: about 280 s per trial over all cells, 3 h with 8 processes, more when the machine is shared; checkpoint after every cell; mains power",
+ "limits": [
+  "one epoch, two orbits, one station network, six states, synthetic measurements only",
+  "small prior only: the STM prediction removes the nonlinear propagation that a large prior needs; WP4.12 covers large priors",
+  "correct model, white noise, no process noise",
+  "tolerances are relative and absolute in m and m/s; another state scaling can change the numbers"
+ ],
+ "lro_holdout": "not touched",
+ "amendments": {
+  "rule": "any change after owner approval is an entry in docs/assurance/amendment-log.md before the affected runs",
+  "entries": []
+ }
+}

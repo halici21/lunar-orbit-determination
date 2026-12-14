@@ -10,17 +10,18 @@ read the dated files as history, not as current instructions.
 |---|---|
 | [Repository architecture and artifact policy](repository-layout.md) | What lives where, what is committed and what is generated |
 | [Path manifest](path-migration.json) | Current location and preserved byte identity of every migrated file |
+| [Interface control document](icd.md) | Input/output formats, units, epoch time scales, frames and frame/time contracts (WP8.3) |
 | [Releases and DOI](releases.md) | Release gate, automated publication, Zenodo account step |
 | [Maintenance and verification automation](maintenance.md) | Recurring checks and dependency upkeep |
 | [Root layout cleanup](root-layout-cleanup.md) | Old root commands and their current equivalents |
-| [Performance optimization plan](plan.md) | Open performance items |
+| [Plans](../plans/README.md) | Active work plans and the archive of finished ones |
 
 ## Desktop application
 
 - [Desktop design brief](desktop-design-brief.md) (2026-12-12, accepted): audit, design rules and work
   packages D1–D7 for the next desktop iteration.
 - [Desktop result workflow](../../desktop_app/RESULT_WORKFLOW.md): the six pages and how earlier page names map to them.
-- Design briefs from the first desktop iterations: [PyQt5 brief](PYQT5_DESKTOP_APP_BRIEF.md),
+- Design briefs from the first desktop iterations: [PyQt5 brief](../plans/archive/pyqt5-desktop-app-brief.md),
   [desktop app brief](PYQT5_DESKTOP_APP_README.md), [interface design notes (Türkçe)](UI_README.md).
 
 ### Desktop change records
