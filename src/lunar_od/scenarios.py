@@ -9,12 +9,15 @@ from typing import Literal
 
 from .arc_handoff import (
     HANDOFF_MODEL,
+    JOINT_FIT_ATOL,
+    JOINT_FIT_RTOL,
     ArcHandoffError,
     HandoffArc,
     HandoffDynamics,
     handoff_process_noise,
     handoff_tolerances,
     refit_first_arc,
+    refit_first_arcs,
     solve_handoff_arc,
     state_sqrt_information,
 )
@@ -768,7 +771,8 @@ def run_batch_arc_sequence(
     map_handoff = needs_posterior_handoff and estimator_type != "ukf"
     handoff_noise = handoff_process_noise(process_noise) if map_handoff else process_noise
     handoff_rtol, handoff_atol = handoff_tolerances(rtol, atol) if map_handoff else (rtol, atol)
-    handoff_dynamics, first_arc_refitted = None, False
+    handoff_dynamics, first_arc_handoff = None, "estimator"
+    joint_arc_2 = joint_handover = None      # WP4.10-I3: arc 2 inside the joint fit of arcs 1 and 2
     if map_handoff:
         handoff_dynamics = HandoffDynamics(
             (mu_moon_m3_s2, mu_earth_m3_s2, mu_sun_m3_s2), get_earth_pos, get_sun_pos,
@@ -906,7 +910,9 @@ def run_batch_arc_sequence(
 
         prior_covariance = None
         prior_sqrt_information = None
-        if needs_posterior_handoff and previous_estimate is not None and previous_t0 is not None:
+        if joint_arc_2 is not None and arc_index == 1:
+            x_dyn0, b0 = joint_arc_2[0][:6], joint_arc_2[0][6:]
+        elif needs_posterior_handoff and previous_estimate is not None and previous_t0 is not None:
             if previous_covariance is None:
                 raise ArcHandoffError(f"arc {arc.arc_id}: the previous arc has no posterior covariance")
             x_dyn0, prior_covariance = _propagate_formal_handoff(
@@ -1076,6 +1082,8 @@ def run_batch_arc_sequence(
                 dtype=float,
             )
             handoff_epoch_s = float(final_obs_row[0])
+        elif joint_arc_2 is not None and arc_index == 1:
+            x_est, stop_reason, stats = joint_arc_2
         elif prior_covariance is not None:
             x_est, stop_reason, stats, prior_sqrt_information = _solve_map_handoff(
                 arc,
@@ -1248,16 +1256,19 @@ def run_batch_arc_sequence(
         previous_t0 = handoff_epoch_s
         if needs_posterior_handoff:
             previous_covariance = posterior_covariance
-        if map_handoff and prior_covariance is None and len(arcs) > 1:
+        if joint_arc_2 is not None and arc_index == 1:
+            # arc 3 receives the joint fit from the first epoch of arc 1, process noise added once
+            previous_estimate, previous_covariance, previous_t0 = joint_handover
+        if map_handoff and prior_covariance is None and arc_index == 0 and len(arcs) > 1:
             # arc 1 keeps the estimator's result in the report; only the handoff uses the refit
-            previous_estimate, previous_covariance, first_arc_refitted = _refit_first_arc(
-                arc,
-                HandoffArc(measurement_type, arc.t_pass_s, arc.obs_data, arc.pass_geo, bias_mode,
-                           robust_outlier_rejection),
-                handoff_dynamics,
-                previous_estimate,
-                previous_covariance,
-            )
+            first_arc_handoff, joint_arc_2, joint_handover = _hand_over_first_arcs(
+                arcs[:2], measurement_type, bias_mode, robust_outlier_rejection, handoff_dynamics,
+                previous_estimate, previous_covariance, previous_t0,
+                lambda x, p, t0, t1: _propagate_formal_handoff(
+                    x[:6], p, t0, t1, mu_moon_m3_s2, mu_earth_m3_s2, mu_sun_m3_s2, get_earth_pos,
+                    get_sun_pos, None, rtol=handoff_rtol, atol=handoff_atol, j2_moon=j2_moon,
+                    **model_options(srp, propagation_profile)))
+            previous_estimate, previous_covariance, previous_t0 = joint_handover
 
     result_rr_physics = RangeRatePhysicsConfig()
     if arcs and measurement_type == "range_rate":
@@ -1276,8 +1287,8 @@ def run_batch_arc_sequence(
             adaptive_tolerances=estimator_type != 'ukf')
             | ({} if not map_handoff else dict(
                 handoff_model=HANDOFF_MODEL, handoff_process_noise_covariance=handoff_noise.tolist(),
-                handoff_rtol=handoff_rtol, handoff_atol=handoff_atol,
-                handoff_first_arc="refit" if first_arc_refitted else "estimator")),
+                handoff_rtol=handoff_rtol, handoff_atol=handoff_atol, handoff_first_arc=first_arc_handoff,
+                handoff_joint_rtol=JOINT_FIT_RTOL, handoff_joint_atol=JOINT_FIT_ATOL)),
         label=label,
         measurement_type=measurement_type,
         start_mode=start_mode,
@@ -1558,6 +1569,42 @@ def _refit_first_arc(
         return refit_first_arc(handoff_arc, dynamics, estimate, covariance)
     except ArcHandoffError as exc:
         raise ArcHandoffError(f"arc {arc.arc_id}: {exc}") from exc
+
+
+def _hand_over_first_arcs(
+    arcs: Sequence[PreparedArc],
+    measurement_type: MeasurementType,
+    bias_mode: str | None,
+    robust_outlier_rejection: bool,
+    dynamics: HandoffDynamics,
+    estimate: np.ndarray,
+    covariance: np.ndarray | None,
+    epoch_s: float,
+    propagate: Callable[[np.ndarray, np.ndarray, float, float], tuple[np.ndarray, np.ndarray]],
+) -> tuple[str, tuple[np.ndarray, str, EstimatorStats] | None, tuple[np.ndarray, np.ndarray, float]]:
+    """How the first arc hands over, the arc-2 result of a joint fit, and (state, covariance, epoch) handed over.
+
+    WP4.10-I3: arcs 1 and 2 are fitted together without a prior when they have enough
+    measurements; arc 2 then reports that fit at its own first epoch, propagated without
+    process noise (it is inside the fit). Otherwise the WP4.10-I2 refit of arc 1 alone.
+    """
+    first, second = (HandoffArc(measurement_type, a.t_pass_s, a.obs_data, a.pass_geo, bias_mode,
+                                robust_outlier_rejection) for a in arcs)
+    try:
+        joint = refit_first_arcs(first, second, dynamics, estimate)
+    except ArcHandoffError as exc:
+        raise ArcHandoffError(f"arcs {arcs[0].arc_id} and {arcs[1].arc_id}: {exc}") from exc
+    if joint is None:
+        x, p, refitted = _refit_first_arc(arcs[0], first, dynamics, estimate, covariance)
+        return "refit" if refitted else "estimator", None, (x, p, epoch_s)
+    x, p, stats = joint
+    state_2, p_2 = propagate(x, p, epoch_s, float(arcs[1].t_pass_s[0]))
+    x_2 = np.concatenate([state_2, x[6:]])
+    r_2 = state_sqrt_information(p_2, x_2)
+    stats_2 = replace(stats, posterior_covariance=p_2, posterior_sqrt_information=r_2,
+                      posterior_information=r_2.T @ r_2,
+                      termination_detail=f"{stats.termination_detail} JOINT_FIT_WITH_ARC_1")
+    return "joint_refit_arcs_1_2", (x_2, "Converged", stats_2), (x, p, epoch_s)
 
 
 def _solve_map_handoff(

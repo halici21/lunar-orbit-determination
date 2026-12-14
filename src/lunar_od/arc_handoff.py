@@ -9,8 +9,10 @@ is overconfident along the weakly observed rotation of the orbit. Qualified by W
 
 The first arc has no prior. The same fit, run to convergence without one, replaces the
 result of its estimator as the thing handed over (WP4.10-I2): an estimator that stops at
-its iteration limit has a covariance that does not describe its error. Outlier rejection
-and the check of the prior are in :mod:`lunar_od.arc_outliers`.
+its iteration limit has a covariance that does not describe its error. Since WP4.10-I3 the
+first two arcs are fitted together without a prior when they have enough measurements: a
+short arc alone cannot tell some outliers from a state error. Outlier rejection and the
+check of the prior are in :mod:`lunar_od.arc_outliers`.
 
 The fit is Levenberg-Marquardt on a QR factor (no normal matrix, no eigenvalue floor).
 
@@ -39,12 +41,15 @@ __all__ = [
     "HANDOFF_MODEL",
     "HandoffArc",
     "HandoffDynamics",
+    "JOINT_FIT_ATOL",
+    "JOINT_FIT_RTOL",
     "MapFit",
     "handoff_process_noise",
     "handoff_tolerances",
     "map_fit",
     "prior_sqrt_information",
     "refit_first_arc",
+    "refit_first_arcs",
     "solve_handoff_arc",
     "state_sqrt_information",
 ]
@@ -53,14 +58,21 @@ FloatArray = NDArray[np.float64]
 Model = Callable[[FloatArray], tuple[FloatArray, FloatArray]]
 
 #: Name recorded in the numerical profile of a result.
-HANDOFF_MODEL = "orbit_frame_map/2"
-#: Process noise between arcs when the caller gives none (1 sigma): the WP4.10-R variant M2.
-HANDOFF_SIGMA_POSITION_M = 0.1
-HANDOFF_SIGMA_VELOCITY_MPS = 1e-5
+HANDOFF_MODEL = "orbit_frame_map/3"
+#: Process noise between arcs when the caller gives none (1 sigma). WP4.10-R qualified
+#: 0.1 m / 1e-5 m/s (variant M2); WP4.10-I2 found that the 0.1 m position term caps the
+#: accuracy of a long chain, so WP4.10-I3 uses 0.01 m / 1e-6 m/s (plan decision K2 = A).
+HANDOFF_SIGMA_POSITION_M = 0.01
+HANDOFF_SIGMA_VELOCITY_MPS = 1e-6
 #: Loosest integration tolerances of the handoff and its fit (WP4.10-I decision I2). At
 #: rtol 1e-9 the integration error alone raised NEES/6 to 5.8 on a 50 x 300 km orbit.
 HANDOFF_RTOL_MAX = 1e-11
 HANDOFF_ATOL_MAX = 1e-12
+#: Integration tolerances of the joint fit of the first two arcs only (WP4.10-I3). Over the
+#: 8-26 h span the cost at the handoff tolerances carries integration noise near 0.1, so
+#: the fit rejected every step at its minimum and stopped at the damping limit.
+JOINT_FIT_RTOL = 1e-13
+JOINT_FIT_ATOL = 1e-14
 #: Converged when the whole undamped correction is at most this many posterior sigmas.
 STEP_TOL_SIGMA = 0.01
 MAX_ITERATIONS = 40
@@ -313,14 +325,34 @@ class _Solution:
     rejected: int
 
 
-def _solve_arc(arc: HandoffArc, dynamics: HandoffDynamics, x0: FloatArray, prior_factor: FloatArray) -> _Solution:
-    """Fit a validated arc about ``x0``; a ``prior_factor`` without rows means no prior."""
-    row_function, weight_function = _ROWS[arc.measurement_type]
-    root_w, fits = np.sqrt(weight_function(arc.obs_data, arc.pass_geo)), []
+def _arc_rows(arcs: tuple[HandoffArc, ...], dynamics: HandoffDynamics, x: FloatArray, bias: FloatArray):
+    """Residual, state design and bias design of ``arcs`` for the state ``x`` at the first epoch of ``arcs[0]``.
+
+    A later arc uses its own grid and geometry; its state and STM are propagated from that
+    epoch, so its design is its own design times the STM (WP4.10-I3 amendment A1).
+    """
+    parts = []
+    for k, arc in enumerate(arcs):
+        state, stm = x, None
+        if k:
+            augmented = dynamics.augmented_history(np.array([arcs[0].t_s[0], arc.t_s[0]]), x)[-1]
+            state, stm = augmented[:6], augmented[6:42].reshape(6, 6, order="F")
+        residual, design, bias_design = _ROWS[arc.measurement_type][0](arc, dynamics, state, bias)
+        parts.append((residual, design if stm is None else design @ stm, bias_design))
+    return tuple(np.concatenate([p[i] for p in parts]) for i in range(3))
+
+
+def _solve_arc(arcs: tuple[HandoffArc, ...], dynamics: HandoffDynamics, x0: FloatArray,
+               prior_factor: FloatArray) -> _Solution:
+    """Fit validated ``arcs`` about ``x0`` at the first epoch of ``arcs[0]``.
+
+    A ``prior_factor`` without rows means no prior.
+    """
+    root_w = np.sqrt(np.concatenate([_ROWS[a.measurement_type][1](a.obs_data, a.pass_geo) for a in arcs]))
+    fits: list[MapFit] = []
 
     def rows(z: FloatArray) -> tuple[FloatArray, FloatArray]:
-        residual, design, bias_design = row_function(
-            arc, dynamics, orbit_frame_state(z[:6], x0[:6]), x0[6:] + z[6:])
+        residual, design, bias_design = _arc_rows(arcs, dynamics, orbit_frame_state(z[:6], x0[:6]), x0[6:] + z[6:])
         design = np.hstack([design @ orbit_frame_state_jacobian(z[:6], x0[:6]), bias_design])
         return root_w * residual, root_w[:, None] * design
 
@@ -332,7 +364,7 @@ def _solve_arc(arc: HandoffArc, dynamics: HandoffDynamics, x0: FloatArray, prior
         return fits[-1]
 
     start = np.zeros(x0.size)
-    if arc.robust_outlier_rejection:
+    if arcs[0].robust_outlier_rejection:
         robust = robust_map_fit(rows, solve, root_w.size, prior_factor, start)
     else:
         everything = np.ones(root_w.size, bool)
@@ -358,18 +390,47 @@ def refit_first_arc(
     """
     x0 = np.asarray(estimate, dtype=float).reshape(-1)
     arc = _validated(arc, x0)
-    unknowns = x0.size
-    if arc.measurement_type == "two_way_range" and arc.bias_mode is not None:      # eliminated range biases
-        per_group = 2 if arc.bias_mode == est.TWO_WAY_RANGE_TIME_TAG_BIAS_MODE else 1
-        unknowns += per_group * len(list(est._bias_groups(arc.obs_data, arc.bias_mode)))
-    components = _ROWS[arc.measurement_type][1](arc.obs_data, arc.pass_geo).size
-    if components < COMPONENTS_PER_UNKNOWN * unknowns:
+    if not _enough_components((arc,), x0):
         return x0, np.asarray(covariance, dtype=float), False
-    solution = _solve_arc(arc, dynamics, x0, np.zeros((0, x0.size)))
+    solution = _solve_arc((arc,), dynamics, x0, np.zeros((0, x0.size)))
     if not solution.robust.fit.converged:
         raise ArcHandoffError("the refit of the first arc did not converge "
                               f"({solution.robust.fit.detail or _stop_reason(solution.robust.fit)})")
     return solution.x, solution.covariance, True
+
+
+def _enough_components(arcs: tuple[HandoffArc, ...], x0: FloatArray) -> bool:
+    """At least COMPONENTS_PER_UNKNOWN measurement components per unknown; eliminated range biases count."""
+    unknowns, components = x0.size, 0
+    for arc in arcs:
+        if arc.measurement_type == "two_way_range" and arc.bias_mode is not None:
+            per_group = 2 if arc.bias_mode == est.TWO_WAY_RANGE_TIME_TAG_BIAS_MODE else 1
+            unknowns += per_group * len(list(est._bias_groups(arc.obs_data, arc.bias_mode)))
+        components += _ROWS[arc.measurement_type][1](arc.obs_data, arc.pass_geo).size
+    return components >= COMPONENTS_PER_UNKNOWN * unknowns
+
+
+def refit_first_arcs(
+    first: HandoffArc, second: HandoffArc, dynamics: HandoffDynamics, estimate: ArrayLike
+) -> tuple[FloatArray, FloatArray, est.EstimatorStats] | None:
+    """Joint fit of the first two arcs without a prior: (state, bias) and covariance at the first epoch of ``first``.
+
+    WP4.10-I3: a short arc alone cannot always tell an outlier from a state error, and its
+    covariance does not show the mistake. The fit starts at ``estimate``, the result of the
+    batch estimator of ``first``, and integrates at JOINT_FIT_RTOL / JOINT_FIT_ATOL. Returns
+    None when the two arcs have fewer than two measurement components per unknown. Raises
+    :class:`ArcHandoffError` when the fit does not converge.
+    """
+    x0 = np.asarray(estimate, dtype=float).reshape(-1)
+    arcs = (_validated(first, x0), _validated(second, x0))
+    if not _enough_components(arcs, x0):
+        return None
+    joint = replace(dynamics, rtol=JOINT_FIT_RTOL, atol=JOINT_FIT_ATOL)
+    solution = _solve_arc(arcs, joint, x0, np.zeros((0, x0.size)))
+    if not solution.robust.fit.converged:
+        raise ArcHandoffError("the joint fit of the first two arcs did not converge "
+                              f"({solution.robust.fit.detail or _stop_reason(solution.robust.fit)})")
+    return solution.x, solution.covariance, _stats(solution, solution.robust.fit.detail, {})
 
 
 def solve_handoff_arc(
@@ -385,18 +446,23 @@ def solve_handoff_arc(
     """
     x0 = np.asarray(reference, dtype=float).reshape(-1)
     arc = _validated(arc, x0)
-    solution = _solve_arc(arc, dynamics, x0, prior_sqrt_information(prior_covariance, x0))
+    solution = _solve_arc((arc,), dynamics, x0, prior_sqrt_information(prior_covariance, x0))
+    detail = solution.robust.fit.detail + ("" if solution.robust.prior_kept else " PRIOR_DROPPED")
+    return solution.x, _stop_reason(solution.robust.fit), _stats(
+        solution, detail, _two_way_biases(arc, dynamics, solution.x[:6]))
+
+
+def _stats(solution: _Solution, detail: str, biases: dict[str, dict]) -> est.EstimatorStats:
+    """What the batch estimators report, for a solved fit."""
     fit, active, to_state = solution.robust.fit, solution.robust.active, solution.to_state
     r = _upper_triangular(np.linalg.solve(to_state.T, fit.rows.T).T)
     condition, rank = est._equilibrated_condition(fit.rows, normal=False)
     last = to_state @ fit.correction
-    return solution.x, _stop_reason(fit), est.EstimatorStats(
+    return est.EstimatorStats(
         iterations=solution.iterations, final_cost=fit.cost,
         position_step_norm_m=float(np.linalg.norm(last[:3])),
         velocity_step_norm_mps=float(np.linalg.norm(last[3:6])),
         condition_number=condition, rank=rank, rejected_components=int(np.count_nonzero(~active)),
         active_weight_fraction=float(np.mean(active)),
         posterior_information=r.T @ r, posterior_covariance=solution.covariance, posterior_sqrt_information=r,
-        termination_detail=fit.detail + ("" if solution.robust.prior_kept else " PRIOR_DROPPED"),
-        gauss_newton_decrement=fit.decrement,
-        **_two_way_biases(arc, dynamics, solution.x[:6]))
+        termination_detail=detail, gauss_newton_decrement=fit.decrement, **biases)

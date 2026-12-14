@@ -2,10 +2,12 @@
 
 - Status: Proposed, not on `main`. The owner approved both plans on 2026-12-11. Both confirmation runs gave
   `NOT_QUALIFIED`: WP4.10-I on G1 ([report](../../studies/phase17/reports/wp4_10i_formal_handoff.md)), the
-  repair WP4.10-I2 on G3 in the held-out P9 orbit only ([report](../../studies/phase17/reports/wp4_10i2_formal_handoff.md))
-- Date: 2026-12-11
-- Plans: [WP4.10-I](../../studies/phase17/configs/wp4_10i_formal_handoff_predeclaration.md) and its repair
-  [WP4.10-I2](../../studies/phase17/configs/wp4_10i2_formal_handoff_predeclaration.md)
+  repair WP4.10-I2 on G3 in the held-out P9 orbit only ([report](../../studies/phase17/reports/wp4_10i2_formal_handoff.md)).
+  The second repair WP4.10-I3 (decisions 3 and 9) was approved on 2026-12-14; its confirmation run is pending
+- Date: 2026-12-11, amended 2026-12-14
+- Plans: [WP4.10-I](../../studies/phase17/configs/wp4_10i_formal_handoff_predeclaration.md), its repair
+  [WP4.10-I2](../../studies/phase17/configs/wp4_10i2_formal_handoff_predeclaration.md) and the second repair
+  [WP4.10-I3](../../studies/phase17/configs/wp4_10i3_formal_handoff_predeclaration.md)
 
 ## Context
 
@@ -21,7 +23,9 @@ components although the weakly observed direction is a rotation of the whole orb
    coordinates (`lunar_od.orbit_frame`) and the measurement biases (`lunar_od.arc_handoff`).
 2. `formal` and `sqrt_formal` call the same function. The selected estimator solves the first
    arc only.
-3. Without a caller's matrix, process noise of 0.1 m and 1e-5 m/s (1 sigma) is added between arcs.
+3. Without a caller's matrix, process noise of 0.01 m and 1e-6 m/s (1 sigma) is added between arcs
+   (WP4.10-I3; 0.1 m and 1e-5 m/s before). WP4.10-I2 found that the 0.1 m term caps the accuracy of a
+   long chain (held-out P9).
 4. The handoff integrates at rtol/atol of at most 1e-11/1e-12.
 5. A rejected step ends the fit when the correction left is at most 0.1 sigma (HARDEN-D27 rule).
 6. A covariance that is not positive definite is an error, not a repaired value.
@@ -30,6 +34,14 @@ components although the weakly observed direction is a rotation of the whole orb
    first-arc result stays the estimator's own. A refit that does not converge is an error.
 8. With outlier rejection, fit and mask minimise one truncated quadratic cost, and a prior that
    the arc contradicts at the 1e-4 level of chi-square is dropped (`lunar_od.arc_outliers`).
+9. When arcs 1 and 2 together have at least two measurement components per unknown, they are
+   fitted together without a prior at the first epoch of arc 1 (WP4.10-I3), and that fit replaces
+   the refit of decision 7. Arc 2 reports it propagated to its own first epoch, without process
+   noise; arc 3 receives it propagated from the first epoch of arc 1, with process noise added
+   once. Arc 2's rows come from the state and STM propagated from that epoch, each arc on its own
+   grid. The joint fit alone integrates at rtol/atol 1e-13/1e-14: at 1e-11/1e-12 its cost over the
+   8-26 h span carried integration noise near the stopping limit, and fits ended at the damping
+   limit at their minimum.
 
 ## Alternatives
 
@@ -40,6 +52,11 @@ components although the weakly observed direction is a rotation of the whole orb
 - Test raw residuals at 3 sigma (WP4.10-I): an outlier in a short arc hides behind its leverage.
 - Put the orbit-frame prior into `estimators.py`: it would change three estimators that other
   studies freeze, for one caller.
+- Start the joint fit from the batch estimate of arc 1 alone at the handoff tolerances (WP4.10-I3
+  C2-W): two failed fits remained on other trials; the cause was the integration noise of
+  decision 9, not the start.
+- Join the grids of arcs 1 and 2 into one arc: the event solver would interpolate across the
+  4-24 h gap (WP4.10-I3 amendment A1).
 
 ## Consequences
 

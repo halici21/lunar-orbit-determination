@@ -1161,6 +1161,20 @@ WP4_10I2_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# WP4.10-I3 (2026-12-14, PR #161; the owner approved this re-freeze with the plan
+# studies/phase17/configs/wp4_10i3_formal_handoff_predeclaration.json): the batch formal and
+# sqrt_formal modes fit arcs 1 and 2 together without a prior, arc 2 reports that fit and arc 3
+# is the first arc with a prior; the default handoff process noise is 0.01 m / 1e-6 m/s.
+# cold, hot and SR-UKF runs do not change.
+#
+#   lunar_od/scenarios.py   cbf6e51d... -> 7fe550a3...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+WP4_10I3_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/scenarios.py":
+        "7fe550a30c55468cda69d2734c5d76a49afdad4a0b91f1b56611b460c0848bd1",
+}
+
+
 # EU M8 follow-up D6 (2026-12-12, owner-authorized for this one change in the EU M8
 # follow-up list "estimators/diagnostics"): _equilibrated_condition scales a design column
 # whose largest |entry| is outside [2**-480, 2**480] by a power of two before its norm, so
@@ -1230,6 +1244,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in WP4_10I3_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256:
+        return WP4_10I3_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M7_SRUKF_QR_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M7_SRUKF_QR_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256:
