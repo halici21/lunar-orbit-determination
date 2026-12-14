@@ -9,9 +9,9 @@ The current workflow is documented in [RESULT_WORKFLOW.md](../desktop_app/RESULT
 | [legacy/lunar_od_app.py](../legacy/lunar_od_app.py) | Earlier Tkinter desktop tool; not the current recorded-run workspace |
 | [legacy/ui_server.py](../legacy/ui_server.py) and [legacy/ui/](../legacy/ui/index.html) | Earlier local HTTP/HTML tool; not the current PyQt5 workflow or a hosted site |
 | docs/development/UI_README.md | Historical interface proposal |
-| docs/development/PYQT5_DESKTOP_APP_BRIEF.md | Earlier desktop implementation brief |
+| [docs/plans/archive/pyqt5-desktop-app-brief.md](plans/archive/pyqt5-desktop-app-brief.md) | Earlier desktop implementation brief (archived plan) |
 | docs/development/PYQT5_DESKTOP_APP_README.md | Earlier desktop implementation brief, despite the README filename |
-| docs/development/plan.md and docs/development/PROJECT_CONTEXT.md | Development planning/context; check dates and qualification reports before relying on status claims |
+| [docs/plans/archive/performance-optimization-plan.md](plans/archive/performance-optimization-plan.md) and docs/development/PROJECT_CONTEXT.md | Development planning/context; check dates and qualification reports before relying on status claims |
 | archive/ | Preserved worktree snapshots and conflict evidence, not executable production modules |
 
 Earlier tools are grouped under `legacy/`; [the migration guide](../legacy/README.md)
