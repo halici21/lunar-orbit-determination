@@ -10,6 +10,7 @@ read the dated files as history, not as current instructions.
 |---|---|
 | [Repository architecture and artifact policy](repository-layout.md) | What lives where, what is committed and what is generated |
 | [Path manifest](path-migration.json) | Current location and preserved byte identity of every migrated file |
+| [Interface control document](icd.md) | Input/output formats, units, epoch time scales, frames and frame/time contracts (WP8.3) |
 | [Releases and DOI](releases.md) | Release gate, automated publication, Zenodo account step |
 | [Maintenance and verification automation](maintenance.md) | Recurring checks and dependency upkeep |
 | [Root layout cleanup](root-layout-cleanup.md) | Old root commands and their current equivalents |

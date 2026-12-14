@@ -23,6 +23,7 @@ import numpy as np
 
 from . import relativistic_light_time as _rlt
 from . import station_time as _station_time
+from .constants import SPEED_OF_LIGHT_M_S
 from .history_domain import require_supported_epoch
 from .radiometrics import BARYCENTRIC_DSN_COUNTED_DOPPLER_MODEL_VERSION as MODEL_VERSION  # noqa: F401
 LIGHT_TIME_MODEL = _rlt.DSN_LIGHT_TIME_MODEL
@@ -51,7 +52,7 @@ def _require_supported(cfg) -> None:
         raise NotImplementedError("barycentric_dsn counted Doppler does not model station clock drift.")
     if cfg.output_unit != "mps_equivalent":
         raise NotImplementedError("barycentric_dsn counted Doppler reports the m/s equivalent only.")
-    if cfg.light_speed_mps != _rlt.C_LIGHT_MPS:
+    if cfg.light_speed_mps != SPEED_OF_LIGHT_M_S:
         raise NotImplementedError("barycentric_dsn counted Doppler uses the defined speed of light only.")
     if not cfg.exact_event_epoch_enabled:
         raise ValueError("barycentric_dsn counted Doppler requires the exact event-epoch station transform.")
