@@ -311,6 +311,24 @@ Tahminler tuttu. P3'te 3. yayın NEES/6 ortalaması 0,919'dan 0,910'a indi. P6 (
 6. yay, deneme 8) kuyrukları duruyor: 41008 P11 en büyük NEES/6 yine 1,269'dur. Bu kuyruklar devir yayılımından
 gelmez.
 
+
+### V2, A3'ten sonra (2026-12-14, aday `2c62f22`): V2 (b) P3'te yine başarısız
+
+V2 (a) S1 / S2 / S3: 0,0006 / 0,0002 / 0,0082 σ. V2 (b) P5 / P6 / P11: 0,0031 / 0,0292 / 0,0024 σ. V2 (b) P3:
+**0,0601 σ** (12. yay, deneme 19; 20 denemenin 2'si sınırın üstünde). 2. ve 3. yaydaki fark 0,0025 σ'ya indi; kalan
+fark zincir boyunca büyür. Doğrulama koşusu başlamadı; karar sahibindir.
+
+Keşif (harcanmış tohumlar, P3 deneme 8 ve 19, iki zincirde aynı ayar): bütün devir tümlemeleri 1e-13 ile en büyük
+fark 0,0007 / 0,0010 σ; yalnız öncül yayılımları 1e-13 ile 0,0005 / 0,0010 σ; yalnız yay çözümleri 1e-13 ile
+0,010 / 0,028 σ; durdurma sınırı 1e-4 σ ile 0,046 / 0,022 σ. Neden: 4. yaydan sonraki öncül yayılımlarının 1e-11
+tümleme hatası. [WP3.3](../reports/wp3_3_integrator_certification.md) bunu destekler: DOP853 1e-11 ile eliptik
+yörüngede 10 turda 5,6 cm, 1e-13 ile 0,36 mm kapanış hatası verir. 20 denemelik ölçüm betiği:
+[`wp4_10i3_v2_late_arcs.py`](../scripts/wp4_10i3_v2_late_arcs.py) (henüz koşmadı).
+
+Kademeler (`2c62f22`, `-n 6`): `commit` geçti (1956), `pr` geçti (1128). `nightly`: 3867 geçti, 5 başarısız. Beşi de
+`tests/test_scenarios.py` içindeki yavaş testlerdir ve 2. yayda bir devir öncülü bekler. K1 = A ile 2. yay öncülsüzdür;
+bu testler odaklı koşularda yavaş oldukları için atlanmıştı. Testlere üçüncü bir yay ekledim ve devir denetimini 3. yaya
+taşıdım (eşik değişmedi); beşi de geçti. Değişen testler G7 kaydında listelenecek.
 ## Sahip kararları
 
 | Karar | A (önerilen) | B |
