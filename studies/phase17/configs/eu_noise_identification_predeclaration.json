@@ -3,7 +3,7 @@
   "id": "EU_NOISE_IDENTIFICATION",
   "declared": "2026-12-14",
   "declared_before_any_gate_computation": true,
-  "status": "DRAFT_AWAITING_OWNER",
+  "status": "APPROVED_BY_OWNER",
   "subject": "feature/eu-noise-identification (EU M2-M4 joint study: the three noise estimators on the same data when process noise, a measurement bias and heavy tails act together). Study script only; no change to src/lunar_od.",
   "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, joint study of M2-M4 (programme plan: studies/phase17/scripts/eu_noise_identification.py)",
   "question": "EU M2, M3 and M4 each passed (or failed) with only their own noise source present. On real data all sources act at once. Does each estimator stay honest when the other two sources are present, or does it read one source as another?",
@@ -323,5 +323,14 @@
   ],
   "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
   "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
-  "owner_approval": null
+  "owner_approval": {
+    "date": "2026-12-14",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "D1 = A (4 cells, q = 1e-8 m^2/s^3, 100 trials per cell)",
+      "D2 = A (no LRO residuals in this study)",
+      "D3 = A (G1-G5 as declared, plus hypotheses H1-H3)",
+      "plan approved as drafted (364c297)"
+    ]
+  }
 }
