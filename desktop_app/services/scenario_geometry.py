@@ -122,17 +122,26 @@ def visibility_mask(geometry: dict) -> NDArray[np.bool_]:
     return mask
 
 
+_KEYS = {"schema", "epoch_utc", "measurement_type", "observables", "frame", "sample_step_s", "n_samples",
+         "orbit_t_s", "orbit_m", "stations", "contacts", "segments", "arcs", "rows_by_station"}
+
+
+def _grid_end_s(document: dict) -> float:
+    """Time of the last sample; ``ValueError`` for a grid that is not one."""
+    n, step = document["n_samples"], document["sample_step_s"]
+    if not isinstance(n, int) or not isinstance(step, (int, float)) or n < 1 or (n > 1 and not step > 0):
+        raise ValueError("Geometri önizlemesinin zaman ızgarası geçersiz.")
+    return (n - 1) * float(step)
+
+
 def geometry_from_json(document: object) -> dict:
     """``document`` when it is a geometry summary of this schema; ``ValueError`` otherwise."""
-    keys = {"schema", "epoch_utc", "measurement_type", "observables", "frame", "sample_step_s", "n_samples",
-            "orbit_t_s", "orbit_m", "stations", "contacts", "segments", "arcs", "rows_by_station"}
-    if not isinstance(document, dict) or set(document) != keys or document["schema"] != GEOMETRY_SCHEMA:
+    if not isinstance(document, dict) or set(document) != _KEYS or document["schema"] != GEOMETRY_SCHEMA:
         raise ValueError("Geometri önizlemesi sözleşmesi geçersiz.")
-    stations, n, step = document["stations"], document["n_samples"], document["sample_step_s"]
-    end = (n - 1) * step if isinstance(n, int) and isinstance(step, (int, float)) else -1.0
-    windows = [w for name in stations for w in document["contacts"].get(name, ())]
-    if (len(document["orbit_m"]) != len(document["orbit_t_s"]) or set(document["contacts"]) != set(stations)
-            or set(document["rows_by_station"]) != set(stations) or n < 1 or (n > 1 and not step > 0)
+    end, stations = _grid_end_s(document), set(document["stations"])
+    windows = [window for name in stations for window in document["contacts"].get(name, ())]
+    if (len(document["orbit_m"]) != len(document["orbit_t_s"]) or set(document["contacts"]) != stations
+            or set(document["rows_by_station"]) != stations
             or any(not 0.0 <= first <= last <= end for first, last in windows)):
         raise ValueError("Geometri önizlemesinin dizi boyutları uyuşmuyor.")
     return document
