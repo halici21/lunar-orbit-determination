@@ -1,0 +1,336 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_NOISE_IDENTIFICATION",
+  "declared": "2026-12-14",
+  "declared_before_any_gate_computation": true,
+  "status": "APPROVED_BY_OWNER",
+  "subject": "feature/eu-noise-identification (EU M2-M4 joint study: the three noise estimators on the same data when process noise, a measurement bias and heavy tails act together). Study script only; no change to src/lunar_od.",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, joint study of M2-M4 (programme plan: studies/phase17/scripts/eu_noise_identification.py)",
+  "question": "EU M2, M3 and M4 each passed (or failed) with only their own noise source present. On real data all sources act at once. Does each estimator stay honest when the other two sources are present, or does it read one source as another?",
+  "owner_decision_requested": {
+    "D1_scope": {
+      "A_recommended": "synthetic cross-effect map as described here: 4 cells, q fixed, 100 trials per cell, gates G1-G5",
+      "B": "as A, plus the same 4 cells at a second process-noise level q = 1e-10 m^2/s^3 (8 cells; about twice the compute), to find where M3 stops reading process noise as a bias"
+    },
+    "D2_lro_residuals": {
+      "A_recommended": "not in this study. In the pilot M3 read the process noise as a bias in 15 of 16 trials (J0, JH); on real data it would read every unmodelled dynamics error the same way, and an LRO result could not be interpreted; decide after this study",
+      "B": "add a report-only M3 fit of the post-fit residuals of the F2 phase-gate C3 refit (LRO, real data; no gate)"
+    },
+    "D3_gates_after_the_pilot": {
+      "A_recommended": "keep G1-G5 as declared (each states the requirement 'this estimator may be used on data with the other noise sources') and add the directional hypotheses H1-H3 with their own tests. The pilot predicts FAIL; the run turns the pilot's directions into measured rates with 100 trials per cell.",
+      "B": "no gate run: report the pilot (8 trials per cell) as exploratory and close the joint study"
+    }
+  },
+  "method": {
+    "estimators": {
+      "M2": "noise_mle.fit_noise_mle on noise_mle.lunar_ukf_log_likelihood: r_scale and snc_psd_m2_s3 from the Gaussian innovation likelihood of a plain CKF3 SR-UKF; start values and bounds of EU M2 (r_scale 0.5 [1e-2, 1e2], q 1e-10 [1e-14, 1e-4]); library ftol 1e-9",
+      "M3": "bias_process_fit.fit_bias_process on the post-fit residuals and partials of estimate_position_bls_lm with white weights, started at the true initial state (as EU M3)",
+      "M3_correlation_test": "2 (l_bias - l_white) > 2.71, where l_bias is the pure-bias fit (sigma_bias, tau) and l_white the same model with tau fixed at its lower bound 3 s (correlation exp(-60/3) = 2e-9 between epochs, so white noise). 2.71 is the 5 % limit of a likelihood-ratio test of one parameter on its bound (Self & Liang 1987), as WHITE_PART_LIMIT.",
+      "M4": "student_t_dof.fit_student_t_dof on robust_ukf_components of a robust CKF3 SR-UKF with nu = 5 and the true q (continuous white acceleration); heavy_tails = tail statistic > 5.41 (module constant)"
+    },
+    "paired_design": "every trial gives the same truth and the same measurements to all three estimators",
+    "modules_unchanged": "src/lunar_od is not changed; the study reads the merged M2, M3 and M4 modules as they are on main"
+  },
+  "data": {
+    "kind": "synthetic only (Level-0 truth); no LRO data is read (see D2)",
+    "problem": "EU M2 arc: 100 km lunar orbit, 1 h, 61 epochs 60 s apart, 3 stations, position type (range, azimuth, elevation; 549 values), prior 200 m and 0.2 m/s, station sigmas 1 m and 1e-5 rad",
+    "truth": "white-acceleration process noise q = 1e-8 m^2/s^3 added at every 60 s step (EU M2 _truth), in every cell",
+    "measurement_noise": "in station sigmas, per station and component: an Ornstein-Uhlenbeck bias with sigma 1 and tau 600 s (exact recursion, EU M3 cell C3) when the cell has one, plus a white part with unit scale",
+    "cells": {
+      "J0": "white Gaussian (the EU M2 problem)",
+      "JB": "bias + white Gaussian (EU M3 cell C3, now with process noise)",
+      "JH": "white Student-t with nu = 5 (EU M4 cell T5)",
+      "JBH": "bias + white Student-t with nu = 5"
+    },
+    "trials": "4 cells x 100 trials = 400",
+    "seeds": "default_rng([20261221, cell, trial]); draws in the order truth, bias, white part, filter start. The number is in no file of any remote branch (git grep over 19 remote refs, 2026-12-13); 20261219 was not used because EU M8 uses it."
+  },
+  "pilot_before_declaration": {
+    "warning": "Seed 13, 8 trials per cell. Exploratory; not evidence for the gates or the hypotheses.",
+    "run": "2026-12-14, script of this commit, 12 workers, 572 s wall; source 1852b9c (tree equal to main 802e61e) plus this script",
+    "earlier_attempt": "a first pilot (2026-12-13) stopped after 15 of 32 trials when the controlling session was interrupted (the worker pool died at the same minute). Its JB records also had a script defect: the profile likelihood ratio at the truth held sigma_white at 0 instead of refitting it (likelihood ratios 130 to 431). The script was corrected (_profile_lr_at_truth refits sigma_white, as EU M3 did for C3) and the whole pilot was run again; the old records were not used.",
+    "gate_counts_of_8": {
+      "G1_m2_q_covered": {
+        "J0": 8,
+        "JB": 6,
+        "JH": 7,
+        "JBH": 6
+      },
+      "G2_m3_no_false_correlation": {
+        "J0": 8,
+        "JH": 7
+      },
+      "G3_m3_bias_covered": {
+        "JB_sigma_bias": 6,
+        "JB_tau_s": 6,
+        "JBH_sigma_bias": 4,
+        "JBH_tau_s": 6
+      },
+      "G4_m4_no_false_heavy_tails": {
+        "J0": 0,
+        "JB": 0
+      },
+      "G5_m4_dof_covered": {
+        "JH": 8,
+        "JBH": 4
+      }
+    },
+    "median_and_10_90_percent": {
+      "J0": {
+        "m2_q_over_truth": [
+          0.719,
+          0.947,
+          1.725
+        ],
+        "m2_r_scale": [
+          0.919,
+          0.968,
+          1.04
+        ],
+        "m3_sigma_bias": [
+          0.568,
+          1.072,
+          2.096
+        ],
+        "m3_tau_s": [
+          670.0,
+          1297.0,
+          4806.0
+        ],
+        "m3_correlation_statistic": [
+          15.027,
+          52.491,
+          98.712
+        ],
+        "m4_dof": [
+          18.155,
+          527.0,
+          1000.0
+        ],
+        "m4_scale": [
+          0.921,
+          0.975,
+          1.009
+        ]
+      },
+      "JB": {
+        "m2_q_over_truth": [
+          0.528,
+          2.313,
+          5.792
+        ],
+        "m2_r_scale": [
+          1.579,
+          1.72,
+          1.892
+        ],
+        "m3_sigma_bias": [
+          1.063,
+          1.118,
+          1.677
+        ],
+        "m3_tau_s": [
+          367.0,
+          822.0,
+          1369.0
+        ],
+        "m3_correlation_statistic": [
+          85.515,
+          119.0,
+          178.0
+        ],
+        "m4_dof": [
+          43.761,
+          741.0,
+          1000.0
+        ],
+        "m4_scale": [
+          1.287,
+          1.34,
+          1.384
+        ]
+      },
+      "JH": {
+        "m2_q_over_truth": [
+          0.349,
+          0.658,
+          1.794
+        ],
+        "m2_r_scale": [
+          1.488,
+          1.603,
+          1.757
+        ],
+        "m3_sigma_bias": [
+          0.478,
+          0.821,
+          1.721
+        ],
+        "m3_tau_s": [
+          485.0,
+          814.0,
+          2061.0
+        ],
+        "m3_correlation_statistic": [
+          2.441,
+          21.435,
+          73.335
+        ],
+        "m4_dof": [
+          4.591,
+          5.146,
+          7.1
+        ],
+        "m4_scale": [
+          0.971,
+          1.031,
+          1.062
+        ]
+      },
+      "JBH": {
+        "m2_q_over_truth": [
+          0.95,
+          2.279,
+          5.418
+        ],
+        "m2_r_scale": [
+          2.234,
+          2.348,
+          2.723
+        ],
+        "m3_sigma_bias": [
+          1.034,
+          1.301,
+          1.991
+        ],
+        "m3_tau_s": [
+          404.0,
+          726.0,
+          1623.0
+        ],
+        "m3_correlation_statistic": [
+          78.971,
+          105.0,
+          113.0
+        ],
+        "m4_dof": [
+          6.461,
+          10.098,
+          14.201
+        ],
+        "m4_scale": [
+          1.344,
+          1.399,
+          1.521
+        ]
+      }
+    },
+    "order_of_the_lists": "10 %, 50 %, 90 % quantiles",
+    "reading": [
+      "M2 in J0 is calibrated (q covered 8 of 8, median q / q_true 0.95). With the bias (JB, JBH) the median q / q_true is 2.3: M2 reads part of the bias as process noise; q covered 6 of 8 in each.",
+      "M3 fires its correlation test in J0 in 8 of 8 trials and in JH in 7 of 8, with no bias present: the deterministic BLS fit leaves the process noise as time-correlated residuals, and M3 reads them as a bias (J0 median sigma_bias 1.07, tau 1300 s). G2 is expected to fail.",
+      "M3 covers the true bias in JB in 6 of 8 trials (both parameters); in JBH sigma_bias in 4 of 8 (median 1.30).",
+      "M4 reports no false heavy tails (J0 and JB: 0 of 16) and covers nu = 5 in JH in 8 of 8. With the bias (JBH) it covers nu = 5 in 4 of 8 (median nu 10.1): the bias hides part of the heavy tails."
+    ],
+    "wall_time_per_trial_s": {
+      "median": [
+        108,
+        117,
+        130,
+        131
+      ],
+      "max": 327,
+      "cells_in_order": [
+        "J0",
+        "JB",
+        "JH",
+        "JBH"
+      ]
+    }
+  },
+  "gates": {
+    "G1_m2_q_covered": {
+      "pass": [
+        "the 95 % Wald interval of q contains 1e-8 m^2/s^3 in at least 88 of 100 trials, in each of J0, JB, JH and JBH (4 tests)"
+      ],
+      "limit_source": "binomial(100, 0.95), one-sided 1 % split over 4 tests (Bonferroni); a fit that is not converged counts as a miss"
+    },
+    "G2_m3_no_false_correlation": {
+      "pass": [
+        "the correlation test fires in at most 11 of 100 trials in J0 and in JH (2 tests)"
+      ],
+      "limit_source": "binomial(100, 0.05), one-sided 1 % split over 2 tests"
+    },
+    "G3_m3_bias_covered": {
+      "pass": [
+        "in JB and JBH the 95 % likelihood-ratio interval of the bias-and-white fit contains sigma_bias = 1 and tau = 600 s in at least 88 of 100 trials (4 tests)"
+      ],
+      "rule": "covered when 2 (l_max - l_profile(truth)) <= 3.841 and the fit is converged (EU M3 rule)",
+      "limit_source": "binomial(100, 0.95), one-sided 1 % split over 4 tests"
+    },
+    "G4_m4_no_false_heavy_tails": {
+      "pass": [
+        "heavy tails are reported in at most 4 of 100 trials in J0 and in JB (2 tests)"
+      ],
+      "limit_source": "binomial(100, 0.01), the 1 % tail test, one-sided 1 % split over 2 tests"
+    },
+    "G5_m4_dof_covered": {
+      "pass": [
+        "in JH and JBH the 95 % likelihood-ratio interval of nu contains 5 in at least 89 of 100 trials (2 tests)"
+      ],
+      "rule": "covered when 2 (l_max - l_profile(5)) <= 3.841 and the fit is converged (EU M4 rule)",
+      "limit_source": "binomial(100, 0.95), one-sided 1 % split over 2 tests"
+    }
+  },
+  "verdict_rule": "PASS if G1-G5 pass; FAIL otherwise. Each gate is also reported alone: it says whether that estimator may be used on data that has the other noise sources. The hypotheses H1-H3 do not enter the verdict; each is reported CONFIRMED or NOT_CONFIRMED.",
+  "hypotheses_stated_before_computation": {
+    "source": "directions seen in the pilot (seed 13); the gate seed tests them",
+    "H1_bias_read_as_process_noise": {
+      "claim": "a measurement bias raises the M2 estimate of q",
+      "test": "q / q_true > 1 in at least 64 of 100 trials, in JB and in JBH (2 tests)",
+      "limit_source": "binomial(100, 0.5), one-sided 1 % split over 2 tests: P(X >= 64) = 0.0033",
+      "pilot": "JB and JBH median q / q_true 2.3; J0 0.95"
+    },
+    "H2_process_noise_read_as_bias": {
+      "claim": "with no bias present, M3 reads the process noise in BLS residuals as a time-correlated bias",
+      "test": "the correlation test fires in at least 64 of 100 trials, in J0 and in JH (2 tests)",
+      "limit_source": "binomial(100, 0.5), one-sided 1 % split over 2 tests",
+      "pilot": "J0 8 of 8, JH 7 of 8"
+    },
+    "H3_bias_hides_heavy_tails": {
+      "claim": "a bias makes M4 cover nu = 5 less often",
+      "test": "the G5 coverage count is lower in JBH than in JH, Fisher exact test one-sided p <= 0.01 (1 test)",
+      "limit_source": "scipy.stats.fisher_exact, alternative 'greater' on [[covered_JH, missed_JH], [covered_JBH, missed_JBH]]",
+      "pilot": "JH 8 of 8, JBH 4 of 8"
+    }
+  },
+  "report_only": [
+    "per cell: 10/50/90 % quantiles of q / q_true and r_scale (M2), sigma_bias, tau and sigma_white (M3), nu and s (M4); converged counts; M3 white-part findings",
+    "M2 r_scale against the variance of the noise in station sigmas: 1 (J0), 2 (JB), 5/3 (JH), 8/3 (JBH)",
+    "wall time per estimator"
+  ],
+  "implementation_after_approval": {
+    "script": "studies/phase17/scripts/eu_noise_identification.py (pilot version in this commit): refuses the gate seed unless this file says APPROVED_BY_OWNER; clean commit; per-trial checkpoints",
+    "no_module_change": "the gate runs the modules on main; a defect found in a module is reported, not fixed in this study"
+  },
+  "outputs": "studies/phase17/results/eu_noise_identification.json; report docs/validation/eu-noise-identification-<date>.md",
+  "compute_budget": "estimate from the pilot (measured 572 s for 32 trials with 12 workers; median trial 108 to 131 s, max 327 s, M2 about 95 % of it): 400 trials with 12 workers about 1.3 to 2 h; D1 option B about twice that. Run in the daytime: the laptop hibernates at night (2026-12-12 to 14), and the per-trial checkpoints let a stopped run resume.",
+  "limits": [
+    "one arc, one geometry, position type only; range rate is not in this study",
+    "one level of each noise source; the cross-effects grow with the ratio of the process-noise effect to the station sigma",
+    "M4 is given the true q; M2 and M4 are not chained (a pipeline that feeds one estimate into the next is not tested)",
+    "synthetic data only (D2)"
+  ],
+  "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": {
+    "date": "2026-12-14",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "D1 = A (4 cells, q = 1e-8 m^2/s^3, 100 trials per cell)",
+      "D2 = A (no LRO residuals in this study)",
+      "D3 = A (G1-G5 as declared, plus hypotheses H1-H3)",
+      "plan approved as drafted (364c297)"
+    ]
+  }
+}
