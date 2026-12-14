@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Re-frozen (owner-authorized 2026-12-15, single-branch merge): the desktop stack (D4, D5b)
+  and the scenario-runner ephemeris tail (PR #172) both re-froze
+  `examples/run_scenario_config.py`. They change different lines and merge into one file
+  with no new edits (`af07cf5d...` + `978c82ce...` -> `2603b339...`); both identities stay
+  in `refrozen_history_sha256` and in the R2 gate tables.
 - Re-frozen (owner-authorized 2026-12-14, desktop D5b): a scenario config may name its
   own `epoch_utc` (UTC, `YYYY-MM-DD HH:MM:SS`) and `initial_orbit_moon_pa`: Keplerian
   elements of the state in a rotating lunar principal-axes frame (`MOON_PA_DE440` by
@@ -116,6 +121,15 @@
   epoch and stopped with `EphemerisCoverageError` when VODE Adams stepped past it. They
   now sample one hour further. They also find `fixtures/` and write `results/` from the
   script's location, so they run from the repository root. The coverage check in
+- **Fix: the scenario runner and desktop bridge run the default SRIF scenario again.**
+  `examples/run_scenario_config.py` sampled the ephemeris only up to the last truth
+  epoch. The estimators' VODE Adams propagation stepped up to 78 s past it, so the
+  default 4 h scenario with SRIF (and UKF, and BLS-LM range-rate cold start) stopped
+  with `EphemerisCoverageError`; one BLS-LM case sometimes wrote results after the
+  error was swallowed inside the integrator. The runner now samples the ephemeris
+  3600 s further and records `ephemeris_tail_s` in its run provenance. Truth and
+  measurements do not change; the last arc's BLS-LM estimate moves by at most 1e-5 m.
+  Owner-authorized re-freeze `511641de...` -> `978c82ce...`. The coverage check in
   `lunar_od.ephemeris` is unchanged.
 
 - Tests: two EU M7 cases of `tests/test_sqrt_update.py::test_qr_update_removes_the_downdate_digit_loss_of_eu_m7`

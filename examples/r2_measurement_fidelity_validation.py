@@ -1167,6 +1167,35 @@ DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256 = {
         "af07cf5decc894a0a8ec444e36c3e5a9cbb5bc094c07f39b82a9bcc461368931",
 }
 
+# Scenario-runner ephemeris tail (2026-12-11, owner-authorized for this one change).
+# run_scenario_config.py sampled the ephemeris only up to the last truth epoch; the
+# estimators' VODE Adams propagation stepped up to 78 s past it and the 10 s coverage
+# margin of MoonCenteredEphemeris stopped the default 4 h SRIF scenario.  The runner now
+# samples EPHEMERIS_TAIL_S = 3600 s further and records the tail in its run provenance.
+# Truth and measurements do not change; the last arc's estimate moves by <= 1e-5 m
+# (Sun PCHIP end slope).  No change to lunar_od.ephemeris.
+#
+#   examples/run_scenario_config.py   511641de... -> 978c82ce...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+RUNNER_EPHEMERIS_TAIL_2026_12_11_REFROZEN_CURRENT_TREE_SHA256 = {
+    "examples/run_scenario_config.py":
+        "978c82ce507f34cda251cea7ca33d37fd760cf283232f7d77460222f8185c0bd",
+}
+
+
+# Single-branch merge (2026-12-15, owner-authorized 2026-12-15): the desktop stack (D4, D5b)
+# and the scenario-runner ephemeris tail (PR #172) both re-froze run_scenario_config.py.  The
+# two changes touch different lines and merge into one file with no new edits; both branch
+# identities stay recorded above and in path-migration.json refrozen_history_sha256.
+#
+#   examples/run_scenario_config.py   af07cf5d... + 978c82ce... -> 2603b339...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+SINGLE_BRANCH_MERGE_2026_12_15_REFROZEN_CURRENT_TREE_SHA256 = {
+    "examples/run_scenario_config.py":
+        "2603b339375e2f7787a5457531a6fc432aaa286c5ca629dbbe579b794a8c3241",
+}
+
+
 # EU M8 follow-up D6 (2026-12-12, owner-authorized for this one change in the EU M8
 # follow-up list "estimators/diagnostics"): _equilibrated_condition scales a design column
 # whose largest |entry| is outside [2**-480, 2**480] by a power of two before its norm, so
@@ -1236,6 +1265,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in SINGLE_BRANCH_MERGE_2026_12_15_REFROZEN_CURRENT_TREE_SHA256:
+        return SINGLE_BRANCH_MERGE_2026_12_15_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256:
         return DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256:
@@ -1246,6 +1277,8 @@ def expected_current_tree_sha256(relative_path: str) -> str:
         return EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M8_FILTERS_GUARDS_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M8_FILTERS_GUARDS_REFROZEN_CURRENT_TREE_SHA256[relative_path]
+    if relative_path in RUNNER_EPHEMERIS_TAIL_2026_12_11_REFROZEN_CURRENT_TREE_SHA256:
+        return RUNNER_EPHEMERIS_TAIL_2026_12_11_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256:
