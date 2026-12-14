@@ -1166,14 +1166,14 @@ WP4_10I2_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256 = {
 # sqrt_formal modes fit arcs 1 and 2 together without a prior, arc 2 reports that fit and arc 3
 # is the first arc with a prior; the default handoff process noise is 0.01 m / 1e-6 m/s.
 # Amendment A3 (owner-approved 2026-12-14 after the spent-seed V2 result): the joint fit is
-# propagated to arc 2 and to arc 3 at the joint-fit tolerances. cold, hot and SR-UKF runs do
-# not change.
+# propagated to arc 2 and to arc 3 at the joint-fit tolerances; amendment A4: so is every later
+# prior. cold, hot and SR-UKF runs do not change.
 #
-#   lunar_od/scenarios.py   cbf6e51d... -> 7fe550a3... (f044695) -> f31ca390... (A3)
+#   lunar_od/scenarios.py   cbf6e51d... -> 7fe550a3... (f044695) -> f31ca390... (A3) -> af77f56d... (A4)
 #     filtered-checkout (core.autocrlf=true) representation, as every table above
 WP4_10I3_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256 = {
     "lunar_od/scenarios.py":
-        "f31ca390c64e34376832a12c4872ab1d04ab890165deab133ddec07b26820400",
+        "af77f56d8056d526ac3ee9a1460059b57fe28679dabc21affd9fbbb84d46e2a6",
 }
 
 

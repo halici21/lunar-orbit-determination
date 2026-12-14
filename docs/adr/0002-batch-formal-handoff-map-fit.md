@@ -43,7 +43,9 @@ components although the weakly observed direction is a rotation of the whole orb
    8-26 h span carried integration noise near the stopping limit, and fits ended at the damping
    limit at their minimum. Its two propagations (to arc 2 and to arc 3) integrate at the same
    tolerances (amendment A3): at 1e-11/1e-12 their error, 14-40 mm at arc 3 in P3, reached
-   0.4-0.7 posterior sigma of the thin joint covariance. Later priors keep the handoff tolerances.
+   0.4-0.7 posterior sigma of the thin joint covariance. Every later prior is propagated at the same
+   tolerances too (amendment A4): at 1e-11 the error still reached 0.06 sigma by arc 12 in P3. The
+   arc fits keep the handoff tolerances.
 
 ## Alternatives
 

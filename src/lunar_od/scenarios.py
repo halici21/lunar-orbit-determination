@@ -773,7 +773,9 @@ def run_batch_arc_sequence(
     handoff_rtol, handoff_atol = handoff_tolerances(rtol, atol) if map_handoff else (rtol, atol)
     handoff_dynamics, first_arc_handoff = None, "estimator"
     joint_arc_2 = joint_handover = None      # WP4.10-I3: arc 2 inside the joint fit of arcs 1 and 2
-    handover_rtol, handover_atol = handoff_rtol, handoff_atol       # tolerances of the next prior's propagation
+    # every prior of a batch formal chain is propagated at the joint-fit tolerances (WP4.10-I3, A3 and A4): at the
+    # handoff tolerances the integration error reached 0.06-0.7 posterior sigma; the arc fits keep handoff_rtol
+    handover_rtol, handover_atol = (JOINT_FIT_RTOL, JOINT_FIT_ATOL) if map_handoff else (handoff_rtol, handoff_atol)
     if map_handoff:
         handoff_dynamics = HandoffDynamics(
             (mu_moon_m3_s2, mu_earth_m3_s2, mu_sun_m3_s2), get_earth_pos, get_sun_pos,
@@ -1255,14 +1257,11 @@ def run_batch_arc_sequence(
 
         previous_estimate = x_est.copy()
         previous_t0 = handoff_epoch_s
-        handover_rtol, handover_atol = handoff_rtol, handoff_atol
         if needs_posterior_handoff:
             previous_covariance = posterior_covariance
         if joint_arc_2 is not None and arc_index == 1:
-            # arc 3 receives the joint fit from the first epoch of arc 1, process noise added once; the
-            # propagation is as tight as the fit: its integration error must stay below the joint covariance
+            # arc 3 receives the joint fit from the first epoch of arc 1, process noise added once
             previous_estimate, previous_covariance, previous_t0 = joint_handover
-            handover_rtol, handover_atol = JOINT_FIT_RTOL, JOINT_FIT_ATOL
         if map_handoff and prior_covariance is None and arc_index == 0 and len(arcs) > 1:
             # arc 1 keeps the estimator's result in the report; only the handoff uses the refit
             first_arc_handoff, joint_arc_2, joint_handover = _hand_over_first_arcs(

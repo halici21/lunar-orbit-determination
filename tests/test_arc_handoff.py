@@ -433,12 +433,13 @@ def test_arc_two_reports_the_joint_fit_and_arc_three_starts_from_it(truth, kind,
             np.testing.assert_allclose(third.prior_covariance, expected, rtol=1e-12, atol=0)
 
 
-def test_only_the_joint_fit_is_propagated_at_the_joint_tolerances(truth, monkeypatch):
-    """Amendment A3: the arc-2 report and the arc-3 prior integrate at JOINT_FIT_RTOL / JOINT_FIT_ATOL.
+@pytest.mark.parametrize("joint", [True, False])
+def test_every_prior_is_propagated_at_the_joint_tolerances(truth, joint, monkeypatch):
+    """Amendments A3 and A4: every propagation of a batch formal chain integrates at JOINT_FIT_RTOL / JOINT_FIT_ATOL.
 
-    At the handoff tolerances the integration error of these two propagations reached 0.4-0.7
-    posterior sigma of the thin joint covariance (WP4.10-I3 V2 diagnosis, P3). Every later prior
-    keeps the handoff tolerances.
+    At the handoff tolerances the integration error reached 0.4-0.7 posterior sigma of the thin
+    joint covariance at arc 3 and 0.06 sigma at arc 12 (WP4.10-I3 V2 diagnoses, P3). The arc fits
+    keep the handoff tolerances. ``joint=False`` is the single-arc fallback of WP4.10-I2.
     """
     calls = []
     original = scenarios._propagate_formal_handoff
@@ -448,12 +449,16 @@ def test_only_the_joint_fit_is_propagated_at_the_joint_tolerances(truth, monkeyp
         return original(x, p, t0, t1, *args, rtol=rtol, atol=atol, **kwargs)
 
     monkeypatch.setattr(scenarios, "_propagate_formal_handoff", spy)
+    if not joint:
+        monkeypatch.setattr(scenarios, "refit_first_arcs", lambda *args: None)
     arcs = _arcs(truth, "position", seed=5, starts=(0, 5, 10, 15), samples=5)   # 20 truth samples
     result = _run(truth, "formal", arcs=arcs, cold_start_bank=COLD + COLD[:1])
-    assert result.numerical_profile["handoff_first_arc"] == "joint_refit_arcs_1_2"
+    assert result.numerical_profile["handoff_first_arc"] == ("joint_refit_arcs_1_2" if joint else "refit")
+    assert (result.numerical_profile["handoff_rtol"], result.numerical_profile["handoff_atol"]) == \
+        ah.handoff_tolerances(1e-10, 1e-11)                                    # the arc fits
     t = [float(a.t_pass_s[0]) for a in arcs]
-    joint, handoff = (ah.JOINT_FIT_RTOL, ah.JOINT_FIT_ATOL), ah.handoff_tolerances(1e-10, 1e-11)
-    assert calls == [(t[0], t[1], *joint), (t[0], t[2], *joint), (t[2], t[3], *handoff)]
+    spans = [(t[0], t[1]), (t[0], t[2]), (t[2], t[3])] if joint else [(t[0], t[1]), (t[1], t[2]), (t[2], t[3])]
+    assert calls == [(*span, ah.JOINT_FIT_RTOL, ah.JOINT_FIT_ATOL) for span in spans]
 
 
 def test_without_a_joint_fit_the_first_arc_alone_is_refitted(truth, monkeypatch):
