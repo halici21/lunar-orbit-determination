@@ -260,6 +260,36 @@ bölümü uygular; saklı P13 yörüngesi 120 km dairesel, 15° eğimdir.
 3. `commit`, `pr`, `nightly` kademeleri; aday commit'in dondurulması.
 4. Doğrulama koşusu (tahmini 4–6 saat), rapor, hüküm ve birleştirme kararı için sahibe dönüş.
 
+### V2 sonucu (2026-12-14, geliştirme, harcanmış tohumlar): V2 (b) P3'te başarısız
+
+Üretim kodu `f044695`, sürücü `eeaf38f`; A1 ve A2 değişiklikleri sonuçtan önce
+[değişiklik günlüğüne](../../../docs/assurance/amendment-log.md) yazıldı. V2 koşusu
+`wp4_10i3_formal_handoff.py run development --parity-only` ile yapıldı. Sınır 0,05 σ.
+
+| Karşılaştırma | En büyük fark (σ) | Sonuç |
+|---|---:|---|
+| V2 (a) WP4.10-R S1 / S2 / S3, 3. yaydan sonra | 0,0008 / 0,0002 / 0,030 | geçti |
+| V2 (b) C2-T kaydı P5 / P6 / P11 | 0,013 / 0,022 / 0,001 | geçti |
+| V2 (b) C2-T kaydı P3 | 0,179 (3. yay; 20 denemenin 14'ü sınırın üstünde) | **başarısız** |
+
+Ön-kayda göre doğrulama koşusu başlamaz; karar sahibindir. 41100 ve 41101 tohumlarıyla hiçbir koşu yapılmadı.
+
+Tanı ([betik](../scripts/wp4_10i3_v2_diagnosis.py),
+[sonuç](../results/wp4_10i3_v2_diagnosis.json); P3'ün 4, 6, 9 ve 20. denemeleri):
+
+* Üretim ile C2-T yolu aynı satırları, ağırlıkları ve tasarımı kullanır (tasarım farkı 1e-11 bağıl).
+  Aynı başlangıçtan aynı ortak çözümü verirler.
+* İki yol farklı noktadan başlar (1. yayın tahmini ya da birleşik pencerenin tahmini). Ortak çözümleri
+  1. yay anında yine aynıdır: Mahalanobis farkı 0,0005–0,0009.
+* Fark, çözüm devir toleransıyla (rtol 1e-11, atol 1e-12) ileri yayılınca doğar: 2. yayda 0,04–0,33,
+  3. yayda 0,54–1,99 (Mahalanobis). 1e-13 / 1e-14 toleransla aynı fark en çok 0,011'dir.
+* Aynı çözümün 1e-11 ile 1e-13 yayılımı arasındaki fark 3. yayda 0,37–0,72 Mahalanobis'tir (14–40 mm).
+  P3'ün eliptik yörüngesinde ortak çözümün kovaryansı çok incedir. Devir yayılımının tümleme hatası
+  bu ince yönün σ'sıyla aynı büyüklüktedir.
+
+Sonuç: aday, devir yayılımında kendi kesinliğinden büyük bir tümleme hatası taşır. Bu bir V2 kusuru değil,
+adayın sayısal bir kusurudur. 3. yayın öncül ortalaması denemeye göre 0,4–0,7 σ kayar.
+
 ## Sahip kararları
 
 | Karar | A (önerilen) | B |
