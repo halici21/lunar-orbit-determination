@@ -26,7 +26,7 @@ from lunar_od.radiometrics import (
     two_way_counted_doppler_observable,
 )
 
-C = 299792458.0
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C
 COUNT_S = 60.0
 BARY = RangeRatePhysicsConfig(mode="two_way_counted_doppler", count_interval_s=COUNT_S,
                               counted_doppler_model=BARYCENTRIC_DSN_COUNTED_DOPPLER_MODEL)

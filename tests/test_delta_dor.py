@@ -26,7 +26,7 @@ from lunar_od.delta_dor import (
     solve_common_transmit_event,
     solve_forward_one_way_light_time,
 )
-from lunar_od.measurements import C_LIGHT_MPS
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT_MPS
 
 R_SC_REF = np.array([1.8e6, 0.3e6, 0.1e6]) + 3.844e8 * np.array([1.0, 0.0, 0.0])
 V_SC = np.array([-200.0, 1500.0, 300.0])

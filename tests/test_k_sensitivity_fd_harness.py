@@ -28,7 +28,7 @@ import pytest
 pytest.importorskip("spiceypy")
 
 from lunar_od.config import position_only_stations
-from lunar_od.constants import J2_MOON_UNNORMALIZED, MU_MOON_M3S2
+from lunar_od.constants import J2_MOON_UNNORMALIZED, MU_MOON_M3S2, SPEED_OF_LIGHT_M_S
 from lunar_od.dynamics import propagate_state_with_k_sensitivity
 from lunar_od.radiometrics import (
     RangeRatePhysicsConfig,
@@ -202,7 +202,7 @@ def test_the_default_doppler_tolerance_is_documented_as_too_loose(arc):
     rediscovers P17A-D2 the hard way.
     """
     default = RangeRatePhysicsConfig(mode="two_way_counted_doppler")
-    equivalent_mps = (2.0 * 299792458.0 * default.light_time_tolerance_s
+    equivalent_mps = (2.0 * SPEED_OF_LIGHT_M_S * default.light_time_tolerance_s
                       / CADENCE)
     assert default.light_time_tolerance_s == 1e-10
     assert equivalent_mps > 1e-4, (

@@ -435,6 +435,10 @@ def run_lunar_iterated_smoother(
     Stops when the largest change of the linearization point, in smoothed sigmas, is below ``tol_sigma``,
     or (without process noise) when the Gauss-Newton decrement of the next step, the chi2 decrease the
     linearised problem predicts, is at most ``stationarity_chi2`` (D4-R; the F2 TRF certified-stop bound).
+    Without process noise both tests need the smoothed first-epoch covariance to be positive definite:
+    round-off can make it indefinite, and then neither its sigmas nor the decrement (which can be negative)
+    measure the step. Such a pass never counts as converged; the line search, which uses only the cost,
+    decides whether the iteration goes on.
     Status: ``Converged``, ``MaxIter`` or ``NoDescent`` (the line search found no lower cost).
     """
     if ekf_options.pop("smooth", True) is not True or "linearization" in ekf_options:
@@ -475,7 +479,8 @@ def run_lunar_iterated_smoother(
             step = smoothed.state_estimates[0] - x_bar0
             change = float(np.max(np.abs(step) / sigma))
             gn_decrement = float(step @ np.linalg.solve(smoothed.covariances[0], step))
-            if change < tol_sigma or gn_decrement <= stationarity_chi2:
+            if _is_positive_definite(smoothed.covariances[0]) and (
+                    change < tol_sigma or 0.0 <= gn_decrement <= stationarity_chi2):
                 status = "Converged"
                 final_gn_decrement = gn_decrement
                 break
@@ -493,6 +498,19 @@ def run_lunar_iterated_smoother(
         result = run_lunar_ekf(*common, smooth=True, linearization=nominal, **ekf_options)
     return IteratedSmootherResult(result=result, status=status, iterations=len(history) - 1,
                                   history=tuple(history), final_gn_decrement=final_gn_decrement)
+
+
+def _is_positive_definite(covariance: np.ndarray) -> bool:
+    """Cholesky test of the correlation matrix, so that mixed units (m, m/s) do not decide the answer."""
+    variance = np.diag(covariance)
+    if not np.all(np.isfinite(covariance)) or np.any(variance <= 0.0):
+        return False
+    sigma = np.sqrt(variance)
+    try:
+        np.linalg.cholesky(covariance / np.outer(sigma, sigma))
+    except np.linalg.LinAlgError:
+        return False
+    return True
 
 
 def _map_cost_function(obs, order, x_prior, p_prior, pass_geo, mu_moon, mu_earth, mu_sun, get_earth_pos,

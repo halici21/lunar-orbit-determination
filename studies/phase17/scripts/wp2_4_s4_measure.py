@@ -9,6 +9,7 @@ import spiceypy as sp
 from lunar_od import dsn_stations as dsn
 from lunar_od import relativistic_light_time as rlt
 from lunar_od.config import POSITION_ONLY_STATION_DEFS, Station
+from lunar_od.constants import SPEED_OF_LIGHT_M_S
 from lunar_od.ephemeris import sample_moon_centered_ephemeris
 from lunar_od.solid_tide import solid_tide_displacement_ecef
 from lunar_od.spice_loader import load_spice_kernels, resolve_kernel_dir
@@ -64,8 +65,8 @@ def effect(a_station, b_station):
     a, b = ctx(a_station), ctx(b_station)
     dr, dd = [], []
     for t3 in np.arange(600.0, 3001.0, 300.0):
-        dr.append(0.5 * rlt.C_LIGHT_MPS * (rlt.solve_two_way(float(t3), a, sc, be, m).round_trip_s
-                                           - rlt.solve_two_way(float(t3), b, sc, be, m).round_trip_s))
+        dr.append(0.5 * SPEED_OF_LIGHT_M_S * (rlt.solve_two_way(float(t3), a, sc, be, m).round_trip_s
+                                              - rlt.solve_two_way(float(t3), b, sc, be, m).round_trip_s))
         dd.append(rlt.counted_doppler(float(t3), 60.0, a, sc, be, m)[0] - rlt.counted_doppler(float(t3), 60.0, b, sc, be, m)[0])
     return float(np.abs(dr).max()), float(np.abs(dd).max())
 

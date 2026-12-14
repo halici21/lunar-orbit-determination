@@ -1,4 +1,5 @@
 import math
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -322,6 +323,68 @@ def test_iterated_smoother_with_process_noise_converges_on_the_bias_fixture():
     assert it.status == "Converged"
     assert np.all(np.abs(it.result.smoothed.state_estimates[0][6:9] - true_bias) < [3.0, 4e-6, 4e-6])
     assert np.all(np.abs(it.result.final_state[6:9] - true_bias) < [3.0, 4e-6, 4e-6])
+
+
+def _indefinite_first_covariance(result, direction=None):
+    """The same EKF+RTS pass with P_0|N made indefinite along ``direction``; the variances stay positive.
+
+    With u = direction / sqrt(direction' P^-1 direction), P - 2 u u' changes the sign of the quadratic form
+    direction' P^-1 direction (Sherman-Morrison). Default: the smallest eigenvector of the correlation matrix.
+    """
+    covariances = result.smoothed.covariances.copy()
+    p = covariances[0]
+    if direction is None:
+        sigma = np.sqrt(np.diag(p))
+        direction = sigma * np.linalg.eigh(p / np.outer(sigma, sigma))[1][:, 0]
+    covariances[0] = p - 2.0 * np.outer(direction, direction) / (direction @ np.linalg.solve(p, direction))
+    assert np.all(np.diag(covariances[0]) > 0.0)
+    return replace(result, smoothed=replace(result.smoothed, covariances=covariances))
+
+
+def _far_position_case():
+    x_true0, t_pass, _, pass_geo, clean = _arc("position", duration_s=1801.0)
+    rng = np.random.default_rng(11)
+    p0 = np.diag([2000.0**2] * 3 + [2.0**2] * 3)
+    x_guess = x_true0 + rng.multivariate_normal(np.zeros(6), p0)
+    return t_pass, _add_noise(clean, "position", rng), x_guess, p0, pass_geo, MU_MOON, 0.0, 0.0, _earth, _sun
+
+
+def test_iterated_smoother_does_not_stop_on_a_negative_decrement(monkeypatch):
+    """A round-off-indefinite covariance makes the decrement negative: the pass is not a solution.
+
+    Oracle: the iterates depend on the smoothed states and the cost only, so corrupting the covariance of
+    the first pass must leave the whole iteration as it is without the corruption.
+    """
+    import lunar_od.ekf as ekf_module
+    args = _far_position_case()
+    expected = ekf_module.run_lunar_iterated_smoother(*args, rtol=1e-12, atol=1e-13)
+    assert expected.status == "Converged" and expected.iterations >= 1
+    real_pass, passes = ekf_module.run_lunar_ekf, []
+
+    def first_pass_indefinite(*a, **k):
+        passes.append(real_pass(*a, **k))
+        if len(passes) > 1:
+            return passes[-1]
+        return _indefinite_first_covariance(passes[0], passes[0].smoothed.state_estimates[0] - args[2])
+
+    monkeypatch.setattr(ekf_module, "run_lunar_ekf", first_pass_indefinite)
+    it = ekf_module.run_lunar_iterated_smoother(*args, rtol=1e-12, atol=1e-13)
+    assert it.iterations == expected.iterations             # the corrupted pass did not end the iteration
+    assert it.history[1]["gn_decrement"] < 0.0
+    assert it.status == "Converged" and it.final_gn_decrement >= 0.0
+    assert [h["cost"] for h in it.history] == [h["cost"] for h in expected.history]
+    np.testing.assert_array_equal(it.result.smoothed.state_estimates, expected.result.smoothed.state_estimates)
+
+
+def test_iterated_smoother_never_converges_on_indefinite_covariances(monkeypatch):
+    """Even at the solution, where the step is tiny, an indefinite covariance certifies nothing."""
+    import lunar_od.ekf as ekf_module
+    real_pass = ekf_module.run_lunar_ekf
+    monkeypatch.setattr(ekf_module, "run_lunar_ekf",
+                        lambda *a, **k: _indefinite_first_covariance(real_pass(*a, **k)))
+    it = ekf_module.run_lunar_iterated_smoother(*_far_position_case(), rtol=1e-12, atol=1e-13, max_iter=8)
+    assert it.status in {"NoDescent", "MaxIter"}
+    assert it.final_gn_decrement is None
 
 
 def test_iterated_smoother_rejects_options_it_controls():

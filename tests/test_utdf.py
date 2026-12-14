@@ -96,7 +96,7 @@ from lunar_od.utdf import (  # noqa: E402
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "utdf"
 SLIP_FILE = "lsutdf_005901_103_2009_263_1105.trk"
 CONTROL_FILE = "lsutdf_005901_103_2009_263_0722.trk"
-C_LIGHT = 299792458.0
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C_LIGHT  # noqa: E402
 BIAS_HZ = 2.4e8
 UTC = timezone.utc
 
