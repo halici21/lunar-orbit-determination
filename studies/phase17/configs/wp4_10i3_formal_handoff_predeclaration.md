@@ -1,6 +1,6 @@
 # WP4.10-I3 ön-kaydı — süreç gürültüsü ve ilk iki yayın ortak çözümü
 
-Durum: **TASLAK (2026-12-14). Sahip onayı bekliyor.** Doğrulama koşusu onaydan sonra, dondurulmuş aday commit ile başlar.
+Durum: **ONAYLANDI (2026-12-14).** Doğrulama koşusu onaydan sonra, dondurulmuş aday commit ile başlar.
 Makine kaydı: [wp4_10i3_formal_handoff_predeclaration.json](wp4_10i3_formal_handoff_predeclaration.json).
 Plan: [wp4_10i3_formal_handoff_plan.md](wp4_10i3_formal_handoff_plan.md) (sahip onayı 2026-12-13; o onay bu ön-kaydı
 kapsamaz). Önceki çalışma: [WP4.10-I2 raporu](../reports/wp4_10i2_formal_handoff.md), hüküm `NOT_QUALIFIED`.
@@ -190,4 +190,6 @@ Onay şunları da kapsar:
 
 ## Sahip onayı
 
-Bekliyor.
+Sahip 2026-12-14 tarihinde taslağı (`666f0af`) onayladı. Yanıtı "Onayla (K1–K3 = A)" idi: K1 = A, K2 = A,
+K3 = A. Eşikler ve tasarım taslaktaki ile aynıdır. Bundan sonraki her tasarım değişikliği önce
+`docs/assurance/amendment-log.md` dosyasına yazılır.

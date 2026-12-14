@@ -1,6 +1,6 @@
 # WP4.10-I3 planı — önselsiz yayın aykırı ölçüm maskesi
 
-Durum: **ONAYLANDI (2026-12-13). Sahip C2'yi, sonra C2-W'yi, sonra C2-T'yi seçti. C2-T iki destek kuralını da geçti (41010 ve 41008, 2026-12-14). Ön-kayıt taslağı yazıldı (2026-12-14): [wp4_10i3_formal_handoff_predeclaration.md](wp4_10i3_formal_handoff_predeclaration.md); ikinci sahip onayı bekliyor.** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
+Durum: **ONAYLANDI (2026-12-13). Sahip C2'yi, sonra C2-W'yi, sonra C2-T'yi seçti. C2-T iki destek kuralını da geçti (41010 ve 41008, 2026-12-14). Ön-kayıt taslağı yazıldı (2026-12-14): [wp4_10i3_formal_handoff_predeclaration.md](wp4_10i3_formal_handoff_predeclaration.md); sahip 2026-12-14 tarihinde onayladı (K1–K3 = A).** Bu belge bir plandır, ön-kayıt değildir. Ön-kayıt, geliştirme
 ölçümlerinden sonra ayrı bir taslak olarak gelir ve ikinci bir sahip onayı ister.
 Önceki çalışma: [WP4.10-I2 raporu](../reports/wp4_10i2_formal_handoff.md), hüküm `NOT_QUALIFIED`.
 

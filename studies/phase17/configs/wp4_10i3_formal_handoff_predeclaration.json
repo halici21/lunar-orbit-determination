@@ -3,8 +3,15 @@
  "id": "WP4.10-I3-FORMAL-HANDOFF-REPAIR",
  "declared": "2026-12-14",
  "declared_before_any_confirmation_run": true,
- "status": "draft, owner approval pending",
- "owner_approval": null,
+ "status": "owner approved, confirmation not yet run",
+ "owner_approval": {
+  "date": "2026-12-14",
+  "approved_draft_commit": "666f0af",
+  "answer": "Onayla (K1–K3 = A)",
+  "K1_arc_2_report": "A",
+  "K2_trial_counts": "A",
+  "K3_dropped_prior_path": "A"
+ },
  "plan": "studies/phase17/configs/wp4_10i3_formal_handoff_plan.md (owner approved 2026-12-13, K1 = K2 = K3 = A; the approval does not cover this predeclaration)",
  "base": {
   "branch": "main",
