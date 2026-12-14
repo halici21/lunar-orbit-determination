@@ -13,7 +13,7 @@ from lunar_od.exceptions import TrackingFileFormatError
 from lunar_od.tnf_doppler import INVALID_FLAG, PHASE_RESTART, CountInterval, form_count_intervals, station_ramps
 from lunar_od.trk234 import RampRecord, TotalCountPhase, UtcTag
 
-C = 299792458
+from lunar_od.constants import SPEED_OF_LIGHT_M_S as C
 M2 = Fraction(240, 221)
 F_REF = 2099066619.0
 #: received sky frequency of a spacecraft receding at 1234.5 m/s with a non-integer cycle count per second
@@ -45,7 +45,7 @@ def test_constant_frequency_gives_the_closed_form_observable():
         assert Fraction(iv.delta_phase_q32, 1 << 32) == F_R * 10
         # one rounding of an exact rational: equal to the float of the closed form
         assert iv.doppler_hz(F_REF) == float(M2 * Fraction(F_REF) - F_R)
-        assert iv.range_rate_mps(F_REF) == float(Fraction(C, 2) * (1 - F_R / (M2 * Fraction(F_REF))))
+        assert iv.range_rate_mps(F_REF) == float(Fraction(C) / 2 * (1 - F_R / (M2 * Fraction(F_REF))))
     # the sign convention: f_R below M2 f_ref means a receding spacecraft (positive range rate)
     assert intervals[0].range_rate_mps(F_REF) > 0.0
 

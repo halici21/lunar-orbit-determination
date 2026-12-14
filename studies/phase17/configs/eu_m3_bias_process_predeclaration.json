@@ -1,0 +1,193 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M3_BIAS_PROCESS",
+  "declared": "2026-12-11",
+  "declared_before_any_gate_computation": true,
+  "status": "APPROVED_BY_OWNER",
+  "subject": "feature/eu-m3-bias-process (EU M3: src/lunar_od/bias_process_fit.py, sigma and correlation time of a measurement bias from post-fit residuals). The module is not written yet; it follows the owner approval.",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M3 (idea: Stats-Lab ADR-0290; no code copied)",
+  "question": "Can the sigma and the correlation time tau of a time-correlated measurement error be estimated from the residuals of a finished batch fit, well enough to make the orbit covariance consistent?",
+  "owner_decision_requested": {
+    "A": "estimate only: the module returns sigma, tau and the white part, and says whether the existing setting measurement_correlation_time_s can represent the noise. Gates G1, G2, G3.",
+    "B": "A plus one generalised-least-squares step after the fit (new function in the same module, no estimator changed) that gives the corrected state and covariance when the noise is a correlated bias plus white noise. Gates G1, G2, G3, G4.",
+    "recommendation": "B. The existing estimator setting treats the whole noise as correlated. Real tracking noise also has a white part, and there the setting stays optimistic (pilot: mean NEES 14.4 and 17.7 instead of 6)."
+  },
+  "method": {
+    "model": "per series (one station, one measurement component), in units of the station sigma: e = b + w; b is an Ornstein-Uhlenbeck process (first-order Gauss-Markov) with stationary sigma_b and correlation exp(-dt/tau); w is white with sigma_w. sigma_b, tau and sigma_w are common to the series that the caller passes.",
+    "likelihood": "restricted maximum likelihood (REML; Patterson & Thompson 1971, Harville 1974). The design matrix is the partials of the measurements with respect to the initial state. The restricted likelihood does not depend on the fitted state, so the residuals of a fit with wrong (white) weights can be used as they are, and what the orbit fit absorbed is accounted for. Evaluated by one scalar Kalman filter per series, O(n).",
+    "optimiser": "noise_mle.fit_noise_mle and its convergence test, unchanged; parameters in log space",
+    "intervals": "likelihood-ratio intervals; the Wald interval was too short in the pilot",
+    "two_fits": "model OU: sigma_b and tau, sigma_w = 0 (the noise model of measurement_correlation_time_s). Model OU+W: all three.",
+    "white_part_test": "2 (l_OU+W - l_OU) > 2.71 means that a white part is present and measurement_correlation_time_s is not applicable. 2.71 is the 5 % limit of a likelihood-ratio test of one parameter on its bound (Self & Liang 1987)."
+  },
+  "data": {
+    "kind": "synthetic only (Level-0 truth); no LRO data is read",
+    "lro_holdout": "not touched",
+    "arc": "the F4 G3 arc of tests/test_ekf_smoother.py: 1 h, 61 epochs at 60 s, 3 stations; position type (range, azimuth, elevation: 549 values) and range-rate type (range, range rate, azimuth, elevation: 732 values)",
+    "chain": "noise on the clean measurements; nonlinear estimate_*_bls_lm with white weights; residuals and partials at the fitted state; both REML fits; second nonlinear fit with measurement_correlation_time_s = the OU estimate and station sigmas scaled by sigma_b; one GLS step with the OU+W estimate (scope B)",
+    "cells": {
+      "C1": "sigma_b 1, tau 600 s, sigma_w 0",
+      "C2": "sigma_b 1, tau 1800 s, sigma_w 0",
+      "C3": "sigma_b 1, tau 600 s, sigma_w 1",
+      "C4": "white only, sigma_w 1"
+    },
+    "trials": "4 cells x 2 measurement types x 200 trials = 1600",
+    "start_values_and_bounds": {
+      "sigma_b": [
+        1,
+        0.01,
+        100
+      ],
+      "tau_s": [
+        300,
+        3,
+        100000
+      ],
+      "sigma_w": [
+        0.5,
+        0.001,
+        100
+      ]
+    },
+    "seeds": "default_rng([20261217, type, cell, trial]), numbered in the order above. The number is in no file of any remote branch (git grep, 2026-12-11)."
+  },
+  "pilot_before_declaration": {
+    "warning": "Seed 7 only. Exploratory; not evidence for the gates.",
+    "absorption_by_the_orbit_fit": "range only, 1 h, sigma_b 2, tau 600 s, sigma_w 1, 40 trials: median tau 586 s from the true errors, 289 s from the residuals without the partials, 477 s with REML. 95 % Wald intervals of tau contain the truth in 0.55 of the trials without the partials.",
+    "mean_nees_position_then_range_rate": {
+      "C1": {
+        "trials": 100,
+        "white_weights": [
+          64.6,
+          73.6
+        ],
+        "plug_in_OU": [
+          6.11,
+          6.23
+        ]
+      },
+      "C2": {
+        "trials": 100,
+        "white_weights": [
+          104.5,
+          104.7
+        ],
+        "plug_in_OU": [
+          6.33,
+          6.26
+        ]
+      },
+      "C3": {
+        "trials": 64,
+        "white_weights": [
+          73.2,
+          85.9
+        ],
+        "plug_in_OU": [
+          14.35,
+          17.68
+        ],
+        "gls_OU+W": [
+          5.81,
+          6.79
+        ]
+      },
+      "C4": {
+        "trials": 100,
+        "white_weights": [
+          5.9,
+          6.4
+        ],
+        "plug_in_OU": [
+          5.77,
+          6.23
+        ]
+      }
+    },
+    "gls_OU+W_in_the_other_cells": {
+      "trials": 64,
+      "C1": [
+        5.89,
+        6.26
+      ],
+      "C2": [
+        6.11,
+        6.32
+      ],
+      "C4": [
+        5.79,
+        5.96
+      ]
+    },
+    "likelihood_ratio_coverage": "0.93 to 0.98 in C1, C2 and C3",
+    "white_part_found": "C3 128/128; C1 0/64 and 3/64, C2 1/64 and 3/64 (false detections)",
+    "batch_fits":"1600 of 1600 (8 cells, 100 trials, 2 fits) ended as Converged or J-Stab",
+    "c4_white_part": "not judged: in white data the white part is really there, and tau is not identified"
+  },
+  "gates": {
+    "G1_honest_intervals": {
+      "pass": [
+        "each true value lies in the 95 % likelihood-ratio interval in at least 179 of 200 trials: sigma_b and tau in C1 and C2 (model OU), sigma_b, tau and sigma_w in C3 (model OU+W), both types, 14 tests"
+      ],
+      "limit_source": "binomial(200, 0.95), one-sided 1 % split over 14 tests (Bonferroni)",
+      "rule": "the interval contains the truth when 2 (l_max - l_profile(truth)) <= 3.841; a fit that is not converged counts as a miss"
+    },
+    "G2_existing_setting_becomes_consistent": {
+      "pass": [
+        "mean NEES of the second fit, with the OU estimate plugged in, inside [5.2594, 6.7998] in C1, C2 and C4, both types, 6 tests"
+      ],
+      "limit_source": "chi-square with 6 x 200 degrees of freedom, two-sided 1 % split over 6 tests",
+      "note": "the covariance does not include the uncertainty of the estimated tau, so the expected mean is a little above 6 (pilot: up to 6.33). The limit is not widened for it."
+    },
+    "G3_right_advice": {
+      "pass": [
+        "C3: the white part is found in at least 190 of 200 trials, both types",
+        "C1 and C2: a white part is reported in at most 20 of 200 trials, both types"
+      ],
+      "limit_source": "190: the tool may miss at most 5 %. 20: binomial(200, 0.05), one-sided 1 % split over 4 tests"
+    },
+    "G4_gls_step_is_consistent_scope_B": {
+      "pass": [
+        "mean NEES of the GLS step with the OU+W estimate inside [5.2407, 6.8220] in all 4 cells, both types, 8 tests"
+      ],
+      "limit_source": "as G2, split over 8 tests"
+    }
+  },
+  "verdict_rule": "PASS if every gate of the approved scope passes; FAIL otherwise. The NEES gates use all 200 trials of a cell: one batch fit that does not end as Converged or J-Stab makes that test fail, and the trial is listed. An estimate of sigma_b, tau or sigma_w that lies on a bound is used as it is in G2, G3 and G4 (expected for sigma_w in C1 and C2 and for tau and sigma_b in C4).",
+  "hypotheses_stated_before_computation": [
+    "H1: without the partials, the likelihood-ratio interval of tau misses the truth more often than G1 allows in C2, position type.",
+    "H2: in C3 the existing setting with the OU estimate stays optimistic: mean NEES above the G2 upper limit, both types."
+  ],
+  "report_only": [
+    "median, 10 % and 90 % quantiles of all estimates",
+    "mean NEES with white weights and with the true tau",
+    "NEES of the plug-in fit in C3",
+    "converged and on-bound counts per model",
+    "wall time per fit"
+  ],
+  "implementation_after_approval": {
+    "module": "src/lunar_od/bias_process_fit.py; estimators.py, noise_models.py, noise_mle.py and the scenario defaults are not changed",
+    "tests_before_the_gate_run": [
+      "L0: the restricted likelihood equals the dense Gaussian formula with the covariance from noise_models.gauss_markov_covariance, irregular times, several series",
+      "L0: adding any X beta to the residuals changes nothing",
+      "L0: sigma_w = 0 equals the Prais-Winsten whitening of noise_models; without a design matrix it is the ordinary likelihood",
+      "L0 (scope B): the GLS step equals the dense normal equations",
+      "L7: rank-deficient partials, repeated epochs in one series, shapes and non-finite input are refused"
+    ],
+    "script": "studies/phase17/scripts/eu_m3_bias_process.py: refuses the gate seed unless this file says APPROVED_BY_OWNER; clean commit, per-trial checkpoints; the scoring is checked on seed 7 first"
+  },
+  "outputs": "studies/phase17/results/eu_m3_bias_process.json; report docs/validation/eu-m3-bias-process-<date>.md",
+  "compute_budget": "about 15 min with 8 workers (estimate from the pilot)",
+  "limits": [
+    "correct force model and known station sigmas; a force-model error also gives correlated residuals and would be read as a bias",
+    "one common tau per call; tau near or above the arc length is not identified",
+    "synthetic data only. Use on real LRO residuals is a separate owner decision."
+  ],
+  "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": {
+    "date": "2026-12-11",
+    "recorded_before_any_gate_computation": true,
+    "decisions": ["plan approved as drafted (6c8f0ff)", "scope B: gates G1, G2, G3 and G4"]
+  }
+}

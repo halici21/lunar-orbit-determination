@@ -21,6 +21,7 @@ from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
+from lunar_od.constants import SPEED_OF_LIGHT_M_S
 from lunar_od.odf import read_odf_file
 from lunar_od.tnf_doppler import S_BAND, TWO_WAY_PREDICTS_MODE
 from lunar_od.trk234 import read_tnf_file
@@ -42,7 +43,6 @@ MATCH_FRACTION = 0.99
 TWO_WAY_ODF_TYPE = 12
 #: seconds from 1950-01-01 to 2000-01-01 UTC, no leap seconds counted (ODF time tags, TRK-2-18 note 5)
 EPOCH_1950_TO_2000_S = (date(2000, 1, 1) - date(1950, 1, 1)).days * 86400
-C_LIGHT_MPS = 299792458.0
 
 
 def _r1(tnf, spacecraft: int) -> dict:
@@ -104,7 +104,7 @@ def _compare_doppler(odf_records, table) -> dict:
         hi = _phase_at_half(table, o.receiving_station, float(t), start)
         if lo is not None and hi is not None:
             d_hz = float(o.observable - (f2_scale - (hi - lo)))
-            diffs_x.append((o.receiving_station, d_hz, d_hz * C_LIGHT_MPS / (2.0 * float(f2_scale))))
+            diffs_x.append((o.receiving_station, d_hz, d_hz * SPEED_OF_LIGHT_M_S / (2.0 * float(f2_scale))))
     return dict(odf_two_way_records=len(odf_records), same_tag_tnf_intervals=exact, agree_within_tol=within,
                 fraction_agreeing=within / len(odf_records) if odf_records else 0.0,
                 unmatched_by_station={str(k): v for k, v in sorted(per_station.items())}, r2x=_r2x(diffs_x))

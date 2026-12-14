@@ -1,0 +1,179 @@
+{
+  "schema": "lunar-od-predeclaration-v1",
+  "id": "EU_M8_INFORMATION_SPECTRUM",
+  "declared": "2026-12-12",
+  "declared_before_any_gate_computation": true,
+  "status": "APPROVED_BY_OWNER",
+  "subject": "feature/eu-m8-information-spectrum (EU M8: src/lunar_od/information_spectrum.py, tail-accuracy and guard-branch checks). No module is written yet; it follows the owner approval.",
+  "programme_reference": "docs/adr/0001-estimation-uncertainty-programme.md, package M8 (ideas: Stats-Lab ADR-0438 and ADR-0497; no code copied)",
+  "questions": [
+    "Q1: how many directions of a K_SRP problem does the data determine better than the prior, and how much of the K posterior comes from the prior?",
+    "Q2: are the tail probabilities and quantiles the project uses correct far in the tail?",
+    "Q3: what do four guard functions do on boundary inputs: correct result, explicit error, or a silent wrong result?"
+  ],
+  "scope_options": {
+    "A": {
+      "recommended": true,
+      "content": [
+        "information_spectrum.py: singular values of M = W^1/2 H L (P0 = L L^T) by SVD, never the normal matrix; data-dominant directions (sigma_i > 1); posterior P = L V diag(1/(1+sigma_i^2)) V^T L^T; posterior/prior standard-deviation ratio per parameter",
+        "tail_probability.py: chi2_quantile_from_sigma (chi2.isf(erfc(sigma/sqrt 2))) and chi2_log_sf (log survival also below 1e-308, continued fraction of the upper incomplete gamma)",
+        "reference fixture JSON with mpmath values at 60 digits, generated once by a committed tool run in an ephemeral uv environment; mpmath does not become a project dependency",
+        "guard defects recorded as strict xfail tests, each with a defect id; no fix in this package"
+      ]
+    },
+    "B": {
+      "recommended": false,
+      "content": [
+        "as A, without tail_probability.py: the tail defects are only recorded"
+      ]
+    },
+    "C": {
+      "recommended": false,
+      "content": [
+        "as A, and chi_square_nis_gate in filters.py uses the new quantile. filters.py is protected: this needs a re-freeze identity in the same PR. Recommended as a separate owner decision after M8."
+      ]
+    }
+  },
+  "method": {
+    "spectrum": "M = diag(sqrt(w)) H L; thin SVD M = U S V^T. The eigenvalues of the prior-whitened Hessian L^T (H^T W H + P0^-1) L are 1 + sigma_i^2. Data-dominant directions: sigma_i > 1 (the data carry more information than the prior in that direction). Direction i in parameter space: L v_i. Posterior covariance P = L V diag(1/(1+sigma_i^2)) V^T L^T (rows of M fewer than parameters: the missing sigma_i are 0). The singular values do not depend on the units of the parameters.",
+    "references": [
+      "Tapley, Schutz & Born 2004, Section 4.6 (key tapley2004sod): normal equations with a priori information",
+      "Golub & Van Loan 2013, Matrix Computations, 4th ed., Section 2.4 and 5.5 (SVD, least squares); key to add, DOI to verify",
+      "DLMF 8.9 (continued fraction of the incomplete gamma function); key to add"
+    ],
+    "tail": "chi2.sf, chi2.logsf and the two new functions compared with mpmath (60 digits) values stored in a fixture",
+    "guards": "_cholupdate_lower, _ensure_psd, _refactorize_signed_covariance (filters.py) and _equilibrated_condition (estimators.py) called with zero, scaled (1e+-150 to 1e+-200), singular, indefinite and non-finite inputs; each case classified CORRECT, EXPLICIT_ERROR or SILENT_WRONG against numpy.linalg on the unscaled problem"
+  },
+  "data": {
+    "application_fixture": "tests/test_harden_d25_posterior_dynamics_contract.py::_build_fixture: two-way range, 1 station, 12 000 s, 120 s step, 100 measurements (sigma 5 m), GL1800F 8x8, SRP K_TRUE = 0.01 m^2/kg; design H = [H_x0, H_K] at the truth. SPICE and GL1800F needed (L2).",
+    "prior_cases": "state sigma (1 km, 1 m/s) and (15 km, 5 m/s); K sigma 1.0, 0.01 (= K_TRUE) and 0.001 m^2/kg; 6 cases",
+    "seeds": "random control matrices of the L0 tests: default_rng(20261219). The number is in no file of any remote branch (git grep, 2026-12-12). The gates use no randomness."
+  },
+  "pilot_before_declaration": {
+    "warning": "Exploratory, on the same fixture and points near the gate grids; not evidence for the gates.",
+    "spectrum_D25": {
+      "posterior_vs_exact_rational_oracle": "max relative sd error 1.2e-13, full covariance 2.3e-13 (normalised by sqrt(P_ii P_jj))",
+      "unit_invariance": "K in units x1e-3 and x1e3: singular values change at most 4.4e-16 relative",
+      "singular_values_state_1km_1mps": {
+        "K_sigma_1.0": "3.67e4 ... 39.4, 5.85; 7 data-dominant",
+        "K_sigma_0.01": "3.67e4 ... 6.12, 0.377; 6 data-dominant",
+        "K_sigma_0.001": "... 0.0378; 6 data-dominant"
+      },
+      "K_posterior_over_prior_sd": {
+        "K_sigma_1.0": 0.026,
+        "K_sigma_0.01": 0.935,
+        "K_sigma_0.001": 0.999
+      },
+      "reading": "With a K prior as large as K itself (0.01), the data reduce the K uncertainty by 6.5 %; the K direction is the only one the prior dominates. The broad-prior posterior sd 0.026 m^2/kg is 2.6 times K_TRUE: the K level stays WEAK (as in Phase 17-KP1 and R1M)."
+    },
+    "tail": {
+      "chi2.sf": "relative error at most 3.5e-14 where the value is above 1e-308 (dof 1 to 50, x up to 1500)",
+      "chi2.logsf": "returns -inf where sf underflows (x >= 1500 for dof 1 to 10): it is log(sf), not a tail-safe function",
+      "ljung_box_test": "p_value 0.0 for Q = 1.78e4 and 1.97e5 (true values 6.5e-3856 and 9.1e-42673); correct to 1.7e-14 in log where it does not underflow",
+      "chi_square_nis_gate": "relative error 3e-12 at 5 sigma, 9.2e-8 at 7 sigma, 5.7e-4 at 8 sigma; ValueError from 8.3 sigma although the quantile exists (erf(sigma/sqrt 2) rounds to 1.0)",
+      "prototypes": "chi2.isf(erfc(sigma/sqrt 2)) relative error at most 1.2e-14 for sigma 1 to 20; continued-fraction chi2_log_sf absolute error at most 1.2e-11 up to x = 1.97e5 (log value -9.8e4)"
+    },
+    "guards": {
+      "_cholupdate_lower": {
+        "CORRECT": "update, downdate, zero vector, scale 1e-154 to 1e153 (error 1.7e-16)",
+        "EXPLICIT_ERROR": "downdate to a singular matrix",
+        "SILENT_WRONG": [
+          "D1 scale >= 1e154: inf (squares overflow)",
+          "D2 scale 1e-160: relative error 2.1e-5 (squares are subnormal)",
+          "D3 scale 1e-170: LinAlgError on an update that is positive definite",
+          "D4 zero diagonal in the factor: division by zero, wrong finite values",
+          "D5 NaN or inf in the vector or the factor: propagates without an error"
+        ]
+      },
+      "_ensure_psd": {
+        "CORRECT": "positive definite input unchanged, scale 1e+-150",
+        "EXPLICIT_ERROR": "NaN or inf (eigenvalue routine does not converge)",
+        "BY_DESIGN": "zero matrix becomes 1e-12 I in absolute units (unit diagonal assumed); singular input floored in the equilibrated matrix"
+      },
+      "_refactorize_signed_covariance": {
+        "CORRECT": "positive definite result",
+        "BY_DESIGN": "indefinite result floored, with a warning",
+        "EXPLICIT_ERROR": "NaN"
+      },
+      "_equilibrated_condition": {
+        "CORRECT": "normal matrix at scale 1e160 and 1e-170, zero column (inf, rank 3), NaN (inf, 0)",
+        "SILENT_WRONG": [
+          "D6 design (normal=False) at scale 1e200: column norms overflow, returns (inf, 0) for a matrix with condition 31"
+        ]
+      },
+      "relevance": "Covariances in this project lie far inside 1e-154 to 1e153 (factors 1e-6 to 1e6 in SI units). D1 to D6 do not affect any reported result; D5 is caught later by assess_ukf_operational_stability (finite-history check)."
+    }
+  },
+  "gates": {
+    "G1_spectrum_posterior": {
+      "pass": "in each of the 6 prior cases the spectrum posterior agrees with the exact rational covariance (studies/phase17/scripts/phase17_r1cov_core.exact_covariance) within eps * kappa(M): max |sd/sd_exact - 1| and max |P - P_exact| / sqrt(P_ii P_jj)",
+      "limit_source": "first-order perturbation bound of an SVD-based least-squares solution (Golub & Van Loan 2013, Section 5.3); eps = 2.22e-16; kappa(M) is computed per case by the script (pilot: up to 1.0e7, so the limit is about 2e-9 against a pilot error 2.3e-13)"
+    },
+    "G2_unit_invariance": {
+      "pass": "singular values unchanged within 10 n eps = 1.6e-14 relative when K is expressed in units x1e-3 and x1e3 and positions in km, all 6 cases",
+      "limit_source": "each singular value is computed with a relative error of a few n eps; 10 n eps covers two computations (n = 7)"
+    },
+    "G3_tail_accuracy": {
+      "pass": [
+        "chi2.sf: relative error at most 1e-13 where the reference is at least 1e-300",
+        "chi2_log_sf (scope A): absolute error at most 1e-10 at every grid point, including where chi2.sf is 0",
+        "chi2_quantile_from_sigma (scope A): relative error at most 1e-13 for sigma 1 to 20"
+      ],
+      "grid": "dof 1, 2, 3, 4, 5, 6, 8, 10, 20, 50, 100; x = 41 points geometric from 1e-2 to 1e6; sigma 1 to 20 in steps of 0.5 (denser than the pilot grid)",
+      "limit_source": "about 3 to 10 times the pilot maximum; mpmath at 60 digits has an error below 1e-50"
+    },
+    "G4_guard_record": {
+      "pass": "every case of the guard table gives the class the pilot recorded; a different class is reported as a finding",
+      "note": "G4 does not judge the defects; D1 to D6 go to the owner as a separate fix list"
+    }
+  },
+  "verdict_rule": "PASS if G1, G2 and G3 pass; G4 is a record. FAIL otherwise.",
+  "hypotheses_stated_before_computation": [
+    "H1: with K sigma = K_TRUE the K direction is the only direction the prior dominates (data-dominant count 6 of 7) and the K posterior/prior sd ratio is at least 0.9, for both state priors.",
+    "H2: chi_square_nis_gate first refuses a sigma between 8.2 and 8.4 (scanned in steps of 0.01) for dimensions 1, 2, 3 and 6."
+  ],
+  "report_only": [
+    "singular values, directions (L v_i) and posterior/prior sd ratios of all 6 cases",
+    "kappa(M) and the G1 errors",
+    "chi_square_nis_gate error against the reference for sigma 1 to 8",
+    "ljung_box_test p-values and the new log p-values of strongly correlated series"
+  ],
+  "implementation_after_approval": {
+    "modules": [
+      "src/lunar_od/information_spectrum.py",
+      "src/lunar_od/tail_probability.py (scope A)"
+    ],
+    "not_changed": [
+      "filters.py",
+      "estimators.py",
+      "diagnostics.py",
+      "noise_mle.py",
+      "scenario defaults"
+    ],
+    "tests": [
+      "L0: spectrum posterior equals the normal-equation posterior on random well-conditioned problems (seed 20261219), also with a full (non-diagonal) prior root and with fewer rows than parameters",
+      "L0: singular values invariant under a diagonal rescaling of the parameters",
+      "L6: tail fixture (mpmath reference)",
+      "L7: refusals (shapes, non-finite input, prior root not lower triangular or singular); guard table with D1 to D6 as strict xfail",
+      "L2: G1 and G2 on the D25 fixture (spice, gravity markers)"
+    ],
+    "fixture_tool": "tools/make_tail_reference.py, run once with: uv run --no-project --with mpmath==<version> python tools/make_tail_reference.py; the version is recorded in the fixture"
+  },
+  "outputs": "studies/phase17/results/eu_m8_information_spectrum.json; report docs/validation/eu-m8-information-spectrum-<date>.md",
+  "compute_budget": "under 5 min (estimate from the pilot)",
+  "limits": [
+    "linear (first-order) information at one linearisation point; no nonlinearity",
+    "one fixture with one station; the K result is not general",
+    "the guard record covers four functions only"
+  ],
+  "fail_reporting": "a failed criterion is reported as computed with its value and limit; no re-run with a changed plan",
+  "amendment_rule": "Any change to these criteria after a gate result is seen goes to docs/assurance/amendment-log.md and makes that gate exploratory.",
+  "owner_approval": {
+    "date": "2026-12-12",
+    "recorded_before_any_gate_computation": true,
+    "decisions": [
+      "plan approved as drafted (4019525)",
+      "scope A"
+    ]
+  }
+}
