@@ -7,6 +7,9 @@
   endpoint depends on the OpenBLAS CPU kernel. The endpoint bound is now the sum of the two
   fits' Gauss-Newton decrements, and the posterior covariances must agree to 1e-7 in sigma
   units. No change to `src/lunar_od`.
+- `requirements/windows.txt` pins `pytest-qt` 4.5.0. Since the desktop stack is on `main`,
+  43 desktop tests use its `qtbot` fixture; without it the desktop and nightly tiers end
+  in errors.
 - Re-frozen (owner-authorized 2026-12-15, single-branch merge): the desktop stack (D4, D5b)
   and the scenario-runner ephemeris tail (PR #172) both re-froze
   `examples/run_scenario_config.py`. They change different lines and merge into one file

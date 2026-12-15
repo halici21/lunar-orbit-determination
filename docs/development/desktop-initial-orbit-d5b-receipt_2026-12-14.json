@@ -24,7 +24,8 @@
     "recorded_in": [
       "docs/development/path-migration.json",
       "examples/r2_measurement_fidelity_validation.py"
-    ]
+    ],
+    "later": "examples/run_scenario_config.py was re-frozen again on 2026-12-15 with PR #172 (single-branch merge): 2603b339375e2f7787a5457531a6fc432aaa286c5ca629dbbe579b794a8c3241"
   },
   "environment": {
     "platform": "win32, QT_QPA_PLATFORM=offscreen, LUNAR_OD_MOTION=0 (tests/conftest.py)",
@@ -66,12 +67,32 @@
       "important": 1,
       "nit": 4,
       "fixed_in": "7eb5867",
-      "mutation_checks": "test_an_opened_form_with_a_malformed_orbit_is_invalid_and_the_page_stays_usable fails with the raw-dict summary; test_an_epoch_the_edit_cannot_show_is_refused fails without the range check (failures seen for 2125-01-01, the leap second and the fractional second; the output of the 1999 case was not read)"
+      "mutation_checks": "test_an_opened_form_with_a_malformed_orbit_is_invalid_and_the_page_stays_usable fails with the raw-dict summary; test_an_epoch_the_edit_cannot_show_is_refused: 4 of 4 cases fail without the range check (2026-12-15). The smaller geometry document has contract tests and no mutation check; the comment and provenance findings have no test"
     },
     "capture_review": "QFormLayout gave three wrapped preview rows one line too few (31 px for 55 px at capture time); fixed with a QGridLayout in 7eb5867"
   },
   "checks": {
-    "status": "pending: tiers run on the record commit"
+    "record_commit_d5d45b2": {
+      "date": "2026-12-14",
+      "tree": "clean",
+      "desktop": "python tools/run_tier.py desktop: exit 0, 513 passed, 1 skipped (Orekit not installed), 170 s",
+      "commit": "python tools/run_tier.py commit: exit 1, 1 failed, 1782 passed, 13 skipped, 15 xfailed, 613 s. The failure: test_no_test_file_clears_the_spice_pool_directly (spiceypy.kclear() in two D5b tests), fixed in 197942c",
+      "pr": "stopped at about 60 % when the session ended; no result"
+    },
+    "merged_tree_3d06f73": {
+      "identity": "git tree 32d8e5c7db7fafbb13eb8aecd286e47baca3076a, the same as the PR #201 head 1ab13a9",
+      "commit": "GitHub Actions, pull_request: 1975 passed, 17 skipped, 8 xfailed, 41 subtests passed, 843 s (https://github.com/halici21/lunar-orbit-determination/actions/runs/49413106458)",
+      "pr": "GitHub Actions, pull_request, verified kernels: 1133 passed, 8 skipped, 16 xfailed, 7 subtests passed, 2282 s (https://github.com/halici21/lunar-orbit-determination/actions/runs/49413106458)",
+      "desktop_local_without_pytest_qt": "exit 1: 470 passed, 1 skipped, 43 errors, all \"fixture 'qtbot' not found\" (pytest-qt was not in requirements/windows.txt)",
+      "qt_and_spice_local": "pytest -m \"qt and spice\" --require-kernels, without the two test files that need pyerfa and pyshtools: 7 passed, 54 s. No commit, desktop or pr tier selects these tests; the nightly tier does",
+      "bridge_and_hygiene_local": "tests/test_desktop_bridge_provenance.py and tests/test_wp7_3_test_hygiene.py: 24 passed"
+    },
+    "closeout_8e2cf84": {
+      "date": "2026-12-15",
+      "tree": "clean",
+      "environment": "new .venv from requirements/windows.txt with pytest-qt 4.5.0",
+      "desktop": "python tools/run_tier.py desktop: exit 0, 513 passed, 1 skipped (Orekit not installed). The 3299 s wall time includes standby of the laptop"
+    }
   },
   "captures": {
     "commands": [
