@@ -1,0 +1,9 @@
+{
+  "schema": "lunar-od-tutorial-job-v1",
+  "run_id": "cc9907f2924449ab959efa2fbb26957e",
+  "created_at": "2026-12-15T17:07:33.080797+00:00",
+  "options": {
+    "measurement_seed": 41000,
+    "cold_start_seed": 41000
+  }
+}

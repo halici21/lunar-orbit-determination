@@ -12,6 +12,9 @@ commands. The portable build is an unsigned alpha ZIP, not an installer.
 
 ## First calculation without external data
 
+A [one-minute recording](../media/desktop/desktop-walkthrough.mp4) shows these steps in the
+real application, with Turkish captions.
+
 1. Open **Örnek → Verisiz sentetik eğitimi başlat**.
 2. Follow the real calculation in **Koşu**; it runs in a cancellable child process.
 3. **Çözüm** opens after the completion record is written. Inspect position

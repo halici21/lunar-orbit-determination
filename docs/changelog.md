@@ -11,7 +11,10 @@
   show paths relative to the workspace folder (the full path is in the tooltip); plot axes
   keep the unit of their label instead of "(x0.001)"; in a high window the bottom drawer
   stays at the bottom; the scroll arrows of a narrow tab bar no longer cover tab names;
-  messages name Çözüm and Koşu instead of earlier page names. See
+  messages name Çözüm and Koşu instead of earlier page names. Koşu shows its job folder and
+  command relative to the workspace folder, and its log names the result file instead of
+  printing the `LUNAR_OD_RESULT` JSON; Karşılaştır folds the chosen files while they load.
+  `docs/media/desktop` holds a new walkthrough video of these pages. See
   `docs/development/desktop-screenshot-regression-d7_2026-12-15.md`.
 - Desktop D6: Karşılaştır shows the trust header of A and B side by side and an alignment
   checklist: true trajectory, measurement model and schedule, visibility, noise seed,

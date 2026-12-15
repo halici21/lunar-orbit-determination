@@ -42,6 +42,30 @@ checks that no scroll area cuts off its content at the side.
 | At 1024 px the scroll arrows of the Çözüm tabs covered a tab name. | The arrows have the background of the tab bar. |
 | Messages, a tooltip and buttons named pages that D2 renamed (Analiz, Sonuçlar, Çalıştır). | They name Çözüm and Koşu. |
 
+## Walkthrough video
+
+The video of 2026-10 showed the interface before D1 and the user's folder. On the owner's
+request `docs/media/desktop` holds a new one: 60 s, 12 frames per second, 10 steps from the
+Örnek menu to Arşiv, recorded from the clean commit named in `recording.json`.
+
+- The recorder uses an empty workspace and settings in a file. It stops when a visible label,
+  field, log or button holds the name of the user's folder. With the earlier Karşılaştır it did stop.
+- Three more places showed the folder and are changed in the application: the job line, the
+  command and the log of Koşu use paths relative to the workspace (the tooltips keep the full
+  ones, with the interpreter), the log names the result file instead of printing the result JSON,
+  and Karşılaştır folds the chosen files while they load. A load that fails or is cancelled
+  opens them again.
+- A template search for `\Users\` in the 88 different frames of the video gives at most 0.60; the
+  old video gives 1.00.
+
+The two runs of the video differ from the tutorial pair in `docs/media/desktop/data` (median
+position error of seed 41000: 49.02 m, before 48.94 m; largest difference of one update 0.35 m).
+The pair is a record of commit `2fa57e5`, which reproduces it byte for byte. `git bisect` names
+`a2c8315` (WP4.4a, EST-12) as the first commit with other numbers: before it, the SR-UKF added an
+absolute 1e-12 to each variance and so doubled that of the 1 µrad angles. The video has its own
+runs in `docs/media/desktop/walkthrough_data`. The pair stays, because tests and page captures
+read it.
+
 ## Checks that the regression can fail
 
 Each change was made alone, checked and taken back. The tab arrow, İstasyonlar button and
@@ -85,14 +109,10 @@ defects. All are fixed in `fa5ea1d`.
 - Ayarlar and the path fields of Karşılaştır still show full paths; there the path itself
   is the information.
 - The pictures add 6.8 MB to the repository. A change of the shell changes all 63.
-- The walkthrough video in `docs/media/desktop` shows the interface before D1. It is
-  hash-checked evidence and was not in the scope.
 - Twelve captures of D2, D3, D4 and M1 in `docs/images` showed the user's Windows folder.
   On the owner's request a flat bar covers `C:\Users\<name>` in them; every other pixel is
   the same. Their receipts hold the new hashes, and the original ones under
   `captures_redacted`. The public git history still has the original files.
-- `docs/media/desktop/comparison.png`, a frame of the walkthrough video, shows the same
-  folder. Both are hash-checked evidence and are unchanged.
 - At 1024 × 700 Karşılaştır and Arşiv scroll sideways by 112 px (minimum width 960 px, as
   before). The test holds this set of pages.
 - Ayarlar and Senaryo show two vertical scroll bars, as before.
