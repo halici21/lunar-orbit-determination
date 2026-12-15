@@ -4,10 +4,11 @@
     python tools/curate_walkthrough.py outputs/desktop-recording
 
 The real ``MainWindow`` runs offscreen on an empty workspace below ``--output`` and on
-settings in a file, so no run, setting or folder name of the user gets into the pictures.
-The frame rate follows the wall clock: the tutorial process takes its real time. The
-recorder adds only the caption in the status bar, and it draws the open menu at its button,
-because a window picture does not contain popup windows.
+settings in a file, so no run or setting of the user gets into the pictures. The recorder
+stops when a visible text holds the name of the user's folder. The frame rate follows the
+wall clock: the tutorial process takes its real time. The recorder adds only the caption in
+the status bar, and it draws the open menu at its button, because a window picture does not
+contain popup windows.
 
 Needs ``imageio-ffmpeg`` (``requirements/release.txt``).
 """
@@ -162,6 +163,23 @@ class Recorder:
         return picture
 
 
+def _refuse_user_folder(window: QMainWindow) -> None:
+    """Stop when a visible label, field, log or button shows the name of the user's folder."""
+    from PyQt5.QtWidgets import QAbstractButton, QLabel, QLineEdit, QPlainTextEdit, QTextEdit, QWidget
+    user = Path.home().name.lower()
+    for widget in window.findChildren(QWidget):
+        if not widget.isVisible():
+            continue
+        if isinstance(widget, (QAbstractButton, QLabel, QLineEdit)):
+            text = widget.text()
+        elif isinstance(widget, (QPlainTextEdit, QTextEdit)):
+            text = widget.toPlainText()
+        else:
+            continue
+        if user in text.lower():
+            raise RuntimeError(f"{type(widget).__name__} {widget.objectName()!r} shows the user's folder: {text[:200]}")
+
+
 def _show_tab(tabs: object, name: str) -> None:
     names = [tabs.tabText(index).split(" (")[0] for index in range(tabs.count())]
     tabs.setCurrentIndex(names.index(name))
@@ -211,6 +229,7 @@ def _play(recorder: Recorder, write: Callable[[np.ndarray], None], output: Path)
             getattr(recorder, step.name)()
             recorder.caption.setText(step.caption)
         recorder.app.processEvents()
+        _refuse_user_folder(recorder.window)
         picture = recorder.picture()
         write(_rgb(picture))
         if frame % (FPS // 2) == 0:
