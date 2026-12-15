@@ -10,8 +10,8 @@
   before the owner accepted them. The [support matrix](validation/support-matrix.md) separates
   scenario paths from library-only modules. The test counts in
   [test levels and CI](assurance/test-levels.md) are current; that page no longer says that the
-  required checks run every desktop test. New `.github/SECURITY.md`. No change to
-  `src/lunar_od`.
+  required checks run every desktop test. New `.github/SECURITY.md` and
+  `.github/CODE_OF_CONDUCT.md`. No change to `src/lunar_od`.
 - Desktop D7: `docs/images/pages/` holds every page of the desktop at 1440 × 900 and 1024 ×
   700 on both palettes, and each whole page and tab on the dark one;
   `tests/test_desktop_page_captures.py` renders them again and compares each pixel (`python
