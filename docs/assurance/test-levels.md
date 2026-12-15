@@ -131,6 +131,15 @@ on the reference platform stays a FAIL, and an off-platform PASS is not evidence
   the reference platform every one of them **fails** at setup, so the tier cannot
   report a verdict from the wrong machine.
 
+Two R2 tests (2026-12-15) depend on the CPU in the same way but keep running everywhere.
+On AVX2 runners, and locally with `OPENBLAS_CORETYPE=Haswell`,
+`test_estimator_metadata_qualifies_nonconvergence_alias_and_selector` measures 0.0186675
+against the pin 0.0187477: the pin is exact on the reference platform and checked to
+1 % off it. Five OpenBLAS kernels (SkylakeX, Haswell, Zen, Sandybridge, Nehalem) meet the
+1 %; the SSE3-only Prescott kernel (0.0090673) does not (no recorded hosted run used it).
+`test_r3_p04b_a07_production_is_no_worse_than_model_s_against_truth` does not rank errors below one rounding quantum. An `OPENBLAS_CORETYPE` override also
+makes a machine differ from the reference platform.
+
 `campaign` data is a separate case: hosted runners never have it, so those tests
 still skip there. They run in the local kernel-backed full regression.
 
