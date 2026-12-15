@@ -3,6 +3,5 @@ pytest>=8
 # WP7.3 (REQ-SW-004): random-order runs (off by default; tools/run_tier.py random).
 pytest-randomly>=3.15
 
-# Optional for richer Qt-specific assertions. The current smoke tests do not
-# require it, but it is useful when expanding desktop UI tests.
+# Required by the desktop tests (tests/test_desktop_*.py, tests/test_trust_console.py: qtbot fixture).
 pytest-qt>=4.4
