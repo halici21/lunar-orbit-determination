@@ -9,6 +9,8 @@ Get the named `windows-x64-portable.zip` asset from
 [GitHub Releases](https://github.com/halici21/lunar-orbit-determination/releases).
 The wheel is the scientific library; the source ZIP uses the documented setup
 commands. The portable build is an unsigned alpha ZIP, not an installer.
+The last published build, `v0.1.0-alpha.5`, is older than the pages shown here. Use a source
+checkout of `main` to see the same pages.
 
 ## First calculation without external data
 

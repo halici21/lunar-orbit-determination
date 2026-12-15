@@ -3,7 +3,8 @@
 ## İlk kurulum
 
 1. Python.org üzerinden **64 bit Python 3.13** kurun. Python Launcher seçeneğini açık bırakın.
-2. GitHub Releases üzerinden kaynak ZIP paketini indirin ve bir klasöre çıkarın; veya repoyu klonlayın.
+2. Repoyu klonlayın veya GitHub'da **Code → Download ZIP** ile `main` dalını indirip bir klasöre çıkarın.
+   GitHub Releases'taki son paket (`v0.1.0-alpha.5`, 2026-10-25) bu kılavuzdaki sayfalardan eskidir.
 3. Klasördeki setup_windows.cmd dosyasına çift tıklayın.
 4. Kurulum tamamlanınca launch_lunar_od.cmd dosyasına çift tıklayın.
 
@@ -80,7 +81,7 @@ dışa aktarım ve grafiğin alt eksenine erişin. Bu sayfada sağa-sola kaydır
 
 ## Yörünge, harita ve Gantt
 
-Bu ekran **main** sürümündedir; v0.1.0-alpha.1 ZIP paketi bu değişikliği içermez.
+Bu ekran **main** sürümündedir; GitHub Releases'taki son paket (`v0.1.0-alpha.5`) bu sayfaları içermez.
 Yeni kurulumda **Senaryo** açılır. Geçerli kaydedilmiş oturum varsa son
 Çözüm, Karşılaştır veya Arşiv sayfası geri açılabilir.
 

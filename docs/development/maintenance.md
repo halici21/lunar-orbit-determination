@@ -31,6 +31,9 @@ behavior or prove absence of vulnerabilities.
 | Public Windows | Every PR and main push | Fixture-only desktop/library checks, repository record/curated-media hashes, dependency consistency |
 | Library matrix | Every PR and main push | Eight Windows/Linux × Python 3.10–3.13 jobs; installed-wheel imports/analytic orbit and data-free regressions |
 | Documentation | Every PR and main push | Strict site build; Pages deployment only on main |
+| Scientific commit tier | Every push and PR; not a required check | Analytic, derivative and contract tests without kernels |
+| Scientific PR tier | Every PR; not a required check | External oracles and kernel-backed tests on verified SPICE kernels and gravity fields |
+| Scientific nightly | 01:17 UTC daily and on request | The whole suite; version tags run the real-data tier |
 | Package qualification | Package-affecting PRs, manual builds and version tags | Fresh wheel/source installations and relocated bundled-runtime desktop execution/cancellation |
 | Paired scientific campaign | Manual, explicitly scoped | Declared seeds, matched controls, raw data, source/environment identities and scientific review |
 
@@ -39,7 +42,20 @@ integration cases listed in the library runner remain available through
 `python tools/run_library_checks.py --with-kernels`; they are intentionally
 outside the data-free tier. Missing data never becomes an invented passing result.
 
+[Test levels and CI](../assurance/test-levels.md) defines the scientific tiers.
+
 The bounded published campaign is not scheduled repeatedly in default CI.
 The release workflow and [release procedure](releases.md) define what an actual
-published asset has passed. No Codex reminder, hidden nightly campaign or DOI
-automation is created by this repository configuration.
+published asset has passed. This repository configuration creates no DOI automation.
+
+## Keep the home page current
+
+The README status table and the [project status](../validation/project-status.md) page are
+written by hand. Update both in the pull request that:
+
+1. closes a phase gate or changes a main verdict;
+2. publishes an application release;
+3. changes what the desktop pages show.
+
+Take each number from its record and link the record or the CI run. Give the date and the
+commit. Do not remove a failed verdict.

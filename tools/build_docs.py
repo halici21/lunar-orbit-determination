@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "https://github.com/halici21/lunar-orbit-determination/blob/main/"
 PAGES = {
     "index.md": "docs/site/index.md",
+    "status.md": "docs/validation/project-status.md",
     "quickstart.md": "docs/tutorials/quickstart.md",
     "desktop.md": "docs/tutorials/desktop.md",
     "results.md": "docs/research/results-gallery.md",

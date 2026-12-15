@@ -1,5 +1,8 @@
 # Validation
 
+The [project status](../validation/project-status.md) page holds the current test results and
+verdicts. This page explains the gates.
+
 ## Public regression gate
 
 The [Windows workflow](../../.github/workflows/public-checks.yml) installs the
@@ -20,13 +23,15 @@ protect this educational case; they are not an operational accuracy requirement.
 ## Research regression
 
 ```powershell
-python -m pytest -p tests.desktop_preferences tests --durations=15 -q
+python tools/run_tier.py nightly
 ```
 
-The full suite has existing external-data skips, kernel-dependent cases and
-historical provenance requirements. See the [complete verification record](../validation/verification.md)
-for setup, tiers, historical counts and qualification boundaries. Long campaigns
-remain explicit manual runs rather than default CI jobs.
+This is the whole suite. It needs the SPICE kernels, two lunar gravity fields and the Git
+history; a test that needs a missing kernel or field fails. GitHub runs it every night on
+`main`, and two smaller tiers on each push and pull request:
+[test levels and CI](../assurance/test-levels.md). The
+[verification record](../validation/verification.md) covers setup, external inputs and earlier
+counts. Long campaigns remain explicit manual runs.
 
 ## Independent assessment and assurance
 
