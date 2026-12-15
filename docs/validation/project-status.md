@@ -21,8 +21,8 @@ of October 2026 (C1-I to C5-I and D2) the owner reviewed failed gates and accept
 | Item | State |
 |---|---|
 | Current code | `main`, the only permanent branch. Changes arrive as pull requests. Four checks are required: Windows public checks, documentation build, library qualification and dependency review |
-| Latest application release | [`v0.1.0-alpha.5`](https://github.com/halici21/lunar-orbit-determination/releases/tag/v0.1.0-alpha.5), a pre-release of 2026-10-25 |
-| Not in that release | The redesigned desktop pages, the CCSDS and TRK-2-34 readers, and the V&V work since then. See [Unreleased](../changelog.md) and the [full comparison](https://github.com/halici21/lunar-orbit-determination/compare/v0.1.0-alpha.5...main) |
+| Latest application release | `v0.1.0-alpha.6`, a pre-release of 2026-12-16, on the [releases page](https://github.com/halici21/lunar-orbit-determination/releases). The [changelog](../changelog.md) lists its contents |
+| Not in that release | Changes under **Unreleased** in the [changelog](../changelog.md) |
 | Next planned release | `0.2.0`, the last work package of the [V&V programme](../plans/active/vv-program.md) (Turkish) |
 
 ## Tests

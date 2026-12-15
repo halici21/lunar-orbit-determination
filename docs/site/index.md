@@ -18,7 +18,7 @@ the current branch and release, test results, gate verdicts and known limits.
 | Python library | Windows desktop |
 |---|---|
 | Configure and reproduce numerical experiments from scripts | Configure scenarios, monitor execution and compare recorded runs |
-| Install with `python -m pip install -e .` | Use source setup for the pages shown here. The portable ZIP with `LunarOD.cmd` is an older build |
+| Install with `python -m pip install -e .` | Extract the portable ZIP and open `LunarOD.cmd`, or use the source setup |
 | Start with the seeded batch-fit tutorial | Follow the [desktop walkthrough](../tutorials/desktop.md) |
 
 ## Evidence you can inspect

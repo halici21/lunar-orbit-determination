@@ -2,9 +2,12 @@
 
 ## İlk kurulum
 
+Python kurmadan kullanmak için [GitHub Releases](https://github.com/halici21/lunar-orbit-determination/releases) sayfasından
+`v0.1.0-alpha.6` taşınabilir ZIP'ini indirin, tamamını yazılabilir bir klasöre çıkarın ve `LunarOD.cmd`
+dosyasını açın. Bu kılavuzdaki sayfalar o pakette de vardır. Kaynak koddan kurmak için:
+
 1. Python.org üzerinden **64 bit Python 3.13** kurun. Python Launcher seçeneğini açık bırakın.
 2. Repoyu klonlayın veya GitHub'da **Code → Download ZIP** ile `main` dalını indirip bir klasöre çıkarın.
-   GitHub Releases'taki son paket (`v0.1.0-alpha.5`, 2026-10-25) bu kılavuzdaki sayfalardan eskidir.
 3. Klasördeki setup_windows.cmd dosyasına çift tıklayın.
 4. Kurulum tamamlanınca launch_lunar_od.cmd dosyasına çift tıklayın.
 
@@ -81,7 +84,7 @@ dışa aktarım ve grafiğin alt eksenine erişin. Bu sayfada sağa-sola kaydır
 
 ## Yörünge, harita ve Gantt
 
-Bu ekran **main** sürümündedir; GitHub Releases'taki son paket (`v0.1.0-alpha.5`) bu sayfaları içermez.
+Bu ekran `v0.1.0-alpha.6` ve sonraki sürümlerde vardır; daha eski paketler bu sayfaları içermez.
 Yeni kurulumda **Senaryo** açılır. Geçerli kaydedilmiş oturum varsa son
 Çözüm, Karşılaştır veya Arşiv sayfası geri açılabilir.
 
