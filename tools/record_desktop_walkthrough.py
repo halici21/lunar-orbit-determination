@@ -36,7 +36,7 @@ from capture_desktop_pages import isolate_settings  # noqa: E402
 
 if TYPE_CHECKING:
     from PyQt5.QtGui import QPixmap
-    from PyQt5.QtWidgets import QApplication, QMainWindow
+    from PyQt5.QtWidgets import QApplication, QMainWindow, QPlainTextEdit, QTextEdit
 
 __all__ = ["DURATION_S", "FPS", "STEPS", "Recorder", "Step", "record"]
 
@@ -163,6 +163,15 @@ class Recorder:
         return picture
 
 
+def _shown_text(editor: QPlainTextEdit | QTextEdit) -> str:
+    """The part of a text field that its viewport shows."""
+    from PyQt5.QtGui import QTextCursor
+    area = editor.viewport().rect()
+    cursor = editor.cursorForPosition(area.topLeft())
+    cursor.setPosition(editor.cursorForPosition(area.bottomRight()).position(), QTextCursor.KeepAnchor)
+    return cursor.selectedText()
+
+
 def _refuse_user_folder(window: QMainWindow) -> None:
     """Stop when a visible label, field, log or button shows the name of the user's folder."""
     from PyQt5.QtWidgets import QAbstractButton, QLabel, QLineEdit, QPlainTextEdit, QTextEdit, QWidget
@@ -173,7 +182,7 @@ def _refuse_user_folder(window: QMainWindow) -> None:
         if isinstance(widget, (QAbstractButton, QLabel, QLineEdit)):
             text = widget.text()
         elif isinstance(widget, (QPlainTextEdit, QTextEdit)):
-            text = widget.toPlainText()
+            text = _shown_text(widget)
         else:
             continue
         if user in text.lower():
