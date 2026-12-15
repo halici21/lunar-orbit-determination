@@ -1,0 +1,67 @@
+{
+  "record": "desktop-comparison-visibility-d6_2026-12-15.md",
+  "base_commit": "7b634e6",
+  "code_commits": {
+    "bd73a5d": "Show what two compared runs share, and fill the empty Görünürlük tabs (D6)",
+    "6f5a57a": "Merge origin/main (018979d: PR #202, PR #203) into ui/d6-compare-visibility"
+  },
+  "byte_preserved_files_changed": {},
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen, LUNAR_OD_MOTION=0",
+    "python": "3.13.2",
+    "pyqt5": "5.15.11",
+    "numpy": "2.4.3",
+    "spiceypy": "8.2.0",
+    "profile": "requirements/windows.txt in a worktree .venv, package installed with pip install -e ."
+  },
+  "real_run_pairs": {
+    "what": "desktop jobs through prepare_desktop_job and scenario_job.py, 24 h, 600 s step, range rate, 2026-12-15; counts are pass/declared/undeclared/not recorded",
+    "bls_lm vs ukf, estimator_type": "5/0/0/1",
+    "mask 10 deg vs 20 deg, none": "2/0/3/1",
+    "sample_step_s 600 vs 300, declared": "3/2/0/1",
+    "network multi vs single, declared": "2/2/1/1",
+    "semi-major axis +2000 m and rtol, rtol declared": "4/0/1/1",
+    "Earth orientation PREDICT vs MEASURED, no noise, none": "4/0/1/1",
+    "tutorial 41000 vs 41001, measurement_seed declared": "4/1/1/0"
+  },
+  "reviews": {
+    "independent_single_agent_before_commit": {
+      "important": 5,
+      "minor": 4,
+      "fixed_in": "bd73a5d",
+      "mutation_checks": "9 of 9 reverted fixes make tests/test_comparison_alignment.py fail"
+    }
+  },
+  "checks": {
+    "desktop_tier_first_run": "before the review fixes, uncommitted tree: exit 1, 1 failed (checklist wrap), 549 passed, 1 skipped; fixed in bd73a5d",
+    "merged_commit_6f5a57a": {
+      "date": "2026-12-15",
+      "tree": "clean",
+      "desktop": "python tools/run_tier.py desktop: exit 0, 570 passed, 1 skipped, 171 s",
+      "commit": "python tools/run_tier.py commit: exit 0, 1978 passed, 13 skipped, 8 xfailed, 41 subtests passed, 876 s",
+      "qt_and_spice": "pytest -m \"qt and spice\" --require-kernels: 7 passed",
+      "pr": "not run locally; GitHub Actions runs it on the pull request"
+    }
+  },
+  "captures": {
+    "commands": [
+      "python tools/capture_desktop_shell.py docs/images --view comparison",
+      "python tools/capture_desktop_shell.py docs/images --view contact-empty",
+      "python tools/capture_desktop_shell.py docs/images --view track-empty"
+    ],
+    "size_px": [
+      1440,
+      900
+    ],
+    "motion": "off (end states)",
+    "user_paths": "none visible (checked by eye)",
+    "files": {
+      "docs/images/desktop-d6-comparison-workspace-light.png": "9f7b7371f51f71f9db5f3334d8a2fd8d2810d2934d2a2b7f15fb1b04dd70a37d",
+      "docs/images/desktop-d6-comparison-workspace.png": "e81d63877eed6d9e6b533d5dded51c89e8c89b1218e54b0bafd8903a92c6b531",
+      "docs/images/desktop-d6-contact-empty-workspace-light.png": "22593f35b2271e12dacfa59d5ed5d9274ef34661aac721300f2f900a00b13e15",
+      "docs/images/desktop-d6-contact-empty-workspace.png": "76ed3b5a7a09cf5aa0fd12147893f60c583fe2dac7612c0c815ffc394ef386d2",
+      "docs/images/desktop-d6-track-empty-workspace-light.png": "9fc80631603f20cd8f2dca2e4fc2abd20047d2a15a7f9baf4dfee59310016933",
+      "docs/images/desktop-d6-track-empty-workspace.png": "9ecfa148eb515d7c1b400832f946302ccafdcfe08a97c02ec15b6da4c103bf74"
+    }
+  }
+}
