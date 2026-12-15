@@ -370,8 +370,8 @@ def test_unknown_batch_estimator_and_operational_status_stay_unknown(app, tmp_pa
     widget = RecordedComparisonController()
     try:
         widget.accept_comparison(compare_results(result, result))
-        assert "BİLİNMİYOR" in widget.summary_labels[0].text() or "BILINMIYOR" in widget.summary_labels[0].text()
-        assert "Operasyonel başarı bilinmiyor" in widget.summary_labels[0].text()
+        assert "BİLİNMİYOR" in widget.header.cards[0].caption.text() or "BILINMIYOR" in widget.header.cards[0].caption.text()
+        assert "Operasyonel başarı bilinmiyor" in widget.header.cards[0].caption.text()
     finally:
         widget.close()
 

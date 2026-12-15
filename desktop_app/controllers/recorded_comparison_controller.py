@@ -12,10 +12,13 @@ from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLa
     QPlainTextEdit, QFileDialog, QHeaderView, QSplitter, QFrame, QScrollArea)
 
 from services.run_comparison import load_run_comparison, export_comparison
+from services.comparison_alignment import VARIABLE_LABELS
 from services.comparison_session import load_comparison_session, TABS, view_tab
 from services.project_paths import RESULTS_DIR
 from styles.artifact_workspace import ARTIFACT_STYLE
+from styles.workspace_light import set_role
 from widgets.comparison_chart import ComparisonChart
+from widgets.comparison_header import ComparisonHeader
 from workers.artifact_task import ArtifactJobs
 
 
@@ -129,7 +132,9 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         self.export_button.clicked.connect(self._export)
         head.addWidget(self.export_button)
         root.addLayout(head)
-        selectors = QGridLayout()
+        self.source_panel = QWidget()
+        selectors = QGridLayout(self.source_panel)
+        selectors.setContentsMargins(0, 0, 0, 0)
         self.paths = []
         for side in (0, 1):
             selectors.addWidget(QLabel("AB"[side]), side, 0)
@@ -142,14 +147,11 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
             button = QPushButton("Dosya seç")
             button.clicked.connect(lambda checked=False, s=side: self._choose_file(s))
             selectors.addWidget(button, side, 2)
-        root.addLayout(selectors)
+        root.addWidget(self.source_panel)
         controls = QHBoxLayout()
         controls.addWidget(QLabel("İncelenen değişken"))
         self.variable = QComboBox()
-        for key, label in (("none", "Genel / değişken belirtilmedi"), ("estimator_type", "Çözücü"),
-            ("start_mode", "Başlangıç modu"), ("noise", "Gürültü"), ("network", "İstasyon ağı"),
-            ("measurement_type", "Ölçüm türü"), ("max_iter", "İterasyon sınırı"),
-            ("sample_step_s", "Örnekleme adımı"), ("ukf_alpha", "UKF α"), ("rtol", "İntegrasyon rtol")):
+        for key, label in VARIABLE_LABELS.items():
             self.variable.addItem(label, key)
         self.variable.currentIndexChanged.connect(self._inputs_changed)
         controls.addWidget(self.variable)
@@ -164,38 +166,32 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         self.cancel_button.clicked.connect(self.cancel_load)
         controls.addWidget(self.cancel_button)
         controls.addStretch()
+        # A loaded pair is named by its cards; its file paths fold away.
+        self.source_toggle = QPushButton()
+        self.source_toggle.setCheckable(True)
+        set_role(self.source_toggle, "disclosure")
+        self.source_toggle.toggled.connect(self._show_sources)
+        self.source_toggle.setChecked(True)
+        controls.addWidget(self.source_toggle)
         root.addLayout(controls)
-        self.summary_labels = []
-        summaries = QHBoxLayout()
-        for side in (0, 1):
-            frame = QFrame()
-            frame.setObjectName("runSummary")
-            frame.setStyleSheet("")
-            box = QVBoxLayout(frame)
-            label = QLabel(f"{'AB'[side]}  /  Koşu seçilmedi")
-            label.setWordWrap(True)
-            label.setMinimumHeight(label.fontMetrics().lineSpacing() * 3 + 10)
-            label.setTextFormat(Qt.PlainText)
-            label.setTextInteractionFlags(Qt.TextSelectableByMouse)
-            box.addWidget(label)
-            self.summary_labels.append(label)
-            open_btn = QPushButton(f"{'AB'[side]} koşusunu Sonuçlarda aç")
-            open_btn.clicked.connect(lambda checked=False, s=side: self.open_source(s))
-            box.addWidget(open_btn, 0, Qt.AlignLeft)
-            summaries.addWidget(frame, 1)
-        root.addLayout(summaries)
+        self.header = ComparisonHeader()
+        self.header.open_requested.connect(self.open_source)
+        root.addWidget(self.header)
         self.compatibility_label = QLabel("Ortak epoklar doğrulanınca eşleşme farkları hesaplanır. Eksik bilgiler bilinmiyor olarak kalır.")
         self.compatibility_label.setWordWrap(True)
-        root.addWidget(self.compatibility_label)
+        facts = QVBoxLayout()
+        facts.setSpacing(2)
+        facts.addWidget(self.compatibility_label)
         self.caution_label = QLabel("Betimleyici inceleme · ölçüm gerçekleşimi ve başlangıç kovaryansı eşitliği henüz kanıtlanmaz · algoritma sıralaması yapılmaz")
         self.caution_label.setWordWrap(True)
-        root.addWidget(self.caution_label)
+        facts.addWidget(self.caution_label)
         self.effect_summary = QLabel()
         self.effect_summary.setTextFormat(Qt.PlainText)
         self.effect_summary.setWordWrap(True)
         self.effect_summary.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.effect_summary.hide()
-        root.addWidget(self.effect_summary)
+        facts.addWidget(self.effect_summary)
+        root.addLayout(facts)
         self.tabs = QTabWidget()
         graphs = QWidget()
         graphs_layout = QVBoxLayout(graphs)
@@ -272,6 +268,10 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         self.load_button.setEnabled(all(p.text().strip() for p in self.paths))
         if self.comparison:
             self.status_label.setText("Seçim değişti. Ekranda son yüklenen A/B kaynakları duruyor; güncellemek için Karşılaştır'a basın.")
+
+    def _show_sources(self, shown: bool) -> None:
+        self.source_panel.setVisible(shown)
+        self.source_toggle.setText("Kaynak dosyalar ▾" if shown else "Kaynak dosyalar ▸")
 
     def _choose_file(self, side):
         path, _ = QFileDialog.getOpenFileName(self, f"{'AB'[side]} sonuç kaynağı", str(RESULTS_DIR), "Kaydedilmiş sonuçlar (*.csv)")
@@ -351,17 +351,9 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         stats = tuple({"pool": "Tüm kaynak" if pool == "all" else "Tam epok eşleşmesi", "metric": metric, "side": side, **values}
             for pool, fields in result.metrics.items() for metric, sides in fields.items() for side, values in sides.items())
         self.stats_model.replace(stats)
+        self.header.set_comparison(result)
+        self.source_toggle.setChecked(False)
         for side, source in enumerate((result.left, result.right)):
-            median = result.metrics["all"]["position_error_m"]["AB"[side]]["median"]
-            batch = source.metadata.get("record_kind") == "arc_solution"
-            successes = sum(r.get("operational_success") is True for r in source.updates)
-            known = sum(r.get("operational_success") is not None for r in source.updates)
-            unknown = len(source.updates) - known
-            success_label = (f"Operasyonel başarı {successes}/{known} yay" if known else "Operasyonel başarı bilinmiyor") + (f" · {unknown} yay bilinmiyor" if unknown else "")
-            estimator = source.metadata.get("estimator_type") or ("Bilinmiyor" if batch else "UKF")
-            self.summary_labels[side].setText(f"{'AB'[side]}  /  {source.name}\n{estimator.upper()} · N={len(source.updates)} · Seed {display(source.metadata.get('seed'))}"
-                f"\nKonum medyanı {display(median)} m · " + (success_label if batch else "UKF güncelleme kayıtları"))
-            self.summary_labels[side].setToolTip(source.sources[0]["path"])
             self.provenance[side].setPlainText(json.dumps({"name": source.name, "metadata": source.metadata, "sources": source.sources,
                 "snapshot": result.snapshots[side]}, ensure_ascii=False, indent=2))
         n = len(result.pairs)

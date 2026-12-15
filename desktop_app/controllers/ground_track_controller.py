@@ -23,6 +23,8 @@ from PyQt5 import uic
 from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
 from styles.theme import C, FONT, MPL_DARK, NET_COLORS
 from styles.workspace_light import set_role
+from widgets.states import EmptyState
+from widgets.tool_empty_states import surface_track_empty
 
 _LOG = logging.getLogger(__name__)
 
@@ -1246,7 +1248,7 @@ class GroundTrackController(QWidget):
         self._scope_note = QLabel(
             "Örnek yörüngeyle ön inceleme; kayıtlı koşunun yörüngesi Sonuçlar › Genel görünüm sekmesindedir."
         )
-        self._model_note = QLabel("İstasyonları seçip SPICE hesabını çalıştırın veya Yörünge tasarımı sekmesini açın.")
+        self._model_note = QLabel("İstasyonları seçip SPICE hesabını çalıştırın veya Yörünge tasarımı sayfasını açın.")
         self._model_note.setAccessibleName("Görünen yüzey izinin modeli ve kaynağı")
         self._model_note.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
         self._result_context = QLabel()
@@ -1267,7 +1269,7 @@ class GroundTrackController(QWidget):
         self._busy = busy
         for control in (self.paramsGroup, self.stationScrollArea, self.selectAllBtn, self.deselectAllBtn):
             control.setEnabled(not busy)
-        self.computeBtn.setEnabled(not busy and bool(self._input_snapshot()[0]))
+        self._set_compute_enabled(not busy and bool(self._input_snapshot()[0]))
         self.progressBar.setVisible(busy)
         retained = self._data is not None and self._fig is not None
         self.animGroup.setEnabled(not busy and retained)
@@ -1281,11 +1283,16 @@ class GroundTrackController(QWidget):
             if busy else designer._generate_tooltip
         )
 
+    def _set_compute_enabled(self, enabled: bool) -> None:
+        self.computeBtn.setEnabled(enabled)
+        if self.empty_state is not None:
+            self.empty_state.action.setEnabled(enabled)
+
     def _inputs_changed(self) -> None:
         if self._busy:
             return
         selected = bool(self._input_snapshot()[0])
-        self.computeBtn.setEnabled(selected)
+        self._set_compute_enabled(selected)
         if not selected:
             self._set_status("En az bir istasyon seçin.", C.YELLOW)
         elif self._data is None:
@@ -1657,6 +1664,7 @@ class GroundTrackController(QWidget):
             item = lay.takeAt(0)
             if item.widget():
                 item.widget().deleteLater()
+        self.empty_state = None
 
         lay.addWidget(toolbar)
         lay.addWidget(canvas)
@@ -1665,14 +1673,8 @@ class GroundTrackController(QWidget):
     def _init_placeholder(self) -> None:
         lay = QVBoxLayout(self.canvasHolder)
         lay.setContentsMargins(0, 0, 0, 0)
-        ph = QLabel(
-            "Ay yüzey izi burada görünür.\n"
-            "İstasyonları seçin ve “SPICE örneğini hesapla” düğmesine basın."
-        )
-        ph.setWordWrap(True)
-        ph.setAlignment(Qt.AlignCenter)
-        set_role(ph, "placeholder")
-        lay.addWidget(ph)
+        self.empty_state: EmptyState | None = surface_track_empty(self._compute)
+        lay.addWidget(self.empty_state)
 
     def _set_status(self, text: str, color: str = C.TEXT_MUTED) -> None:
         self.statusLabel.setText(text)

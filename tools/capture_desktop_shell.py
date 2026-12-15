@@ -15,7 +15,10 @@ its stride (the field is marked and the start button blocked), or a kernel folde
 an empty temporary folder (the probe's real error opens the SPICE ErrorPanel). ``--view
 scenario-orbit`` sends an orbit designer orbit to the Senaryo page (D5b); ``--view
 scenario-geometry`` and ``--view scenario-contacts`` then compute its geometry preview (needs
-the SPICE kernels) and show the 3D orbit or the contact plan. Settings go to a
+the SPICE kernels) and show the 3D orbit or the contact plan. ``--view comparison`` compares
+the two recorded tutorial runs with their noise seed declared as the variable (D6);
+``--view contact-empty`` and ``--view track-empty`` show the two Görünürlük tabs before any
+computation. Settings go to a
 temporary ini file; the user's own settings are not read or written. Motion is off. Each palette is
 captured in its own process: as in the application, the palette is applied before any
 page module computes its styles.
@@ -44,6 +47,7 @@ from PyQt5.QtWidgets import QApplication, QMainWindow  # noqa: E402
 
 SIZE_PX = (1440, 900)
 RECORD = ROOT / "docs/media/desktop/data/tutorial_seed_41000_ukf_updates.csv"
+OTHER_RECORD = ROOT / "docs/media/desktop/data/tutorial_seed_41001_ukf_updates.csv"
 LOAD_TIMEOUT_S = 60.0
 
 
@@ -62,7 +66,9 @@ VIEWS = {"shell": "desktop-d2-shell", "tests": "desktop-test-evidence", "trust":
          "lro": "desktop-d3-trust-lro", "run": "desktop-d4-run-running", "run-cancelled": "desktop-d4-run-cancelled",
          "scenario": "desktop-d5-scenario", "scenario-invalid": "desktop-d5-scenario-invalid",
          "scenario-spice": "desktop-d5-scenario-spice", "scenario-orbit": "desktop-d5b-scenario-orbit",
-         "scenario-geometry": "desktop-d5b-scenario-geometry", "scenario-contacts": "desktop-d5b-scenario-contacts"}
+         "scenario-geometry": "desktop-d5b-scenario-geometry", "scenario-contacts": "desktop-d5b-scenario-contacts",
+         "comparison": "desktop-d6-comparison", "contact-empty": "desktop-d6-contact-empty",
+         "track-empty": "desktop-d6-track-empty"}
 #: The run captures wait for this many finished arcs of the five-arc job.
 RUN_CAPTURE_ARCS = 3
 RUN_TIMEOUT_S = 600.0
@@ -85,6 +91,25 @@ def _capture_trust(app: QApplication, window, path: Path, view: str) -> None:
     console = window._pages["console"]
     _settle(app, lambda: console.result is not None)
     console.view_tabs.setCurrentWidget(console.consistency_view if view == "trust" else console.residuals_view)
+    _settle(app)
+    if not window.grab().save(str(path)):
+        raise OSError(f"could not write {path}")
+
+
+def _capture_comparison(app: QApplication, window: QMainWindow, path: Path) -> None:
+    """Karşılaştır (D6): the tutorial pair, whose declared variable is the noise seed."""
+    window.navigate("comparison")
+    page = window._pages["comparison"]
+    page.variable.setCurrentIndex(page.variable.findData("measurement_seed"))
+    page.set_files(RECORD, OTHER_RECORD)
+    _settle(app, lambda: page.comparison is not None)
+    if not window.grab().save(str(path)):
+        raise OSError(f"could not write {path}")
+
+
+def _capture_empty_tool(app: QApplication, window: QMainWindow, path: Path, view: str) -> None:
+    """Görünürlük (D6) before any computation: the contact plan or the surface track."""
+    window.navigate("visibility" if view == "contact-empty" else "ground_track")
     _settle(app)
     if not window.grab().save(str(path)):
         raise OSError(f"could not write {path}")
@@ -164,6 +189,10 @@ def _capture_one(app: QApplication, settings_dir: Path, path: Path, view: str = 
             _capture_run(app, window, path, view, settings_dir)
         elif view.startswith("scenario"):
             _capture_scenario(app, window, path, view)
+        elif view == "comparison":
+            _capture_comparison(app, window, path)
+        elif view.endswith("-empty"):
+            _capture_empty_tool(app, window, path, view)
         else:
             (_capture_tests(app, window, path) if view == "tests" else _capture_trust(app, window, path, view))
         window.close()
