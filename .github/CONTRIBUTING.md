@@ -5,7 +5,8 @@ for dependency-update review, the library platform matrix and release gates.
 
 Use main as the current development base. Keep changes focused and describe
 their purpose, affected behavior, commands run and required external data.
-Use a small pull request for review.
+Use a small pull request for review. Report a vulnerability as the
+[security policy](SECURITY.md) says, not in a public issue.
 
 `main` is the integration branch. Use a short-lived branch for a focused change;
 merge after required CI checks, then delete the merged branch. The
@@ -52,6 +53,10 @@ and provenance before proposing such a change.
 
 Add a saved config, seed, code identity and input provenance for claimed numerical
 results. State missing inputs and qualification limits explicitly.
+
+A pull request that closes a phase gate, changes a main verdict or publishes a release also
+[updates the home page](../docs/development/maintenance.md#keep-the-home-page-current): the
+README status table and the project status page.
 
 ## Report a problem
 

@@ -11,6 +11,7 @@ theme:
   highlightjs: true
 nav:
   - Overview: index.md
+  - Project status: status.md
   - Quickstart: quickstart.md
   - Desktop walkthrough: desktop.md
   - Results gallery: results.md

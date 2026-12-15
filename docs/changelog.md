@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Documentation: a [project status](validation/project-status.md) page gives the branch and
+  release, the test runs, the gate verdicts, the results and their limits, each with its
+  source. The README opens with a short version of it and shows three more desktop pages. The
+  [studies index](../studies/README.md) now lists C6, C7, F2b–F2q, F3–F3d, WP3.2 S2-B…D, WP5.1,
+  WP5.5 and the joint noise study, and says which gates of C1-I…C5-I and D2 failed as computed
+  before the owner accepted them. The [support matrix](validation/support-matrix.md) separates
+  scenario paths from library-only modules. The test counts in
+  [test levels and CI](assurance/test-levels.md) are current; that page no longer says that the
+  required checks run every desktop test. New `.github/SECURITY.md`. No change to
+  `src/lunar_od`.
 - Desktop D7: `docs/images/pages/` holds every page of the desktop at 1440 × 900 and 1024 ×
   700 on both palettes, and each whole page and tab on the dark one;
   `tests/test_desktop_page_captures.py` renders them again and compares each pixel (`python
