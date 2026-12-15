@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Test only: `test_dmc_batch_whitening` failed every recorded nightly (2026-12-04 to
+  2026-12-14, 0.00108 or 0.00121 against a fixed 1e-3 sigma) because the Levenberg-Marquardt
+  endpoint depends on the OpenBLAS CPU kernel. The endpoint bound is now the sum of the two
+  fits' Gauss-Newton decrements, and the posterior covariances must agree to 1e-7 in sigma
+  units. No change to `src/lunar_od`.
 - `requirements/windows.txt` pins `pytest-qt` 4.5.0. Since the desktop stack is on `main`,
   43 desktop tests use its `qtbot` fixture; without it the desktop and nightly tiers end
   in errors.
