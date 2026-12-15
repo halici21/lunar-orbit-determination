@@ -8,9 +8,14 @@
   evidence; a missing record shows "Kayıt yok"; a difference is the declared variable only
   when no other recorded setting can cause it. Differences in code, packages and other
   settings are named beside the rows. The exported comparison report
-  (`lunar-od-recorded-comparison-v1`) has a new key `alignment`, and `measurement_seed` is a new choice of "İncelenen değişken". Both
-  Görünürlük tabs show a dimmed map and their action until a result exists. See
+  (`lunar-od-recorded-comparison-v1`) has a new key `alignment`, and `measurement_seed` is
+  a new choice of "İncelenen değişken". Both Görünürlük tabs show a dimmed map and their action until a result exists. See
   `docs/development/desktop-comparison-visibility-d6_2026-12-15.md`.
+- Test only: `test_dmc_batch_whitening` failed every recorded nightly (2026-12-04 to
+  2026-12-14, 0.00108 or 0.00121 against a fixed 1e-3 sigma) because the Levenberg-Marquardt
+  endpoint depends on the OpenBLAS CPU kernel. The endpoint bound is now the sum of the two
+  fits' Gauss-Newton decrements, and the posterior covariances must agree to 1e-7 in sigma
+  units. No change to `src/lunar_od`.
 - `requirements/windows.txt` pins `pytest-qt` 4.5.0. Since the desktop stack is on `main`,
   43 desktop tests use its `qtbot` fixture; without it the desktop and nightly tiers end
   in errors.
