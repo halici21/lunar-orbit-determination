@@ -106,9 +106,19 @@ def test_dmc_batch_whitening():
                                                   measurement_correlation_time_s=tau, return_posterior=True, **TOL)
     white, tiny, correlated = fit(None), fit(1e-6), fit(TAU)
     sigma = np.sqrt(np.diag(white[2].posterior_covariance))
-    # both stop at the WP4.2 certificate (decrement <= 0.1 sigma), not at an exact
-    # minimum; the weakly determined w0 leaves 1.3e-4 sigma between the two endpoints
-    assert np.max(np.abs(white[0] - tiny[0]) / sigma) < 1e-3
+    # Both fits stop at the WP4.2 certificate, not at an exact minimum, and the last LM
+    # accept/reject decisions compare costs at round-off level, so the endpoint depends on the
+    # OpenBLAS CPU kernel (2.4e-5 to 1.2e-3 sigma apart on six kernels, 2026-12-15).  The
+    # Gauss-Newton decrement is the distance to the minimum in the posterior-information norm,
+    # which bounds |dx_i| / sigma_i; by the triangle inequality two fits of the same problem
+    # are at most the sum of their decrements apart.
+    endpoint_bound = white[2].gauss_newton_decrement + tiny[2].gauss_newton_decrement
+    assert np.max(np.abs(white[0] - tiny[0]) / sigma) <= endpoint_bound
+    # The posterior does not depend on the endpoint at this level: in sigma units at most 6.7e-9
+    # on the same kernels, against 9.7e-6 for a 5 s correlation time (1e-7 separates the two).
+    scale = np.outer(sigma, sigma)
+    np.testing.assert_allclose(tiny[2].posterior_covariance / scale, white[2].posterior_covariance / scale,
+                               rtol=0.0, atol=1e-7)
     # correlated noise carries less information: every posterior sigma grows
     assert np.all(np.diag(correlated[2].posterior_covariance) > np.diag(white[2].posterior_covariance))
 
