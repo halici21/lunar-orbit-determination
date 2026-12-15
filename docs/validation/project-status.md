@@ -29,7 +29,7 @@ of October 2026 (C1-I to C5-I and D2) the owner reviewed failed gates and accept
 
 | Run | Result | Commit |
 |---|---|---|
-| [Nightly](https://github.com/halici21/lunar-orbit-determination/actions/runs/49639067955): the whole suite with SPICE kernels and gravity fields | 4,086 passed, 0 failed, 107 skipped, 35 expected failures | `51c660e` |
+| [Nightly](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650125569): the whole suite with SPICE kernels and gravity fields | 4,176 passed, 0 failed, 108 skipped, 35 expected failures | `73a91e4` |
 | [Pull-request tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49648858633): external oracles and kernel-backed tests | 1,133 passed, 0 failed, 8 skipped, 16 expected failures | `876d6e0` |
 | [Commit tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057105): tests without kernels | 1,997 passed, 0 failed, 17 skipped, 8 expected failures | `73a91e4` |
 | [Public checks](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057130): Windows desktop and library regressions | success | `73a91e4` |
@@ -40,6 +40,12 @@ of October 2026 (C1-I to C5-I and D2) the owner reviewed failed gates and accept
   [a test](../../tests/test_xfail_amendment_trace.py) checks that.
 - Most **skipped** nightly tests need study data that is not in the repository, or the
   reference CPU. Hosted runners have neither.
+- The **release tier** (`real_data`, started by a `v*` tag) has 9 tests.
+  [On a hosted runner](https://github.com/halici21/lunar-orbit-determination/actions/runs/49668834277)
+  1 passed, 7 skipped and 1 was an expected failure (a GRAIL gate of WP5.5). The seven need the
+  GRGM660PRIM gravity file, which the workflow does not fetch. With that file 5 pass and 2 fail
+  (local run, 2026-12-16). The two failing tests expect error messages that have changed since;
+  the guards that they test still refuse the model.
 - All 11 scheduled nightlies from 2026-12-04 to 2026-12-14 failed. The causes were test limits
   that depended on the runner's CPU, a shallow checkout and a missing test dependency. The
   [changelog](../changelog.md) describes the repairs.

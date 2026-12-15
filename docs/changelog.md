@@ -372,7 +372,7 @@ Changed behaviour. A result of `0.1.0-alpha.5` can differ for each of these item
   SHA-256 and raises `KernelIntegrityError` for an unknown or changed file; `verify=False` turns the
   check off (WP7.4, PR #77).
 - **BLS-LM and SRIF convergence.** Both declare convergence only at the caller's tolerance. SRIF scores
-  each step on one propagation path; mixed paths made it run to the iteration limit. BLS-LM scores
+  each step on one propagation path; mixed paths could keep it at the iteration limit. BLS-LM scores
   every iteration at the caller's tolerance, so 24-hour arcs that stopped early now converge. The
   posterior covariance comes from a QR of the design instead of clipped eigenvalues (WP4.1 to WP4.3 and
   WP4.2-R; PR #78, #80, #81, #112).
