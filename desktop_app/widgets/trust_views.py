@@ -14,6 +14,7 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (QAbstractItemView, QGridLayout, QHeaderView, QLabel, QPushButton, QStackedWidget,
                              QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
+from services.project_paths import display_path
 from services.trust_panel import TrustSummary
 from services.trust_records import CONVERGENCE_SUFFIX, PASS_RESIDUALS_SUFFIX, Iteration, PassResidual
 from styles.theme import C
@@ -104,6 +105,8 @@ def _plot(left: str, bottom: str) -> pg.PlotWidget:
     plot = pg.PlotWidget(background=C.BG_PLOT)
     plot.setLabel("left", left)
     plot.setLabel("bottom", bottom)
+    for side in ("left", "bottom"):
+        plot.getAxis(side).enableAutoSIPrefix(False)  # the label names the unit: no "(x0.001)" scale
     plot.showGrid(x=True, y=True, alpha=0.25)
     plot.setMenuEnabled(False)
     return plot
@@ -241,7 +244,7 @@ def provenance_text(name: str, metadata: Mapping, sources: Sequence[Mapping], ev
     dirty = metadata.get("working_tree_dirty")
     tree = "temiz" if dirty is False else "yerel değişiklik var" if dirty is True else "ağaç kayıt yok"
     seed = metadata.get("seed")
-    folder = Path(sources[0]["path"]).parent if sources else "kayıt yok"
+    folder = display_path(Path(sources[0]["path"]).parent) if sources else "kayıt yok"
     return (f"Köken · {name} · üretici {metadata.get('producer') or 'kayıt yok'} · "
             f"commit {str(commit)[:7] + f' ({tree})' if commit and commit != 'Bilinmiyor' else 'kayıt yok'} · "
             f"seed {seed if seed is not None else 'kayıt yok'} · {len(sources)} kaynak + {len(evidence)} kanıt "

@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import capture_desktop_pages as render  # noqa: E402
 import page_captures as captures  # noqa: E402
-from page_captures import CAPTURE_DIR, PageCapture, compare_captures, font_problem, planned_captures  # noqa: E402
+from page_captures import (  # noqa: E402
+    CAPTURE_DIR, TABS, WHOLE_PALETTE, WHOLE_SIZE_PX, PageCapture, compare_captures, font_problem, planned_captures)
 
 SMALL = PageCapture("console", (1024, 700), "workspace")
 
@@ -19,11 +20,21 @@ def test_every_location_is_planned_at_both_sizes_on_both_palettes():
     from services.navigation import ENTRIES, SUB_LOCATIONS
     locations = {entry.page_id for entry in ENTRIES} | set(SUB_LOCATIONS)
     planned = planned_captures()
-    assert {(c.location, c.size_px, c.palette) for c in planned} == {
+    assert {(c.location, c.size_px, c.palette) for c in planned if c.size_px != WHOLE_SIZE_PX} == {
         (location, size, palette) for location in locations for size in ((1440, 900), (1024, 700))
         for palette in ("workspace", "workspace_light")}
     assert len({c.file_name for c in planned}) == len(planned)
     assert {c.palette for c in planned_captures("workspace_light")} == {"workspace_light"}
+
+
+def test_every_location_and_every_tab_is_planned_in_full_on_one_palette():
+    from services.navigation import TITLES
+    whole = [c for c in planned_captures() if c.size_px == WHOLE_SIZE_PX]
+    assert {c.palette for c in whole} == {WHOLE_PALETTE}
+    assert [(c.location, c.tab) for c in whole] == [
+        (location, tab) for location in TITLES for tab in TABS.get(location, (None,))]
+    assert PageCapture("console", WHOLE_SIZE_PX, "workspace", "Artıklar").file_name == (
+        "console-tab3-1440x1800-workspace.png")
 
 
 def test_the_repository_holds_exactly_the_planned_captures_and_their_manifest():
@@ -39,7 +50,7 @@ def test_the_repository_holds_exactly_the_planned_captures_and_their_manifest():
 
 
 @pytest.mark.parametrize("bad", [("mission", (1440, 900), "workspace"), ("console", (800, 600), "workspace"),
-                                 ("console", (1440, 900), "gece")])
+                                 ("console", (1440, 900), "gece"), ("stations", (1440, 1800), "workspace", "Artıklar")])
 def test_a_capture_outside_the_plan_is_rejected(bad):
     with pytest.raises(ValueError):
         PageCapture(*bad)
@@ -95,12 +106,18 @@ def test_other_fonts_are_named_instead_of_judged(tmp_path):
         "other font files than the recorded ones: segoeui.ttf")
 
 
-def test_a_render_process_sees_no_machine_setting():
+def test_changed_packages_are_named():
+    assert captures.version_changes({"Qt": "5.15.2"}, {"Qt": "5.15.2"}) == ""
+    assert captures.version_changes({"Qt": "5.15.2", "matplotlib": "3.10.7"}, {"Qt": "5.15.3", "matplotlib": "3.10.7"}
+                                    ) == "Qt 5.15.2 became 5.15.3"
+
+
+def test_a_render_process_inherits_no_data_folder_scale_zone_or_font(tmp_path):
     env = render.child_environment({"LUNAR_OD_KERNEL_DIR": "x", "LUNAR_OD_MOTION": "1", "QT_SCALE_FACTOR": "2",
-                                    "TZ": "Asia/Tokyo", "PYTHONPATH": "elsewhere", "PATH": "kept"})
+                                    "TZ": "Asia/Tokyo", "PYTHONPATH": "elsewhere", "PATH": "kept"}, tmp_path)
     assert "LUNAR_OD_KERNEL_DIR" not in env and "QT_SCALE_FACTOR" not in env
     assert (env["LUNAR_OD_MOTION"], env["TZ"], env["PATH"]) == ("0", "UTC0", "kept")
-    assert env["PYTHONPATH"] == str(ROOT / "src")
+    assert env["PYTHONPATH"] == str(ROOT / "src") and env["QT_QPA_FONTDIR"] == str(tmp_path)
 
 
 def test_the_recorded_environment_report_names_no_user_folder():

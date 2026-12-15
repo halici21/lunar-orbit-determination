@@ -4,7 +4,7 @@
 
 [`pages/`](pages/captures.json) holds every page of the desktop application at 1440 × 900
 and 1024 × 700 on both palettes. `tests/test_desktop_page_captures.py` renders the pages
-again and compares each pixel, so these pictures cannot go out of date unnoticed.
+again and compares each pixel.
 
 | Page | 1440 × 900 | | 1024 × 700 | |
 |---|---|---|---|---|
@@ -21,19 +21,31 @@ again and compares each pixel, so these pictures cannot go out of date unnoticed
 
 ![Çözüm with the recorded tutorial run, light palette](pages/console-1440x900-workspace-light.png)
 
+A window of these sizes shows the first screen of a page. The `*-1440x1800-workspace.png`
+pictures show each whole page, and each tab of Çözüm, Karşılaştır and Arşiv, on the dark
+palette: for example [Çözüm › Genel görünüm](pages/console-tab1-1440x1800-workspace.png),
+[Çözüm › Tutarlılık](pages/console-tab4-1440x1800-workspace.png) and
+[Karşılaştır › Grafikler](pages/comparison-tab1-1440x1800-workspace.png).
+
+The comparison does not see dialogs, folded sections, rows below the visible part of a
+table, the right-hand tabs of Çözüm, Arşiv details of other runs, and the light palette
+below the first screen.
+
 The content is fixed. The runs are the synthetic tutorial pair (seeds 41000 and 41001) and
 the LRO record from `docs/media/desktop/data`. The environment report on Ayarlar is one
 recorded check with neutral folder names. Koşu and both Görünürlük views show their state
-before a calculation, because their results need SPICE kernels.
+before a calculation, because their results need SPICE kernels. The workspace is a folder
+named `results`; Ayarlar shows the full path of yours.
 
 ```text
 python tools/capture_desktop_pages.py --check     # compare; pictures go to outputs/desktop_pages
 python tools/capture_desktop_pages.py --update    # replace the captures after an intended change
 ```
 
-Pixels depend on the installed fonts. `pages/captures.json` records the hash of each font
-file. With other font files the pixel comparison is skipped with a message, and `--check`
-exits with 2. The rendering itself and the sideways scroll are tested everywhere.
+Pixels depend on the font files. The render uses only the files that `pages/captures.json`
+lists with their hashes. With other versions of them the pixel comparison is skipped with a
+message, and `--check` exits with 2. On such a machine, the GitHub runners included, the
+test shows only that each page opens and that no part of it is cut off at the side.
 
 ## Dated pictures
 

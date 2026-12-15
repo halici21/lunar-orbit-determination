@@ -115,7 +115,7 @@ belirtir. Gantt, hazırlanmış yaylarda üretilen ölçüm örneklerini göster
 tüm süre boyunca geometrik/radyo görünürlüğü veya kestirim başarısı değildir.
 Yeni koşular istasyon adlarını ve ölçüm aralıklarını ayrıca kaydeder.
 Eski kayıtlar için eksik veri mesajı görünür; yay sınırları istasyon teması
-olarak kullanılmaz. **Görünürlük hesabı**, ayrı bir hesaplama aracını açar;
+olarak kullanılmaz. **Görünürlük sayfası**, ayrı bir hesaplama aracını açar;
 sonuçlarını tarihsel koşunun temas takvimi olarak etiketlemez.
 
 Kayıtlı durum ve kuvvet manifesti yoksa yörünge/periyot uydurulmaz. Eğim J2000
@@ -139,11 +139,11 @@ grafiğin üstünde belirtilir. “Görünür örnek”, görünür bulunan geom
 örneklerin oranıdır; kesintisiz temas süresi veya gerçek görev telemetrisi değildir.
 Kayıtlı koşunun yörüngesini **Çözüm → Genel görünüm** üzerinden inceleyin.
 Yüzey izi sayfasında dar pencerede mevcut yatay/dikey kaydırıcılar kullanılır.
-Sayfa veya sekme değiştirince yüzey izi oynatması durur; dönüşte **Play** ile
-aynı konumdan devam edin. Gizli yörünge tasarımı önizlemesi sürekli dönmez;
-sekmesi açılınca dönmeye başlar. **Reset**, oynatmayı durdurup başa alır.
+Sayfa veya sekme değiştirince yüzey izi oynatması durur; dönüşte **Oynat** ile
+aynı konumdan devam edin. **Yörünge tasarımı** önizlemesi yalnız sayfası açıkken döner;
+**Ayarlar**’da hareketler azaltılmışsa durağan başlar. **Başa al**, oynatmayı durdurup başa alır.
 Yeni hesap veya grafik oluşturma başarısızsa ekrandaki grafik ve CSV/PNG önceki
-sonuç olarak korunur; hata metni bunu belirtir. **Play** önceki konumdan devam eder.
+sonuç olarak korunur; hata metni bunu belirtir. **Oynat** önceki konumdan devam eder.
 Henüz başarılı sonuç yoksa dışa aktarım ve oynatma kapalı kalır.
 
 SPICE hesabı sürerken istek ayarları ve yeni analitik yüzey izi üretimi bekler;
@@ -160,7 +160,7 @@ Düğmeye tıklayın veya **Ayarlar → Hesaplama ortamı** bölümünü açın.
 - **Kernel klasörü seç:** seçimi kaydeder; sonraki masaüstü hesaplamaları bu yolu kullanır.
 - **Otomatik bul:** kayıtlı seçimi kaldırır; uygulamanın açılışında devraldığı ortam
   değişkeni ve yükleyicinin standart arama sırası yeniden kullanılır.
-- **Yeniden kontrol et:** paket importlarını, referans sürümleri, gerekli on dosyanın
+- **Yeniden kontrol et:** paket importlarını, referans sürümleri, gerekli on bir dosyanın
   okunabilirliğini ve SPICE yükleme/örnek epok sorgularını ayrı süreçte denetler.
 
 Kayıtlı özel klasör yoksa başka klasöre sessizce geçilmez; eksik olarak raporlanır.
@@ -223,7 +223,7 @@ Dış kampanya ve yüksek dereceli çekim verilerinin yolları için
 - **Kurulum başarısız:** konsoldaki pip hata mesajını inceleyin; ağ/proxy ayarını kontrol edin.
 - **Arayüz açılmıyor:** setup_windows.cmd dosyasını tekrar çalıştırın. Komut satırında
   launch_lunar_od.cmd --check ile sürüm ve bağımlılık importlarını denetleyin.
-- **Kayıt yok:** Arşiv → Arşiv klasörü seç ile kendi sonuç klasörünüzü açın.
+- **Kayıt yok:** Arşiv → Klasör seç… ile kendi sonuç klasörünüzü açın.
 - **Koşu bitti fakat başarı “Hayır”:** süreç tamamlanması, çözücünün operasyonel
   başarı veya yakınsama ölçütünü sağlaması anlamına gelmez. Kaydedilmiş duruş nedenini inceleyin.
 

@@ -20,164 +20,445 @@
   },
   "captures": {
     "scenario-1440x900-workspace.png": {
-      "sha256": "66c5ff03df4d4b7eb846ab12aeb091ab9828e7f478339c7ff59893971136d1f9",
-      "horizontal_scroll_px": 0
+      "sha256": "d4401c719720cbe82e5b4f3d01c9ce5bb4b05a37b7d95fa988fc955587b40b62",
+      "hidden_px": [
+        0,
+        395
+      ]
     },
     "run-monitor-1440x900-workspace.png": {
-      "sha256": "ab20a607962e501ba2a0bb98dfdc912284056550d5de421f97e2438312655e6e",
-      "horizontal_scroll_px": 0
+      "sha256": "83ad75e5b06659ee1ffb398ad498da66c6c4f9704d46795482a9fd62280c393b",
+      "hidden_px": [
+        0,
+        257
+      ]
     },
     "console-1440x900-workspace.png": {
-      "sha256": "99a64f05706a842a4dc79e33e19a7b736342442e58d6d8fecc19fa8bcdf03abb",
-      "horizontal_scroll_px": 0
+      "sha256": "2a07c4396c384b4d0fe170e6c31cc7c083fb1c4bc162cfd00cdce5134584b0a7",
+      "hidden_px": [
+        0,
+        233
+      ]
     },
     "comparison-1440x900-workspace.png": {
-      "sha256": "93da4ee91e05ea62400320b4f4af7d54e3800e5229698700ae94fd6f753f523f",
-      "horizontal_scroll_px": 0
+      "sha256": "30731171ff25fefd63b47a7c98bc8908d95d8ce6883805f8244342ec1b18f53a",
+      "hidden_px": [
+        0,
+        551
+      ]
     },
     "archive-1440x900-workspace.png": {
-      "sha256": "e787959eda92c9e84dc748893235a2dd0553c391eb074fef3acfa9fdc9f5657b",
-      "horizontal_scroll_px": 0
+      "sha256": "cf0420f68ff31c3ca719f6ba2e260d14116a38138397cc247fa046410c488f4c",
+      "hidden_px": [
+        0,
+        87
+      ]
     },
     "stations-1440x900-workspace.png": {
-      "sha256": "25f7f7643e21ae144f8e35ae8048b5a8d6085bfe8db9671fd9857f765b7b8ac9",
-      "horizontal_scroll_px": 0
+      "sha256": "e94738a3904b522ec9ca84ea1023b0ea521e004be6549ce078e9bee97b927959",
+      "hidden_px": [
+        0,
+        91
+      ]
     },
     "visibility-1440x900-workspace.png": {
-      "sha256": "19c4b9963cee76de3abab55cb9b966e2faa6b0e8750cee63a113d9d0dcf22e04",
-      "horizontal_scroll_px": 0
+      "sha256": "6eb79fdd0936e3eef39c502032d11a52eb433164b127ca4a84612a662616b44c",
+      "hidden_px": [
+        0,
+        353
+      ]
     },
     "ground-track-1440x900-workspace.png": {
-      "sha256": "d84ce48d3d456918672463666b018710a7e161baf68ce84ac9b8d49f3d232826",
-      "horizontal_scroll_px": 0
+      "sha256": "a4e9b2daecbc1e11c9afd4ab722deda4269adf75f07a702c344a56f4681d18e2",
+      "hidden_px": [
+        0,
+        282
+      ]
     },
     "orbit-designer-1440x900-workspace.png": {
-      "sha256": "bf8e838788d0fa8b76f12198817a5f2f13f445a2f7701ee2d0ba2f99b1331cdf",
-      "horizontal_scroll_px": 0
+      "sha256": "9422884d7d9e4d86450119e45564df84b8d47665f0f2c6e006e17d53d895b4aa",
+      "hidden_px": [
+        0,
+        27
+      ]
     },
     "settings-1440x900-workspace.png": {
-      "sha256": "6fafdc7f90cdcff20dfc6c35a5d9396f0963e6451ebcbe1ad6f7e681b910e136",
-      "horizontal_scroll_px": 0
+      "sha256": "04af1d85a70af0763fefd7d50fcdb8021f0af1bbde9bb07a01ad5b4fe1b74ab6",
+      "hidden_px": [
+        0,
+        147
+      ]
     },
     "scenario-1024x700-workspace.png": {
-      "sha256": "cdb9923358476a6e8f6d14451473c4f268d3102ae53def96c72f40e86912163e",
-      "horizontal_scroll_px": 0
+      "sha256": "ff1af39844d1bb5b801b488bfd64a17a7863435cd8269b944ca9b57334ba23dc",
+      "hidden_px": [
+        0,
+        395
+      ]
     },
     "run-monitor-1024x700-workspace.png": {
-      "sha256": "a6f37bee841f0a90173aaa4f201e2e162c2979139d389759b1a28a811d2d6684",
-      "horizontal_scroll_px": 0
+      "sha256": "60ec84ec89991601ae57d6c333b86dd64f3d924032daf2a9437003cecf842e8c",
+      "hidden_px": [
+        0,
+        457
+      ]
     },
     "console-1024x700-workspace.png": {
-      "sha256": "b455c2c4a36098a59c6d81267876f90b75f8f9da419249a40a060e2f1617c4e2",
-      "horizontal_scroll_px": 0
+      "sha256": "061bf7aecc413a5f35128c60b6f1417f02b171f19de175b3b1b874aa55242868",
+      "hidden_px": [
+        0,
+        450
+      ]
     },
     "comparison-1024x700-workspace.png": {
-      "sha256": "e2793987b3d66270eadf78d559e46a4db0162d5a92293fab633361da280ece5e",
-      "horizontal_scroll_px": 112
+      "sha256": "2156f9ded2e55efcdf7fbab207b386dcfec8e04ae16d8dddfe538901fdb51009",
+      "hidden_px": [
+        112,
+        870
+      ]
     },
     "archive-1024x700-workspace.png": {
-      "sha256": "ebfd8aa226192f4a6d943b3f538514d1ad8e8b27b48d62ab6ebdb3198e0d80fd",
-      "horizontal_scroll_px": 112
+      "sha256": "22714ba9cc356b67876f7f5c7e94abbab41f4ced191ab2a7f859be6b84098ae9",
+      "hidden_px": [
+        112,
+        297
+      ]
     },
     "stations-1024x700-workspace.png": {
-      "sha256": "85dfaf27d4eeeb0d177686233347801c3704936ce78899de3d86f2be81c973f4",
-      "horizontal_scroll_px": 0
+      "sha256": "da77fa8baabafb7ef0ec1b00b915a8146c0f08327d9b968b22e467760eabfe71",
+      "hidden_px": [
+        0,
+        291
+      ]
     },
     "visibility-1024x700-workspace.png": {
-      "sha256": "c9feb5b1ae7783c83dcffd629ead4f18f87fad16b1b984c09d8fd4166c88e19f",
-      "horizontal_scroll_px": 0
+      "sha256": "a11f7a92871ccde4a06d6ad9b4f69694f9e67b9b42755b36afbd25a474514db6",
+      "hidden_px": [
+        0,
+        591
+      ]
     },
     "ground-track-1024x700-workspace.png": {
-      "sha256": "dfb0331b8c1a6fa9df8fd0ea0161a7d0acf65d37d60e4dc6506dddf84c82dff0",
-      "horizontal_scroll_px": 0
+      "sha256": "19a831e68236462d0109e16eda1219065f815e420bf2eb08c79695eeada3edd4",
+      "hidden_px": [
+        0,
+        790
+      ]
     },
     "orbit-designer-1024x700-workspace.png": {
-      "sha256": "e3e2587c0be142607218cbffd3a1fbc8ce57571b892daf04e974898659df356b",
-      "horizontal_scroll_px": 0
+      "sha256": "f5d5b3d9ff9fa4da4885960755bf11463112e99ae5896fe38bd445afb3530cb4",
+      "hidden_px": [
+        0,
+        597
+      ]
     },
     "settings-1024x700-workspace.png": {
-      "sha256": "bc7a30ceed2b5d9ac205aeb3d103fd2ed2cdfe0b9deeefa8cc898d658772bd4c",
-      "horizontal_scroll_px": 0
+      "sha256": "6ba29946cd7e94efd4bb01da34b12d96e5f5660c2c89c658196b547f67fbba2c",
+      "hidden_px": [
+        0,
+        227
+      ]
     },
     "scenario-1440x900-workspace-light.png": {
-      "sha256": "cb3f80ea5fe9e9e617fd37a3f75d9e1d1a9fe4ffd80c1c860021c8a13c95f1b2",
-      "horizontal_scroll_px": 0
+      "sha256": "59a0e65511262fc5f045fee7147e4c93dcd5fe7c277bce58021dba12be9d1235",
+      "hidden_px": [
+        0,
+        395
+      ]
     },
     "run-monitor-1440x900-workspace-light.png": {
-      "sha256": "28805dde964ff94fd0d65c907e551c2dde0a9cf0475e7af82807f4613b54ea9d",
-      "horizontal_scroll_px": 0
+      "sha256": "06d03a603450a58db8589539ca9d1c975816daec14734a94c0c1b632dbf5b2b0",
+      "hidden_px": [
+        0,
+        257
+      ]
     },
     "console-1440x900-workspace-light.png": {
-      "sha256": "57f4791be6cf7c2d5df11f4259b7be176bf66c715a5f0d60a4cc0f9d6ebef6c3",
-      "horizontal_scroll_px": 0
+      "sha256": "da86dc910e2ca5c15170c99c756d7552263d30100f4e7298ef83375cd6d59e2d",
+      "hidden_px": [
+        0,
+        233
+      ]
     },
     "comparison-1440x900-workspace-light.png": {
-      "sha256": "0c965fb52e2b9f1e775af2cef5e5ce1f575eb5d8c9e63fe0dd391ddd59ad55d5",
-      "horizontal_scroll_px": 0
+      "sha256": "9a778190a2cd2d6eb7e9bde54e31202e5fefaf839805b3981e9b8507d44bb121",
+      "hidden_px": [
+        0,
+        551
+      ]
     },
     "archive-1440x900-workspace-light.png": {
-      "sha256": "e16316d94b7d8256da7b38c4cb66db1d3cfbd10996bd690112f03674e5601d98",
-      "horizontal_scroll_px": 0
+      "sha256": "438af9e0f8610b12740cabfffa89e1a5c0f9355e573edf791d9b5bce91edaced",
+      "hidden_px": [
+        0,
+        87
+      ]
     },
     "stations-1440x900-workspace-light.png": {
-      "sha256": "c6c222e895d8e17b4de9b1241196b935122d93aae1bc7dce585d036dd67eae87",
-      "horizontal_scroll_px": 0
+      "sha256": "63bd147ea2eaaccb0aa50b7df1f69542793e2f5c816dd05ee8f1b441fc3f3e25",
+      "hidden_px": [
+        0,
+        91
+      ]
     },
     "visibility-1440x900-workspace-light.png": {
-      "sha256": "5b544e6512af1aedec329974a2419ac25ce74d730b2fddbbcb6ce86befe5c68e",
-      "horizontal_scroll_px": 0
+      "sha256": "c554e8665655899df69d21ad7055c473bcaccd3e60313896fdc25174f99c7760",
+      "hidden_px": [
+        0,
+        353
+      ]
     },
     "ground-track-1440x900-workspace-light.png": {
-      "sha256": "b8864bba228a21355419956ac2beb4fb0791669c25e970e8f5d8bd38f1f0728b",
-      "horizontal_scroll_px": 0
+      "sha256": "7dade4198895b05534d635c30dbff4f67cdeee277de31cf404a53b3aa7d0e82b",
+      "hidden_px": [
+        0,
+        282
+      ]
     },
     "orbit-designer-1440x900-workspace-light.png": {
-      "sha256": "97c47cf52de9082db3b420296699f7de7d79f5cfed4f5c69667a926aefe05474",
-      "horizontal_scroll_px": 0
+      "sha256": "c7f544c32b71a022abd38040e6c1c7daffb3052296a0592c14bd60c536090f71",
+      "hidden_px": [
+        0,
+        27
+      ]
     },
     "settings-1440x900-workspace-light.png": {
-      "sha256": "ed7b4b833ddb01b205375b154a99f223f4646d88c1c08b0593c16bbeff325470",
-      "horizontal_scroll_px": 0
+      "sha256": "3d3c5d85e4da7fe62d8be3fb4c2df4ad489fa8c22f459f4668a644bf115c8071",
+      "hidden_px": [
+        0,
+        147
+      ]
     },
     "scenario-1024x700-workspace-light.png": {
-      "sha256": "d721275b877a660e089edd1a08cdfab940e550e63c8398ac8cbc2ab3deb7d9b7",
-      "horizontal_scroll_px": 0
+      "sha256": "279edbad0a48d7c75bdfbd8df59d022678277ffd5f6c8bf8e1ce653fe8a5e856",
+      "hidden_px": [
+        0,
+        395
+      ]
     },
     "run-monitor-1024x700-workspace-light.png": {
-      "sha256": "083499ac6da2d0c98589a8e0e1bd16e7daaf6d5bd2b338fbff0986a3b7b389a7",
-      "horizontal_scroll_px": 0
+      "sha256": "0e2f9f7a0271862cc77a6c2c28cc92f84b2eed757004d03bf8ed0e6222d00a1d",
+      "hidden_px": [
+        0,
+        457
+      ]
     },
     "console-1024x700-workspace-light.png": {
-      "sha256": "c1f5f1aa30c090b59cb58289e74f0a717ae1c586d8e82c10c586050f76b52f1c",
-      "horizontal_scroll_px": 0
+      "sha256": "e1e1f497dd50ea53a2d1b75bad45a342b5274de779c4c270e7b9e749f08e172e",
+      "hidden_px": [
+        0,
+        450
+      ]
     },
     "comparison-1024x700-workspace-light.png": {
-      "sha256": "0fce553e11d9317ff45174237b53f22650b39051f25b24cf80a31ffdd56d2a03",
-      "horizontal_scroll_px": 112
+      "sha256": "6d6eebde0ea423765b4631058233004ca63eea4e7c1b8c22c2b8b56f408237fd",
+      "hidden_px": [
+        112,
+        870
+      ]
     },
     "archive-1024x700-workspace-light.png": {
-      "sha256": "fbd3e59ffd5c97abfa0717be7928330bc2646aff3ceab0c5a49cb8d0c6bd6e7d",
-      "horizontal_scroll_px": 112
+      "sha256": "fbabf2c367d5fad2266d1a19ceb9261a27f8915280a2cd1f4a25d3ff8d7612c7",
+      "hidden_px": [
+        112,
+        297
+      ]
     },
     "stations-1024x700-workspace-light.png": {
-      "sha256": "d70ee6f6aadb1013b64734d60792a85682c5a1cdc7ee0a502ccc0e8678a71bef",
-      "horizontal_scroll_px": 0
+      "sha256": "1cd5587691108565940a9a387785019fc9a0a3a943666eec070dfd01206b1bfc",
+      "hidden_px": [
+        0,
+        291
+      ]
     },
     "visibility-1024x700-workspace-light.png": {
-      "sha256": "92a465ca0f81c39f323242c05676679521c56d610fdedcad801ca12e63326c0b",
-      "horizontal_scroll_px": 0
+      "sha256": "ba9ed3a5208422f4af773efd804680172a79a024124fae2de5ebe0e93d112db3",
+      "hidden_px": [
+        0,
+        591
+      ]
     },
     "ground-track-1024x700-workspace-light.png": {
-      "sha256": "32a967d185a081d4fff5e51663e096dd7f6fe71c963c4e05f329b396f0cad439",
-      "horizontal_scroll_px": 0
+      "sha256": "10d0c1c1f03c9bf1d7b9c7a9259058618d984252e03e3c6000ed8116286e6172",
+      "hidden_px": [
+        0,
+        790
+      ]
     },
     "orbit-designer-1024x700-workspace-light.png": {
-      "sha256": "14da8db2b64ab682a5105e7c574a3fc694cae8907e1007c53ebb76c7b0bc3d44",
-      "horizontal_scroll_px": 0
+      "sha256": "85d2027a250264f092a022caad9a4400f2768f4b0d1b9d9f1586255b9f90e2b0",
+      "hidden_px": [
+        0,
+        597
+      ]
     },
     "settings-1024x700-workspace-light.png": {
-      "sha256": "2e9e7688403cb061047a9cf7e6d14de514d1bf74a7d4773f556241285b1ed395",
-      "horizontal_scroll_px": 0
+      "sha256": "374a851cfde8d0d2b29fe88c0f9c80602910e02ef8001148bea5aa5c59d05b4c",
+      "hidden_px": [
+        0,
+        227
+      ]
+    },
+    "scenario-1440x1800-workspace.png": {
+      "sha256": "09f55fbac6bb8c7020c78f8ed724e1a98eb435058d61ea38159022f92e3b936c",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "run-monitor-1440x1800-workspace.png": {
+      "sha256": "a25c1d365a55dd47298cabac68a2280c0c1af7380b2616ae070d3af9eeae6ba1",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "console-tab1-1440x1800-workspace.png": {
+      "sha256": "80e09a1dd17f299ae451ddc56fc5206ab118eb35504b864f47bac5fe8ff2e1bf",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "console-tab2-1440x1800-workspace.png": {
+      "sha256": "5bdffd906f68ba0522a36e619da555a6e9bc2cbccb88556abb9ef6545e209ed1",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "console-tab3-1440x1800-workspace.png": {
+      "sha256": "cea44637279c0c185f56e7c89112cc3275646dddd9a8755c3bf264555980ca94",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "console-tab4-1440x1800-workspace.png": {
+      "sha256": "62d1edb640a4b4d7cb5e3b42c82997e1a0731aa2314379693c68d8482a7d481f",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "console-tab5-1440x1800-workspace.png": {
+      "sha256": "f1e379182db6d68a9c322c6d2536034944ba65991eb6bde848def96b604ee3a3",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "console-tab6-1440x1800-workspace.png": {
+      "sha256": "54410568b3a1ddbedec3b7c85702ebb388cf72eebc4a25a6a697f3882c2938e3",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "console-tab7-1440x1800-workspace.png": {
+      "sha256": "f3470f12e138d7b2bb8fb37ff39fe77f9c83739e808ba77bfb4ccd468d93de7e",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "console-tab8-1440x1800-workspace.png": {
+      "sha256": "8be13e57d8edcf4954c172a82ab91e3c74a9cada2bae065e7e4b3a58b0abce1e",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "comparison-tab1-1440x1800-workspace.png": {
+      "sha256": "8862f23ab58e3b204233302838014ac843535f08a8ac29c2aec9db1130f7cd18",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "comparison-tab2-1440x1800-workspace.png": {
+      "sha256": "e5116400e047ad7d920c107de0c8439e896000030174bddb96bd953c43239219",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "comparison-tab3-1440x1800-workspace.png": {
+      "sha256": "fac4261fe0887fefb78ab6ddcd65c21db101e2c73d27bde16afd9e2a5869cb3b",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "comparison-tab4-1440x1800-workspace.png": {
+      "sha256": "11e1d3f17ec1fc4fc09cfa7bcb702e4405a4b61eb4a9b6255ce1c7b77462d922",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "comparison-tab5-1440x1800-workspace.png": {
+      "sha256": "2b0e369cbea53998628faa103a80fee9cc6a5182cd972ded98762edce970c4fd",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "archive-tab1-1440x1800-workspace.png": {
+      "sha256": "2c0b654376a4a389193affc82a419efc3c3f6317a4b2ec74cb3a5b0ff20f2aa0",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "archive-tab2-1440x1800-workspace.png": {
+      "sha256": "9ee09d1c5369c203088b296832c9c4e0cdb395ef0b38dad9911f1ccc0a8854c0",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "archive-tab3-1440x1800-workspace.png": {
+      "sha256": "9f6de94bc7e51312e006a44acf3035c15e4018790e1707d28a02442380d96d12",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "stations-1440x1800-workspace.png": {
+      "sha256": "966683af369e4e316f9edab13f45fdbede32bb83b9464177781e36c33850fa28",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "visibility-1440x1800-workspace.png": {
+      "sha256": "b3d03e42bfef1ff8159165704b5ffdee8f7368291912a929da70c22456cae0c7",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "ground-track-1440x1800-workspace.png": {
+      "sha256": "3af8856ef1c0cddf7ac820260593a56172d6767ead06417f62fbfe762d76f215",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "orbit-designer-1440x1800-workspace.png": {
+      "sha256": "2e07969502e53d94c0df565c28f529155b63f9b4419a07f88c9da6556c1e1e96",
+      "hidden_px": [
+        0,
+        0
+      ]
+    },
+    "settings-1440x1800-workspace.png": {
+      "sha256": "0012df9f4eb54f8ddbcd612212ff4877a0f39c862cfde77ecfe7851c27e3f3ee",
+      "hidden_px": [
+        0,
+        0
+      ]
     }
   }
 }

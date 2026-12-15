@@ -1,16 +1,21 @@
-"""Render every desktop page at 1440 × 900 and 1024 × 700 and compare with the committed captures.
+"""Render every desktop page and tab and compare the pixels with the committed captures.
 
     python tools/capture_desktop_pages.py --check     # compare with docs/images/pages
     python tools/capture_desktop_pages.py --update    # replace docs/images/pages
 
-The real ``MainWindow`` runs offscreen; no SPICE kernel, network or user setting is read.
+The real ``MainWindow`` runs offscreen at the window sizes of ``page_captures``; no SPICE
+kernel, network or user setting is read.
 The content is fixed, so two renders of the same source are the same pixels:
 
 - the recorded tutorial pair and the LRO record (``docs/media/desktop/data``), staged in a
   temporary workspace folder named ``results`` with fixed file times;
 - one recorded environment report (``tests/fixtures/desktop_environment_report.json``) in
   place of the startup check, which would show this machine's folders and clock;
-- UTC as the local time zone, motion off, and a text cursor that does not blink.
+- settings in a temporary file in place of the user's registry settings;
+- only the fonts of ``page_captures.FONT_FILES``, so no other installed font can supply a
+  character;
+- UTC, the en-US number format and matplotlib's own defaults in place of the user's, motion
+  off, and a text cursor that does not blink.
 
 ``--check`` exits with 1 when a capture changed and writes the new picture and a faded
 difference picture below ``outputs/desktop_pages``. It exits with 2 when the fonts are not
@@ -36,14 +41,14 @@ for _folder in (ROOT, ROOT / "desktop_app", ROOT / "tools"):
         sys.path.insert(0, str(_folder))
 
 from page_captures import (  # noqa: E402
-    CAPTURE_DIR, MANIFEST_NAME, PageCapture, compare_captures, font_problem, fonts_folder, planned_captures,
-    read_manifest, write_manifest)
+    CAPTURE_DIR, FONT_FILES, MANIFEST_NAME, TABS, PageCapture, compare_captures, font_problem, fonts_folder,
+    planned_captures, read_manifest, version_changes, write_manifest)
 
 if TYPE_CHECKING:
     from PyQt5.QtGui import QImage
     from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget
 
-__all__ = ["capture_all", "child_environment", "render_palette"]
+__all__ = ["capture_all", "child_environment", "render_palette", "toolkit_versions"]
 
 RECORDS = ROOT / "docs" / "media" / "desktop" / "data"
 ENVIRONMENT_REPORT = ROOT / "tests" / "fixtures" / "desktop_environment_report.json"
@@ -54,19 +59,34 @@ STAGED_MTIME_UTC_S = 1_797_100_649
 TIMEOUT_S = 60.0
 #: A page is settled when two pictures this far apart are equal.
 SETTLE_INTERVAL_S = 0.15
-FACTS_NAME = "horizontal_scroll_px-{palette}.json"
+FACTS_NAME = "hidden_px-{palette}.json"
 OUTPUT_DIR = ROOT / "outputs" / "desktop_pages"
 
 
-def child_environment(base: dict[str, str]) -> dict[str, str]:
-    """Environment of a render process: offscreen, unscaled, UTC, without this machine's data folders."""
+def child_environment(base: dict[str, str], fonts: Path) -> dict[str, str]:
+    """Environment of a render process: offscreen, unscaled, UTC, only the fonts in ``fonts``, no data folder."""
     env = {key: value for key, value in base.items()
            if not key.startswith(("LUNAR_OD_", "QT_")) and key != "PYTHONPATH"}
     env.update(QT_QPA_PLATFORM="offscreen", LUNAR_OD_MOTION="0", TZ="UTC0", PYTHONUTF8="1",
-               PYTHONPATH=str(ROOT / "src"))
-    if os.name == "nt":
-        env["QT_QPA_FONTDIR"] = str(fonts_folder())
+               PYTHONPATH=str(ROOT / "src"), QT_QPA_FONTDIR=str(fonts))
     return env
+
+
+def _copy_fonts(folder: Path) -> Path:
+    """Copy the installed files of ``FONT_FILES`` to ``folder``, the only fonts of a render process."""
+    folder.mkdir()
+    for name in FONT_FILES:
+        if (fonts_folder() / name).is_file():
+            shutil.copyfile(fonts_folder() / name, folder / name)
+    return folder
+
+
+def toolkit_versions() -> dict[str, str]:
+    """Versions of the packages that draw the pages."""
+    from importlib.metadata import version
+    from PyQt5.QtCore import PYQT_VERSION_STR, QT_VERSION_STR
+    return {"Qt": QT_VERSION_STR, "PyQt5": PYQT_VERSION_STR,
+            "pyqtgraph": version("pyqtgraph"), "matplotlib": version("matplotlib")}
 
 
 def capture_all(output: Path) -> None:
@@ -75,19 +95,17 @@ def capture_all(output: Path) -> None:
     Each palette gets its own process: as in the application, the palette is applied before
     any page module computes its styles.
     """
-    from PyQt5.QtCore import PYQT_VERSION_STR, QT_VERSION_STR
-    from importlib.metadata import version
     output.mkdir(parents=True, exist_ok=True)
-    scroll: dict[str, int] = {}
-    for palette in dict.fromkeys(capture.palette for capture in planned_captures()):
-        subprocess.run([sys.executable, str(Path(__file__).resolve()), "--palette", palette, "--output", str(output)],
-                       check=True, env=child_environment(dict(os.environ)))
-        facts = output / FACTS_NAME.format(palette=palette)
-        scroll.update(json.loads(facts.read_text(encoding="utf-8")))
-        facts.unlink()
-    versions = {"Qt": QT_VERSION_STR, "PyQt5": PYQT_VERSION_STR,
-                "pyqtgraph": version("pyqtgraph"), "matplotlib": version("matplotlib")}
-    write_manifest(output, versions, scroll)
+    hidden: dict[str, list[int]] = {}
+    with tempfile.TemporaryDirectory() as name:
+        env = child_environment(dict(os.environ), _copy_fonts(Path(name) / "fonts"))
+        for palette in dict.fromkeys(capture.palette for capture in planned_captures()):
+            subprocess.run([sys.executable, str(Path(__file__).resolve()), "--palette", palette,
+                            "--output", str(output)], check=True, env=env)
+            facts = output / FACTS_NAME.format(palette=palette)
+            hidden.update(json.loads(facts.read_text(encoding="utf-8")))
+            facts.unlink()
+    write_manifest(output, toolkit_versions(), hidden)
 
 
 # ----------------------------------------------------------------------
@@ -103,7 +121,8 @@ def _wait(app: QApplication, done: Callable[[], bool], what: str) -> None:
 
 
 def _settled_picture(app: QApplication, window: QMainWindow, location: str) -> QImage:
-    """Grab the window once two pictures ``SETTLE_INTERVAL_S`` apart are equal."""
+    """Grab the window once no page reads a file and two pictures ``SETTLE_INTERVAL_S`` apart are equal."""
+    from PyQt5.QtWidgets import QWidget
     previous: list[QImage] = []
 
     def stable() -> bool:
@@ -111,6 +130,8 @@ def _settled_picture(app: QApplication, window: QMainWindow, location: str) -> Q
         while time.monotonic() < pause:
             app.processEvents()
             time.sleep(0.005)
+        if any(getattr(widget, "_jobs", None) for widget in window.findChildren(QWidget)):
+            return False
         picture = window.grab().toImage()
         same = bool(previous) and picture == previous[0]
         previous[:] = [picture]
@@ -128,7 +149,9 @@ def _stage_workspace(folder: Path) -> Path:
         os.utime(path, (STAGED_MTIME_UTC_S, STAGED_MTIME_UTC_S))
     os.chdir(folder)
     import services.project_paths as project_paths
-    project_paths.RESULTS_DIR = Path("results")  # relative: Arşiv and Ayarlar show it
+    project_paths.RESULTS_DIR = Path("results")  # relative: Ayarlar shows it
+    import services.archive_sources as archive_sources
+    archive_sources.PYTHON_PORT = folder  # Arşiv › Raporlar also lists the study results of the checkout
     return results
 
 
@@ -137,12 +160,25 @@ def _refuse_error_page(_window: QMainWindow, page_id: str, exc: Exception) -> QW
     raise RuntimeError(f"{page_id}: the page did not open") from exc
 
 
-def _open_window(size_px: tuple[int, int], settings_file: Path) -> QMainWindow:
-    """A new ``MainWindow`` on its own settings file, with the recorded environment report."""
+def _isolate_settings(file: Path) -> None:
+    """Let every later ``QSettings(...)`` of this process use ``file`` instead of the user's registry keys.
+
+    Call it before the first import of a page module: some create their settings on import.
+    """
+    from PyQt5 import QtCore
+
+    class FileSettings(QtCore.QSettings):
+        def __init__(self, *_args: object) -> None:
+            super().__init__(str(file), QtCore.QSettings.IniFormat)
+
+    QtCore.QSettings = FileSettings
+
+
+def _open_window(size_px: tuple[int, int]) -> QMainWindow:
+    """A new ``MainWindow`` on empty settings, with the recorded environment report."""
     from PyQt5.QtCore import QSettings
     import app as desktop
-    settings = QSettings(str(settings_file), QSettings.IniFormat)
-    desktop.QSettings = lambda *_args, **_kwargs: settings
+    QSettings().clear()  # the settings of the window before
     desktop.MainWindow._error_page = _refuse_error_page
     window = desktop.MainWindow()
     window._startup_timer.stop()
@@ -158,62 +194,93 @@ def _fill_page(app: QApplication, window: QMainWindow, location: str, results: P
     from services.navigation import host_page
     page = window._pages[host_page(location)]
     if location == "comparison":
-        page.variable.setCurrentIndex(page.variable.findData("measurement_seed"))
-        page.set_files(results / TUTORIAL, results / OTHER_TUTORIAL)
+        if page.comparison is None:
+            page.variable.setCurrentIndex(page.variable.findData("measurement_seed"))
+            page.set_files(results / TUTORIAL, results / OTHER_TUTORIAL)
         _wait(app, lambda: page.comparison is not None, "the recorded comparison")
     elif location == "archive":
         _wait(app, lambda: page.model.rowCount() > 0 and not page._jobs, "the archive scan")
         page.table.selectRow(0)
 
 
-def _horizontal_scroll_px(window: QMainWindow) -> int:
-    return int(window.pageScroll.horizontalScrollBar().maximum())
+def _select_tab(window: QMainWindow, capture: PageCapture) -> None:
+    """Show the capture's tab; stop when the page has other tabs than ``TABS`` (a count in brackets aside)."""
+    from services.navigation import host_page
+    if capture.tab is None:
+        return
+    page = window._pages[host_page(capture.location)]
+    tabs = {"console": "view_tabs", "comparison": "tabs", "archive": "sections"}[capture.location]
+    widget = getattr(page, tabs)
+    names = tuple(widget.tabText(index).split(" (")[0] for index in range(widget.count()))
+    if names != TABS[capture.location]:
+        raise RuntimeError(f"{capture.location} has the tabs {names}; update TABS in tools/page_captures.py")
+    widget.setCurrentIndex(names.index(capture.tab))
 
 
-def _render_size(app: QApplication, captures: tuple[PageCapture, ...], output: Path, folder: Path,
-                 results: Path) -> dict[str, int]:
-    """Render the captures of one window size; return each one's sideways scroll range."""
-    window = _open_window(captures[0].size_px, folder / f"{captures[0].size_px[0]}.ini")
+def _hidden_px(window: QMainWindow) -> list[int]:
+    """The widest and highest part of a visible scroll area's content that its viewport does not show."""
+    from PyQt5.QtWidgets import QScrollArea
+    areas = [area for area in window.findChildren(QScrollArea) if area.isVisible() and area.widget() is not None]
+    return [max((area.widget().width() - area.viewport().width() for area in areas), default=0),
+            max((area.widget().height() - area.viewport().height() for area in areas), default=0)]
+
+
+def _render_size(app: QApplication, captures: tuple[PageCapture, ...], output: Path,
+                 results: Path) -> dict[str, list[int]]:
+    """Render the captures of one window size; return the part of each page that its window hides."""
+    window = _open_window(captures[0].size_px)
     window.open_recorded_tutorial(results / TUTORIAL)
     _wait(app, lambda: window._pages["console"].result is not None, "the recorded tutorial")
-    scroll = {}
+    hidden = {}
     for capture in captures:
         window.navigate(capture.location)
         _fill_page(app, window, capture.location, results)
+        _select_tab(window, capture)
         picture = _settled_picture(app, window, capture.location)
         if not picture.save(str(output / capture.file_name)):
             raise OSError(f"could not write {output / capture.file_name}")
-        scroll[capture.file_name] = _horizontal_scroll_px(window)
+        hidden[capture.file_name] = _hidden_px(window)
     window.close()
     app.processEvents()
-    return scroll
+    return hidden
 
 
-def render_palette(palette: str, output: Path) -> None:
-    """Render one palette in this process; ``capture_all`` starts it with ``child_environment``."""
+def _styled_application(palette: str) -> QApplication:
+    """The application as ``desktop_app/main.py`` styles it, without this user's number format or plot style."""
+    import matplotlib
+    from PyQt5.QtCore import QLocale
     from PyQt5.QtGui import QFont
     from PyQt5.QtWidgets import QApplication
     from styles.appearance import apply_palette
     from styles.workspace_light import workspace_stylesheet
+    matplotlib.rcdefaults()
+    QLocale.setDefault(QLocale(QLocale.English, QLocale.UnitedStates))
     apply_palette(palette)
     app = QApplication([])
     app.setFont(QFont("Segoe UI", 10))
     app.setStyle("Fusion")
     app.setStyleSheet(workspace_stylesheet())
     app.setCursorFlashTime(0)
+    return app
+
+
+def render_palette(palette: str, output: Path) -> None:
+    """Render one palette in this process; ``capture_all`` starts it with ``child_environment``."""
     captures = planned_captures(palette)
-    scroll: dict[str, int] = {}
+    hidden: dict[str, list[int]] = {}
     start = Path.cwd()
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name).resolve()
+        _isolate_settings(folder / "settings.ini")
+        app = _styled_application(palette)
         results = _stage_workspace(folder)
         try:
             for size in dict.fromkeys(capture.size_px for capture in captures):
                 of_size = tuple(capture for capture in captures if capture.size_px == size)
-                scroll.update(_render_size(app, of_size, output, folder, results))
+                hidden.update(_render_size(app, of_size, output, results))
         finally:
             os.chdir(start)  # Windows cannot delete the folder a process stands in
-    (output / FACTS_NAME.format(palette=palette)).write_text(json.dumps(scroll), encoding="utf-8")
+    (output / FACTS_NAME.format(palette=palette)).write_text(json.dumps(hidden), encoding="utf-8")
 
 
 # ----------------------------------------------------------------------
@@ -230,7 +297,8 @@ def _update() -> int:
 
 
 def _check() -> int:
-    problem = font_problem(read_manifest()["fonts_sha256"])
+    manifest = read_manifest()
+    problem = font_problem(manifest["fonts_sha256"])
     if problem:
         print(f"not comparable: {problem}")
         return 2
@@ -240,6 +308,9 @@ def _check() -> int:
     for difference in differences:
         print(difference)
     print(f"{len(planned_captures()) - len(differences)} of {len(planned_captures())} captures are unchanged")
+    changed_versions = version_changes(manifest["versions"], toolkit_versions())
+    if changed_versions:
+        print(f"the captures were made with other packages: {changed_versions}")
     return 1 if differences else 0
 
 

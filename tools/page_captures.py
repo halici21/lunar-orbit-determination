@@ -3,9 +3,11 @@
 ``tools/capture_desktop_pages.py`` renders the pages; this module says which captures
 exist, which fonts they were drawn with and whether two captures are equal. Every
 workspace location of ``services.navigation`` is captured at each size of ``SIZES_PX`` on
-each palette, so a new page without a capture is an error, not a gap.
+each palette, so a new page without a capture is an error, not a gap. A window of those
+sizes shows the first screen only; ``WHOLE_SIZE_PX`` is high enough for every page without
+scrolling, and at that size every tab of ``TABS`` has its own capture, on one palette.
 
-The comparison is exact: text is drawn from the fonts of the machine by Qt's own raster
+The comparison is exact: text is drawn from the files of ``FONT_FILES`` by Qt's own raster
 engine, so on the recorded fonts a changed pixel is a changed page. On other fonts (other
 Windows versions, the hosted runners) the pixels say nothing about the application;
 ``font_problem`` names that case.
@@ -18,8 +20,10 @@ import json
 import os
 from pathlib import Path
 import sys
+from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,41 +33,56 @@ if str(ROOT / "desktop_app") not in sys.path:
 from services.navigation import TITLES  # noqa: E402
 from styles.appearance import PALETTES  # noqa: E402
 
-__all__ = ["CAPTURE_DIR", "FONT_FILES", "MANIFEST_NAME", "MANIFEST_SCHEMA", "SIZES_PX", "Difference", "PageCapture",
-           "compare_captures", "file_sha256", "font_hashes", "font_problem", "fonts_folder", "planned_captures",
-           "read_manifest", "write_manifest"]
+__all__ = ["CAPTURE_DIR", "FONT_FILES", "MANIFEST_NAME", "MANIFEST_SCHEMA", "SIZES_PX", "TABS", "WHOLE_PALETTE",
+           "WHOLE_SIZE_PX", "Difference", "PageCapture", "compare_captures", "file_sha256", "font_hashes",
+           "font_problem", "fonts_folder", "planned_captures", "read_manifest", "version_changes", "write_manifest"]
 
 CAPTURE_DIR = ROOT / "docs" / "images" / "pages"
 MANIFEST_NAME = "captures.json"
 MANIFEST_SCHEMA = "lunar-od-page-captures-v1"
 #: Window sizes of design brief §10, package D7.
 SIZES_PX: tuple[tuple[int, int], ...] = ((1440, 900), (1024, 700))
-#: Files behind the families that the stylesheet, the painters and the log ask for, and
-#: the symbol fonts that Qt falls back to for ◐, ✓ and ↺.
+#: Window of the whole-page captures. The height holds the longest page, Karşılaştır, with room to spare;
+#: ``tests/test_desktop_page_captures.py`` fails when a page has a hidden part at this size.
+WHOLE_SIZE_PX: tuple[int, int] = (1440, 1800)
+WHOLE_PALETTE = "workspace"
+#: Tab names, in order, of the pages that show one of several views. The render stops when a page has others.
+TABS: dict[str, tuple[str, ...]] = {
+    "console": ("Genel görünüm", "Hata ve kovaryans", "Artıklar", "Tutarlılık", "Yakınsama", "Yörünge", "Kayıtlar",
+                "Ürünler"),
+    "comparison": ("Grafikler", "Eşleşen kayıtlar", "İstatistikler", "Ayarlar ve kaynaklar", "Yorum sınırları"),
+    "archive": ("Koşular", "Raporlar ve grafikler", "Test koşuları"),
+}
+#: The only fonts that a render process sees: the files behind the families that the stylesheet, the painters
+#: and the log ask for, and the two symbol fonts, from which Qt takes the characters that those lack (◐, ✓, ▸).
 FONT_FILES: tuple[str, ...] = ("segoeui.ttf", "segoeuib.ttf", "seguisb.ttf", "SegUIVar.ttf", "CascadiaMono.ttf",
                                "consola.ttf", "consolab.ttf", "seguisym.ttf", "seguiemj.ttf")
 
 
 @dataclass(frozen=True)
 class PageCapture:
-    """One committed picture: a workspace location at one window size on one palette."""
+    """One committed picture: a workspace location, or one tab of it, at one window size on one palette."""
 
     location: str
     size_px: tuple[int, int]
     palette: str
+    tab: str | None = None
 
     def __post_init__(self) -> None:
         if self.location not in TITLES:
             raise ValueError(f"unknown workspace location {self.location!r}")
-        if self.size_px not in SIZES_PX:
+        if self.size_px not in (*SIZES_PX, WHOLE_SIZE_PX):
             raise ValueError(f"{self.size_px} is not a capture size")
         if self.palette not in PALETTES:
             raise ValueError(f"unknown palette {self.palette!r}")
+        if self.tab is not None and self.tab not in TABS.get(self.location, ()):
+            raise ValueError(f"{self.location} has no tab {self.tab!r}")
 
     @property
     def file_name(self) -> str:
         width, height = self.size_px
-        return f"{self.location}-{width}x{height}-{self.palette}.png".replace("_", "-")
+        tab = "" if self.tab is None else f"-tab{TABS[self.location].index(self.tab) + 1}"
+        return f"{self.location}{tab}-{width}x{height}-{self.palette}.png".replace("_", "-")
 
 
 @dataclass(frozen=True)
@@ -83,8 +102,11 @@ class Difference:
 def planned_captures(palette: str | None = None) -> tuple[PageCapture, ...]:
     """Every capture that must exist, in render order; only ``palette`` when it is given."""
     palettes = tuple(PALETTES) if palette is None else (palette,)
-    return tuple(PageCapture(location, size, name)
-                 for name in palettes for size in SIZES_PX for location in TITLES)
+    first_screens = [PageCapture(location, size, name)
+                     for name in palettes for size in SIZES_PX for location in TITLES]
+    whole = [PageCapture(location, WHOLE_SIZE_PX, WHOLE_PALETTE, tab)
+             for location in TITLES for tab in TABS.get(location, (None,))]
+    return (*first_screens, *(whole if WHOLE_PALETTE in palettes else ()))
 
 
 def file_sha256(path: Path) -> str:
@@ -110,7 +132,13 @@ def font_problem(recorded: dict[str, str | None], installed: dict[str, str | Non
     return "other font files than the recorded ones: " + ", ".join(changed) if changed else None
 
 
-def _pixels(path: Path) -> np.ndarray:
+def version_changes(recorded: dict[str, str], installed: dict[str, str]) -> str:
+    """The toolkit versions that differ from the recorded ones, or an empty string."""
+    return ", ".join(f"{name} {recorded.get(name)} became {installed.get(name)}"
+                     for name in sorted(recorded.keys() | installed.keys()) if recorded.get(name) != installed.get(name))
+
+
+def _pixels(path: Path) -> NDArray[np.uint8]:
     with Image.open(path) as image:
         return np.asarray(image.convert("RGB"))
 
@@ -144,23 +172,22 @@ def compare_captures(reference: Path, current: Path, diff_dir: Path | None = Non
     return tuple(differences)
 
 
-def write_manifest(folder: Path, versions: dict[str, str], horizontal_scroll_px: dict[str, int]) -> Path:
-    """Record the fonts, the toolkit versions and each capture's hash and sideways scroll range."""
+def write_manifest(folder: Path, versions: dict[str, str], hidden_px: dict[str, list[int]]) -> Path:
+    """Record the fonts, the toolkit versions, and each capture's hash and hidden part (width, height)."""
     names = [capture.file_name for capture in planned_captures()]
     payload = {
         "schema": MANIFEST_SCHEMA,
         "command": "python tools/capture_desktop_pages.py --update",
         "fonts_sha256": font_hashes(),
         "versions": versions,
-        "captures": {name: {"sha256": file_sha256(folder / name),
-                            "horizontal_scroll_px": horizontal_scroll_px[name]} for name in names},
+        "captures": {name: {"sha256": file_sha256(folder / name), "hidden_px": hidden_px[name]} for name in names},
     }
     path = folder / MANIFEST_NAME
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
     return path
 
 
-def read_manifest(folder: Path = CAPTURE_DIR) -> dict:
+def read_manifest(folder: Path = CAPTURE_DIR) -> dict[str, Any]:
     manifest = json.loads((folder / MANIFEST_NAME).read_text(encoding="utf-8"))
     if manifest.get("schema") != MANIFEST_SCHEMA:
         raise ValueError(f"{folder / MANIFEST_NAME}: unsupported schema {manifest.get('schema')!r}")
