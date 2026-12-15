@@ -31,6 +31,13 @@ with the commands, screenshots and checks that verified it.
 
 | Date | Area | Record |
 |---|---|---|
+| 2026-12-14 | Desktop scenario preview | [Senaryo two-column layout and live preview (D5)](desktop-scenario-preview-d5_2026-12-14.md) |
+| 2026-12-12 | Desktop run stages | [Koşu stages and live arc chart (D4)](desktop-run-stages-d4_2026-12-12.md) |
+| 2026-12-12 | Desktop trust panel | [Çözüm trust panel on the tutorial and LRO records (D3)](desktop-trust-panel-d3_2026-12-12.md) |
+| 2026-12-12 | Desktop motion | [Motion, reduced-motion setting and softer surfaces (M1)](desktop-motion-m1_2026-12-12.md) |
+| 2026-12-12 | Test evidence | [Test tiers in the archive, staleness, few-arc records](desktop-test-evidence_2026-12-12.md) |
+| 2026-12-12 | Workspace shell | [Shell D2: workflow navigation, context bar, bottom drawer](desktop-shell-d2_2026-12-12.md) |
+| 2026-12-12 | Design system | [Design foundation D1: tokens, components, two palettes](desktop-foundation-d1_2026-12-12.md) |
 | 2026-10-26 | Orbit preview | [Resume rotation from the inspected view](orbit-camera-resume_2026-10-26.md) |
 | 2026-10-25 | Orbit preview | [Pause the orbit camera for inspection](orbit-camera-control_2026-10-25.md) |
 | 2026-10-23 | Orbit preview | [Skip camera frames outside the viewport](orbit-preview-visibility_2026-10-23.md) |

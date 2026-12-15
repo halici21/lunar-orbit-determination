@@ -64,6 +64,8 @@ class EnvironmentController(QObject):
         if model is not None:
             args += ["--duration-h", str(model.duration_days * 24), "--state-step-s", str(model.state_step_s),
                      "--ephemeris-step-s", str(model.ephemeris_step_s), "--output-dir=" + model.output_dir]
+            if model.epoch_utc is not None:  # D5b: check the kernels at the run's own epoch
+                args.append("--epoch-utc=" + model.epoch_utc)
         self.worker.run(sys.executable, args, working_dir=str(PYTHON_PORT),
                         env={"PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
         self._deadline.start(60000)

@@ -8,7 +8,7 @@ from dataclasses import dataclass, fields, replace
 from pathlib import Path
 from typing import get_args, get_type_hints
 
-from models.scenario_model import ScenarioModel
+from models.scenario_model import FORM_FIELDS_ADDED_AFTER_ARCHIVES, ScenarioModel
 from services.run_archive import local_reference
 from services.scenario_execution import execution_payload, reconcile_saved_options
 from services.tracking_results import load_tracking_results, ResultLoadError, LoadCancelled
@@ -37,8 +37,11 @@ def effective_config_differences(effective, current):
 
 
 def form_from_mapping(form):
-    """Native job forms are complete, typed snapshots, not partial presets."""
+    """Native job forms are complete, typed snapshots, not partial presets. A form written before a
+    field existed (``FORM_FIELDS_ADDED_AFTER_ARCHIVES``) ran with that field's recorded value."""
     expected = {field.name for field in fields(ScenarioModel)}
+    if isinstance(form, dict):
+        form = {**{k: v for k, v in FORM_FIELDS_ADDED_AFTER_ARCHIVES.items() if k not in form}, **form}
     if not isinstance(form, dict) or set(form) != expected:
         raise ResultLoadError("Kayıtlı formun alanları bu sürümle uyuşmuyor; eksik/fazla ayarlar tahmin edilmedi.")
     for name, hint in get_type_hints(ScenarioModel).items():

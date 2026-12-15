@@ -2,6 +2,117 @@
 
 ## Unreleased
 
+- Re-frozen (owner-authorized 2026-12-15, single-branch merge): the desktop stack (D4, D5b)
+  and the scenario-runner ephemeris tail (PR #172) both re-froze
+  `examples/run_scenario_config.py`. They change different lines and merge into one file
+  with no new edits (`af07cf5d...` + `978c82ce...` -> `2603b339...`); both identities stay
+  in `refrozen_history_sha256` and in the R2 gate tables.
+- Re-frozen (owner-authorized 2026-12-14, desktop D5b): a scenario config may name its
+  own `epoch_utc` (UTC, `YYYY-MM-DD HH:MM:SS`) and `initial_orbit_moon_pa`: Keplerian
+  elements of the state in a rotating lunar principal-axes frame (`MOON_PA_DE440` by
+  default, or `MOON_PA_DE421`) at that epoch, the convention of
+  `fixtures/spice_snapshots.json`. Both or neither; without them the fixture's epoch and
+  state are used and every result is bit-identical. `run_configured_scenario` turns the
+  elements into the MCI J2000 state with SPICE `sxform` and the truth GM (new
+  `src/lunar_od/initial_orbit.py`, Vallado 2013 Algorithm 10). `run_configured_scenario`
+  also takes `measurement_callback` (default `None`): it sees the truth, the visibility
+  mask and the measurement arcs before the solve and may stop the run (the Senaryo
+  geometry preview, `desktop_app/services/scenario_geometry.py`). New identities of
+  `src/lunar_od/scenario_config.py` and `examples/run_scenario_config.py` in
+  `docs/development/path-migration.json` and the R2 protection gate.
+- The run provenance (`*_run_provenance.json`) records `run_options.initial_state_mci_j2000_m_mps`
+  and `run_options.initial_state_source` for every scenario run.
+- `tests/test_desktop_bridge_provenance.py` expected the bridge identity of the 2026-11-08
+  consolidation; the D4 re-freeze had moved it. It now expects the D5b identity and keeps
+  D4 recorded.
+- Desktop D5b: the Senaryo form has the fields `epoch_utc` and `initial_orbit` (both
+  `null` by default) and submits them as the config's `epoch_utc` and
+  `initial_orbit_moon_pa` only when set. The `form` object of `job.json` and
+  `submission.json` therefore has two more keys; archived forms without them load with
+  both `null` (`FORM_FIELDS_ADDED_AFTER_ARCHIVES`). The "Yörünge ve epok" step has an
+  editable UTC epoch and a "Fikstüre dön" button; the orbit designer has "Senaryoya
+  gönder". `desktop_app/environment_probe.py` takes `--epoch-utc`, and the pre-run check
+  samples the kernels from the form's epoch. New `units.km_to_m`, `units.deg_to_rad`,
+  `units.rad_to_deg` (NIST SP 811 Table 6).
+- Desktop D5b: "Geometri önizlemesi" on the Senaryo preview column computes, in its own
+  process (`desktop_app/geometry_probe.py`), the form's truth orbit (3D), the station
+  contact plan and the measurement rows per station, from the runner's own measurement
+  stage; it solves nothing. `StoredOrbit` takes an optional `title`.
+
+- Senaryo two-column layout and live preview (D5): four steps (Yörünge ve epok,
+  İstasyonlar ve ölçümler, Kuvvet modeli, Kestirici) on the left; on the right a live
+  preview with form validation, epoch (UTC), frame, initial-state source, seeds, the
+  truth force-model terms and fingerprint, and the planned arc windows. An invalid form
+  blocks `Koşuyu başlat` and names the field; a SPICE error shows an ErrorPanel with an
+  Ayarlar › Ortam button. See `docs/development/desktop-scenario-preview-d5_2026-12-14.md`.
+- **Breaking (desktop):** the Senaryo JSON preview is the submission document
+  `lunar-od-desktop-submission-v1` (`schema`, `config`, `options`, `form`). It is
+  byte-identical to the new `submission.json` that `prepare_desktop_job` writes into each
+  job folder; before, the preview showed the form alone. `Kaydet…` and `Aç…` still use
+  the form, so `Aç…` refuses a document copied with `Kopyala` and names its fields.
+- **Breaking (desktop):** `execution_payload` checks the 250 000 planned-window limit on
+  the runner's grid end, as `planned_segments` does, not on the duration alone;
+  `submission_text` refuses text that UTF-8 cannot write; the preview refuses a
+  prescribed plan in which no window can become an arc. The runner refused all three
+  later.
+- New `src/lunar_od/units.py` (common layer): `m_to_km`, `h_to_s`, `days_to_h` and
+  `days_to_s`, tested against NIST SP 811 (2008), section 4.3, Table 5 and section 5.1.1,
+  Table 6 (`nist_sp811_2008` in `docs/references.bib`).
+- Desktop preflight: the SPICE check of the environment probe failed on every machine
+  since WP7.4 (a relative import in the path-loaded `spice_loader.py`), so
+  `Koşuyu başlat` always opened Ayarlar. It now uses the package loader with its
+  manifest check. A kernel file missing from an existing folder is reported as
+  "Dosya eksik" instead of the OS text.
+- Koşu stages and live arc chart (D4): a scenario job prints `LUNAR_OD_STAGE` events
+  (`desktop_app/services/run_stages.py`); the Koşu page shows kernel yükleme → ölçüm
+  üretimi → yay çözümü i/N → rapor and one point per finished arc (BLS-LM and SRIF
+  final cost on a log axis, SR-UKF normalized mean NIS against its expected 1). A
+  failed or cancelled job names the stage it stopped in and lists the files it left;
+  "Sonucu aç" is "Çözümü aç". See `docs/development/desktop-run-stages-d4_2026-12-12.md`.
+- Re-frozen (owner-authorized 2026-12-12): `lunar_od.scenarios.run_batch_arc_sequence`
+  takes an optional `arc_callback(arc_index, arc_count, arc_result)`, called after each
+  serial arc and refused with `parallel=True`; `examples/run_scenario_config.py`
+  `run_configured_scenario` takes optional `stage_callback(stage, arc_count)` and
+  `arc_callback`. Without them every result is bit-identical. New identities in
+  `docs/development/path-migration.json` and the R2 protection gate.
+- Çözüm trust panel (D3): a header with the 3σ position uncertainty and four status
+  tiles (residual RMS, convergence, average NIS against its 95 % χ² interval, position
+  error), the tabs Artıklar, Tutarlılık, Yakınsama and Ürünler, and a provenance strip.
+  Optional `<run>_convergence.csv` and `<run>_pass_residuals.csv` evidence files;
+  `tools/export_lro_console_record.py` writes the F2p LRO fit as a desktop record
+  (`docs/media/desktop/data/lro_f2p_s1/`). See
+  `docs/development/desktop-trust-panel-d3_2026-12-12.md`.
+- **Breaking (desktop):** the Çözüm tab "Grafikler" is "Hata ve kovaryans"; Kayıtlar
+  moved after Yörünge. `services.run_details.inspect_run` adds `trust_records`. A
+  saved workspace session stores the tab index, so a session saved before this change
+  reopens on another Çözüm tab.
+- Desktop motion (M1): the bottom drawer slides, a sidebar bar glides to the highlighted
+  entry, the context bar fades in on a new run, and running states breathe; 150-200 ms,
+  deceleration easing. Ayarlar › Görünüm › Hareket (system / on / off) and
+  `LUNAR_OD_MOTION` switch it; the Windows animation setting is followed and an
+  unreadable setting turns motion off. Softer radii. Tests run with motion off. See
+  `docs/development/desktop-motion-m1_2026-12-12.md`.
+- Test evidence: `tools/run_tier.py desktop` (kernel-free offscreen Qt tests); every tier
+  run records its tier and level counts in `results/test_runs/`; the desktop Arşiv ›
+  Test koşuları tab shows each tier's latest verdict (↺ Eski after three days, on another
+  commit or with uncommitted changes) and runs a tier on Koşu. New one- and two-arc record
+  tests. See `docs/development/desktop-test-evidence_2026-12-12.md`.
+- Desktop shell (D2): workflow sidebar (Akış, Araçlar, Ayarlar), `Alt+1…8` remapped
+  to the sidebar order, Karşılaştır entry, two-tab Görünürlük with the orbit designer
+  as its own entry, run context bar and the shared "Günlük · Mesajlar · Tanılama"
+  drawer. See `docs/development/desktop-shell-d2_2026-12-12.md`.
+- **Breaking (desktop):** `app._NAV`, `_PRIMARY_NAV`, `_TOOL_NAV`, `_WORKSPACE_NAV`,
+  `_TITLES` and `_VISIBILITY_ROUTES` are removed; the sidebar model is
+  `desktop_app/services/navigation.py`. `VisibilityWorkspaceController.tabs` has two
+  tabs; use `show_tab(2)` and `view_changed` for the orbit designer view.
+- Desktop (design brief D1): `styles/tokens.py` adds the status tokens (glyph, word, colour per palette; every colour
+  meets WCAG 2.2 4.5:1 on its palette grounds), the type scale and spacing; `widgets/status_pill.py`,
+  `widgets/readouts.py` (`HeroValue`, `MetricTile`), `widgets/states.py` (`EmptyState`, `ErrorPanel`) and
+  `widgets/time_plot.py` (`TimePlot` on a UTC axis with a ±n·σ band, rejected-point markers and a shared
+  `TimeCursorGroup`). No page uses them yet; D3–D5 adopt them.
+- **Breaking (desktop):** the `modern`, `gece` and `orchid` palettes are retired (decision K2); `workspace` (dark,
+  default) and `workspace_light` remain. A saved retired choice loads the default and the Settings page says so.
+  `styles.appearance.apply_palette` now raises `ValueError` for an unknown palette name instead of falling back.
 - **Fix: eight SPICE example reports run again.** `formal_handoff_report.py`,
   `formal_bias_handoff_report.py`, `formal_handoff_process_noise_report.py`,
   `long_visibility_od_report.py`, `long_visibility_rr_od_report.py`,
@@ -10,6 +121,15 @@
   epoch and stopped with `EphemerisCoverageError` when VODE Adams stepped past it. They
   now sample one hour further. They also find `fixtures/` and write `results/` from the
   script's location, so they run from the repository root. The coverage check in
+- **Fix: the scenario runner and desktop bridge run the default SRIF scenario again.**
+  `examples/run_scenario_config.py` sampled the ephemeris only up to the last truth
+  epoch. The estimators' VODE Adams propagation stepped up to 78 s past it, so the
+  default 4 h scenario with SRIF (and UKF, and BLS-LM range-rate cold start) stopped
+  with `EphemerisCoverageError`; one BLS-LM case sometimes wrote results after the
+  error was swallowed inside the integrator. The runner now samples the ephemeris
+  3600 s further and records `ephemeris_tail_s` in its run provenance. Truth and
+  measurements do not change; the last arc's BLS-LM estimate moves by at most 1e-5 m.
+  Owner-authorized re-freeze `511641de...` -> `978c82ce...`. The coverage check in
   `lunar_od.ephemeris` is unchanged.
 
 - **Fix: two-way Doppler examples keep their SPICE kernels.**
@@ -43,6 +163,12 @@
   inherited `PYTHONPATH` is still discarded. Each runner builds the environment in a new `child_environment`
   function; tier selections, the public test list and the data isolation are unchanged. CI installs the same
   checkout, so there the same code is tested.
+- `lunar_od.lunar_radiation`: the cap quadrature takes its azimuth axis from the Sun direction projected on the
+  nadir tangent plane, not from a fixed seed axis that switched at `|z_x| = 0.9`. The old switch made the sum jump
+  by up to 4.5e-4 of the acceleration. `LunarRadiationOptions` now defaults to 120 x 144 nodes (was 60 x 72). The
+  worst error against the adaptive cap integral falls from 6.8e-4 to 9.0e-5, the 6-, 42- and 48-state paths now
+  agree to 3.3e-6 m (L_G6 passes), and a call costs about 4x more (estimate). The acceleration with LRP on changes
+  by up to about 7e-4 relative (estimate from the two errors); paths with LRP off do not change (WP3.2 S2-B/S2-D).
 - `filters.py` EU M7 stage 2 (owner-authorised re-freeze `2115361d...` -> `53f6955e...`): new opt-in
   `UnscentedTransformConfig.covariance_update`. `"downdate"` (default) is bitwise unchanged; `"qr"` forms the SR-UKF
   posterior factor by one QR of the sigma-point array (`lunar_od.sqrt_update.qr_measurement_update`) instead of `m`

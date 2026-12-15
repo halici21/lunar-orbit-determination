@@ -14,7 +14,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt5.QtWidgets import QApplication, QLabel
 
-from app import _NAV, _TITLES
+from services.navigation import ENTRIES, TITLES
 from controllers.run_monitor_controller import RunMonitorController
 from controllers.system_pages_controller import SettingsController
 
@@ -30,10 +30,10 @@ def _app():
 
 def test_desktop_navigation_exposes_the_workspace_and_its_tools():
     _app()
-    nav_ids = [page_id for page_id, _label, _hint in _NAV]
-    assert nav_ids == ["scenario", "run_monitor", "archive", "console", "stations", "visibility",
-                       "ground_track", "orbit_designer", "settings"]
-    assert set(nav_ids).issubset(set(_TITLES))
+    nav_ids = [entry.page_id for entry in ENTRIES]
+    assert nav_ids == ["scenario", "run_monitor", "console", "comparison", "archive", "stations",
+                       "visibility", "orbit_designer", "settings"]
+    assert set(nav_ids).issubset(set(TITLES))
 
 
 def test_settings_page_loads_offscreen_without_model_settings():

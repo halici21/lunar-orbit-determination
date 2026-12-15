@@ -1,0 +1,46 @@
+{
+  "record": "desktop-shell-d2_2026-12-12.md",
+  "base_commit": "0994a1330619a6e218cdba3f524b515d2b181d59",
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen",
+    "python": "3.13.2",
+    "numpy": "2.4.3",
+    "pyqt5": "5.15.11",
+    "qt": "5.15.2",
+    "pyqtgraph": "0.14.0",
+    "pytest": "9.1.1",
+    "profile": "requirements/windows.txt installed in a worktree .venv, package installed with pip install -e . --no-deps"
+  },
+  "checks": [
+    {
+      "command": "python tools/run_tier.py commit",
+      "result": "1731 passed, 13 skipped, 2047 deselected, 15 xfailed, 41 subtests passed in 719.61 s",
+      "note": "kernel-free L0 + L1 + L7; excludes qt"
+    },
+    {
+      "command": "python -m pytest -m \"qt and not slow and not spice and not campaign\"",
+      "result": "361 passed, 1 skipped, 3444 deselected in 152.58 s",
+      "note": "run before the drawer height changed from 260 px to 200 px; the shell, navigation and workflow tests were rerun after it: 31 passed"
+    },
+    {
+      "command": "python tools/check_repository.py",
+      "result": "597 migrated paths; 409 preserved byte identities; 222 documents / 774 local links; no errors"
+    }
+  ],
+  "captures": {
+    "command": "python tools/capture_desktop_shell.py docs/images",
+    "size_px": [1440, 900],
+    "input": "docs/media/desktop/data/tutorial_seed_41000_ukf_updates.csv (recorded synthetic tutorial run)",
+    "files": {
+      "docs/images/desktop-d2-shell-workspace.png": "deaa7e5faabeba029af56fd84f115ce94667e6e3c8307851724e093d419f48c9",
+      "docs/images/desktop-d2-shell-workspace-light.png": "7a0771f678fcdc85346b6dea6ed3fa29522d25cecca2e20f58a680054e2d23f6"
+    },
+    "note": "the message time in the drawer is the local wall-clock time of the capture"
+  },
+  "test_changes": {
+    "tests/test_workflow_polish.py": "sidebar order, two-tab Görünürlük, designer view without tab bar, view highlights its owner",
+    "tests/test_pytest_desktop_app.py": "sidebar ids read from services.navigation in the new order",
+    "tests/test_mission_overview.py": "sidebar ids read from services.navigation",
+    "tests/test_recorded_run_workspace.py": "Karşılaştır is highlighted on the comparison page (it has its own entry)"
+  }
+}

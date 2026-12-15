@@ -710,8 +710,16 @@ def run_batch_arc_sequence(
     parallel: bool = False,
     srp=None,
     propagation_profile=None,
+    arc_callback: Callable[[int, int, ArcResult], None] | None = None,
 ) -> ScenarioResult:
-    """Run BLS/LM, SRIF, or UKF over prepared arcs with cold, hot, or formal starts."""
+    """Run BLS/LM, SRIF, or UKF over prepared arcs with cold, hot, or formal starts.
+
+    ``arc_callback(arc_index, arc_count, arc_result)`` is called after each arc
+    of the serial loop (desktop D4 run stages); it observes and changes nothing.
+    It is refused with ``parallel=True``, where arcs finish out of order.
+    """
+    if parallel and arc_callback is not None:
+        raise ValueError("arc_callback reports arcs in order; it is not valid with parallel=True.")
     propagation_profile = resolve_profile(srp, propagation_profile)
     _fast_sigma = None
     if ephemeris is not None and estimator_type == "ukf" and propagation_profile is None:
@@ -1309,6 +1317,8 @@ def run_batch_arc_sequence(
                 posterior_sqrt_information=posterior_sqrt_information,
             )
         )
+        if arc_callback is not None:
+            arc_callback(arc_index, len(arcs), results[-1])
 
         previous_estimate = x_est.copy()
         previous_t0 = handoff_epoch_s

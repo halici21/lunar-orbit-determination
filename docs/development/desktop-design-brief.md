@@ -263,7 +263,8 @@ receipt JSON (the existing `docs/development/*_<date>.md` convention).
 | D2 | Navigation of §5.1, `ContextBar`, `BottomDrawer` | `Alt+N` shortcuts remapped and tested; no page reachable twice |
 | D3 | Çözüm trust panel (§9.3) on recorded runs | the tutorial record and one LRO record render every tab or an explicit "kayıt yok" |
 | D4 | Koşu stages and live chart (§9.2) | stage events come from the worker; cancel and failure paths tested |
-| D5 | Senaryo two-column layout and live preview (§9.1); orbit designer hand-off | preview and submitted JSON are byte-identical for the same inputs |
+| D5 | Senaryo two-column layout and live preview (§9.1) | preview and submitted JSON are byte-identical for the same inputs |
+| D5b | Initial state and epoch in the scenario config (re-freeze of `scenario_config.py` and `run_scenario_config.py`); `Yörünge tasarımı → Senaryoya gönder`; geometry preview (3D orbit, contact Gantt, measurement counts) | split from D5 by the owner (2026-12-12); the re-freeze and this criterion need the owner's approval |
 | D6 | Karşılaştır alignment checklist; Görünürlük merge | |
 | D7 | Screenshot regression with the offscreen harness; README, tutorial and `docs/images` refreshed | captures of every page at 1440 × 900 and 1024 × 700 in the repository |
 

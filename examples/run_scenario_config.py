@@ -52,6 +52,10 @@ from lunar_od.run_provenance import (  # noqa: E402
     write_run_provenance,
 )
 from lunar_od.scenario_config import scenario_earth_orientation_profile  # noqa: E402
+from lunar_od.initial_orbit import (  # noqa: E402
+    initial_state_mci_j2000,
+    require_complete_initial_conditions,
+)
 from lunar_od.station_frames import require_measured_earth_orientation  # noqa: E402
 from lunar_od.thesis_matrix import (  # noqa: E402
     THESIS_COLD_START_SIGMA_POS_M,
@@ -60,6 +64,12 @@ from lunar_od.thesis_matrix import (  # noqa: E402
     THESIS_MAX_GAP_S,
     THESIS_MIN_ELEVATION_DEG,
 )
+
+#: Ephemeris table length past the last truth epoch [s]. The estimators propagate with VODE Adams,
+#: which steps past the requested epoch and interpolates back (up to 78 s past it, measured on the
+#: default 4 h SRIF scenario on 2026-12-11), and MoonCenteredEphemeris refuses queries more than
+#: 10 s outside its table. Same tail as the example reports of PR #154.
+EPHEMERIS_TAIL_S = 3600.0
 
 
 def main(argv=None) -> int:
@@ -101,7 +111,16 @@ def run_configured_scenario(
     manifest_dir=None,
     desktop_options=None,
     artifact_callback=None,
+    stage_callback=None,
+    arc_callback=None,
+    measurement_callback=None,
 ):
+    # D4: stage_callback(stage, arc_count) marks the kernel, measurement, solve
+    # and report stages; arc_callback goes to run_batch_arc_sequence. Both only
+    # observe the run (desktop Koşu page); None leaves it unchanged.
+    # D5b: measurement_callback(**geometry) sees the truth, the visibility mask and the
+    # measurement arcs before the solve (desktop Senaryo geometry preview); it may stop
+    # the run by raising. None leaves the run unchanged.
     # R0A runtime defense-in-depth: directly constructed ScenarioConfig objects
     # bypass loader validation, so the Earth-J2 fail-closed gate must also fire
     # here, before any file access, SPICE load, or propagation call.
@@ -115,6 +134,8 @@ def run_configured_scenario(
     validate_official_earth_j2_support(
         config.enable_earth_j2, context="run_configured_scenario"
     )
+    # D5b: a scenario names its epoch and initial orbit together or not at all.
+    require_complete_initial_conditions(config.epoch_utc, config.initial_orbit_moon_pa)
     # Stage A — configuration + accidental-mismatch parity, using config-derived
     # specs (default GM). Raises here (fixture read 0, SPICE 0, propagation 0)
     # on Earth-J2, unsupported harmonics, a missing mismatch reason, or an
@@ -135,7 +156,7 @@ def run_configured_scenario(
 
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     initial = fixture["initial_state"]
-    epoch_utc = fixture["epoch_utc"]
+    epoch_utc = fixture["epoch_utc"] if config.epoch_utc is None else config.epoch_utc
 
     x0_mci = np.asarray(initial["state_mci_j2000_m_mps"], dtype=float)
     # WP1.2: GMs of the selected ephemeris generation, not the snapshot's gm_de431
@@ -193,7 +214,7 @@ def run_configured_scenario(
     t_eval_s = np.arange(0.0, config.duration_h * 3600.0 + config.sample_step_s, config.sample_step_s)
     options = desktop_options or {}
     ephem_step = options.get("ephemeris_step_s", THESIS_EPHEMERIS_STEP_S)
-    t_ephem_s = np.arange(0.0, config.duration_h * 3600.0 + ephem_step, ephem_step)
+    t_ephem_s = np.arange(0.0, config.duration_h * 3600.0 + EPHEMERIS_TAIL_S + ephem_step, ephem_step)
     all_stations_by_name = {station.name: station for station in range_rate_stations()}
     network = thesis_network_by_name(config.network)
     stations = [all_stations_by_name[name] for name in network.station_names]
@@ -202,9 +223,17 @@ def run_configured_scenario(
 
     # F2 WP2.4: the scenario's Earth-orientation profile (None keeps the process default).
     earth_profile = scenario_earth_orientation_profile(config)
+    _report_stage(stage_callback, "kernels", None)
     load_spice_kernels(earth_orientation=earth_profile)
     try:
+        _report_stage(stage_callback, "measurements", None)
         et0 = float(spice.str2et(epoch_utc))
+        if config.initial_orbit_moon_pa is not None:
+            # D5b: elements in the rotating lunar PA frame at et0, turned into MCI J2000
+            # with sxform and the truth GM (lunar_od.initial_orbit).
+            x0_mci = initial_state_mci_j2000(
+                config.initial_orbit_moon_pa, et0, _truth_runtime["mu_moon_m3_s2"]
+            )
         earth_span = (et0, et0 + float(t_eval_s[-1]))
         if config.earth_orientation == "measured_only":
             require_measured_earth_orientation(earth_span)
@@ -281,8 +310,15 @@ def run_configured_scenario(
         arcs = tuple(_with_estimator_ephemeris(arc, estimator_ephemeris) for arc in arcs)
         if options.get("max_arcs") is not None:
             arcs = arcs[:options["max_arcs"]]
+        if measurement_callback is not None:
+            measurement_callback(
+                t_eval_s=t_eval_s, truth=truth, stations=tuple(stations),
+                visibility_mask=vis_mask_raw, segments=(seg_starts, seg_ends),
+                arcs=arcs, measurement_type=config.measurement_type, epoch_utc=epoch_utc,
+            )
         if desktop_options is not None and not arcs:
             raise ValueError("Seçilen zaman, ağ ve yay ayarlarıyla ölçüm yayı oluşmadı.")
+        _report_stage(stage_callback, "solve", len(arcs))
         cold_bank = make_cold_start_bank(
             len(arcs),
             THESIS_COLD_START_SIGMA_POS_M * float(cold_start_scale),
@@ -324,7 +360,9 @@ def run_configured_scenario(
                                      THESIS_COLD_START_SIGMA_VEL_MPS * float(cold_start_scale)),
             j2_moon=_estimator_runtime["j2_moon"],
             **model_options(_estimator_runtime.get('srp'), config.propagation_profile),
+            arc_callback=arc_callback,
         )
+        _report_stage(stage_callback, "report", len(arcs))
         # Persist the canonical side manifest into the scenario output bundle and
         # attach the SAME provenance (fingerprints, manifest SHA from the actual
         # file bytes) to the result. The CSV never carries a manifest SHA that
@@ -356,9 +394,15 @@ def run_configured_scenario(
                 },
                 run_options={
                     "ephemeris_step_s": float(ephem_step),
+                    "ephemeris_tail_s": EPHEMERIS_TAIL_S,
                     "cold_start_scale": float(cold_start_scale),
                     "desktop_options": dict(options),
                     "epoch_utc": epoch_utc,
+                    "initial_state_mci_j2000_m_mps": [float(value) for value in x0_mci],
+                    "initial_state_source": (
+                        "fixtures/spice_snapshots.json" if config.initial_orbit_moon_pa is None
+                        else "initial_orbit_moon_pa"
+                    ),
                 },
                 earth_orientation=earth_orientation_record(earth_profile, config.earth_orientation, earth_span),
             ),
@@ -369,6 +413,11 @@ def run_configured_scenario(
         return final_result
     finally:
         spice.kclear()
+
+
+def _report_stage(stage_callback, stage: str, arc_count: int | None) -> None:
+    if stage_callback is not None:
+        stage_callback(stage, arc_count)
 
 
 def _ephemeris_identity(ephemeris):

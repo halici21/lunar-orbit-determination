@@ -55,6 +55,10 @@ class ScenarioModel:
     ukf_kappa: float = 0.0
     ukf_covariance_inflation: float = 1.0
     ukf_nis_gate: Optional[float] = None
+    # D5b: the run's epoch (UTC) and initial orbit (lunar_od.initial_orbit elements, SI and
+    # rad); both None runs the fixture's epoch and state (services.initial_orbit_form).
+    epoch_utc: Optional[str] = None
+    initial_orbit: Optional[dict] = None
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -76,6 +80,11 @@ class ScenarioModel:
     @classmethod
     def from_json(cls, s: str) -> "ScenarioModel":
         return cls.from_dict(json.loads(s))
+
+
+#: Form fields added after desktop run archives existed, with the value an archived form
+#: written before the field ran with (services.archived_scenario.form_from_mapping).
+FORM_FIELDS_ADDED_AFTER_ARCHIVES: dict[str, object] = {"epoch_utc": None, "initial_orbit": None}
 
 
 # Built-in scenario presets ---------------------------------------------------

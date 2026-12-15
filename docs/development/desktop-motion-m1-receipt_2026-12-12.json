@@ -1,0 +1,48 @@
+{
+  "record": "desktop-motion-m1_2026-12-12.md",
+  "base_commit": "6cf86e44",
+  "tested_commit": "46b24638",
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen, LUNAR_OD_MOTION=0 (tests/conftest.py)",
+    "python": "3.13.2",
+    "pyqt5": "5.15.11",
+    "qt": "5.15.2",
+    "pytest": "9.1.1",
+    "profile": "requirements/windows.txt installed in a worktree .venv, package installed with pip install -e . --no-deps"
+  },
+  "checks": [
+    {
+      "command": "python tools/run_tier.py commit",
+      "result": "1750 passed, 13 skipped, 2080 deselected, 15 xfailed, 41 subtests passed in 633.38 s",
+      "record": "results/test_runs/local_20261212T175408Z_20600.json (tier commit, clean tree)"
+    },
+    {
+      "command": "python tools/run_tier.py desktop",
+      "result": "391 passed, 1 skipped, 3466 deselected in 125.35 s",
+      "record": "results/test_runs/local_20261212T175633Z_39236.json (tier desktop, clean tree)",
+      "note": "15 more than T1: tests/test_desktop_motion.py"
+    },
+    {
+      "command": "python tools/check_repository.py",
+      "result": "597 migrated paths; 409 preserved byte identities; no errors once this receipt exists"
+    }
+  ],
+  "sources": {
+    "google2014materialmotion": "https://m1.material.io/motion/duration-easing.html read 2026-12-12: desktop 150-200 ms; deceleration curve cubic-bezier(0, 0, 0.2, 1)",
+    "w3c2018wcag21": "WCAG 2.1 SC 2.3.1 and SC 2.3.3 (not re-read in this session; criterion numbers and titles from the published recommendation)"
+  },
+  "captures": {
+    "commands": ["python tools/capture_desktop_shell.py OUT --view shell", "python tools/capture_desktop_shell.py OUT --view tests"],
+    "size_px": [1440, 900],
+    "motion": "off (end states)",
+    "files": {
+      "docs/images/desktop-m1-shell-workspace.png": "b9961085b4652531592f67173e850b6c4a98aa8130bdf7deffd664e5905ecbdb",
+      "docs/images/desktop-m1-shell-workspace-light.png": "8ec9f66cf3b9f50f918b5870e30afa3d4be274003d1ffd27ead6b38549be7325",
+      "docs/images/desktop-m1-tests-workspace.png": "ed22ff4589ab2cf6df5dae591aa82b48af66254d6882b7f08b1c1c9abe126702",
+      "docs/images/desktop-m1-tests-workspace-light.png": "bdb6a0fa3908c35ce37919437b0724686b4d1cfb932fde6c2e31cce4261dc98c"
+    }
+  },
+  "test_changes": {
+    "tests/conftest.py": "sets LUNAR_OD_MOTION=0 by default so no test depends on animation timing or the Windows setting"
+  }
+}

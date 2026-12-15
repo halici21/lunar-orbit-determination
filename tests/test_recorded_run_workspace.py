@@ -413,7 +413,7 @@ def test_native_navigation_archive_to_comparison_to_console(app, tmp_path):
         comparison = window._pages["comparison"]
         wait(app, lambda: comparison.comparison is not None)
         assert window.pageStack.currentWidget() is comparison
-        assert window._nav_btns["archive"].isChecked()  # comparison lives inside Arşiv
+        assert window._nav_btns["comparison"].isChecked()  # Karşılaştır has its own entry
         assert {Path(comparison.comparison.left.sources[0]["path"]), Path(comparison.comparison.right.sources[0]["path"])} == {a, b}
         comparison.open_source(0)
         console = window._pages["console"]

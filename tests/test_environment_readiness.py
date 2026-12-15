@@ -80,6 +80,15 @@ def test_empty_kernel_and_directory_named_as_kernel_block_spice(tmp_path, file_o
     assert calls == []
 
 
+def test_missing_kernel_file_is_reported_without_repeating_the_folder_path(tmp_path, file_only):
+    folder = tmp_path / "kernels"
+    folder.mkdir()
+    report = readiness.inspect_environment(kernel_dir=folder)
+    assert report["checks"][0] == {"name": "Kernel klasörü", "status": "ok", "detail": str(folder.resolve())}
+    assert [row["detail"] for row in report["kernels"]] == ["Dosya eksik"] * len(REQUIRED_KERNELS)
+    assert report["ready"] is False
+
+
 def test_import_failure_retains_complete_kernel_inventory(tmp_path, monkeypatch):
     folder = make_kernels(tmp_path / "kernels")
     monkeypatch.setattr(readiness, "_runtime_checks", lambda: [
@@ -181,6 +190,91 @@ def test_real_probe_rejects_corrupt_kernels_without_blocking_event_loop(tmp_path
         timer.stop()
         worker.cancel()
         worker._proc.waitForFinished(2000)
+
+
+def test_real_probe_accepts_the_installed_kernels_with_their_manifest_check():
+    """The preflight must pass where the run's own loader passes (defect found in D5).
+
+    Since WP7.4 ``load_spice_kernels`` imports ``lunar_od.kernel_manifest``; the probe ran it
+    from a path-loaded copy, so every real check failed with a relative-import error and the
+    Senaryo start button never launched a run. The probe now calls the package loader.
+    """
+    import subprocess
+    from lunar_od import spice_loader
+    try:
+        kernel_dir = spice_loader.resolve_kernel_dir(spice_loader.default_kernel_candidates())
+        spice_loader.required_kernel_paths(kernel_dir)
+    except OSError as exc:
+        pytest.skip(f"SPICE kernels unavailable: {exc}")
+    completed = subprocess.run(
+        [sys.executable, "-u", str(readiness.ROOT / "desktop_app/environment_probe.py"),
+         "--kernel-dir", str(kernel_dir), "--duration-h", "24"],
+        capture_output=True, text=True, encoding="utf-8", timeout=120,
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    reports = [json.loads(line.removeprefix("LUNAR_OD_ENVIRONMENT ")) for line in completed.stdout.splitlines()
+               if line.startswith("LUNAR_OD_ENVIRONMENT ")]
+    assert completed.returncode == 0 and len(reports) == 1, completed.stderr[-2000:]
+    spice_row = next(row for row in reports[0]["checks"] if row["name"] == "SPICE yükleme / örnek epoklar")
+    assert spice_row["status"] == "ok", spice_row["detail"]
+    assert reports[0]["ready"] is True
+
+
+def test_real_probe_rejects_a_spice_valid_kernel_the_manifest_does_not_know(tmp_path):
+    """The preflight runs the manifest check of the run's loader, not only SPICE (D5 review).
+
+    ``pck00010.tpc.txt`` ends in a comment block, so one more comment line keeps it valid for
+    SPICE but changes its SHA-256: only ``lunar_od.kernel_manifest`` can reject it. A preflight
+    without that check would call this kernel set ready.
+    """
+    import shutil
+    import subprocess
+    from lunar_od import spice_loader
+    try:
+        paths = spice_loader.required_kernel_paths(
+            spice_loader.resolve_kernel_dir(spice_loader.default_kernel_candidates()))
+    except OSError as exc:
+        pytest.skip(f"SPICE kernels unavailable: {exc}")
+    folder, edited = tmp_path / "kernels", "pck00010.tpc.txt"
+    folder.mkdir()
+    linked = []
+    try:
+        for path in paths:
+            target = folder / path.name
+            # A hard link reads the same bytes without a 160 MB copy; the test writes only the
+            # edited copy. Only a writable kernel is linked: on Windows a link to a read-only file
+            # cannot be deleted, and pytest's cleanup would then clear the read-only attribute,
+            # which the link shares with the installed kernel.
+            if path.name != edited and os.access(path, os.W_OK):
+                try:
+                    os.link(path, target)
+                    linked.append(target)
+                    continue
+                except OSError:  # another volume, or a file system without hard links
+                    pass
+            shutil.copyfile(path, target)
+        with (folder / edited).open("a", encoding="ascii", newline="\n") as stream:
+            stream.write("\n   Comment line added by the D5 preflight manifest test.\n")
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+        loads = subprocess.run(
+            [sys.executable, "-c", "import sys; from lunar_od import spice_loader; "
+             "spice_loader.load_spice_kernels(sys.argv[1], verify=False)", str(folder)],
+            capture_output=True, text=True, encoding="utf-8", timeout=120, env=env)
+        assert loads.returncode == 0, loads.stderr[-2000:]  # SPICE itself accepts the edited set
+        completed = subprocess.run(
+            [sys.executable, "-u", str(readiness.ROOT / "desktop_app/environment_probe.py"),
+             "--kernel-dir", str(folder), "--duration-h", "24"],
+            capture_output=True, text=True, encoding="utf-8", timeout=120, env=env)
+    finally:
+        for target in linked:  # no link outlives the test
+            target.unlink()
+    reports = [json.loads(line.removeprefix("LUNAR_OD_ENVIRONMENT ")) for line in completed.stdout.splitlines()
+               if line.startswith("LUNAR_OD_ENVIRONMENT ")]
+    assert completed.returncode == 0 and len(reports) == 1, completed.stderr[-2000:]
+    assert all(row["status"] == "ok" for row in reports[0]["kernels"])
+    spice_row = next(row for row in reports[0]["checks"] if row["name"] == "SPICE yükleme / örnek epoklar")
+    assert spice_row["status"] == "error" and "identity check failed" in spice_row["detail"]
+    assert {path.name for path in paths if f"{path.name}:" in spice_row["detail"]} == {edited}
+    assert reports[0]["ready"] is False
 
 
 @pytest.mark.parametrize("ready", [False, True])

@@ -748,6 +748,85 @@
   note    = {Modified Lentz algorithm for continued fractions. Cited by src/lunar_od/tail_probability.py.},
 }
 
+@techreport{w3c2023wcag22,
+  author      = {{World Wide Web Consortium}},
+  title       = {Web Content Accessibility Guidelines ({WCAG}) 2.2},
+  type        = {W3C Recommendation},
+  institution = {World Wide Web Consortium},
+  year        = {2023},
+  month       = oct,
+  url         = {https://www.w3.org/TR/WCAG22/},
+  note        = {Definitions "relative luminance" and "contrast ratio"; success criteria 1.4.3
+                 (Contrast, Minimum, 4.5:1) and 1.4.11 (Non-text Contrast, 3:1). Cited by
+                 desktop_app/styles/tokens.py.},
+}
+
+@misc{google2014materialmotion,
+  author       = {{Google}},
+  title        = {Material Design 1: Motion, Duration and Easing},
+  howpublished = {\url{https://m1.material.io/motion/duration-easing.html}},
+  year         = {2014},
+  note         = {Accessed 2026-12-12; no longer maintained (superseded by Material 3).
+                  Desktop animations 150-200 ms; deceleration curve
+                  cubic-bezier(0, 0, 0.2, 1). Cited by desktop_app/styles/motion.py.},
+}
+
+@misc{w3c2018wcag21,
+  author       = {{World Wide Web Consortium}},
+  title        = {Web Content Accessibility Guidelines ({WCAG}) 2.1},
+  howpublished = {\url{https://www.w3.org/TR/WCAG21/}},
+  year         = {2018},
+  month        = jun,
+  note         = {W3C Recommendation. Success criteria 2.3.1 (Three Flashes or Below
+                  Threshold) and 2.3.3 (Animation from Interactions). Cited by
+                  desktop_app/styles/motion.py.},
+}
+
+@book{barshalom2001estimation,
+  author    = {Bar-Shalom, Yaakov and Li, X. Rong and Kirubarajan, Thiagalingam},
+  title     = {Estimation with Applications to Tracking and Navigation},
+  publisher = {Wiley},
+  address   = {New York},
+  year      = {2001},
+  doi       = {10.1002/0471221279},
+  note      = {Section 5.4: chi-square tests of NEES and NIS and the two-sided interval
+               for their average. Cited by src/lunar_od/diagnostics.py and
+               desktop_app/services/trust_panel.py.},
+}
+
+@book{vallado_2013,
+  author    = {Vallado, David A.},
+  title     = {Fundamentals of Astrodynamics and Applications},
+  edition   = {4th},
+  publisher = {Microcosm Press},
+  address   = {Hawthorne, CA},
+  year      = {2013},
+  isbn      = {978-1-881883-18-0},
+  note      = {Algorithm 10 (COE2RV), classical elements to position and velocity through the
+               perifocal frame. Cited by src/lunar_od/initial_orbit.py.},
+}
+
+@misc{naif_sxform,
+  author       = {{NAIF}},
+  title        = {{SPICE} routine sxform\_c: state transformation matrix between two frames},
+  howpublished = {NASA Jet Propulsion Laboratory, Navigation and Ancillary Information Facility,
+                  https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/sxform_c.html},
+  note         = {Rotation and its rate; turns a lunar principal-axes state into MCI J2000.
+                  Cited by src/lunar_od/initial_orbit.py.},
+}
+
+@techreport{nist_sp811_2008,
+  author      = {Thompson, Ambler and Taylor, Barry N.},
+  title       = {Guide for the Use of the International System of Units ({SI})},
+  type        = {NIST Special Publication},
+  number      = {811, 2008 Edition},
+  institution = {National Institute of Standards and Technology},
+  year        = {2008},
+  month       = mar,
+  doi         = {10.6028/NIST.SP.811e2008},
+  note        = {Section 4.3, Table 5 (SI prefixes): kilo, symbol k, factor 10^3. Checked on
+                 2026-12-13 in the NIST web version 3.2 (July 2008) of chapter 4; the DOI link was not
+                 resolved. Cited by src/lunar_od/units.py and tests/test_units.py.},
 @inproceedings{vandermerwe2001,
   author    = {Van der Merwe, R. and Wan, E. A.},
   title     = {The square-root unscented {Kalman} filter for state and parameter-estimation},
