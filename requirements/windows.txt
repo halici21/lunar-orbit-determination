@@ -7,7 +7,7 @@
 -r oracle.txt
 
 # Exact versions used by the combined scientific and native desktop checks.
-# pytest is sufficient for the recorded suite; pytest-qt is an optional dev tool.
+# The desktop tests need pytest-qt (its qtbot fixture); without it they end in errors.
 numpy==2.4.3
 scipy==1.17.1
 numba==0.65.1
@@ -15,6 +15,7 @@ llvmlite==0.47.0
 spiceypy==8.2.0
 matplotlib==3.10.7
 pytest==9.1.1
+pytest-qt==4.5.0
 # Parallel runner for the documented `-n 2` local runs (tools/run_tier.py passes pytest args through).
 pytest-xdist==3.8.0
 execnet==2.1.2
