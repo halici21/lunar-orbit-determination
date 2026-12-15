@@ -44,7 +44,8 @@ checks that no scroll area cuts off its content at the side.
 
 ## Checks that the regression can fail
 
-Each change was made alone, checked and taken back:
+Each change was made alone, checked and taken back. The tab arrow, İstasyonlar button and
+exception rows were measured on the first version (40 captures), the others on `fa5ea1d`:
 
 | Change | Result |
 |---|---|
