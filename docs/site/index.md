@@ -8,7 +8,7 @@ recorded runs in a native desktop workspace.
 [Try the desktop tutorial](../tutorials/desktop.md) ·
 [Check supported combinations](../validation/support-matrix.md)
 
-![Lunar OD desktop workspace with a focused analysis chart](../images/desktop-recorded-analysis.png)
+![The Çözüm page of the Lunar OD desktop with the recorded tutorial run](../images/pages/console-1440x900-workspace.png)
 
 ## Two ways to use the project
 

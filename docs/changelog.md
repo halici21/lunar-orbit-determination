@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Desktop D7: `docs/images/pages/` holds every page of the desktop at 1440 × 900 and
+  1024 × 700 on both palettes, and `tests/test_desktop_page_captures.py` renders them again
+  and compares each pixel (`python tools/capture_desktop_pages.py --check`, `--update`).
+  The README, the desktop tutorial and the Windows guide use the current page names and
+  pictures. Fixes that the captures showed: the orbit preview of Yörünge tasarımı starts
+  still when motion is reduced; Çözüm shows the file of a run relative to the workspace
+  folder (the full path is in its tooltip); the scroll arrows of a narrow tab bar no longer
+  cover tab names; messages name Çözüm and Koşu instead of earlier page names. See
+  `docs/development/desktop-screenshot-regression-d7_2026-12-15.md`.
 - Desktop D6: Karşılaştır shows the trust header of A and B side by side and an alignment
   checklist: true trajectory, measurement model and schedule, visibility, noise seed,
   initial error and initial covariance. A row passes only when both runs recorded equal

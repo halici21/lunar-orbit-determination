@@ -278,7 +278,7 @@ class MainWindow(QMainWindow):
     # Navigation
     # ------------------------------------------------------------------
     def navigate(self, page_id: str) -> None:
-        if page_id == "mission":  # The overview is the first tab of Sonuçlar.
+        if page_id == "mission":  # The overview is the first tab of Çözüm.
             self.navigate("console")
             console = self._pages.get("console")
             if hasattr(console, "show_overview"):
@@ -354,7 +354,7 @@ class MainWindow(QMainWindow):
             console.inspector_tabs.setCurrentIndex(0)
 
     def overview(self):
-        """The Sonuçlar overview tab (orbit, station map, Gantt), once created."""
+        """The Çözüm overview tab (orbit, station map, Gantt), once created."""
         return getattr(self._pages.get("console"), "overview", None)
 
     def _on_result_loaded(self, result):

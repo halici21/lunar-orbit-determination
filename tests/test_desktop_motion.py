@@ -164,6 +164,27 @@ def test_sidebar_indicator_glides_to_the_highlighted_entry(app, qtbot, tmp_path,
     assert indicator.target is window._nav_btns["visibility"]
 
 
+@pytest.mark.parametrize("enabled", [False, True])
+def test_the_orbit_preview_turns_by_itself_only_with_motion_on(app, qtbot, tmp_path, enabled):
+    configure_motion(enabled)
+    try:
+        with patch("app.QSettings", return_value=settings_with(tmp_path, "on" if enabled else "off")), \
+                patch.object(motion, "motion_enabled", return_value=enabled):
+            from app import MainWindow
+            window = MainWindow()
+        qtbot.addWidget(window)
+        window._startup_timer.stop()
+        window.show()
+        window.navigate("orbit_designer")
+        designer = window._pages["visibility"].track._orbit_designer
+        assert designer._rotation_toggle.isChecked() is enabled
+        assert designer._preview_timer.isActive() is enabled
+        window.close()
+        app.processEvents()  # a pending canvas draw must not outlive the window
+    finally:
+        configure_motion(False)
+
+
 def test_settings_page_saves_the_choice_and_applies_it_at_once(app, qtbot, tmp_path, monkeypatch):
     monkeypatch.delenv("LUNAR_OD_MOTION", raising=False)
     settings = settings_with(tmp_path, "off")

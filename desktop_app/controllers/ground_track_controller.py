@@ -21,6 +21,7 @@ from PyQt5.QtCore import Qt, QThread, QTimer, QSize, pyqtSignal, QEvent
 from PyQt5 import uic
 
 from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
+from styles.motion import motion_on
 from styles.theme import C, FONT, MPL_DARK, NET_COLORS
 from styles.workspace_light import set_role
 from widgets.states import EmptyState
@@ -898,7 +899,7 @@ class _OrbitDesigner(QWidget):
 
         self._rotation_toggle = QCheckBox("3B kamerayı döndür")
         self._rotation_toggle.setObjectName("previewRotationToggle")
-        self._rotation_toggle.setChecked(True)
+        self._rotation_toggle.setChecked(motion_on())  # still by default when motion is reduced
         self._rotation_toggle.setAccessibleName("3B önizleme kamera dönüşü")
         camera_help = (
             "Kamerayı durdurup yörüngeyi fareyle inceleyebilirsiniz.\n"
@@ -1246,7 +1247,7 @@ class GroundTrackController(QWidget):
 
     def _build_model_notes(self) -> None:
         self._scope_note = QLabel(
-            "Örnek yörüngeyle ön inceleme; kayıtlı koşunun yörüngesi Sonuçlar › Genel görünüm sekmesindedir."
+            "Örnek yörüngeyle ön inceleme; kayıtlı koşunun yörüngesi Çözüm › Genel görünüm sekmesindedir."
         )
         self._model_note = QLabel("İstasyonları seçip SPICE hesabını çalıştırın veya Yörünge tasarımı sayfasını açın.")
         self._model_note.setAccessibleName("Görünen yüzey izinin modeli ve kaynağı")

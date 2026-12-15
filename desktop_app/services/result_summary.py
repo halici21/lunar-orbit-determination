@@ -17,7 +17,7 @@ def result_status(result, details):
     status = details.get("status", "İşlem durumu bilinmiyor")
     headline = f"{status} · {success}"
     if status == "Tamamlanma kaydı yok":
-        headline += " · Koşu sürüyor veya yarım kalmış olabilir; Çalıştır ekranını kontrol edin, bitince sonucu yeniden açın."
+        headline += " · Koşu sürüyor veya yarım kalmış olabilir; Koşu sayfasını kontrol edin, bitince sonucu yeniden açın."
     return headline
 
 

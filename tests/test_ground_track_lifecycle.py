@@ -25,6 +25,7 @@ def window(tmp_path,monkeypatch):
 
 def test_initially_hidden_designer_has_no_timer_and_visible_preview_still_rotates(window):
     w,page,app=window; designer=page._orbit_designer
+    designer._rotation_toggle.setChecked(True)  # motion is off in the tests, so the preview starts still
     spy=QSignalSpy(designer._preview_timer.timeout)
     phase=designer._preview_phase_deg
     QTest.qWait(220)
@@ -92,6 +93,7 @@ def test_window_close_stops_timers_on_retained_page_objects(window):
 def test_scrolling_preview_out_of_view_pauses_only_camera_rotation(window, size):
     w, page, app = window
     designer = page._orbit_designer
+    designer._rotation_toggle.setChecked(True)  # motion is off in the tests, so the preview starts still
     page._tab_widget.setCurrentIndex(1)
     w.resize(*size)
     QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)

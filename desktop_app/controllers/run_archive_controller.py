@@ -189,8 +189,8 @@ class RunArchiveController(ArtifactJobs, QWidget):
         splitter.setSizes([1000, 320])
         layout.addWidget(splitter, 1)
         actions = QHBoxLayout()
-        # Overview, charts and records are tabs of one Sonuçlar page: one open action.
-        self.open_button = QPushButton("Sonuçlarda aç")
+        # Overview, charts and records are tabs of the Çözüm page: one open action.
+        self.open_button = QPushButton("Çözüm'de aç")
         self.open_button.setProperty("primary", True)
         self.open_button.clicked.connect(self.open_mission)
         actions.addWidget(self.open_button)

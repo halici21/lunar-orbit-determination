@@ -111,7 +111,8 @@ class SettingsController(QWidget):
     def _motion_text() -> str:
         from styles.motion import motion_on
         state = "açık" if motion_on() else "kapalı"
-        return f"Şu an hareketler {state}. Çekmece, kenar çubuğu seçimi ve çalışma göstergesi etkilenir."
+        return (f"Şu an hareketler {state}. Çekmece, kenar çubuğu seçimi, çalışma göstergesi ve "
+                "yörünge tasarımındaki 3B önizlemenin açılıştaki dönüşü etkilenir.")
 
     def _save_motion(self) -> None:
         from styles.motion import MOTION_KEY

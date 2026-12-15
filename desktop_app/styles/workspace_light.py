@@ -165,6 +165,7 @@ QStatusBar {{ background:{C.BG_DEEP}; color:{C.TEXT_MUTED}; border-top:1px solid
 QToolBar {{ background:transparent; border:none; }}
 QToolButton {{ color:{C.TEXT_SECONDARY}; background:transparent; border-radius:6px; padding:3px; }}
 QToolButton:hover {{ background:{C.BG_HOVER}; }}
+QTabBar QToolButton {{ background:{C.BG_DEEP}; border-radius:0; }}
 QDialog, QMessageBox {{ background:{C.BG_PANEL}; }}
 
 QLabel[role="caption"] {{ color:{C.TEXT_MUTED}; font-size:12px; }}

@@ -1,19 +1,22 @@
 # Native scenario workflow
 
-## Current page layout (2026-10-23)
+## Current page layout (2026-12-15)
 
-The sidebar has six task pages plus Ayarlar. Sections below that predate this
-layout use the old page names; read them through this map:
+The sidebar follows the work (`services/navigation.py`): Senaryo, Koşu, Çözüm,
+Karşılaştır, Arşiv (Alt+1 to Alt+5), then İstasyonlar, Görünürlük and Yörünge tasarımı
+(Alt+6 to Alt+8), then Ayarlar. [Every page as it looks now](../docs/images/README.md).
+Sections below that predate this layout use the old page names; read them through this map:
 
 | Old name | Now |
 |---|---|
 | Scenario Builder | **Senaryo** (measurement type and station network are in the main form) |
-| Run Monitor | **Çalıştır** — monitors the job started from Senaryo; no script picker |
-| Sonuçlar / result console | **Sonuçlar** tabs *Grafikler* and *Kayıtlar* |
-| Görev görünümü | **Sonuçlar › Genel görünüm** (first tab) |
+| Run Monitor, Çalıştır, Canlı koşu | **Koşu** — monitors the job started from Senaryo; no script picker |
+| Sonuçlar, Analiz, result console | **Çözüm** tabs *Hata ve kovaryans* (was *Grafikler*) and *Kayıtlar* |
+| Görev görünümü | **Çözüm › Genel görünüm** (first tab) |
 | Koşu arşivi | **Arşiv** |
-| Karşılaştırma | opened from **Arşiv** ("Karşılaştır"), "← Arşive dön" returns |
-| Temas planı, Yüzey izi, Yörünge tasarımı | tabs of **Görünürlük** |
+| Karşılaştırma | **Karşılaştır**; also opened from **Arşiv**, "← Arşive dön" returns |
+| Temas planı, Yüzey izi | tabs of **Görünürlük** |
+| Yörünge tasarımı | its own sidebar page |
 | İstasyonlar | **İstasyonlar** (network presets removed: the executor accepts only single/multi) |
 
 Removed: Genel bakış, Dosya tarayıcı, the legacy CSV summary comparison, and the
@@ -22,12 +25,15 @@ Analiz is no longer in the sidebar; `controllers/analysis_controller.py` is kept
 byte-identical because the R2 measurement-fidelity gate hash-freezes it.
 Widget looks come from `styles/workspace_light.py`; pages pick a shared look with
 `set_role(widget, "caption" | "eyebrow" | "placeholder" | "summary" | "log" | "disclosure" | "danger")`.
-The default palette is **Gece** (sunumatik.vercel.app catalogue: near-black ground,
-hairline borders, one gold accent for the primary action, active item and focus);
-Modern and Orchid stay selectable in Ayarlar. Use palette tokens (`C.*`), never
-hex literals, so all three palettes keep working; `C.LAND` colours map land.
+Two palettes exist since D1: the dark `workspace` (default) and `workspace_light`,
+selected in Ayarlar. Use palette tokens (`C.*`), never hex literals, so both keep
+working; `C.LAND` colours map land.
 
-**Sonuçlar › CCSDS dışa aktar** (WP6.2) writes the loaded arc solutions as CCSDS
+A change of any page changes its committed capture. Look at the change with
+`python tools/capture_desktop_pages.py --check`, and replace the captures with `--update`
+when it is intended.
+
+**Çözüm › CCSDS dışa aktar** (WP6.2) writes the loaded arc solutions as CCSDS
 OEM, OPM (selected arc) or OCM via `services/ccsds_export.py`; it needs the
 manifest's `epoch_et_s`, so runs saved before it stay view-only. Contract and
 tests: `docs/tutorials/ccsds-odm.md`.
@@ -392,7 +398,7 @@ boundaries and missing values interrupt continuous lines, and batch solutions
 remain discrete. The run selection and export use the original rows. See
 `tests/test_tracking_render_semantics.py` and `tests/test_workflow_polish.py`.
 
-## Modern / Orchid appearance
+## Appearance
 
 Stored orbit plots reserve separate wrapped text bands for the legend, drag/zoom
 help, frame, kilometre units and selected saved-state epoch. Orbit geometry and
@@ -400,14 +406,13 @@ the current-state marker are clipped to the intervening drawing viewport, so
 zooming cannot obscure those labels. The complete orbit is smaller at the
 minimum plot size; zoom remains available. Playback keeps the cached base image.
 
-The default Modern theme uses the Sunumatik palette gallery's white/plaster
-surfaces and signal-red accent. Orchid uses Berry Wine / Orchid Mist.
 Appearance is stored under app_settings/appearance in the existing QSettings.
 Save the choice on Settings and reopen the app; changing a preference never
-reconstructs an active scenario or interrupts a worker. Unknown values use Modern.
+reconstructs an active scenario or interrupts a worker. An unknown or retired choice
+loads the default palette and leaves a notice on Ayarlar.
 Both main.py and the standalone result_console.py resolve the theme before
 importing page or plot modules. The legacy MPL_DARK name is retained for callers,
-but its colors follow the selected light theme.
+but its colors follow the selected palette.
 
 The results page separates charts and recorded rows into tabs. Filters and the
 inspector are expandable, retaining selection, source rows and filter values.

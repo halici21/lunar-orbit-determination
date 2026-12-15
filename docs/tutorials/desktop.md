@@ -13,13 +13,16 @@ commands. The portable build is an unsigned alpha ZIP, not an installer.
 ## First calculation without external data
 
 1. Open **Örnek → Verisiz sentetik eğitimi başlat**.
-2. Follow the real calculation in **Çalıştır**; it runs in a cancellable child process.
-3. **Analiz** opens after the completion record is written. Inspect position
+2. Follow the real calculation in **Koşu**; it runs in a cancellable child process.
+3. **Çözüm** opens after the completion record is written. Inspect position
    and velocity differences, normalized NIS, individual records and source details.
-4. To compare the two generated runs, open **Karşılaştırma** and select
+4. To compare the two generated runs, open **Karşılaştır** and select
    `tutorial_seed_41000_ukf_updates.csv` and `tutorial_seed_41001_ukf_updates.csv`
    from that run's output directory. The measurement/initial-error seed differs;
    this is a descriptive comparison of two realizations, not an estimator ranking.
+   Set **İncelenen değişken** to **Gürültü seed'i**. The checklist then marks the noise
+   seed as the declared variable and the start error, which has its own seed, as
+   another difference.
 
 Results live under `app/results/tutorial/` in a portable download, or
 `results/tutorial/` in a source checkout. The monitor and result source inspector
@@ -37,19 +40,23 @@ missing kernels while this independent tutorial remains runnable.
 ## Explore a stored run
 
 In a source checkout, open **Örnek → Kayıtlı sentetik eğitimi aç** to load the
-committed seed 41000 result. In **Analiz → Grafikler**, choose a metric with
+committed seed 41000 result. In **Çözüm → Hata ve kovaryans**, choose a metric with
 **Gösterge**. Click the plot to reveal the selected update and its station, or
 use the arrow keys to step between records. The time slider,
 record table and orbit marker follow the selection. **Oynat** steps through
 the visible source records. The orbit marker identifies the closest stored
 state and labels it when its epoch differs from the selected update.
 
-![Linked diagnostics and the selected record in the synthetic tutorial](../images/desktop-recorded-analysis.png)
+![Trust summary, error chart and the selected record of the synthetic tutorial](../images/pages/console-1440x900-workspace.png)
 
 Use **Bu epoku karşılaştır…** and choose `tutorial_seed_41001_ukf_updates.csv`
 to carry the selected record and time window to the comparison page. The
 existing exact epoch, arc and station matching rules apply. The differences
 shown are B − A for the recorded quantities.
+
+![The two tutorial runs on Karşılaştır with the noise seed as the declared variable](../images/pages/comparison-1440x900-workspace.png)
+
+[All pages](../images/README.md) are captured at two window sizes and on both palettes.
 
 Open the **Yörünge** tab for the recorded orbit. For optional interactive 3D, install
 VisPy into the desktop environment with `python -m pip install vispy`. Select

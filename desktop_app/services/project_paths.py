@@ -18,3 +18,13 @@ RESULTS_DIR: Path = PYTHON_PORT / "results"
 EXAMPLES_DIR: Path = PYTHON_PORT / "examples"
 LUNAR_OD_DIR: Path = PYTHON_PORT / "src" / "lunar_od"
 DESKTOP_APP_DIR: Path = Path(__file__).resolve().parents[1]
+
+
+def display_path(path: str | Path) -> str:
+    """``path`` relative to the workspace folder when it lies inside it, else the full path.
+
+    The short form is easier to read and keeps the user's folder names out of screenshots.
+    """
+    resolved = Path(path).resolve()
+    workspace = RESULTS_DIR.resolve().parent
+    return str(resolved.relative_to(workspace) if resolved.is_relative_to(workspace) else resolved)
