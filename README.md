@@ -14,9 +14,9 @@ SRP sensitivity propagation, station visibility, range/angles/range-rate and
 qualified two-way observables, BLS-LM, SRIF, and SR-UKF. Optional gravity and
 measurement extensions have individual qualification limits.
 
-![The Lunar OD desktop workspace with a focused diagnostic chart and linked epoch inspector](docs/images/desktop-recorded-analysis.png)
+![The Çözüm page of the Lunar OD desktop: trust summary, error chart and the selected record](docs/images/pages/console-1440x900-workspace.png)
 
-The screenshot shows the [recorded synthetic UKF tutorial](docs/tutorials/desktop.md#explore-a-stored-run) in the current desktop workspace.
+The screenshot shows the [recorded synthetic UKF tutorial](docs/tutorials/desktop.md#explore-a-stored-run). [Every page](docs/images/README.md) is captured at two window sizes; a test compares the captures with the application.
 
 | Build experiments | Fit orbital states | Inspect the evidence |
 |---|---|---|
@@ -36,11 +36,12 @@ diagnostics and complete raw inputs under a predeclared design.
 
 ## Desktop workspace
 
-- **Workspace navigation.** Senaryo, Canlı koşu, Arşiv and Analiz share the main workspace. Station catalogue, contact plan, lunar ground track and orbit designer open directly from the sidebar.
-- **Scenario setup.** A live summary shows the estimator, measurement, duration and station network alongside the form.
-- **Recorded analysis.** Use the full-width PyQtGraph plot to inspect position error, velocity error or normalized NIS. The plot, timeline, record table and orbit marker share one selection.
+- **Workspace navigation.** The sidebar follows the work: Senaryo, Koşu, Çözüm, Karşılaştır, Arşiv. The tools İstasyonlar, Görünürlük (contact plan and lunar ground track) and Yörünge tasarımı follow below.
+- **Scenario setup.** Önizleme shows the estimator, measurement, epoch, force model and arc plan beside the form, and the exact JSON that the run will use.
+- **Solution trust.** Çözüm puts the formal uncertainty, residuals, convergence, NIS consistency and error against the truth above the charts. A value without a record shows "Kayıt yok".
+- **Recorded analysis.** Use the PyQtGraph plot to inspect position error, velocity error or normalized NIS. The plot, timeline, record table and orbit marker share one selection.
 - **Orbit inspection.** Play saved epochs and toggle the orbit trace and sample points in the optional VisPy 3D view. The Qt projection is available when OpenGL cannot start.
-- **Run comparison.** Carry the selected record and time window into the A/B view. Differences require an exact epoch, arc and station match.
+- **Run comparison.** Carry the selected record and time window into the A/B view. Differences require an exact epoch, arc and station match, and an alignment checklist says what else differs between the two runs.
 
 From a source checkout, open **Örnek → Kayıtlı sentetik eğitimi aç** to explore the committed UKF example without SPICE kernels. The [desktop tutorial](docs/tutorials/desktop.md#explore-a-stored-run) shows how to compare the two saved seeds.
 

@@ -12,7 +12,7 @@ from datetime import datetime
 
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import (QAbstractItemView, QFrame, QHBoxLayout, QHeaderView, QLabel,
-                             QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem,
+                             QPlainTextEdit, QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
                              QTabWidget, QVBoxLayout, QWidget)
 
 from styles.motion import SLOW_MS, animate_value
@@ -67,6 +67,7 @@ class BottomDrawer(QFrame):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         set_role(self, "bottomDrawer")
+        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)  # a high window gives its height to the page
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 4, 16, 6)
         layout.setSpacing(4)

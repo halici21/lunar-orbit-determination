@@ -1,6 +1,6 @@
 """Results overview tab: recorded orbit playback, station map, and sampled contacts.
 
-Embedded as the first tab of the Sonuçlar page; the page header owns opening,
+Embedded as the first tab of the Çözüm page; the page header owns opening,
 exporting and details, so this widget carries no navigation buttons of its own.
 """
 from __future__ import annotations

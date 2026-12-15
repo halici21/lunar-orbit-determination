@@ -455,7 +455,7 @@ class ScenarioBuilderController(QWidget):
         else:
             hint = ""
         self.run_hint.setText(hint)
-        self.runScenarioBtn.setToolTip(hint or "Formu yeni koşu kimliğiyle kaydet ve Çalıştır sayfasında başlat")
+        self.runScenarioBtn.setToolTip(hint or "Formu yeni koşu kimliğiyle kaydet ve Koşu sayfasında başlat")
 
     # ------------------------------------------------------------------
     def _copy_json(self) -> None:

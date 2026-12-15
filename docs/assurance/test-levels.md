@@ -167,6 +167,13 @@ required checks (Windows public checks, Documentation build, Library qualificati
 Dependencies review) keep their names and content. The scientific tiers are added
 alongside them and are not required checks.
 
+`tests/test_desktop_page_captures.py` compares every desktop page with its committed
+capture in [`docs/images/pages`](../images/README.md). The pixels are comparable only with
+the recorded font files. With other fonts, as on the hosted runners, the comparison skips
+and names the files (with `--reference-platform` it fails); the pages are still rendered
+and checked for parts that are cut off at the side. A Windows font update therefore needs
+`python tools/capture_desktop_pages.py --update`.
+
 Every tier passes its name to pytest in `LUNAR_OD_TEST_TIER`; the session record in
 `results/test_runs/` keeps it with the level counts, and the desktop Arşiv › Test koşuları
 tab shows each tier's latest run, flagged `↺ Eski` after three days, on another commit or

@@ -1,0 +1,67 @@
+{
+  "record": "desktop-screenshot-regression-d7_2026-12-15.md",
+  "base_commit": "0750e18",
+  "code_commits": {
+    "131b800": "Capture every desktop page and compare the pixels in a test (D7)",
+    "fa5ea1d": "Capture whole pages and tabs, isolate the render, and fix what it showed (D7 review)",
+    "db8acb0": "Show short paths on the Koşu page and record the walkthrough of the current interface",
+    "7a4e5cb": "Fold the chosen files of Karşılaştır while they load; refuse a recording that shows the user folder",
+    "062ec8d": "Check only the text that the recording shows"
+  },
+  "byte_preserved_files_changed": {},
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen, LUNAR_OD_MOTION=0",
+    "python": "3.13.2",
+    "Qt": "5.15.2",
+    "PyQt5": "5.15.11",
+    "pyqtgraph": "0.14.0",
+    "matplotlib": "3.10.7",
+    "profile": "requirements/windows.txt in a worktree .venv, package installed with pip install -e ."
+  },
+  "captures": {
+    "command": "python tools/capture_desktop_pages.py --update",
+    "count": 63,
+    "manifest": "docs/images/pages/captures.json (SHA-256 of each picture and font file)",
+    "repeatability": "three --check runs after --update: 63 of 63 unchanged each time",
+    "user_paths": "none visible (checked by eye on contact sheets of the whole-page captures)"
+  },
+  "reviews": {
+    "independent_single_agent_of_131b800": {
+      "important": 6,
+      "minor": 6,
+      "fixed_in": "fa5ea1d",
+      "mutation_checks": "5 of 5 reverted application fixes make a test fail; 7 of 7 page changes make --check or the page tests fail"
+    }
+  },
+  "checks": {
+    "desktop_tier_first_run": "131b800: exit 1, 2 failed (test_ground_track_layout.py expected a rotating preview with motion off), 573 passed, 1 skipped; fixed in fa5ea1d",
+    "commit_fa5ea1d": {
+      "date": "2026-12-15",
+      "tree": "clean",
+      "desktop": "python tools/run_tier.py desktop: exit 0, 580 passed, 1 skipped, 217 s",
+      "commit": "python tools/run_tier.py commit: exit 0, 1992 passed, 13 skipped, 8 xfailed, 41 subtests passed, 972 s",
+      "pr": "not run locally; GitHub Actions runs it on the pull request",
+      "documentation_build": "not run locally (mkdocs not installed); GitHub Actions runs it on the pull request"
+    },
+    "commit_a5a992d": {
+      "date": "2026-12-15",
+      "tree": "clean",
+      "desktop": "python tools/run_tier.py desktop: exit 0, 582 passed, 1 skipped, 192 s (63 of 63 page captures unchanged)",
+      "commit": "python tools/run_tier.py commit: exit 0, 2000 passed, 13 skipped, 8 xfailed, 41 subtests passed, 766 s",
+      "pr": "not run locally; GitHub Actions runs it on the pull request"
+    }
+  },
+  "walkthrough": {
+    "commands": [
+      "python tools/record_desktop_walkthrough.py --output outputs/desktop-recording",
+      "python tools/curate_walkthrough.py outputs/desktop-recording"
+    ],
+    "recorded_commit": "062ec8dce829108a51e66f49f7cf6fb5a226c934",
+    "duration_s": 60,
+    "fps": 12,
+    "hashes": "docs/media/desktop/recording.json",
+    "user_paths": "template search for \\Users\\ in the 88 different frames: at most 0.60 (old video: 1.00)",
+    "replaced_video_sha256": "8b65bd53e973f7523990e8d92cb00704c46eb67b3b8f70567da9e9ae4af91532",
+    "tutorial_pair": "docs/media/desktop/data is unchanged; it reproduces byte for byte at 2fa57e5, and git bisect names a2c8315 as the first commit with other numbers"
+  }
+}

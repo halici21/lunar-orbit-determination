@@ -20,7 +20,8 @@ read the dated files as history, not as current instructions.
 
 - [Desktop design brief](desktop-design-brief.md) (2026-12-12, accepted): audit, design rules and work
   packages D1–D7 for the next desktop iteration.
-- [Desktop result workflow](../../desktop_app/RESULT_WORKFLOW.md): the six pages and how earlier page names map to them.
+- [Desktop result workflow](../../desktop_app/RESULT_WORKFLOW.md): the pages and how earlier page names map to them.
+- [Every page as it looks now](../images/README.md), and how to check or replace the captures.
 - Design briefs from the first desktop iterations: [PyQt5 brief](../plans/archive/pyqt5-desktop-app-brief.md),
   [desktop app brief](PYQT5_DESKTOP_APP_README.md), [interface design notes (Türkçe)](UI_README.md).
 
@@ -31,6 +32,9 @@ with the commands, screenshots and checks that verified it.
 
 | Date | Area | Record |
 |---|---|---|
+| 2026-12-15 | Desktop captures | [Screenshot regression of every page (D7)](desktop-screenshot-regression-d7_2026-12-15.md) |
+| 2026-12-15 | Desktop comparison | [Alignment checklist and Görünürlük empty states (D6)](desktop-comparison-visibility-d6_2026-12-15.md) |
+| 2026-12-14 | Desktop initial orbit | [Initial orbit, epoch and geometry preview (D5b)](desktop-initial-orbit-d5b_2026-12-14.md) |
 | 2026-12-14 | Desktop scenario preview | [Senaryo two-column layout and live preview (D5)](desktop-scenario-preview-d5_2026-12-14.md) |
 | 2026-12-12 | Desktop run stages | [Koşu stages and live arc chart (D4)](desktop-run-stages-d4_2026-12-12.md) |
 | 2026-12-12 | Desktop trust panel | [Çözüm trust panel on the tutorial and LRO records (D3)](desktop-trust-panel-d3_2026-12-12.md) |

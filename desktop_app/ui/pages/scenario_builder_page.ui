@@ -200,7 +200,7 @@
           <widget class="QPushButton" name="runScenarioBtn">
            <property name="text"><string>Koşuyu başlat</string></property>
            <property name="objectName"><string>successButton</string></property>
-           <property name="toolTip"><string>Formu yeni koşu kimliğiyle kaydet ve Çalıştır sayfasında başlat</string></property>
+           <property name="toolTip"><string>Formu yeni koşu kimliğiyle kaydet ve Koşu sayfasında başlat</string></property>
           </widget>
          </item>
         </layout>

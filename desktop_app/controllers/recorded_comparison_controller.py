@@ -273,6 +273,10 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         self.source_panel.setVisible(shown)
         self.source_toggle.setText("Kaynak dosyalar ▾" if shown else "Kaynak dosyalar ▸")
 
+    def _reopen_sources(self) -> None:
+        if self._task == "load":
+            self.source_toggle.setChecked(True)
+
     def _choose_file(self, side):
         path, _ = QFileDialog.getOpenFileName(self, f"{'AB'[side]} sonuç kaynağı", str(RESULTS_DIR), "Kaydedilmiş sonuçlar (*.csv)")
         if path:
@@ -296,6 +300,7 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         if not all(p.text().strip() for p in self.paths):
             return
         self._task = "load"
+        self.source_toggle.setChecked(False)  # the files are chosen; a load that does not finish opens them again
         self._busy(True)
         self.status_label.setText("A ve B yükleniyor; kaynaklar ve tam epok eşleşmeleri doğrulanıyor…")
         self.start_job(load_run_comparison, (*[Path(p.text().strip()) for p in self.paths], self.variable.currentData()))
@@ -309,6 +314,7 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         self._analysis_selection = None
         self.cancel_jobs()
         self._busy(False)
+        self._reopen_sources()
         self.status_label.setText("İşlem iptal edildi. " + ("Son yüklenen karşılaştırma korunuyor. " if self.comparison else "") + "Yüklemeyi yinelemek için Karşılaştır veya Kayıtlı karşılaştırma aç düğmesini kullanın.")
 
     def _job_ready(self, generation, result):
@@ -339,6 +345,7 @@ class RecordedComparisonController(ArtifactJobs, QWidget):
         if not self._closing and generation == self._generation:
             self._analysis_selection = None
             self._busy(False)
+            self._reopen_sources()
             self.status_label.setText("İşlem başarısız: " + message + "\n" + ("Son karşılaştırma korunuyor. " if self.comparison else "") + "Kaynak dosyaları ve hedef klasörü kontrol edip ilgili yükleme/aktarma düğmesiyle yeniden deneyin.")
 
     def accept_comparison(self, result):

@@ -318,7 +318,7 @@ class VisibilityController(QWidget):
         self._scope_note = QLabel(
             "Sabit örnek başlangıç yörüngesi · SPICE ile ayrı görünürlük hesabı · "
             f"{_SAMPLE_STEP_S / 60:g} dk örnekleme. "
-            "Kayıtlı koşunun ölçüm takvimi: Sonuçlar › Genel görünüm."
+            "Kayıtlı koşunun ölçüm takvimi: Çözüm › Genel görünüm."
         )
         self._result_context = QLabel()
         self._result_context.setAccessibleName("Görünen görünürlük sonucunun kaynağı ve hesap ayarları")

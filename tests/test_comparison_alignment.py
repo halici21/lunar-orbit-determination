@@ -327,6 +327,19 @@ def test_page_shows_both_trust_headers_and_six_pills(page):
     assert not page.source_panel.isHidden()
 
 
+def test_chosen_files_fold_away_until_a_load_does_not_finish(page, qtbot, tmp_path, monkeypatch):
+    monkeypatch.setattr(page, "start_job", lambda *_args: None)
+    page.set_files(*TUTORIAL)
+    assert page.source_panel.isHidden()
+    page.cancel_load()
+    assert not page.source_panel.isHidden()
+    monkeypatch.undo()
+    page.set_files(tmp_path / "missing_ukf_updates.csv", TUTORIAL[1])
+    assert page.source_panel.isHidden()
+    qtbot.waitUntil(lambda: "İşlem başarısız" in page.status_label.text())
+    assert not page.source_panel.isHidden()
+
+
 def test_every_declarable_variable_is_on_the_page(page):
     assert [page.variable.itemData(i) for i in range(page.variable.count())] == list(VARIABLE_LABELS)
 

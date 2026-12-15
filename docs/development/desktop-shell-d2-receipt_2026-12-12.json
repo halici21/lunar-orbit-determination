@@ -32,8 +32,8 @@
     "size_px": [1440, 900],
     "input": "docs/media/desktop/data/tutorial_seed_41000_ukf_updates.csv (recorded synthetic tutorial run)",
     "files": {
-      "docs/images/desktop-d2-shell-workspace.png": "deaa7e5faabeba029af56fd84f115ce94667e6e3c8307851724e093d419f48c9",
-      "docs/images/desktop-d2-shell-workspace-light.png": "7a0771f678fcdc85346b6dea6ed3fa29522d25cecca2e20f58a680054e2d23f6"
+      "docs/images/desktop-d2-shell-workspace.png": "9fe7bba57968704229d5630dab578bb3d71e0b98d3ee5f9fac7c0df22f28f6d6",
+      "docs/images/desktop-d2-shell-workspace-light.png": "72ff0b8ad2b25e5d8b73ed6592f309c08eb9f50effc25939380185b17d81a301"
     },
     "note": "the message time in the drawer is the local wall-clock time of the capture"
   },
@@ -42,5 +42,13 @@
     "tests/test_pytest_desktop_app.py": "sidebar ids read from services.navigation in the new order",
     "tests/test_mission_overview.py": "sidebar ids read from services.navigation",
     "tests/test_recorded_run_workspace.py": "Karşılaştır is highlighted on the comparison page (it has its own entry)"
+  },
+  "captures_redacted": {
+    "date": "2026-12-15",
+    "reason": "the pictures showed the user's Windows folder; a flat bar now covers it, and every other pixel is the same",
+    "original_sha256": {
+      "docs/images/desktop-d2-shell-workspace-light.png": "7a0771f678fcdc85346b6dea6ed3fa29522d25cecca2e20f58a680054e2d23f6",
+      "docs/images/desktop-d2-shell-workspace.png": "deaa7e5faabeba029af56fd84f115ce94667e6e3c8307851724e093d419f48c9"
+    }
   }
 }

@@ -39,7 +39,9 @@ Do not loosen an assertion or update a frozen hash simply to make tests pass.
 
 For UI work, keep long calculations off the UI thread, preserve typed settings,
 source identity and stored epochs, and exercise cancellation/error paths.
-Process completion and operational success must remain distinct.
+Process completion and operational success must remain distinct. When a page changes on
+purpose, look at `python tools/capture_desktop_pages.py --check`, then replace the
+[captures](../docs/images/README.md) with `--update` in the same change.
 
 ## Files and evidence
 

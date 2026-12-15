@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pytest
 from PyQt5.QtCore import QSettings, Qt
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QPlainTextEdit
+from PyQt5.QtWidgets import QApplication, QPlainTextEdit, QVBoxLayout, QWidget
 
 from app import MainWindow
 from services.navigation import ENTRIES, WORKFLOW_PAGES, sidebar_owner
@@ -99,6 +99,20 @@ def test_drawer_starts_collapsed_and_reports_each_state_change(app, qtbot):
     assert drawer.is_expanded() and not drawer.tabs.isHidden() and drawer.toggle.text().endswith("▾")
     drawer.toggle.click()
     assert states == [True, False]
+
+
+def test_a_high_window_gives_its_height_to_the_page_not_to_the_drawer(app, qtbot):
+    host = QWidget()
+    qtbot.addWidget(host)
+    layout = QVBoxLayout(host)
+    page, drawer = QWidget(), BottomDrawer()
+    layout.addWidget(page)
+    layout.addWidget(drawer)
+    drawer.set_expanded(True)
+    host.resize(800, 1800)
+    host.show()
+    app.processEvents()
+    assert drawer.height() == drawer.sizeHint().height() and page.height() > 1000
 
 
 def test_drawer_keeps_timed_messages_and_hosts_one_log(app, qtbot):

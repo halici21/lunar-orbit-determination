@@ -122,7 +122,7 @@ skip and say why. Locally: `pip install orekit-jpype==13.1.9.0` and set
 
 ## Desktop export
 
-On **Sonuçlar**, the **CCSDS dışa aktar** menu writes the loaded run's arc
+On **Çözüm**, the **CCSDS dışa aktar** menu writes the loaded run's arc
 solutions as an OEM (all arcs), an OPM (the selected arc) or an OCM (all arcs).
 Each state is an independent arc solution at its own epoch (arc start for
 BLS-LM/SRIF, last observation for the UKF); the files carry no interpolation

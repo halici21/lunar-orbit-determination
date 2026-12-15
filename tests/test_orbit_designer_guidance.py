@@ -124,7 +124,8 @@ def test_camera_toggle_keeps_manual_view_inputs_and_results_and_survives_navigat
     settle(app)
     toggle = designer.findChild(gt.QCheckBox, "previewRotationToggle")
     assert toggle is not None
-    assert toggle.isChecked() and designer._preview_timer.isActive()
+    toggle.setChecked(True)  # motion is off in the tests, so the preview starts still
+    assert designer._preview_timer.isActive()
     assert "bakış açısını" in toggle.toolTip() and toggle.accessibleDescription()
     original = (page._data, page._fig, page._canvas, page._anim_idx)
     before = export_rows(page, tmp_path / "camera-before.csv")

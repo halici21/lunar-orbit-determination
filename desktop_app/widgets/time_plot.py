@@ -88,6 +88,7 @@ class TimePlot(pg.PlotWidget):
         item.showGrid(x=True, y=True, alpha=0.25)
         item.setLabel("bottom", UTC_AXIS_LABEL, color=C.TEXT_MUTED)
         item.setLabel("left", f"{quantity} ({unit})", color=C.TEXT_MUTED)
+        item.getAxis("left").enableAutoSIPrefix(False)  # the label names the unit: no "(x0.001)" scale
         for name in ("bottom", "left"):
             axis = item.getAxis(name)
             axis.setPen(pg.mkPen(C.BORDER_MID))

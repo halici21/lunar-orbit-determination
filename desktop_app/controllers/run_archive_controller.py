@@ -9,7 +9,7 @@ from PyQt5.QtCore import Qt, QAbstractTableModel, QModelIndex, QSortFilterProxyM
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QLineEdit, QComboBox, QTableView, QSplitter, QPlainTextEdit, QFileDialog, QHeaderView, QTabWidget, QMenu)
 
-from services.project_paths import RESULTS_DIR
+from services.project_paths import RESULTS_DIR, display_path
 from services.archive_sources import SOURCES_KEY, extra_sources, report_roots, scan_archive_sources
 from services.archived_scenario import load_archived_scenario
 from styles.artifact_workspace import ARTIFACT_STYLE
@@ -189,8 +189,8 @@ class RunArchiveController(ArtifactJobs, QWidget):
         splitter.setSizes([1000, 320])
         layout.addWidget(splitter, 1)
         actions = QHBoxLayout()
-        # Overview, charts and records are tabs of one Sonuçlar page: one open action.
-        self.open_button = QPushButton("Sonuçlarda aç")
+        # Overview, charts and records are tabs of the Çözüm page: one open action.
+        self.open_button = QPushButton("Çözüm'de aç")
         self.open_button.setProperty("primary", True)
         self.open_button.clicked.connect(self.open_mission)
         actions.addWidget(self.open_button)
@@ -224,7 +224,7 @@ class RunArchiveController(ArtifactJobs, QWidget):
 
     def _update_path_label(self):
         extra = [str(p) for p in self.extra_sources if p != self.folder]
-        self.path_label.setText(str(self.folder) + (f"  ·  +{len(extra)} kaynak" if extra else ""))
+        self.path_label.setText(display_path(self.folder) + (f"  ·  +{len(extra)} kaynak" if extra else ""))
         self.path_label.setToolTip("\n".join([str(self.folder), *extra]))
 
     def _fill_sources_menu(self):

@@ -61,6 +61,7 @@ def test_ground_track_tabs_fit_small_window_keep_results_and_restore_wide(window
     designer = page._orbit_designer
     old = (page._data, page._fig, page._canvas, page._anim_idx, page._result_context.text())
     preview = designer._fig
+    designer._rotation_toggle.setChecked(True)  # motion is off in the tests, so the preview starts still
     page._tab_widget.setCurrentIndex(tab)
     settle(app)
     view.resize(*size)

@@ -13,6 +13,7 @@ from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QSplitter, QLabe
     QFileDialog, QPlainTextEdit, QTabWidget, QHeaderView, QScrollArea, QStackedWidget,
     QStyle, QStyleOptionTabWidgetFrame, QMenu)
 
+from services.project_paths import display_path
 from services.tracking_results import (discover_tracking_runs, load_tracking_results,
     result_selection, LoadCancelled, COVARIANCE_COLUMNS)
 from widgets.recorded_orbit import RecordedOrbitView
@@ -418,14 +419,18 @@ class TrackingConsoleController(QWidget):
         if folder:
             self.open_folder(Path(folder))
 
+    def _show_path(self, path):
+        self.path_label.setText(display_path(path))
+        self.path_label.setToolTip(str(path))
+
     def open_folder(self, folder):
         if self.result is None:
-            self.path_label.setText(str(Path(folder).resolve()))
+            self._show_path(folder)
         self._start_worker("discover", Path(folder))
 
     def open_result(self, path):
         if self.result is None:
-            self.path_label.setText(str(Path(path).resolve()))
+            self._show_path(path)
         self._start_worker("load", Path(path))
 
     def _retry_load(self):
@@ -560,7 +565,7 @@ class TrackingConsoleController(QWidget):
         self.convergence_view.set_history(records.convergence)
         self.provenance.set_run(result.name, result.metadata, result.sources, records.sources)
         source_path = result.sources[0]["path"]
-        self.path_label.setText(source_path)
+        self._show_path(source_path)
         self.run_combo.blockSignals(True)
         run_index = self.run_combo.findData(source_path)
         if run_index < 0:

@@ -122,6 +122,7 @@ class ArcChart(QStackedWidget):
                                 "bir nokta olarak görünür.")
         self.plot = pg.PlotWidget(background=C.BG_PLOT)
         self.plot.setLabel("bottom", "Yay")
+        self.plot.getAxis("left").enableAutoSIPrefix(False)  # the label names the unit: no "(x0.001)" scale
         self.plot.showGrid(x=True, y=True, alpha=0.25)
         self.plot.setMenuEnabled(False)
         self.addWidget(self.empty)

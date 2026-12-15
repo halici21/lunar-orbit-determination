@@ -126,8 +126,17 @@ def test_console_details_async_and_failed_replacement_preserves_view(window, app
     window.open_in_result_console(tmp_path / "missing.csv")
     wait_until(app, lambda: "açılamadı" in console.status_label.text())
     assert console.result is before
-    assert console.path_label.text() == str(path)
+    assert console.path_label.text() == console.path_label.toolTip() == str(path)
     assert tree_text(console.run_details.tree) == summary
+
+
+def test_a_path_inside_the_workspace_is_shown_without_the_users_folders(tmp_path, monkeypatch):
+    import services.project_paths as project_paths
+    monkeypatch.setattr(project_paths, "RESULTS_DIR", tmp_path / "checkout" / "results")
+    inside = tmp_path / "checkout" / "results" / "run" / "a_ukf_updates.csv"
+    outside = tmp_path / "other" / "a_ukf_updates.csv"
+    assert project_paths.display_path(inside) == str(Path("results", "run", "a_ukf_updates.csv"))
+    assert project_paths.display_path(outside) == str(outside.resolve())
 
 
 def pixels(widget):
