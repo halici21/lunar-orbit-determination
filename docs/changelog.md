@@ -11,6 +11,12 @@
   (`lunar-od-recorded-comparison-v1`) has a new key `alignment`, and `measurement_seed` is
   a new choice of "İncelenen değişken". Both Görünürlük tabs show a dimmed map and their action until a result exists. See
   `docs/development/desktop-comparison-visibility-d6_2026-12-15.md`.
+- Test only: two tests of `tests/test_r2_measurement_fidelity.py` failed on hosted runners
+  without AVX-512 (nightlies since 2026-12-04). The P04b comparison with model S no longer
+  ranks errors below one rounding quantum, c ulp(rho) / (2 Tc) plus one ulp of the
+  observable; the estimate-shift pin stays exact on the reference platform and is checked to
+  1 % off it. `tests/reference_platform.py` also reports an `OPENBLAS_CORETYPE` override.
+  No change to `src/lunar_od`.
 - Test only: `test_dmc_batch_whitening` failed every recorded nightly (2026-12-04 to
   2026-12-14, 0.00108 or 0.00121 against a fixed 1e-3 sigma) because the Levenberg-Marquardt
   endpoint depends on the OpenBLAS CPU kernel. The endpoint bound is now the sum of the two
