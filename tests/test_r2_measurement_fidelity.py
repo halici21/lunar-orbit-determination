@@ -43,6 +43,7 @@ from lunar_od.two_way_counted_doppler_reference import (
     make_exact_event_station_state_provider,
     reference_config_with_delay,
 )
+from tests.reference_platform import reference_platform_problem
 
 import pytest as _pytest_c4i  # noqa: E402
 
@@ -714,7 +715,16 @@ def test_estimator_metadata_qualifies_nonconvergence_alias_and_selector(
         abs(float(row["estimate_shift_over_reference_posterior_sigma"]))
         for row in rows
     )
-    assert observed_shift_sigma == R2_ESTIMATE_SHIFT_SIGMA_PIN
+    # The pin was recorded where numpy and OpenBLAS run AVX-512 kernels; the estimator's LM path
+    # differs on AVX2, so the last digits do too (0.0186675 on AVX2 hosted runners and with
+    # OPENBLAS_CORETYPE=Haswell, 0.43 % below the pin, 2026-12-15).  Exact on the reference
+    # platform (tests/reference_platform.py), within 1 % off it: 1.9e-4 sigma, 530 times below
+    # the materiality bound.  The 1 % is measured (SkylakeX, Haswell, Zen, Sandybridge and Nehalem
+    # kernels), not derived: the SSE3-only Prescott kernel ends at 0.0090673 and still fails.
+    if reference_platform_problem() is None:
+        assert observed_shift_sigma == R2_ESTIMATE_SHIFT_SIGMA_PIN
+    else:
+        assert observed_shift_sigma == pytest.approx(R2_ESTIMATE_SHIFT_SIGMA_PIN, rel=1e-2)
     assert observed_shift_sigma < R2_ESTIMATE_SHIFT_MATERIALITY_SIGMA, (
         observed_shift_sigma,
         R2_ESTIMATE_SHIFT_MATERIALITY_SIGMA,
@@ -1556,10 +1566,21 @@ def test_r3_p04b_a07_production_is_no_worse_than_model_s_against_truth(
         ).observable
     )
     truth = _r3_independent_observable(fixture, provider, interval_s)
-    assert abs(produced - truth) <= abs(reference - truth), (
+    # Errors below one rounding quantum are not ranked: which of two such errors is smaller is
+    # decided by the last bit and changes with the BLAS kernel (30 s interval on AVX2:
+    # 2.219e-9 against 2.066e-9 m/s, quantum 2.219e-9).  The quantum is ulp(rho) through the
+    # observable, c * ulp(rho) / (2 * Tc), plus the rounding of the observable itself.
+    rho = _r3_independent_round_trip_light_time(
+        fixture, provider, float(fixture.spec.receive_mid_time_s)
+    )
+    quantum_mps = _r3_a07_observable_budget_mps(rho, interval_s) / R3_A07_ORACLE_K_ULP_RHO + float(
+        np.spacing(abs(truth))
+    )
+    assert abs(produced - truth) <= max(abs(reference - truth), quantum_mps), (
         interval_s,
         abs(produced - truth),
         abs(reference - truth),
+        quantum_mps,
     )
 
 
