@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `requirements/windows.txt` pins `pytest-qt` 4.5.0. Since the desktop stack is on `main`,
+  43 desktop tests use its `qtbot` fixture; without it the desktop and nightly tiers end
+  in errors.
 - Re-frozen (owner-authorized 2026-12-15, single-branch merge): the desktop stack (D4, D5b)
   and the scenario-runner ephemeris tail (PR #172) both re-froze
   `examples/run_scenario_config.py`. They change different lines and merge into one file

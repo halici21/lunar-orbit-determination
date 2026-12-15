@@ -33,8 +33,9 @@ same form over 28 d (175.6 kB). The UI thread only parses the document and draws
 
 ## Independent review
 
-A single-agent review of `0b26472` found one important defect and four minor ones. Each
-fix has a test that fails without it (checked by reverting the fix):
+A single-agent review of `0b26472` found one important defect and four minor ones. The
+first two fixes have a test that fails without them (checked by reverting the fix). The
+document-size fix has contract tests only; the other two need no test:
 
 | Finding | Fix |
 |---|---|
@@ -88,6 +89,22 @@ The other palettes:
 - `tests/test_desktop_bridge_provenance.py` expected the bridge identity of the
   2026-11-08 consolidation; the D4 re-freeze had moved it and no tier runs this L6 file.
   It now expects the D5b identity and keeps D4 recorded.
+
+## Tiers and merge
+
+PR #201 was merged to `main` on 2026-12-15 (`3d06f73`), after a combined re-freeze of the
+runner with PR #172 (see the changelog). Results per commit are in the receipt:
+
+- Merged tree, GitHub Actions: `commit` tier 1975 passed, `pr` tier 1133 passed, 0 failed.
+- The `commit` tier on the record commit `d5d45b2` had one failure: two D5b tests cleared
+  the SPICE pool directly. `197942c` fixed it before the merge.
+- After the merge, the `desktop` tier ended with 43 errors in an environment made from
+  `requirements/windows.txt`: the tests of D1, M1, T1, D2 and D3 use the `qtbot` fixture
+  of `pytest-qt`, which the profile called optional. The nightly tier installs the same
+  profile. The profile now pins `pytest-qt`; in a new environment made from it the tier
+  gives 513 passed, 1 skipped, 0 errors.
+- No push or pull-request workflow runs the `qt` tests. The nightly tier is the only one
+  in CI that does.
 
 ## Not done
 
