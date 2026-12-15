@@ -62,8 +62,8 @@ The two runs of the video differ from the tutorial pair in `docs/media/desktop/d
 position error of seed 41000: 49.02 m, before 48.94 m; largest difference of one update 0.35 m).
 The pair is a record of commit `2fa57e5`, which reproduces it byte for byte. `git bisect` names
 `a2c8315` (WP4.4a, EST-12) as the first commit with other numbers: before it, the SR-UKF added an
-absolute 1e-12 to each variance and so doubled that of the 1 µrad angles. The video has its own
-runs in `docs/media/desktop/walkthrough_data`. The pair stays, because tests and page captures
+absolute 1e-12 to each variance, which is 1 % of the variance of the 10 µrad angles of this
+tutorial. The mean NIS is 0.7 % higher without it. The video has its own runs in `docs/media/desktop/walkthrough_data`. The pair stays, because tests and page captures
 read it.
 
 ## Checks that the regression can fail
