@@ -415,7 +415,8 @@ Changed behaviour. A result of `0.1.0-alpha.5` can differ for each of these item
   ephemeris step, a start damping of 1e-2 and an independent cold-start seed. They were 1e-8, 1e-10,
   3600 s, 1e-3 and the noise seed (X-11, PR #104).
 
-New and opt-in. The [studies index](../studies/README.md) has the verdict of each item:
+New and opt-in. The [studies index](../studies/README.md) lists the studies and their verdicts. Some
+items have tests but no study:
 
 - Kalman smoothers: `run_lunar_ekf`, `rts_smooth` and `run_lunar_iterated_smoother`, with analytic
   measurement partials (D3, D4, D6; PR #62, #64). Dynamic model compensation in the EKF, the SR-UKF and
