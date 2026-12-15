@@ -51,4 +51,4 @@ test shows only that each page opens and that no part of it is cut off at the si
 
 The `desktop-*.png` files in this folder belong to the dated change records in
 [`docs/development`](../development/README.md). They show the application on the day of
-their record and are not replaced.
+their record and are not replaced. In twelve of them a grey bar covers a user folder name.

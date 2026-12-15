@@ -50,6 +50,16 @@
     "motion": "off (end states)",
     "tested_code": "5078f23 (the widget code is identical in cded3b2; only tests/levels.py changed)",
     "files": {
+      "docs/images/desktop-d3-trust-lro-workspace-light.png": "4e3a816f14f789d5d16949c4001a496eb12fb8527e2b5b96c01b509df7cbadd7",
+      "docs/images/desktop-d3-trust-lro-workspace.png": "42e6b665d999aeb478dd26eabac2193ebbccf73998aeac170698a892b39b657f",
+      "docs/images/desktop-d3-trust-tutorial-workspace-light.png": "8d9420b8949ddae79fcf5eb75cbc1a2d5d466205c6f03ee0f159639ed4ecc105",
+      "docs/images/desktop-d3-trust-tutorial-workspace.png": "09fb69f2677fbd6b7a8f01b4c56b5f5c3d502970ec73d72b832e73c0aee4decf"
+    }
+  },
+  "captures_redacted": {
+    "date": "2026-12-15",
+    "reason": "the pictures showed the user's Windows folder; a flat bar now covers it, and every other pixel is the same",
+    "original_sha256": {
       "docs/images/desktop-d3-trust-lro-workspace-light.png": "9ed9aad0a5dcb8e70d921e23e7bb7d29ac77fe4a165e90e09a4664050389c88e",
       "docs/images/desktop-d3-trust-lro-workspace.png": "6f080d2aa4cb04797d29857e382d6ec548800531939848870dbf14f1a0bd059b",
       "docs/images/desktop-d3-trust-tutorial-workspace-light.png": "15ceb7bef4983a432efe1cdb27a495a3b45d171bb9ee41a2467c1d51748d2537",

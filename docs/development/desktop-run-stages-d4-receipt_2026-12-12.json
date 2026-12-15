@@ -79,6 +79,16 @@
     "job": "real BLS-LM desktop job, one day, at most five arcs (it made four), captured after its third arc; needs the SPICE kernels",
     "tested_code": "44db43e",
     "files": {
+      "docs/images/desktop-d4-run-cancelled-workspace-light.png": "f8a5a6c3902c30b0c9f0efd9a2e9470c9f0ae337aa04a3f2d30659ca58bc05ff",
+      "docs/images/desktop-d4-run-cancelled-workspace.png": "06788ddbc0906b0019eaed23d921c66a0922ebf5e3085957c2601474c5e876ed",
+      "docs/images/desktop-d4-run-running-workspace-light.png": "b7a47eb280d0f1a54e13701360ed032c27059a892377495ed6d5f70b0f5db618",
+      "docs/images/desktop-d4-run-running-workspace.png": "e0f119036dcbf6e71625e0642f737611b933a002241181ba12c4f3209447ba05"
+    }
+  },
+  "captures_redacted": {
+    "date": "2026-12-15",
+    "reason": "the pictures showed the user's Windows folder; a flat bar now covers it, and every other pixel is the same",
+    "original_sha256": {
       "docs/images/desktop-d4-run-cancelled-workspace-light.png": "6fc657d64624197a58f6a61231fe964573c02ad73910b3dce292801cb960f700",
       "docs/images/desktop-d4-run-cancelled-workspace.png": "6fb2358c28bf1088064a5035ee7cd1bfbffc2cfc2f35a4a04b17db6276cca16c",
       "docs/images/desktop-d4-run-running-workspace-light.png": "402f07267943da710c958f24690364e11de258b908758689d8c11b2e293ec91c",

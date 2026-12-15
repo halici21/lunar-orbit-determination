@@ -87,8 +87,12 @@ defects. All are fixed in `fa5ea1d`.
 - The pictures add 6.8 MB to the repository. A change of the shell changes all 63.
 - The walkthrough video in `docs/media/desktop` shows the interface before D1. It is
   hash-checked evidence and was not in the scope.
-- Captures of D2, D3 and M1 in `docs/images` show the local folder of the checkout. They
-  are in the public history and their receipts hold their hashes; they are unchanged.
+- Twelve captures of D2, D3, D4 and M1 in `docs/images` showed the user's Windows folder.
+  On the owner's request a flat bar covers `C:\Users\<name>` in them; every other pixel is
+  the same. Their receipts hold the new hashes, and the original ones under
+  `captures_redacted`. The public git history still has the original files.
+- `docs/media/desktop/comparison.png`, a frame of the walkthrough video, shows the same
+  folder. Both are hash-checked evidence and are unchanged.
 - At 1024 × 700 Karşılaştır and Arşiv scroll sideways by 112 px (minimum width 960 px, as
   before). The test holds this set of pages.
 - Ayarlar and Senaryo show two vertical scroll bars, as before.
