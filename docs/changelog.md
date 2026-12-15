@@ -419,7 +419,7 @@ New and opt-in. The [studies index](../studies/README.md) has the verdict of eac
 
 - Kalman smoothers: `run_lunar_ekf`, `rts_smooth` and `run_lunar_iterated_smoother`, with analytic
   measurement partials (D3, D4, D6; PR #62, #64). Dynamic model compensation in the EKF, the SR-UKF and
-  a batch fit (D5, WP4.8; PR #63, #87 to #90, #94).
+  a batch fit (D5, WP0.2, WP4.8; PR #63, #67, #87 to #90, #94).
 - CCSDS Tracking Data Message reader and writer: `lunar_od.ccsds_tdm`, `lunar_od.tdm_ingestion`
   (WP6.1, PR #120).
 - Barycentric counted Doppler with media delays, a barycentric ΔDOR, DSN station coordinates and
