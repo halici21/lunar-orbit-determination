@@ -144,7 +144,8 @@ them on.
 | Integrator accuracy over 1–28 days | [Mostly inconclusive](../../studies/phase17/reports/wp3_3_integrator_certification.md): the reference solution fails its own gates on two of three orbits |
 
 The default Adams integrator has no shadow events. On a shadowed 100 km orbit it is 1.07 m
-from the reference after one day, and 968 m after 28 days. An opt-in
+from the reference after one day, and 968 m after 28 days
+([WP3.3](../../studies/phase17/reports/wp3_3_integrator_certification.md)). An opt-in
 [propagation profile](../../studies/phase17/reports/phase_d2_propagation_consistency.md) locates
 the shadow crossings; it stops with an error on arcs where they do not converge.
 
