@@ -89,7 +89,9 @@ or oversized custom names may hide; all markers and table records remain.
 ## Independent visibility planning
 
 **Temas planı** uses the fixed example initial state and existing SPICE worker,
-with 600-second geometric-visibility samples. Mission is the recorded-run
+with 600-second geometric-visibility samples. Until the first result, both Görünürlük
+tabs show a dimmed map and the action that fills them; the station map fills the
+markers of the selected stations. Mission is the recorded-run
 measurement timeline. The caption shows epoch and submitted duration/elevation/
 gap settings; its tooltip lists the actual stations. Request controls lock while
 pending. Later edits mark the displayed/exported prior request; restoring values
@@ -256,6 +258,22 @@ hashing, validation and export use background tasks. Failed/cancelled replacemen
 loads preserve the last accepted comparison. Edited selectors do not relabel the
 currently displayed data. Each source can be reopened in Result Console.
 
+Each run shows its trust header (final 3σ, residuals, convergence, NIS, error versus
+truth). **Hizalama** lists what a fair comparison holds equal: true trajectory,
+measurement model and schedule (with the SPICE kernels of `<run>_run_provenance.json`),
+visibility, noise seed, initial error (seed and arc order) and initial covariance.
+
+| Status | Meaning |
+|---|---|
+| Geçti | both runs recorded the evidence and it is equal |
+| Uyarı | the declared variable ("İncelenen değişken") differs and explains the difference: no other recorded setting that can cause it has changed |
+| Kaldı | a difference the declared variable does not explain |
+| Kayıt yok | one run did not record the evidence |
+
+The line under the summary names other changed settings, different code or package
+versions and runs with uncommitted code. The source paths
+fold after a load; **Kaynak dosyalar** shows them again.
+
 The screen provides charts, exact matched rows, statistics, settings differences,
 source snapshots and interpretation limits. The selected configuration variable
 is marked in the difference table; other differences remain visible. Configuration
@@ -280,12 +298,12 @@ for these pages.
 Median, p95 (linear order-statistic quantile), max and RMS of recorded error norms
 are shown with N for **all records** and **exactly paired records** separately.
 CSV delta is B minus A of the recorded scalar error norms, not a Cartesian state
-difference. NIS/NEES acceptance or algorithm ranking is not computed. Measurement
-realizations and initial covariance artifacts are not available to establish full
-fairness. A single arc/seed cannot establish statistical significance; small N
+difference. NIS/NEES acceptance or algorithm ranking is not computed. The checklist
+needs records: measurement values are not compared, and desktop jobs do not record
+their initial covariance, so that row shows Kayıt yok. A single arc/seed cannot establish statistical significance; small N
 is explicitly called out.
 
-Export writes `lunar-od-recorded-comparison-v1` JSON with units, snapshots, metadata,
+Export writes `lunar-od-recorded-comparison-v1` JSON with units, snapshots, alignment, metadata,
 source SHA-256, notes, differences and statistics, plus a `_paired.csv` only when
 N>0. Source overwrite is rejected; zero-pair export rejects an existing stale
 paired CSV name. Outputs are staged before replacement; cancelled staging leaves

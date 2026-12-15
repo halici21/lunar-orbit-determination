@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pyqtgraph as pg
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QLabel, QPushButton, QStackedWidget,
+from PyQt5.QtWidgets import (QAbstractItemView, QGridLayout, QHeaderView, QLabel, QPushButton, QStackedWidget,
                              QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from services.trust_panel import TrustSummary
@@ -28,19 +28,29 @@ _NO_RUN = Reading("Son 3σ konum belirsizliği (RSS)", None, "", context="Açık
 
 
 class TrustHeader(QWidget):
-    """Hero value and four metric tiles; each tile names its rule in the pill tooltip."""
+    """Hero value and four metric tiles; each tile names its rule in the pill tooltip.
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    ``columns`` tiles stand next to each other: 4 on a full page, 2 in half a page.
+    """
+
+    def __init__(self, parent: QWidget | None = None, *, columns: int = 4) -> None:
         super().__init__(parent)
-        row = QHBoxLayout(self)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(24)
+        grid = QGridLayout(self)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(24)
+        grid.setVerticalSpacing(12)
         self.hero = HeroValue(_NO_RUN)
-        row.addWidget(self.hero, 2)
+        grid.addWidget(self.hero, 0, 0, -1, 1, Qt.AlignTop)
+        grid.setColumnStretch(0, 2)
         self.tiles = [MetricTile(Reading(label, None, "")) for label in
                       ("Artık RMS", "Yakınsama", "NIS tutarlılığı", "Konum hatası")]
-        for tile in self.tiles:
-            row.addWidget(tile, 1)
+        for index, tile in enumerate(self.tiles):
+            grid.addWidget(tile, index // columns, 1 + index % columns, Qt.AlignTop)
+            grid.setColumnStretch(1 + index % columns, 1)
+        if columns < len(self.tiles):  # narrow header: long labels and contexts take a second line
+            for readout in (self.hero, *self.tiles):
+                readout.label.setWordWrap(True)
+                readout.context.setWordWrap(True)
         self.setAccessibleName("Çözüm güven özeti")
 
     def set_summary(self, summary: TrustSummary | None) -> None:

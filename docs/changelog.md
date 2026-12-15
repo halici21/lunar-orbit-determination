@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Desktop D6: Karşılaştır shows the trust header of A and B side by side and an alignment
+  checklist: true trajectory, measurement model and schedule, visibility, noise seed,
+  initial error and initial covariance. A row passes only when both runs recorded equal
+  evidence; a missing record shows "Kayıt yok"; a difference is the declared variable only
+  when no other recorded setting can cause it. Differences in code, packages and other
+  settings are named beside the rows. The exported comparison report
+  (`lunar-od-recorded-comparison-v1`) has a new key `alignment`, and `measurement_seed` is a new choice of "İncelenen değişken". Both
+  Görünürlük tabs show a dimmed map and their action until a result exists. See
+  `docs/development/desktop-comparison-visibility-d6_2026-12-15.md`.
 - `requirements/windows.txt` pins `pytest-qt` 4.5.0. Since the desktop stack is on `main`,
   43 desktop tests use its `qtbot` fixture; without it the desktop and nightly tiers end
   in errors.

@@ -7,11 +7,16 @@ import math
 import hashlib
 import os
 import tempfile
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from services.tracking_results import load_tracking_results, LoadCancelled
+from services.comparison_alignment import Alignment, build_alignment
+from services.comparison_evidence import ComparedRun
+from services.run_environment import load_run_environment
+from services.tracking_results import load_tracking_results, LoadCancelled, ResultLoadError
 from services.run_archive import local_reference
+from services.trust_panel import TrustSummary, trust_summary
+from services.trust_records import TrustRecords, load_trust_records
 
 
 @dataclass(frozen=True)
@@ -26,6 +31,8 @@ class RunComparison:
     metrics: dict
     ambiguous: tuple[int, int]
     variable: str
+    alignment: Alignment
+    trust: tuple[TrustSummary, TrustSummary]
 
 
 def _snapshot(result):
@@ -70,7 +77,7 @@ def _differences(a, b, variable):
     ignored = {"config.name", "config.output_dir"}
     missing = "(alan yok)"
     return tuple({"field": key, "A": left.get(key, missing), "B": right.get(key, missing),
-                  "role": "Seçilen değişken" if key == f"config.{variable}" else "Diğer fark"}
+                  "role": "Seçilen değişken" if key in (f"config.{variable}", f"options.{variable}") else "Diğer fark"}
         for key in sorted(left.keys() | right.keys()) if key not in ignored and left.get(key, missing) != right.get(key, missing))
 
 
@@ -109,6 +116,24 @@ def _report_metadata(result):
     # Its original file/hash stays in sources; duplicating all windows in a
     # settings cell or report can exceed the workspace's 16 MB reopen limit.
     return {key: value for key, value in result.metadata.items() if key != "mission_geometry"}
+
+
+def _optional_record(load, missing, side, notes):
+    """An optional file beside a run: a damaged one is noted and not used, the comparison goes on."""
+    try:
+        return load()
+    except ResultLoadError as exc:
+        notes.append(f"{side}: kanıt dosyası kullanılmadı: {exc}")
+        return missing
+
+
+def _side_evidence(side, result, snapshot, cancel, notes):
+    """One side for the checklist, and the trust readings the Çözüm page shows for it."""
+    path = Path(result.sources[0]["path"])
+    environment = _optional_record(lambda: load_run_environment(path, result.name), None, side, notes)
+    records = _optional_record(lambda: load_trust_records(path, result.name, cancel), TrustRecords((), (), ()), side, notes)
+    run = ComparedRun(result, *(snapshot.get(key, {}) for key in ("config", "options", "force")), environment)
+    return run, trust_summary(result.updates, result.metadata, records)
 
 
 def compare_results(left, right, snapshots=({}, {}), variable="none", cancel=lambda: False):
@@ -152,12 +177,15 @@ def compare_results(left, right, snapshots=({}, {}), variable="none", cancel=lam
     notes.append("Betimleyici karşılaştırma: ölçüm gerçekleşimi ve başlangıç kovaryansı artefaktlarıyla tam adil karşılaştırma doğrulanmadı. Algoritma üstünlüğü veya istatistiksel anlamlılık sonucu verilmez.")
     if len(pairs) < 10:
         notes.append(f"Eşleşen N={len(pairs)}; küçük örneklem, p95 güvenilir bir kuyruk genellemesi değildir.")
+    (a_run, a_trust), (b_run, b_trust) = (_side_evidence(side, result, snapshot, cancel, notes)
+        for side, result, snapshot in zip("AB", (left, right), snapshots))
     metrics = {"all": {}, "paired": {}}
     for key in ("position_error_m", "velocity_error_mps"):
         metrics["all"][key] = {"A": describe(r[key] for r in left.updates), "B": describe(r[key] for r in right.updates)}
         metrics["paired"][key] = {"A": describe(left.updates[i][key] for i, _ in pairs),
                                   "B": describe(right.updates[j][key] for _, j in pairs)}
-    return RunComparison(left, right, snapshots, tuple(pairs), compatible, tuple(notes), changes, metrics, ambiguous, variable)
+    return RunComparison(left, right, snapshots, tuple(pairs), compatible, tuple(notes), changes, metrics, ambiguous, variable,
+                         build_alignment(a_run, b_run, changes, variable), (a_trust, b_trust))
 
 
 def load_run_comparison(left_path, right_path, variable="none", cancel=lambda: False):
@@ -194,6 +222,7 @@ def export_comparison(comparison, path, cancel=lambda: False, *, view=None):
         "paired_csv": csv_path.name if comparison.pairs else None, "delta_definition": "B_minus_A_recorded_error_norms",
         "units": {"time": "s", "position": "m", "velocity": "m/s"},
         "paired_N": len(comparison.pairs), "ambiguous": comparison.ambiguous,
+        "alignment": asdict(comparison.alignment),
         "notes": comparison.notes, "metrics": comparison.metrics, "differences": comparison.differences,
         "A": {"name": comparison.left.name, "metadata": _report_metadata(comparison.left), "sources": comparison.left.sources, "snapshot": comparison.snapshots[0]},
         "B": {"name": comparison.right.name, "metadata": _report_metadata(comparison.right), "sources": comparison.right.sources, "snapshot": comparison.snapshots[1]}}
