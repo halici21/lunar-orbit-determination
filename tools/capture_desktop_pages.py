@@ -48,7 +48,7 @@ if TYPE_CHECKING:
     from PyQt5.QtGui import QImage
     from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget
 
-__all__ = ["capture_all", "child_environment", "render_palette", "toolkit_versions"]
+__all__ = ["capture_all", "child_environment", "isolate_settings", "render_palette", "toolkit_versions"]
 
 RECORDS = ROOT / "docs" / "media" / "desktop" / "data"
 ENVIRONMENT_REPORT = ROOT / "tests" / "fixtures" / "desktop_environment_report.json"
@@ -160,7 +160,7 @@ def _refuse_error_page(_window: QMainWindow, page_id: str, exc: Exception) -> QW
     raise RuntimeError(f"{page_id}: the page did not open") from exc
 
 
-def _isolate_settings(file: Path) -> None:
+def isolate_settings(file: Path) -> None:
     """Let every later ``QSettings(...)`` of this process use ``file`` instead of the user's registry keys.
 
     Call it before the first import of a page module: some create their settings on import.
@@ -271,7 +271,7 @@ def render_palette(palette: str, output: Path) -> None:
     start = Path.cwd()
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name).resolve()
-        _isolate_settings(folder / "settings.ini")
+        isolate_settings(folder / "settings.ini")
         app = _styled_application(palette)
         results = _stage_workspace(folder)
         try:

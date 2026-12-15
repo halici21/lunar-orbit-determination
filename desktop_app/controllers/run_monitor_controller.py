@@ -17,7 +17,7 @@ from PyQt5.QtWidgets import QWidget
 from PyQt5.QtCore import Qt
 from PyQt5 import uic
 
-from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
+from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT, display_path
 from workers.process_worker import ProcessWorker
 from widgets.log_console import LogConsole
 from widgets.run_stages import ArcChart, StageProgress
@@ -31,6 +31,8 @@ from styles.artifact_workspace import ARTIFACT_STYLE
 _LOG = logging.getLogger(__name__)
 #: stderr lines kept for the technical details of a failure.
 _STDERR_TAIL_LINES = 40
+#: Start of the line with which a finished job names its result files.
+_RESULT_PREFIX = "LUNAR_OD_RESULT "
 
 UI_PATH = DESKTOP_APP_DIR / "ui" / "pages" / "run_monitor_page.ui"
 
@@ -99,9 +101,9 @@ class RunMonitorController(QWidget):
             self.commandPreviewLabel.clear()
             return
         script, extra_args = self._command
-        quoted_args = " ".join(_quote_arg(arg) for arg in extra_args)
-        self.commandPreviewLabel.setText(f"python {script.name}" + (f" {quoted_args}" if quoted_args else ""))
-        self.commandPreviewLabel.setToolTip(f"python {script} {quoted_args}".strip())
+        short = [script.name, *(display_path(arg) if Path(arg).is_absolute() else arg for arg in extra_args)]
+        self.commandPreviewLabel.setText(" ".join(["python", *map(_quote_arg, short)]))
+        self.commandPreviewLabel.setToolTip(" ".join(map(_quote_arg, [sys.executable, str(script), *extra_args])))
 
     def _start(self) -> None:
         if self._worker.is_running or self._command is None:
@@ -114,7 +116,7 @@ class RunMonitorController(QWidget):
         self._reset_progress()
         script, extra_args = self._command
         args = [str(script), *extra_args]
-        self._log.append_info(f"Başlatılıyor: {sys.executable} {' '.join(args)}")
+        self._log.append_info(f"Başlatılıyor: {self.commandPreviewLabel.text()}")
         self._worker.run(sys.executable, ["-u", *args], working_dir=str(PYTHON_PORT if self._job_context else PYTHON_PORT.parent),
                          env={"PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
 
@@ -198,9 +200,12 @@ class RunMonitorController(QWidget):
             target = PYTHON_PORT / target
         self._command = (target, list(extra_args or []))
         if job_context:
-            self.jobLabel.setText(f"Koşu {str(job_context.get('run_id', ''))[:12]} · {job_context.get('folder', '')}")
+            folder = job_context.get("folder", "")
+            self.jobLabel.setText(f"Koşu {str(job_context.get('run_id', ''))[:12]} · {display_path(folder) if folder else ''}")
+            self.jobLabel.setToolTip(str(folder))
         else:
             self.jobLabel.setText(f"Betik · {target.name}")
+            self.jobLabel.setToolTip(str(target))
         self._update_command_preview()
         if auto_start:
             self._start()
@@ -227,8 +232,10 @@ class RunMonitorController(QWidget):
             self._reject_stages(str(exc))
             return
         if event is None:
-            self._log.append_stdout(line)
-            self._capture_result(line)
+            if self._job_context and line.startswith(_RESULT_PREFIX):
+                self._capture_result(line)
+            else:
+                self._log.append_stdout(line)
             return
         if not self._stages_valid:
             return
@@ -282,10 +289,9 @@ class RunMonitorController(QWidget):
         job_layout.insertWidget(job_layout.indexOf(self.stages) + 1, self._outcome)
 
     def _capture_result(self, line):
-        if not self._job_context or not line.startswith("LUNAR_OD_RESULT "):
-            return
+        """Take the result that the job reports; the log gets a readable line, not the JSON."""
         try:
-            info = json.loads(line.removeprefix("LUNAR_OD_RESULT "))
+            info = json.loads(line.removeprefix(_RESULT_PREFIX))
             if not isinstance(info, dict):
                 raise ValueError("Sonuç bildirimi nesne olmalı.")
             path = Path(info["result_path"]).resolve()
@@ -296,6 +302,7 @@ class RunMonitorController(QWidget):
                     or not path.is_file() or completion != info):
                 raise ValueError("Koşu kimliği veya tamamlanma kaydı uyuşmuyor.")
             self._pending_result = path
+            self._log.append_info(f"Sonuç: {display_path(path)}")
         except (ValueError, TypeError, KeyError, OSError) as exc:
             self._log.append_warning(f"Sonuç bildirimi geçersiz: {exc}")
 

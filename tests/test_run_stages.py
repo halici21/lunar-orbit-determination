@@ -7,6 +7,7 @@ failure paths tested"). The process tests run a real child through the page's ow
 from __future__ import annotations
 
 import math
+from pathlib import Path
 import time
 from types import SimpleNamespace
 
@@ -160,6 +161,31 @@ def test_completed_run_closes_every_stage_and_offers_the_solution(app, tmp_path)
         assert [monitor.stages.step_state(s) for s in STAGES] == ["done"] * 4
         assert monitor.openConsoleBtn.isEnabled() and monitor.openConsoleBtn.text() == "Çözümü aç"
         assert monitor._outcome is None
+    finally:
+        monitor.close()
+
+
+def test_a_job_of_this_workspace_shows_no_user_folder(app, tmp_path, monkeypatch, capsys):
+    import services.project_paths as project_paths
+    from services.scenario_artifacts import publish_completion
+    monkeypatch.setattr(project_paths, "RESULTS_DIR", tmp_path / "results")
+    folder = tmp_path / "results" / "job"
+    folder.mkdir(parents=True)
+    path = folder / "fixture_arc_solutions.csv"
+    path.write_text("arc\n", encoding="utf-8")
+    publish_completion(folder, "d7", path, [path])
+    monitor = RunMonitorController()
+    try:
+        monkeypatch.setattr(monitor._worker, "run", lambda *_args, **_kwargs: None)
+        monitor.preset_script(str(tmp_path / "job.py"), extra_args=["--output", str(folder)], auto_start=True,
+                              job_context={"folder": str(folder), "run_id": "d7"})
+        monitor._on_stdout(capsys.readouterr().out.strip())
+        assert monitor._pending_result == path.resolve()
+        log, short = monitor._log.toPlainText(), str(Path("results", "job"))
+        assert f"Sonuç: {Path(short, path.name)}" in log and "LUNAR_OD_RESULT" not in log
+        for text in (monitor.jobLabel.text(), monitor.commandPreviewLabel.text(), log):
+            assert short in text and str(tmp_path) not in text
+        assert str(folder) in monitor.jobLabel.toolTip() and str(folder) in monitor.commandPreviewLabel.toolTip()
     finally:
         monitor.close()
 

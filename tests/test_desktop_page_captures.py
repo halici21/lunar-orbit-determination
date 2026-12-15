@@ -28,7 +28,7 @@ def rendered(tmp_path_factory):
 def test_the_render_process_cannot_reach_the_users_settings(tmp_path):
     """The pages create ``QSettings("LunarOD", "DesktopApp")``, some of them on import."""
     code = ("from pathlib import Path; import sys; sys.path.insert(0, 'tools'); import capture_desktop_pages as c;"
-            "c._isolate_settings(Path(sys.argv[1])); from controllers.stations_controller import _SETTINGS;"
+            "c.isolate_settings(Path(sys.argv[1])); from controllers.stations_controller import _SETTINGS;"
             "import app; print(_SETTINGS.fileName()); print(app.QSettings('LunarOD', 'DesktopApp').fileName())")
     target = tmp_path / "settings.ini"
     result = subprocess.run([sys.executable, "-c", code, str(target)], cwd=ROOT, capture_output=True, text=True,

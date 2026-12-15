@@ -19,7 +19,7 @@ TEST_FILES = (
     "test_tracking_render_semantics.py", "test_workflow_polish.py",
     "test_workspace_appearance.py", "test_workspace_session.py", "test_station_catalog_filters.py",
     "test_pytest_desktop_app.py", "test_environment_readiness.py", "test_mission_overview.py", "test_visibility_workflow.py", "test_ground_track_models.py", "test_ground_track_lifecycle.py", "test_ground_track_results.py", "test_ground_track_workflow.py", "test_ground_track_layout.py", "test_ground_track_legibility.py", "test_ground_track_density.py", "test_ground_track_keyboard.py", "test_orbit_designer_guidance.py",
-    "test_page_captures.py", "test_desktop_page_captures.py",
+    "test_page_captures.py", "test_walkthrough_tools.py", "test_desktop_page_captures.py",
 )
 
 def child_environment(base: Mapping[str, str], data_root: Path) -> dict[str, str]:
