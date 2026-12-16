@@ -30,7 +30,7 @@ Data → Model → Estimation → Validation → Products
 
 Method: all nine pages were captured offscreen at 1440 × 900 with the real `MainWindow`
 (the same approach as `tools/record_desktop_walkthrough.py`), and the source was read.
-The recorded analysis view is `docs/images/desktop-recorded-analysis.png`.
+The recorded analysis view is `docs/images/records/desktop-recorded-analysis.png`.
 
 ### 2.1 Keep
 

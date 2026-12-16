@@ -196,32 +196,22 @@ ephemeris is **DE440**; earlier results used DE421, which stays selectable with
 
 ## Repository layout
 
-```text
-src/lunar_od/           importable scientific library
-tests/                  unit, integration, regression and science checks
-examples/               runnable examples and retained compatibility drivers
-studies/                research studies with predeclarations, results and reports
-docs/                   theory, validation, research and development guidance
-desktop_app/            native application (separate from the library)
-tools/                  setup, verification and maintenance utilities
-fixtures/               small committed reference inputs
-data/                   external-data policy (large data are not bundled)
-archive/                immutable historical preservation material
-requirements/          optional, development, docs and pinned Windows profiles
-legacy/                earlier Tkinter and HTTP interfaces
-.claude/                AI coding-assistant project instructions and skills (not used at runtime)
-```
+| Folder | Contents |
+|---|---|
+| [`src/lunar_od/`](src/lunar_od) | The importable library |
+| [`desktop_app/`](desktop_app) | Windows desktop application |
+| [`studies/`](studies/README.md) | Every study: predeclaration, script, result and report |
+| [`tests/`](tests/README.md) | Unit, regression, science and contract tests |
+| [`examples/`](examples/README.md) | Runnable examples and baseline drivers |
+| [`docs/`](docs/README.md) | Theory, validation, tutorials and development guides |
+| [`tools/`](tools) | Setup, checks, figures and release tools |
+| [`requirements/`](requirements/README.md) | Dependency profiles; the core list is `requirements.txt` |
+| [`fixtures/`](fixtures), [`data/`](data/README.md) | Small reference inputs; policy for large external data |
+| [`archive/`](archive/README.md), [`legacy/`](legacy/README.md) | Preserved history; earlier Tkinter and HTTP interfaces |
+| `.claude/`, `.graphifyignore` | Settings of the AI coding assistant; not used at runtime |
 
-`.claude/` and `.graphifyignore` configure the AI coding assistant and its dependency graph
-used during development; the library, tests and desktop app do not read them.
-
-See the [architecture and artifact policy](docs/development/repository-layout.md)
-and [research studies guide](studies/README.md) for reproduction and historical
-path resolution. Local generated runs go to ignored `results/` or `outputs/`.
-
-The root `requirements.txt` remains the standard core dependency file.
-See [dependency profiles](requirements/README.md) and
-[earlier interface commands](legacy/README.md) for the grouped optional tools.
+The [repository guide](docs/development/repository-layout.md) says where a new file goes.
+Local runs go to the ignored folders `results/` and `outputs/`.
 
 ## Validation
 

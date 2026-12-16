@@ -6,6 +6,10 @@
   agreement with Orekit, the covariance handoff and the filter stress matrix.
   `tools/build_readme_figures.py` draws them from committed records, and
   `tools/check_repository.py` reports a figure whose record changed.
+- Repository layout: 200 dated development records and their pictures moved to
+  `docs/development/records/` and `docs/images/records/`. Their content did not change except for
+  links. The [path manifest](development/path-migration.json) maps every old path, and the
+  [repository guide](development/repository-layout.md) says where a new file goes.
 
 ## 0.1.0-alpha.6 — 2026-12-16
 
@@ -60,7 +64,7 @@
   command relative to the workspace folder, and its log names the result file instead of
   printing the `LUNAR_OD_RESULT` JSON; Karşılaştır folds the chosen files while they load.
   `docs/media/desktop` holds a new walkthrough video of these pages. See
-  `docs/development/desktop-screenshot-regression-d7_2026-12-15.md`.
+  `docs/development/records/desktop/desktop-screenshot-regression-d7_2026-12-15.md`.
 - Desktop D6: Karşılaştır shows the trust header of A and B side by side and an alignment
   checklist: true trajectory, measurement model and schedule, visibility, noise seed,
   initial error and initial covariance. A row passes only when both runs recorded equal
@@ -69,7 +73,7 @@
   settings are named beside the rows. The exported comparison report
   (`lunar-od-recorded-comparison-v1`) has a new key `alignment`, and `measurement_seed` is
   a new choice of "İncelenen değişken". Both Görünürlük tabs show a dimmed map and their action until a result exists. See
-  `docs/development/desktop-comparison-visibility-d6_2026-12-15.md`.
+  `docs/development/records/desktop/desktop-comparison-visibility-d6_2026-12-15.md`.
 - Test only: two tests of `tests/test_r2_measurement_fidelity.py` failed on hosted runners
   without AVX-512 (nightlies since 2026-12-04). The P04b comparison with model S no longer
   ranks errors below one rounding quantum, c ulp(rho) / (2 Tc) plus one ulp of the
@@ -126,7 +130,7 @@
   preview with form validation, epoch (UTC), frame, initial-state source, seeds, the
   truth force-model terms and fingerprint, and the planned arc windows. An invalid form
   blocks `Koşuyu başlat` and names the field; a SPICE error shows an ErrorPanel with an
-  Ayarlar › Ortam button. See `docs/development/desktop-scenario-preview-d5_2026-12-14.md`.
+  Ayarlar › Ortam button. See `docs/development/records/desktop/desktop-scenario-preview-d5_2026-12-14.md`.
 - **Breaking (desktop):** the Senaryo JSON preview is the submission document
   `lunar-od-desktop-submission-v1` (`schema`, `config`, `options`, `form`). It is
   byte-identical to the new `submission.json` that `prepare_desktop_job` writes into each
@@ -150,7 +154,7 @@
   üretimi → yay çözümü i/N → rapor and one point per finished arc (BLS-LM and SRIF
   final cost on a log axis, SR-UKF normalized mean NIS against its expected 1). A
   failed or cancelled job names the stage it stopped in and lists the files it left;
-  "Sonucu aç" is "Çözümü aç". See `docs/development/desktop-run-stages-d4_2026-12-12.md`.
+  "Sonucu aç" is "Çözümü aç". See `docs/development/records/desktop/desktop-run-stages-d4_2026-12-12.md`.
 - Re-frozen (owner-authorized 2026-12-12): `lunar_od.scenarios.run_batch_arc_sequence`
   takes an optional `arc_callback(arc_index, arc_count, arc_result)`, called after each
   serial arc and refused with `parallel=True`; `examples/run_scenario_config.py`
@@ -163,7 +167,7 @@
   Optional `<run>_convergence.csv` and `<run>_pass_residuals.csv` evidence files;
   `tools/export_lro_console_record.py` writes the F2p LRO fit as a desktop record
   (`docs/media/desktop/data/lro_f2p_s1/`). See
-  `docs/development/desktop-trust-panel-d3_2026-12-12.md`.
+  `docs/development/records/desktop/desktop-trust-panel-d3_2026-12-12.md`.
 - **Breaking (desktop):** the Çözüm tab "Grafikler" is "Hata ve kovaryans"; Kayıtlar
   moved after Yörünge. `services.run_details.inspect_run` adds `trust_records`. A
   saved workspace session stores the tab index, so a session saved before this change
@@ -173,16 +177,16 @@
   deceleration easing. Ayarlar › Görünüm › Hareket (system / on / off) and
   `LUNAR_OD_MOTION` switch it; the Windows animation setting is followed and an
   unreadable setting turns motion off. Softer radii. Tests run with motion off. See
-  `docs/development/desktop-motion-m1_2026-12-12.md`.
+  `docs/development/records/desktop/desktop-motion-m1_2026-12-12.md`.
 - Test evidence: `tools/run_tier.py desktop` (kernel-free offscreen Qt tests); every tier
   run records its tier and level counts in `results/test_runs/`; the desktop Arşiv ›
   Test koşuları tab shows each tier's latest verdict (↺ Eski after three days, on another
   commit or with uncommitted changes) and runs a tier on Koşu. New one- and two-arc record
-  tests. See `docs/development/desktop-test-evidence_2026-12-12.md`.
+  tests. See `docs/development/records/desktop/desktop-test-evidence_2026-12-12.md`.
 - Desktop shell (D2): workflow sidebar (Akış, Araçlar, Ayarlar), `Alt+1…8` remapped
   to the sidebar order, Karşılaştır entry, two-tab Görünürlük with the orbit designer
   as its own entry, run context bar and the shared "Günlük · Mesajlar · Tanılama"
-  drawer. See `docs/development/desktop-shell-d2_2026-12-12.md`.
+  drawer. See `docs/development/records/desktop/desktop-shell-d2_2026-12-12.md`.
 - **Breaking (desktop):** `app._NAV`, `_PRIMARY_NAV`, `_TOOL_NAV`, `_WORKSPACE_NAV`,
   `_TITLES` and `_VISIBILITY_ROUTES` are removed; the sidebar model is
   `desktop_app/services/navigation.py`. `VisibilityWorkspaceController.tabs` has two
@@ -545,7 +549,7 @@ documents.
   reports stay reachable from `main`.
 - Retire the 25 `branch-history/2026-10-10/*` tags: every tagged commit is in
   `main`, and each tag's name, commit and message is recorded in
-  `docs/development/branch_consolidation_2026-10-10/retired_tags_2026-10-25.json`.
+  `docs/development/records/repository/branch_consolidation_2026-10-10/retired_tags_2026-10-25.json`.
 - Add index pages for research studies (`studies/README.md`) and development
   documentation (`docs/development/README.md`); group the documentation index.
 
@@ -671,7 +675,7 @@ documents.
   report without starting computation. Timeout, shutdown and inconsistent reports
   cannot trigger a pending solver launch.
 - Fourteen readiness/GUI/process regression cases added to the public gate.
-- [Readiness implementation and verification](../docs/development/environment-readiness_2026-10-10.md).
+- [Readiness implementation and verification](development/records/repository/environment-readiness_2026-10-10.md).
 
 These changes are on main; the existing 0.1.0-alpha.1 source asset is immutable
 and predates this feature.
@@ -700,5 +704,5 @@ packaging remain outstanding.
 ## Historical research
 
 Phase-specific scientific changes and validation are documented in
-`studies/phase17/` and the durable `docs/` guides. [The branch consolidation report](../docs/development/branch_consolidation_2026-10-10/README.md)
+`studies/phase17/` and the durable `docs/` guides. [The branch consolidation report](development/records/repository/branch_consolidation_2026-10-10/README.md)
 records imported history and preserved pending work.

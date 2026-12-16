@@ -34,7 +34,7 @@
       "byte_preserved": false
     },
     "PROJECT_CONTEXT.md": {
-      "path": "docs/development/PROJECT_CONTEXT.md",
+      "path": "docs/development/records/repository/PROJECT_CONTEXT.md",
       "original_sha256": "d27f65dec68959ff458d5bb73559932b3b1069a0389f9afdde1b3eba970aea05",
       "byte_preserved": false
     },
@@ -44,7 +44,7 @@
       "byte_preserved": false
     },
     "PYQT5_DESKTOP_APP_README.md": {
-      "path": "docs/development/PYQT5_DESKTOP_APP_README.md",
+      "path": "docs/development/records/desktop/PYQT5_DESKTOP_APP_README.md",
       "original_sha256": "9485ad8ce5bbb9826def58e8d3fbcca0a695177401bc4a77e9d39e8333d57086",
       "byte_preserved": false
     },
@@ -54,7 +54,7 @@
       "byte_preserved": false
     },
     "UI_README.md": {
-      "path": "docs/development/UI_README.md",
+      "path": "docs/development/records/desktop/UI_README.md",
       "original_sha256": "84d811bd4ed8ec723b38dbfed34d529d9cfe8b25af4996e0760d402cb8608fb2",
       "byte_preserved": false
     },
@@ -1510,7 +1510,7 @@
       "byte_preserved": true
     },
     "artifacts/repository_hygiene/deletion_manifest.csv": {
-      "path": "docs/development/repository_hygiene/deletion_manifest.csv",
+      "path": "docs/development/records/repository/repository_hygiene/deletion_manifest.csv",
       "original_sha256": "d6dd5d64dea562b6322fb17dcf18c16bdc08bdc44c37228986b22a7d30a84ae6",
       "byte_preserved": true
     },
@@ -1530,32 +1530,32 @@
       "byte_preserved": false
     },
     "artifacts/repository_hygiene/post_cleanup_files.csv": {
-      "path": "docs/development/repository_hygiene/post_cleanup_files.csv",
+      "path": "docs/development/records/repository/repository_hygiene/post_cleanup_files.csv",
       "original_sha256": "4ee7cca58f8e8a5e3f76c50b3b535c9b98832727e59728e668d0424485aa4d71",
       "byte_preserved": true
     },
     "artifacts/repository_hygiene/post_cleanup_inventory.json": {
-      "path": "docs/development/repository_hygiene/post_cleanup_inventory.json",
+      "path": "docs/development/records/repository/repository_hygiene/post_cleanup_inventory.json",
       "original_sha256": "ef15ad2cb2aceb6a1c69f6e058aef8d1cb668088cc55008aced97d573a35f972",
       "byte_preserved": true
     },
     "artifacts/repository_hygiene/pre_cleanup_files.csv": {
-      "path": "docs/development/repository_hygiene/pre_cleanup_files.csv",
+      "path": "docs/development/records/repository/repository_hygiene/pre_cleanup_files.csv",
       "original_sha256": "37689dc64e72acda52c45e40afcc5c9b98e7af208f6cfc5ed59f0b39d5fa8e34",
       "byte_preserved": true
     },
     "artifacts/repository_hygiene/pre_cleanup_inventory.json": {
-      "path": "docs/development/repository_hygiene/pre_cleanup_inventory.json",
+      "path": "docs/development/records/repository/repository_hygiene/pre_cleanup_inventory.json",
       "original_sha256": "aafa4cd4fd686c1ccdb196315c78a143a31bb59182a61c9cf96638b6d9f7d806",
       "byte_preserved": true
     },
     "artifacts/repository_hygiene/reference_check_post.json": {
-      "path": "docs/development/repository_hygiene/reference_check_post.json",
+      "path": "docs/development/records/repository/repository_hygiene/reference_check_post.json",
       "original_sha256": "a4a3fe028fbb3723b419c105186325fed27dec07844787ef36a2b4d304efa150",
       "byte_preserved": true
     },
     "artifacts/repository_hygiene/reference_check_pre.json": {
-      "path": "docs/development/repository_hygiene/reference_check_pre.json",
+      "path": "docs/development/records/repository/repository_hygiene/reference_check_pre.json",
       "original_sha256": "a4a3fe028fbb3723b419c105186325fed27dec07844787ef36a2b4d304efa150",
       "byte_preserved": true
     },
@@ -1565,37 +1565,37 @@
       "byte_preserved": true
     },
     "docs/branch_consolidation_2026-10-10/README.md": {
-      "path": "docs/development/branch_consolidation_2026-10-10/README.md",
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/README.md",
       "original_sha256": "e3bec42e395e2252ee24f8cdc4d1c62b915e4e7201045c6ad91265f30bcc5d46",
       "byte_preserved": false
     },
     "docs/branch_consolidation_2026-10-10/branch_audit.json": {
-      "path": "docs/development/branch_consolidation_2026-10-10/branch_audit.json",
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/branch_audit.json",
       "original_sha256": "8adba5c52a8c8f607b9916cada2fa416878006fab61f3105c92de7411b75feda",
       "byte_preserved": false
     },
     "docs/branch_consolidation_2026-10-10/desktop_refreeze.json": {
-      "path": "docs/development/branch_consolidation_2026-10-10/desktop_refreeze.json",
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/desktop_refreeze.json",
       "original_sha256": "0b7ec852d6c0b5da846092aa1c5ee7543c93951897e8d6ec7176a27952dcb68f",
       "byte_preserved": false
     },
     "docs/branch_consolidation_2026-10-10/environment.json": {
-      "path": "docs/development/branch_consolidation_2026-10-10/environment.json",
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/environment.json",
       "original_sha256": "502901b418fa83f9cf4b5196e191be13952722412202a0d43a56282539f28798",
       "byte_preserved": false
     },
     "docs/branch_consolidation_2026-10-10/hygiene.json": {
-      "path": "docs/development/branch_consolidation_2026-10-10/hygiene.json",
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/hygiene.json",
       "original_sha256": "d750b987dd91b4d9c6699966f63cc06c89eb59f8156a772307f1410007666745",
       "byte_preserved": false
     },
     "docs/branch_consolidation_2026-10-10/validation.json": {
-      "path": "docs/development/branch_consolidation_2026-10-10/validation.json",
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/validation.json",
       "original_sha256": "8de65524442cbb09c08e67209a90acf7d513597e24607f66bc39ecf77436205e",
       "byte_preserved": false
     },
     "docs/environment-readiness_2026-10-10.md": {
-      "path": "docs/development/environment-readiness_2026-10-10.md",
+      "path": "docs/development/records/repository/environment-readiness_2026-10-10.md",
       "original_sha256": "08629840ebff49610b7b47e3c122e3de293a640073376ab57fe06c2f5f4a9736",
       "byte_preserved": false
     },
@@ -1705,72 +1705,72 @@
       "byte_preserved": false
     },
     "docs/git_phase_p2_canonical_integration_report.md": {
-      "path": "docs/development/git_phase_p2_canonical_integration_report.md",
+      "path": "docs/development/records/repository/git_phase_p2_canonical_integration_report.md",
       "original_sha256": "0979080649c1d8c91d3f544036aaeec18e10d91c967383c6e9e2e2b9619b2c9f",
       "byte_preserved": false
     },
     "docs/local_repository_hygiene_status_report.md": {
-      "path": "docs/development/local_repository_hygiene_status_report.md",
+      "path": "docs/development/records/repository/local_repository_hygiene_status_report.md",
       "original_sha256": "2b9eaed6a9e669a576fc95b297c4ff6ef21a4065590508a3a64550f6e435bd16",
       "byte_preserved": false
     },
     "docs/main_workspace_readiness_2026-10-10.md": {
-      "path": "docs/development/main_workspace_readiness_2026-10-10.md",
+      "path": "docs/development/records/repository/main_workspace_readiness_2026-10-10.md",
       "original_sha256": "1dd0a26010f3034357a96537b114287a2db4b2a4a87dfef6006cef066aa92fca",
       "byte_preserved": false
     },
     "docs/main_workspace_validation_2026-10-10.json": {
-      "path": "docs/development/main_workspace_validation_2026-10-10.json",
+      "path": "docs/development/records/repository/main_workspace_validation_2026-10-10.json",
       "original_sha256": "5dd9edb6d6bfec473700fb2f59eea9f137a3f871a6b73c320e4e341b3624ecbd",
       "byte_preserved": false
     },
     "docs/map-layout-receipt_2026-10-12.json": {
-      "path": "docs/development/map-layout-receipt_2026-10-12.json",
+      "path": "docs/development/records/desktop/map-layout-receipt_2026-10-12.json",
       "original_sha256": "86fb1ae60465490dbef874368385f1a686b8ab740c9734c9bba9bd456b03678c",
       "byte_preserved": false
     },
     "docs/map-layout_2026-10-12.md": {
-      "path": "docs/development/map-layout_2026-10-12.md",
+      "path": "docs/development/records/desktop/map-layout_2026-10-12.md",
       "original_sha256": "d97fd7b345e82d782b9b8b92615cbd854321d724c781fa5946200ded7d812173",
       "byte_preserved": false
     },
     "docs/mission-onboarding-receipt_2026-10-12.json": {
-      "path": "docs/development/mission-onboarding-receipt_2026-10-12.json",
+      "path": "docs/development/records/desktop/mission-onboarding-receipt_2026-10-12.json",
       "original_sha256": "26446266773f78bbfde17deecdb50d297501793781308276a9f6d9a487fed4d7",
       "byte_preserved": false
     },
     "docs/mission-onboarding_2026-10-12.md": {
-      "path": "docs/development/mission-onboarding_2026-10-12.md",
+      "path": "docs/development/records/desktop/mission-onboarding_2026-10-12.md",
       "original_sha256": "4ac15bc1d2c949cf3c295c1951682572c7fc14492fca3a116ac6c742d75bac40",
       "byte_preserved": false
     },
     "docs/mission-overview_2026-10-11.md": {
-      "path": "docs/development/mission-overview_2026-10-11.md",
+      "path": "docs/development/records/desktop/mission-overview_2026-10-11.md",
       "original_sha256": "f361390a02ae08dbd4fc2ed845cc4852e28731adb1763eb924d526b2b6102af5",
       "byte_preserved": false
     },
     "docs/mission-status-receipt_2026-10-11.json": {
-      "path": "docs/development/mission-status-receipt_2026-10-11.json",
+      "path": "docs/development/records/desktop/mission-status-receipt_2026-10-11.json",
       "original_sha256": "f771c7d1d42fbb6a470010999d38960dd4de787f37fccf701aa0726f4bfd7f83",
       "byte_preserved": false
     },
     "docs/mission-status_2026-10-11.md": {
-      "path": "docs/development/mission-status_2026-10-11.md",
+      "path": "docs/development/records/desktop/mission-status_2026-10-11.md",
       "original_sha256": "36f1a85ed37101cc9744894d65cda41dee968da4ec3e0cb6c8b75ffcce170eb8",
       "byte_preserved": false
     },
     "docs/mission-ui-receipt_2026-10-11.json": {
-      "path": "docs/development/mission-ui-receipt_2026-10-11.json",
+      "path": "docs/development/records/desktop/mission-ui-receipt_2026-10-11.json",
       "original_sha256": "ee0c0383c0e1e32d0b3b60850e1a61207317afeb11a33857f553c2f7d83553d6",
       "byte_preserved": false
     },
     "docs/mission-usability-receipt_2026-10-11.json": {
-      "path": "docs/development/mission-usability-receipt_2026-10-11.json",
+      "path": "docs/development/records/desktop/mission-usability-receipt_2026-10-11.json",
       "original_sha256": "ad0ce2066b55e5d40c0360f47a713c6c44147dc8f3fdd816cf2a45449b2479e6",
       "byte_preserved": false
     },
     "docs/mission-usability_2026-10-11.md": {
-      "path": "docs/development/mission-usability_2026-10-11.md",
+      "path": "docs/development/records/desktop/mission-usability_2026-10-11.md",
       "original_sha256": "768c5827f4e104e570e32e56b8228dcf4d4cfb017d69797ab694c7bd3f03851c",
       "byte_preserved": false
     },
@@ -1780,12 +1780,12 @@
       "byte_preserved": false
     },
     "docs/orbit-labels-receipt_2026-10-12.json": {
-      "path": "docs/development/orbit-labels-receipt_2026-10-12.json",
+      "path": "docs/development/records/desktop/orbit-labels-receipt_2026-10-12.json",
       "original_sha256": "ce0612cb53b03b50a1fc7e3c9e5bc2891509063a1982c07829639a85fad87c8a",
       "byte_preserved": false
     },
     "docs/orbit-labels_2026-10-12.md": {
-      "path": "docs/development/orbit-labels_2026-10-12.md",
+      "path": "docs/development/records/desktop/orbit-labels_2026-10-12.md",
       "original_sha256": "2d9094bfb680eaed8473724577cf34e7a4fa2d7aac11669af272709b58b8f002",
       "byte_preserved": false
     },
@@ -1975,7 +1975,7 @@
       "byte_preserved": false
     },
     "docs/repository-readiness_2026-10-10.md": {
-      "path": "docs/development/repository-readiness_2026-10-10.md",
+      "path": "docs/development/records/repository/repository-readiness_2026-10-10.md",
       "original_sha256": "c97c0fb1a2ad6d3a0957cb3eb1c6ce62c007e1e13d3c7dea9e431af2738a0755",
       "byte_preserved": false
     },
@@ -1995,12 +1995,12 @@
       "byte_preserved": false
     },
     "docs/station-filters-receipt_2026-10-13.json": {
-      "path": "docs/development/station-filters-receipt_2026-10-13.json",
+      "path": "docs/development/records/desktop/station-filters-receipt_2026-10-13.json",
       "original_sha256": "da12fb5e2dbf9ee39cfcdac2fdfc5d7d41bf0167ab4c5551f3d5f51aeaa9156c",
       "byte_preserved": false
     },
     "docs/station-filters_2026-10-13.md": {
-      "path": "docs/development/station-filters_2026-10-13.md",
+      "path": "docs/development/records/desktop/station-filters_2026-10-13.md",
       "original_sha256": "f6bf20c1fa03f7c14060df5cc56d5b05f1ab610665470136acc95a2d333f3625",
       "byte_preserved": false
     },
@@ -2979,13 +2979,13 @@
       "note": " Re-frozen 2026-10-26 for explicit common profiles and SRP force binding; prior hashes and historical scientific results retained. Qualification remains separate. Re-frozen 2026-11-01 for F1 WP1.2 GM generation unity; all previous identities and historical scientific results retained. Re-frozen 2026-11-01 for F1 X-02 default lunar J2 switch (merged with main); all previous identities and historical scientific results retained."
     },
     "docs/station-layout_2026-10-15.md": {
-      "path": "docs/development/station-layout_2026-10-15.md",
+      "path": "docs/development/records/desktop/station-layout_2026-10-15.md",
       "original_sha256": "2cd858fa2340b4c62380a1e9584f6a49574409084f6d8232a63b4db2eebd054a",
       "byte_preserved": false,
       "introduced_at": "6f70e29"
     },
     "docs/station-layout-receipt_2026-10-15.json": {
-      "path": "docs/development/station-layout-receipt_2026-10-15.json",
+      "path": "docs/development/records/desktop/station-layout-receipt_2026-10-15.json",
       "original_sha256": "49cbc7cf3201851e1685b89b0c1ce9271dab810ff2bc1bd19545bafc1b5a3b1b",
       "byte_preserved": true,
       "introduced_at": "6f70e29"
@@ -3292,6 +3292,1206 @@
       "path": "docs/plans/archive/pyqt5-desktop-app-brief.md",
       "original_sha256": "56f4ac5b5d3cdefc024406f9fe675b45d73f4fc23ded0e3151c357fc50c3666d",
       "byte_preserved": false
+    },
+    "docs/development/PROJECT_CONTEXT.md": {
+      "path": "docs/development/records/repository/PROJECT_CONTEXT.md",
+      "original_sha256": "78eec17be8c05feef48125c42e08c7a65b4b31b78a8208a54c0f13ae517f9e13",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/PYQT5_DESKTOP_APP_README.md": {
+      "path": "docs/development/records/desktop/PYQT5_DESKTOP_APP_README.md",
+      "original_sha256": "6e030f9413a066273bc2c373fb7926da36db524fef4877c74ba3b1e5c63e12fe",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/UI_README.md": {
+      "path": "docs/development/records/desktop/UI_README.md",
+      "original_sha256": "9f8117b1dca0403e9d4a029097a77669469a5a72c44728e91775025540d30552",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/assets/orbit-camera-paused-small_2026-10-25.png": {
+      "path": "docs/development/records/desktop/assets/orbit-camera-paused-small_2026-10-25.png",
+      "original_sha256": "dedec1cee66709dc7c84d8ddf36bd63a520f45c33ae663c777d301b37522b8a7",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/assets/orbit-camera-paused-wide_2026-10-25.png": {
+      "path": "docs/development/records/desktop/assets/orbit-camera-paused-wide_2026-10-25.png",
+      "original_sha256": "cb4ae04d4c4b395ccc04b5953019b058c2132cf395508c7039dcd3c15bad7182",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/assets/orbit-camera-resume-small_2026-10-26.png": {
+      "path": "docs/development/records/desktop/assets/orbit-camera-resume-small_2026-10-26.png",
+      "original_sha256": "ded195d5937f3f8b1def8b912ca2a8de749d907334b7c4b129885462d1315fb9",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/assets/orbit-camera-resume-wide_2026-10-26.png": {
+      "path": "docs/development/records/desktop/assets/orbit-camera-resume-wide_2026-10-26.png",
+      "original_sha256": "eb34b6b8442cd99e9969ff4c51509190ab90645e735f5803d59322be45899416",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/common-propagation-profile-2026-10-26.md": {
+      "path": "docs/development/records/numerical/common-propagation-profile-2026-10-26.md",
+      "original_sha256": "d6c75f5a3c32acf8c9b27bb05c56fc8fbf15a8442efe345a715a719242eea2ed",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-comparison-visibility-d6-receipt_2026-12-15.json": {
+      "path": "docs/development/records/desktop/desktop-comparison-visibility-d6-receipt_2026-12-15.json",
+      "original_sha256": "ba2658ab71b2923e731cf17c76ebb7b645011b8a8629a5c0950779171b351eac",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-comparison-visibility-d6_2026-12-15.md": {
+      "path": "docs/development/records/desktop/desktop-comparison-visibility-d6_2026-12-15.md",
+      "original_sha256": "479dfd06230dc905ad1ded7aa6eeeae97d8213c9bf6e708db4700c98f01377ed",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-foundation-d1-receipt_2026-12-12.json": {
+      "path": "docs/development/records/desktop/desktop-foundation-d1-receipt_2026-12-12.json",
+      "original_sha256": "7e0256993ab30aeac4cc9c7c9b3f287700cca17948323e9543d4760b371b25eb",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-foundation-d1_2026-12-12.md": {
+      "path": "docs/development/records/desktop/desktop-foundation-d1_2026-12-12.md",
+      "original_sha256": "5b9490943895122992074e0c9456f6b2733742c1ddc52f1f37059052e269ee16",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-initial-orbit-d5b-receipt_2026-12-14.json": {
+      "path": "docs/development/records/desktop/desktop-initial-orbit-d5b-receipt_2026-12-14.json",
+      "original_sha256": "ee07b6512d0565ace210a5e26f3bd8c083a478c075e9c3cab2903e64a8e47958",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-initial-orbit-d5b_2026-12-14.md": {
+      "path": "docs/development/records/desktop/desktop-initial-orbit-d5b_2026-12-14.md",
+      "original_sha256": "2e26de40dfc8bab3d1c123c2abdb1212436f30ddcc9d483c499d03eb4df21645",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-motion-m1-receipt_2026-12-12.json": {
+      "path": "docs/development/records/desktop/desktop-motion-m1-receipt_2026-12-12.json",
+      "original_sha256": "58fcbbb17898eb64493c836a34e0db8ae73cc053530107d32d4d90727b331b36",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-motion-m1_2026-12-12.md": {
+      "path": "docs/development/records/desktop/desktop-motion-m1_2026-12-12.md",
+      "original_sha256": "e4d5450f3ca740c79556bf29a0450a817b6de33afba0b31263c9ea2ce4227b2d",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-run-stages-d4-receipt_2026-12-12.json": {
+      "path": "docs/development/records/desktop/desktop-run-stages-d4-receipt_2026-12-12.json",
+      "original_sha256": "0e72a4d90f39ae45f1bfff3b98adaebf23ec3c49bb7a49a320caa4baf4853e77",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-run-stages-d4_2026-12-12.md": {
+      "path": "docs/development/records/desktop/desktop-run-stages-d4_2026-12-12.md",
+      "original_sha256": "04c7e1d80e4a42413c3438c3590f9942c46e72af7eba19cc65cde7a38a6d205e",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-scenario-preview-d5-receipt_2026-12-14.json": {
+      "path": "docs/development/records/desktop/desktop-scenario-preview-d5-receipt_2026-12-14.json",
+      "original_sha256": "b8308cacc861a83abbd9ab72215b5224d45fa56b6d3e8b2abc63db458a7c1ea5",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-scenario-preview-d5_2026-12-14.md": {
+      "path": "docs/development/records/desktop/desktop-scenario-preview-d5_2026-12-14.md",
+      "original_sha256": "e1141867dd49356d2062b7e97c5d36a992f212408e8c9f4d7f4437d651afe54e",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-screenshot-regression-d7-receipt_2026-12-15.json": {
+      "path": "docs/development/records/desktop/desktop-screenshot-regression-d7-receipt_2026-12-15.json",
+      "original_sha256": "f5f4dd652ebcb1e048955305c69cfe2a97916253020ce025c2084a64f9d2d98d",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-screenshot-regression-d7_2026-12-15.md": {
+      "path": "docs/development/records/desktop/desktop-screenshot-regression-d7_2026-12-15.md",
+      "original_sha256": "6b15e514a6b56133af901bce46e32104f05ad9a8d5052b7b5fe44f19a647f1c6",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-shell-d2-receipt_2026-12-12.json": {
+      "path": "docs/development/records/desktop/desktop-shell-d2-receipt_2026-12-12.json",
+      "original_sha256": "f5b1a616e4439be0ddf8f05d1ebcbf26882be0ec62c1b33f8e0d67d4ef976072",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-shell-d2_2026-12-12.md": {
+      "path": "docs/development/records/desktop/desktop-shell-d2_2026-12-12.md",
+      "original_sha256": "b150a7afab3ee85e698a4a07ad00f6f36b847794934bf41feeb88a4e6bde1d9e",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-test-evidence-receipt_2026-12-12.json": {
+      "path": "docs/development/records/desktop/desktop-test-evidence-receipt_2026-12-12.json",
+      "original_sha256": "443b4bf6c0736c7b6f60b5d32815a2f5f20467733ace422bbecf6b5d5ddead30",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-test-evidence_2026-12-12.md": {
+      "path": "docs/development/records/desktop/desktop-test-evidence_2026-12-12.md",
+      "original_sha256": "7df4862badf3905811695c6ef30356d653b2b4c86d092a7a6bbec157f3799f9d",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-trust-panel-d3-receipt_2026-12-12.json": {
+      "path": "docs/development/records/desktop/desktop-trust-panel-d3-receipt_2026-12-12.json",
+      "original_sha256": "2436b4e77b34783d3e32ba7764af02de76db710707bdb56f9151ffc2338468c9",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/desktop-trust-panel-d3_2026-12-12.md": {
+      "path": "docs/development/records/desktop/desktop-trust-panel-d3_2026-12-12.md",
+      "original_sha256": "18caa84c95be948378638c89c20dce55581f28547b4f93b025215437824bfd3d",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/engineering-rules-audit-2026-12-04.md": {
+      "path": "docs/development/records/repository/engineering-rules-audit-2026-12-04.md",
+      "original_sha256": "bad061a2981afa63702516d7bc88bddc424efae6a24f8fe9c7141d95d017e498",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/environment-readiness_2026-10-10.md": {
+      "path": "docs/development/records/repository/environment-readiness_2026-10-10.md",
+      "original_sha256": "427b5e755a7193c93b00bae0bad65212bb8408ccffb59d24ff6e62ca1baddd38",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/git_phase_p2_canonical_integration_report.md": {
+      "path": "docs/development/records/repository/git_phase_p2_canonical_integration_report.md",
+      "original_sha256": "c44f70ced71e53d9c7b8cbc23258ad73920b0bd86419789edb5e0efb65f9732f",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-density-receipt_2026-10-20.json": {
+      "path": "docs/development/records/desktop/ground-track-density-receipt_2026-10-20.json",
+      "original_sha256": "a66a29edfedf854a938ae40257f4380893d4142cac28d9c746bad951fddcd047",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-density_2026-10-20.md": {
+      "path": "docs/development/records/desktop/ground-track-density_2026-10-20.md",
+      "original_sha256": "82dcee2d7308cecbb000d8fea4ccd4f8d41fa5ea6f03bafa4d3cb74ae31cd93d",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-guidance-receipt_2026-10-20.json": {
+      "path": "docs/development/records/desktop/ground-track-guidance-receipt_2026-10-20.json",
+      "original_sha256": "35439a55dbf5f1f4db63b92f20e7212537a2731f6864ad2c657fb120f990b54a",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-guidance_2026-10-20.md": {
+      "path": "docs/development/records/desktop/ground-track-guidance_2026-10-20.md",
+      "original_sha256": "6ea5297e4f1e64a54e8b4937883655ff71f69eb59e1e746e18b76f21a4bc069c",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-keyboard-receipt_2026-10-21.json": {
+      "path": "docs/development/records/desktop/ground-track-keyboard-receipt_2026-10-21.json",
+      "original_sha256": "a9242fd2d36b63b2bc5311f14a81701662955f014068f10283f6213113199c81",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-keyboard_2026-10-21.md": {
+      "path": "docs/development/records/desktop/ground-track-keyboard_2026-10-21.md",
+      "original_sha256": "f827d5979a8add76660c5c9d75e5735cdf1b928352a565649b44cf1dae813f8b",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-legibility-receipt_2026-10-19.json": {
+      "path": "docs/development/records/desktop/ground-track-legibility-receipt_2026-10-19.json",
+      "original_sha256": "184d4b64ccba2d30a6f2cc82e8d8c6f8cc9d54d49a4ecfc785b8be9193c069f0",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-legibility_2026-10-19.md": {
+      "path": "docs/development/records/desktop/ground-track-legibility_2026-10-19.md",
+      "original_sha256": "f562eb22c3fc284f6f22cef5092f18b28147bde09190c759bfbc00cd8dac5d8c",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-models-receipt_2026-10-18.json": {
+      "path": "docs/development/records/desktop/ground-track-models-receipt_2026-10-18.json",
+      "original_sha256": "615033ea8c26172063a86388feef043eb88bcc818499723724b2a777fa79a2e5",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-models_2026-10-18.md": {
+      "path": "docs/development/records/desktop/ground-track-models_2026-10-18.md",
+      "original_sha256": "07cbb6cf08cd88009b85d8c7b3ec70108c233827dd5149e4ce130ece09410e78",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-request-context-receipt_2026-10-18.json": {
+      "path": "docs/development/records/desktop/ground-track-request-context-receipt_2026-10-18.json",
+      "original_sha256": "d9b156ff6dae9c394f4673e4834517a35b19c99e6a33f866321b12da6646a540",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-request-context_2026-10-18.md": {
+      "path": "docs/development/records/desktop/ground-track-request-context_2026-10-18.md",
+      "original_sha256": "ed3c783a29f2a4d765423e9976e74097bfbbdff9747308eba7c18519b26a0d97",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-responsive-receipt_2026-10-19.json": {
+      "path": "docs/development/records/desktop/ground-track-responsive-receipt_2026-10-19.json",
+      "original_sha256": "0e254ace769fbbf525d6f4304b9b22c32c4b467c5939ab90a0d1fdd5df14e018",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-responsive_2026-10-19.md": {
+      "path": "docs/development/records/desktop/ground-track-responsive_2026-10-19.md",
+      "original_sha256": "c62d3cbc0198ddb42c504d995cebf1f64d6df0971250ae9ac0f019fecc6e7912",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-result-pair-receipt_2026-10-18.json": {
+      "path": "docs/development/records/desktop/ground-track-result-pair-receipt_2026-10-18.json",
+      "original_sha256": "dac74357ef4ca579253493d9e4dd21e31e4f1d978d82a98dc91428c27ae2e155",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-result-pair_2026-10-18.md": {
+      "path": "docs/development/records/desktop/ground-track-result-pair_2026-10-18.md",
+      "original_sha256": "f2827c53332fb6d07a3e713875ee5703264d8f326328f159aec7607fa57509bc",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-timers-receipt_2026-10-18.json": {
+      "path": "docs/development/records/desktop/ground-track-timers-receipt_2026-10-18.json",
+      "original_sha256": "2657fbefdc78accd48c0027060c19f38003a6270d83b80c6eb4d2cdea8ab4108",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/ground-track-timers_2026-10-18.md": {
+      "path": "docs/development/records/desktop/ground-track-timers_2026-10-18.md",
+      "original_sha256": "9fd819150ebb599c3ba9a1af2856a47c0271c43f1151265c260a0aae12a74065",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/local_repository_hygiene_status_report.md": {
+      "path": "docs/development/records/repository/local_repository_hygiene_status_report.md",
+      "original_sha256": "5cbb77fed4c85be2038067c245ed17b5d9210be86336e65c08158a1982514206",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/main_workspace_readiness_2026-10-10.md": {
+      "path": "docs/development/records/repository/main_workspace_readiness_2026-10-10.md",
+      "original_sha256": "ad8322113828d888c6d4c508a6007d89e30b0a941a251d0bc360c82d1239503a",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/main_workspace_validation_2026-10-10.json": {
+      "path": "docs/development/records/repository/main_workspace_validation_2026-10-10.json",
+      "original_sha256": "5dd9edb6d6bfec473700fb2f59eea9f137a3f871a6b73c320e4e341b3624ecbd",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/map-layout-receipt_2026-10-12.json": {
+      "path": "docs/development/records/desktop/map-layout-receipt_2026-10-12.json",
+      "original_sha256": "86fb1ae60465490dbef874368385f1a686b8ab740c9734c9bba9bd456b03678c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/map-layout_2026-10-12.md": {
+      "path": "docs/development/records/desktop/map-layout_2026-10-12.md",
+      "original_sha256": "b96d6968f5d2969475b923b88b78dd78ed90a43a95fa25b6f4009e100887856b",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/map-objective-consistency-2026-10-26.md": {
+      "path": "docs/development/records/numerical/map-objective-consistency-2026-10-26.md",
+      "original_sha256": "3f17afdc202cd74dc772f376e01ebe7a6a675cf37431c008506580e4bbf780f1",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/mission-onboarding-receipt_2026-10-12.json": {
+      "path": "docs/development/records/desktop/mission-onboarding-receipt_2026-10-12.json",
+      "original_sha256": "26446266773f78bbfde17deecdb50d297501793781308276a9f6d9a487fed4d7",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/mission-onboarding_2026-10-12.md": {
+      "path": "docs/development/records/desktop/mission-onboarding_2026-10-12.md",
+      "original_sha256": "83ba0acf605134a27ba53f54db4119ffe69ef87ad0d085ffec13d3c6ca84c40c",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/mission-overview_2026-10-11.md": {
+      "path": "docs/development/records/desktop/mission-overview_2026-10-11.md",
+      "original_sha256": "a9b75cae5e358bf294c3718e2262193f7b130e46296532f23ba8e86a09165266",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/mission-status-receipt_2026-10-11.json": {
+      "path": "docs/development/records/desktop/mission-status-receipt_2026-10-11.json",
+      "original_sha256": "f771c7d1d42fbb6a470010999d38960dd4de787f37fccf701aa0726f4bfd7f83",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/mission-status_2026-10-11.md": {
+      "path": "docs/development/records/desktop/mission-status_2026-10-11.md",
+      "original_sha256": "36f1a85ed37101cc9744894d65cda41dee968da4ec3e0cb6c8b75ffcce170eb8",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/mission-ui-receipt_2026-10-11.json": {
+      "path": "docs/development/records/desktop/mission-ui-receipt_2026-10-11.json",
+      "original_sha256": "ee0c0383c0e1e32d0b3b60850e1a61207317afeb11a33857f553c2f7d83553d6",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/mission-usability-receipt_2026-10-11.json": {
+      "path": "docs/development/records/desktop/mission-usability-receipt_2026-10-11.json",
+      "original_sha256": "ad0ce2066b55e5d40c0360f47a713c6c44147dc8f3fdd816cf2a45449b2479e6",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/mission-usability_2026-10-11.md": {
+      "path": "docs/development/records/desktop/mission-usability_2026-10-11.md",
+      "original_sha256": "f26e146a2bceec7c824019a6f85dd700a7a13e47019788ad210886d31a7ad054",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/numerical-consistency-closure-2026-10-26.md": {
+      "path": "docs/development/records/numerical/numerical-consistency-closure-2026-10-26.md",
+      "original_sha256": "94226ece68068ed5f4eef0f27234de3e4d531918c4548a578a191aa03716499c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-camera-control_2026-10-25-receipt.json": {
+      "path": "docs/development/records/desktop/orbit-camera-control_2026-10-25-receipt.json",
+      "original_sha256": "573bf36a8ff5822bef28ab29027efd9efacae5a8fccbfe1de41e3966532f4ee9",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-camera-control_2026-10-25.md": {
+      "path": "docs/development/records/desktop/orbit-camera-control_2026-10-25.md",
+      "original_sha256": "d8ee2adb155426f9089a5fd5727a693a167c7bfd3943691196c2f06fc4ea2fa4",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-camera-resume_2026-10-26-receipt.json": {
+      "path": "docs/development/records/desktop/orbit-camera-resume_2026-10-26-receipt.json",
+      "original_sha256": "58718b5eae2986e75b09d60ec283715b6f7c8861bedee7e22568ccf4c8e553c7",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-camera-resume_2026-10-26.md": {
+      "path": "docs/development/records/desktop/orbit-camera-resume_2026-10-26.md",
+      "original_sha256": "70a984b2fe9612c57dc907a95b10ba3f253e0f3f8f507b0d2699a48dcdc66899",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-designer-context-receipt_2026-10-22.json": {
+      "path": "docs/development/records/desktop/orbit-designer-context-receipt_2026-10-22.json",
+      "original_sha256": "1adad44e21d572b7190bb8e6a6d077336adc8d82f26cedbc19ae0aca3256f615",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-designer-context_2026-10-22.md": {
+      "path": "docs/development/records/desktop/orbit-designer-context_2026-10-22.md",
+      "original_sha256": "577c62186e6f6741a2a9e7302d777fa985a83f4babf4b0923236fe074fcc502f",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-designer-guidance-receipt_2026-10-21.json": {
+      "path": "docs/development/records/desktop/orbit-designer-guidance-receipt_2026-10-21.json",
+      "original_sha256": "5cc762a408f94c9db2a72201c0eb515a8746e26e0ecb98134d1c2917ce1ac8f0",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-designer-guidance_2026-10-21.md": {
+      "path": "docs/development/records/desktop/orbit-designer-guidance_2026-10-21.md",
+      "original_sha256": "8fdf04ffb963174b6f433018055d5b458c2e93ccd99fe55091df2de1b89a757d",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-designer-keyboard-receipt_2026-10-21.json": {
+      "path": "docs/development/records/desktop/orbit-designer-keyboard-receipt_2026-10-21.json",
+      "original_sha256": "7ca579955b2051b2e9beba92a32caa446a04c77fa51d39000e8168ed95e4151d",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-designer-keyboard_2026-10-21.md": {
+      "path": "docs/development/records/desktop/orbit-designer-keyboard_2026-10-21.md",
+      "original_sha256": "a256af677f50205441e2b0386e793561c9a40695c66ebb44cdc2f637b930fc2e",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-labels-receipt_2026-10-12.json": {
+      "path": "docs/development/records/desktop/orbit-labels-receipt_2026-10-12.json",
+      "original_sha256": "ce0612cb53b03b50a1fc7e3c9e5bc2891509063a1982c07829639a85fad87c8a",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-labels_2026-10-12.md": {
+      "path": "docs/development/records/desktop/orbit-labels_2026-10-12.md",
+      "original_sha256": "02b7e1b3ae3d1e10f5b0263d75a1a22600875df3324afba97e5d0d02a11d4f16",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-preview-visibility_2026-10-23-receipt.json": {
+      "path": "docs/development/records/desktop/orbit-preview-visibility_2026-10-23-receipt.json",
+      "original_sha256": "cd5cb7f330a68c9ebe396e0d8a01ef106dc671200851732d0f052d990671d26f",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-preview-visibility_2026-10-23.md": {
+      "path": "docs/development/records/desktop/orbit-preview-visibility_2026-10-23.md",
+      "original_sha256": "9f96b45e65744d603b74006468cb96b3f1dbcfa5442ae798b0af6085adcbfee4",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-slider-focus-receipt_2026-10-22.json": {
+      "path": "docs/development/records/desktop/orbit-slider-focus-receipt_2026-10-22.json",
+      "original_sha256": "ae9d26d451f9cf271b85023d95cacf06e1a9723a883919474e1e020889d48181",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/orbit-slider-focus_2026-10-22.md": {
+      "path": "docs/development/records/desktop/orbit-slider-focus_2026-10-22.md",
+      "original_sha256": "fe429dc8995b1692fd5e28d2030cd8098f444e7dddde60cb4f2b5a2f5ae0df61",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository-professionalization-verification.json": {
+      "path": "docs/development/records/repository/repository-professionalization-verification.json",
+      "original_sha256": "b2c79cb339c483e27ec0f8a7afa468b5de5051d82ecb8b3827e2a26e4a15f812",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository-professionalization.md": {
+      "path": "docs/development/records/repository/repository-professionalization.md",
+      "original_sha256": "5ac22939aaad1e35b2bb2a608f30d0426ab5334048b6cd617daf4c9c2209bc32",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository-readiness_2026-10-10.md": {
+      "path": "docs/development/records/repository/repository-readiness_2026-10-10.md",
+      "original_sha256": "c97c0fb1a2ad6d3a0957cb3eb1c6ce62c007e1e13d3c7dea9e431af2738a0755",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/root-layout-cleanup.md": {
+      "path": "docs/development/records/repository/root-layout-cleanup.md",
+      "original_sha256": "12e42722274a49b1d7fa34d7c032bccc614cc773d3a5bb96d4e7963b8b3a5447",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-filters-receipt_2026-10-13.json": {
+      "path": "docs/development/records/desktop/station-filters-receipt_2026-10-13.json",
+      "original_sha256": "da12fb5e2dbf9ee39cfcdac2fdfc5d7d41bf0167ab4c5551f3d5f51aeaa9156c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-filters_2026-10-13.md": {
+      "path": "docs/development/records/desktop/station-filters_2026-10-13.md",
+      "original_sha256": "5fe457254959b2869afa43f93365dd1db6932ea1088c266ff93a07860b15443c",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-layout-receipt_2026-10-15.json": {
+      "path": "docs/development/records/desktop/station-layout-receipt_2026-10-15.json",
+      "original_sha256": "49cbc7cf3201851e1685b89b0c1ce9271dab810ff2bc1bd19545bafc1b5a3b1b",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-layout_2026-10-15.md": {
+      "path": "docs/development/records/desktop/station-layout_2026-10-15.md",
+      "original_sha256": "70012d12f05ba00ff75cb8340e68850b233b8192855920a46571cedf83f1b15e",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-legend-receipt_2026-10-15.json": {
+      "path": "docs/development/records/desktop/station-legend-receipt_2026-10-15.json",
+      "original_sha256": "4fc746ac7ad4f6a8f5eb75c08808d6c49e4cde7540fc1274d894f7ca7654c9ab",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-legend_2026-10-15.md": {
+      "path": "docs/development/records/desktop/station-legend_2026-10-15.md",
+      "original_sha256": "3e0084edf0fc6cbf824f9117149cb2630d7decaf0f6360f2b76a7cc6d92c83c4",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-map-labels-receipt_2026-10-16.json": {
+      "path": "docs/development/records/desktop/station-map-labels-receipt_2026-10-16.json",
+      "original_sha256": "1b21d19ecfb99ba471c95102f2efad72bc1055f56c5cc79c0afbd9371cc82727",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-map-labels_2026-10-16.md": {
+      "path": "docs/development/records/desktop/station-map-labels_2026-10-16.md",
+      "original_sha256": "e1320aaf7e6c828c898a84c7eafda12ff4f6fc28cafd3c16b7cc491636af76e6",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-numeric-sort-receipt_2026-10-16.json": {
+      "path": "docs/development/records/desktop/station-numeric-sort-receipt_2026-10-16.json",
+      "original_sha256": "47c085a72378d5dad869708557a686e9482f1ee2c4490d14fa7e83940fa80b42",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-numeric-sort_2026-10-16.md": {
+      "path": "docs/development/records/desktop/station-numeric-sort_2026-10-16.md",
+      "original_sha256": "4b13971398cfd7af4712d6a1c1450bed06523e2020785d565c0b552f3a7e3d10",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-sorting-receipt_2026-10-16.json": {
+      "path": "docs/development/records/desktop/station-sorting-receipt_2026-10-16.json",
+      "original_sha256": "3d720b7d8f5610ffb6d994c7aeea123c21ae20b56f98ecfe862e4ee2692a25df",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/station-sorting_2026-10-16.md": {
+      "path": "docs/development/records/desktop/station-sorting_2026-10-16.md",
+      "original_sha256": "ba5cbb53fb783a8530ffeeaf9d2d19dfb1330a98d755570ed8db3cc6fdb3ee56",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/visibility-context-receipt_2026-10-16.json": {
+      "path": "docs/development/records/desktop/visibility-context-receipt_2026-10-16.json",
+      "original_sha256": "453b1c5f563078611dd6fa01fc058dfeba3eb0f81251a8ec4b909eeba8d6a3a0",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/visibility-context_2026-10-16.md": {
+      "path": "docs/development/records/desktop/visibility-context_2026-10-16.md",
+      "original_sha256": "ca0dc6a2b916c855d44bb79768f0c2ded72cf388ab8369303dd1d08c32581fd4",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/visibility-responsive-receipt_2026-10-17.json": {
+      "path": "docs/development/records/desktop/visibility-responsive-receipt_2026-10-17.json",
+      "original_sha256": "a069219ffae6469de1f6f732eb9684ea7d6564b1ff15187e8bbdc9074dad2bf2",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/visibility-responsive_2026-10-17.md": {
+      "path": "docs/development/records/desktop/visibility-responsive_2026-10-17.md",
+      "original_sha256": "93ba3fb0d8263ef2882dd4e5d7c5644607739196e8cf63f4ec152194ccf3046d",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d1-components-workspace-light.png": {
+      "path": "docs/images/records/desktop-d1-components-workspace-light.png",
+      "original_sha256": "296286681930e10a9fba2938d5e0d35fc1bbbe56190cfff5a8b5e8a15cc5a6a7",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d1-components-workspace.png": {
+      "path": "docs/images/records/desktop-d1-components-workspace.png",
+      "original_sha256": "6fef91e1c0e7a2faefbffb0aff38462b851fa0b0076394eab9a0220f31731d12",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d2-shell-workspace-light.png": {
+      "path": "docs/images/records/desktop-d2-shell-workspace-light.png",
+      "original_sha256": "72ff0b8ad2b25e5d8b73ed6592f309c08eb9f50effc25939380185b17d81a301",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d2-shell-workspace.png": {
+      "path": "docs/images/records/desktop-d2-shell-workspace.png",
+      "original_sha256": "9fe7bba57968704229d5630dab578bb3d71e0b98d3ee5f9fac7c0df22f28f6d6",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d3-trust-lro-workspace-light.png": {
+      "path": "docs/images/records/desktop-d3-trust-lro-workspace-light.png",
+      "original_sha256": "4e3a816f14f789d5d16949c4001a496eb12fb8527e2b5b96c01b509df7cbadd7",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d3-trust-lro-workspace.png": {
+      "path": "docs/images/records/desktop-d3-trust-lro-workspace.png",
+      "original_sha256": "42e6b665d999aeb478dd26eabac2193ebbccf73998aeac170698a892b39b657f",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d3-trust-tutorial-workspace-light.png": {
+      "path": "docs/images/records/desktop-d3-trust-tutorial-workspace-light.png",
+      "original_sha256": "8d9420b8949ddae79fcf5eb75cbc1a2d5d466205c6f03ee0f159639ed4ecc105",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d3-trust-tutorial-workspace.png": {
+      "path": "docs/images/records/desktop-d3-trust-tutorial-workspace.png",
+      "original_sha256": "09fb69f2677fbd6b7a8f01b4c56b5f5c3d502970ec73d72b832e73c0aee4decf",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d4-run-cancelled-workspace-light.png": {
+      "path": "docs/images/records/desktop-d4-run-cancelled-workspace-light.png",
+      "original_sha256": "f8a5a6c3902c30b0c9f0efd9a2e9470c9f0ae337aa04a3f2d30659ca58bc05ff",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d4-run-cancelled-workspace.png": {
+      "path": "docs/images/records/desktop-d4-run-cancelled-workspace.png",
+      "original_sha256": "06788ddbc0906b0019eaed23d921c66a0922ebf5e3085957c2601474c5e876ed",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d4-run-running-workspace-light.png": {
+      "path": "docs/images/records/desktop-d4-run-running-workspace-light.png",
+      "original_sha256": "b7a47eb280d0f1a54e13701360ed032c27059a892377495ed6d5f70b0f5db618",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d4-run-running-workspace.png": {
+      "path": "docs/images/records/desktop-d4-run-running-workspace.png",
+      "original_sha256": "e0f119036dcbf6e71625e0642f737611b933a002241181ba12c4f3209447ba05",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5-scenario-invalid-workspace-light.png": {
+      "path": "docs/images/records/desktop-d5-scenario-invalid-workspace-light.png",
+      "original_sha256": "998ce7317489cbf68185e8c267c09b2d53d6efd94ab369646912183c409af71c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5-scenario-invalid-workspace.png": {
+      "path": "docs/images/records/desktop-d5-scenario-invalid-workspace.png",
+      "original_sha256": "519d38bb86762685c53c136b3adc79002a2b48c9154e19fb1f47c63e170d89c4",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5-scenario-spice-workspace-light.png": {
+      "path": "docs/images/records/desktop-d5-scenario-spice-workspace-light.png",
+      "original_sha256": "88d4a9d14b24ac91164872e6d34dd9392fcd084c774943dde301e746170e79fb",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5-scenario-spice-workspace.png": {
+      "path": "docs/images/records/desktop-d5-scenario-spice-workspace.png",
+      "original_sha256": "16302d132cef106a9733add4b5985d971f82265908e1ab7881382c7e228509a7",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5-scenario-workspace-light.png": {
+      "path": "docs/images/records/desktop-d5-scenario-workspace-light.png",
+      "original_sha256": "32b57acb5bdd5ceb63f7cd6e571c84616150cfea6bb5fda74a2b07442c818342",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5-scenario-workspace.png": {
+      "path": "docs/images/records/desktop-d5-scenario-workspace.png",
+      "original_sha256": "064cdc110e6465cff45a4d958fbc8d4716aa545495212fc8042ad35eb426474a",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5b-scenario-contacts-workspace-light.png": {
+      "path": "docs/images/records/desktop-d5b-scenario-contacts-workspace-light.png",
+      "original_sha256": "1db2ae1060823213ed254aff89332919c7a5b9cc0a09610ed72516488d1ad5bb",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5b-scenario-contacts-workspace.png": {
+      "path": "docs/images/records/desktop-d5b-scenario-contacts-workspace.png",
+      "original_sha256": "688df653b3dfa1c4776d4aecfbb8eeb3b49886af8326d8c4b4248449a2d43cad",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5b-scenario-geometry-workspace-light.png": {
+      "path": "docs/images/records/desktop-d5b-scenario-geometry-workspace-light.png",
+      "original_sha256": "e7fff6dade65875b337aa3b802d66cb72c9ad36f253df641269de2a9a0429b3c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5b-scenario-geometry-workspace.png": {
+      "path": "docs/images/records/desktop-d5b-scenario-geometry-workspace.png",
+      "original_sha256": "662abba8d78cc9e01a2408395b47b5d25f7d11c156c2f5b06ac9723d10498e70",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5b-scenario-orbit-workspace-light.png": {
+      "path": "docs/images/records/desktop-d5b-scenario-orbit-workspace-light.png",
+      "original_sha256": "3de191f792f85847c510e1ab6a4f505ff50594b99105ca471a64af5b04db33e9",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d5b-scenario-orbit-workspace.png": {
+      "path": "docs/images/records/desktop-d5b-scenario-orbit-workspace.png",
+      "original_sha256": "b44068b8de3a99445867d183466e6e7c8c2fd724d6f873143642065114a6f2f4",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d6-comparison-workspace-light.png": {
+      "path": "docs/images/records/desktop-d6-comparison-workspace-light.png",
+      "original_sha256": "9f7b7371f51f71f9db5f3334d8a2fd8d2810d2934d2a2b7f15fb1b04dd70a37d",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d6-comparison-workspace.png": {
+      "path": "docs/images/records/desktop-d6-comparison-workspace.png",
+      "original_sha256": "e81d63877eed6d9e6b533d5dded51c89e8c89b1218e54b0bafd8903a92c6b531",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d6-contact-empty-workspace-light.png": {
+      "path": "docs/images/records/desktop-d6-contact-empty-workspace-light.png",
+      "original_sha256": "22593f35b2271e12dacfa59d5ed5d9274ef34661aac721300f2f900a00b13e15",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d6-contact-empty-workspace.png": {
+      "path": "docs/images/records/desktop-d6-contact-empty-workspace.png",
+      "original_sha256": "76ed3b5a7a09cf5aa0fd12147893f60c583fe2dac7612c0c815ffc394ef386d2",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d6-track-empty-workspace-light.png": {
+      "path": "docs/images/records/desktop-d6-track-empty-workspace-light.png",
+      "original_sha256": "9fc80631603f20cd8f2dca2e4fc2abd20047d2a15a7f9baf4dfee59310016933",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-d6-track-empty-workspace.png": {
+      "path": "docs/images/records/desktop-d6-track-empty-workspace.png",
+      "original_sha256": "9ecfa148eb515d7c1b400832f946302ccafdcfe08a97c02ec15b6da4c103bf74",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-density-after.png": {
+      "path": "docs/images/records/desktop-ground-track-density-after.png",
+      "original_sha256": "e52c88e82cb1ff9bba2e84136044bee17b08f0286eebf4d97fb42d4656927dd3",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-density-before.png": {
+      "path": "docs/images/records/desktop-ground-track-density-before.png",
+      "original_sha256": "ca9cdddec07264d216d63d67a496fcdea4a1c6f31660d35b2235225cf79f0a1f",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-guidance-after.png": {
+      "path": "docs/images/records/desktop-ground-track-guidance-after.png",
+      "original_sha256": "4c2022484ca6c30d8d4da9dfaee85862aae4b02ed70b38bdfaedb1d3ca8b46c8",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-guidance-before.png": {
+      "path": "docs/images/records/desktop-ground-track-guidance-before.png",
+      "original_sha256": "639139998c64ff63e4bc3a88ddbf281d7b651dd2b882e34bff343a77c4234cc2",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-guidance-ready.png": {
+      "path": "docs/images/records/desktop-ground-track-guidance-ready.png",
+      "original_sha256": "d5f382466b9715ecc48e4a06ca301951179eae1a53870a070cb80ae2d96dbd1a",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-keyboard-after.png": {
+      "path": "docs/images/records/desktop-ground-track-keyboard-after.png",
+      "original_sha256": "dfc4931d77334d2fc8bee4b6b477112504973e0af313316b0937a275cdb79ddc",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-keyboard-before.png": {
+      "path": "docs/images/records/desktop-ground-track-keyboard-before.png",
+      "original_sha256": "69dfff097388ba31fbfbc5a5895c1c0342ea316e806fdb909481cbbaa857a23b",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-keyboard-wide.png": {
+      "path": "docs/images/records/desktop-ground-track-keyboard-wide.png",
+      "original_sha256": "e440a6e864ec886dbebdb92d2f0094d91f2caa8239569dfb1712116152ba325e",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-legibility-after.png": {
+      "path": "docs/images/records/desktop-ground-track-legibility-after.png",
+      "original_sha256": "bd0d9fa9d8abd1bf0895daf0223da37ccc866d40f0d5bfbf9cf3137572fae61f",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-legibility-before.png": {
+      "path": "docs/images/records/desktop-ground-track-legibility-before.png",
+      "original_sha256": "f79954fbd1c30a11e799ba8447227e0f762227400d826a2460158a020082c965",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-legibility-orchid.png": {
+      "path": "docs/images/records/desktop-ground-track-legibility-orchid.png",
+      "original_sha256": "c67c474932a63786a6c746c7b099c026306693624f295346df10c611678e198c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-models.png": {
+      "path": "docs/images/records/desktop-ground-track-models.png",
+      "original_sha256": "9d90686263f08ed9b054be976915621bcd8d0409567ab5271c43803dd01d2ccb",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-paused.png": {
+      "path": "docs/images/records/desktop-ground-track-paused.png",
+      "original_sha256": "e419513ba7baf49c7252026b5838d1ee6e9f02af6e7b2f29d78b4187484ba7fd",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-request-context.png": {
+      "path": "docs/images/records/desktop-ground-track-request-context.png",
+      "original_sha256": "bbefed068acfa78f17e8789e569a27f2cbe7ff856fb6dc0dcfe4fbf98c8b68da",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-responsive.png": {
+      "path": "docs/images/records/desktop-ground-track-responsive.png",
+      "original_sha256": "0153df20f11922801c2808b10390b349dc75926fff5cd1c1d3c770e46a6491da",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-ground-track-retained.png": {
+      "path": "docs/images/records/desktop-ground-track-retained.png",
+      "original_sha256": "91f9241f781a24746738ca0b622671e518576792db0646a1af456dff6070bfae",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-m1-shell-workspace-light.png": {
+      "path": "docs/images/records/desktop-m1-shell-workspace-light.png",
+      "original_sha256": "02a31d5b89914e0702f4e9b6b0dc3973d545134bc5d87610edef3be4e3464636",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-m1-shell-workspace.png": {
+      "path": "docs/images/records/desktop-m1-shell-workspace.png",
+      "original_sha256": "664f13185978e3177aa291e6b3128b36f655ca0eeffa2103c1c2b2b0e9606b0d",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-m1-tests-workspace-light.png": {
+      "path": "docs/images/records/desktop-m1-tests-workspace-light.png",
+      "original_sha256": "bdb6a0fa3908c35ce37919437b0724686b4d1cfb932fde6c2e31cce4261dc98c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-m1-tests-workspace.png": {
+      "path": "docs/images/records/desktop-m1-tests-workspace.png",
+      "original_sha256": "ed22ff4589ab2cf6df5dae591aa82b48af66254d6882b7f08b1c1c9abe126702",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-map-minimum.png": {
+      "path": "docs/images/records/desktop-map-minimum.png",
+      "original_sha256": "fec488373b430e26d5520ebc1a2d559947cdf56ffb3b0bf999e2fef83567e78c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-map-orchid.png": {
+      "path": "docs/images/records/desktop-map-orchid.png",
+      "original_sha256": "aef21e9256d488e254947744648535507361c0ace66ced5681e0bf96508d5f9a",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-mission-empty.png": {
+      "path": "docs/images/records/desktop-mission-empty.png",
+      "original_sha256": "054e2d8ef64e555c3df6cbf201dad4be710a2067a1a56d6019b48ebe76cb8959",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-mission-narrow.png": {
+      "path": "docs/images/records/desktop-mission-narrow.png",
+      "original_sha256": "2d4e6218914d5b240bd0bfce3a1678b46ee82da9c497f803d5eab31bf9efa23e",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-mission.png": {
+      "path": "docs/images/records/desktop-mission.png",
+      "original_sha256": "87a4b90216aa7cb26e8ff503a6cb2db10e15ddc7fac592c530eaa01a574c9916",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-context-after.png": {
+      "path": "docs/images/records/desktop-orbit-designer-context-after.png",
+      "original_sha256": "f70b3fae8ea05e95ffd99423d5aad27f23cf770c0035031374044ad022e286c1",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-context-before.png": {
+      "path": "docs/images/records/desktop-orbit-designer-context-before.png",
+      "original_sha256": "16942b80dbe3429431b6e848f79556d6808f8f0056e7f59856a4890e12f4b14f",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-context-orchid.png": {
+      "path": "docs/images/records/desktop-orbit-designer-context-orchid.png",
+      "original_sha256": "5699252f10d3d91b8109fc68ff48979f478b70fd471ddd5532db3e528dda5802",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-guidance-after.png": {
+      "path": "docs/images/records/desktop-orbit-designer-guidance-after.png",
+      "original_sha256": "a7890baa9eb25b77dcb69093a9a453311b96559d886872a43af94380d163fbb2",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-guidance-before.png": {
+      "path": "docs/images/records/desktop-orbit-designer-guidance-before.png",
+      "original_sha256": "280ab739a02ee9d078575ff8975e37008397b699dc1e7bfa8fce8b13f7804e78",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-guidance-small.png": {
+      "path": "docs/images/records/desktop-orbit-designer-guidance-small.png",
+      "original_sha256": "64da3435ef2b125b7ef27ad7963e84e71e76fa324d323753ab3a26207e4ed933",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-keyboard-after.png": {
+      "path": "docs/images/records/desktop-orbit-designer-keyboard-after.png",
+      "original_sha256": "16942b80dbe3429431b6e848f79556d6808f8f0056e7f59856a4890e12f4b14f",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-keyboard-before.png": {
+      "path": "docs/images/records/desktop-orbit-designer-keyboard-before.png",
+      "original_sha256": "7116907dc19e45f733d1b53c4210e6fc832e58f3934e561c30251f2acfae86f9",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-keyboard-wide.png": {
+      "path": "docs/images/records/desktop-orbit-designer-keyboard-wide.png",
+      "original_sha256": "e4ceb3a1d3699c068f0b2e019910fec5020ab49073d9ae8d8a635fdb4bf89977",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-designer-responsive.png": {
+      "path": "docs/images/records/desktop-orbit-designer-responsive.png",
+      "original_sha256": "6d1fb327e9f8ac4b158a008b4af66179759d3dfa7b452803709576acdf9bc935",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-minimum.png": {
+      "path": "docs/images/records/desktop-orbit-minimum.png",
+      "original_sha256": "d2bb1f290534e72f317fb339b42cf2b646cb4023329637215dc3958460caacdb",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-slider-focus-after.png": {
+      "path": "docs/images/records/desktop-orbit-slider-focus-after.png",
+      "original_sha256": "6f8329fae3cc7f104c05096915a2ceb63acce65cae1c23ee0aadf5ef40fbdc5a",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-slider-focus-before.png": {
+      "path": "docs/images/records/desktop-orbit-slider-focus-before.png",
+      "original_sha256": "2d0500868c501d3793417046cb3ae99ad2abf49f54ed99c2ad489ff2898a7af7",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-slider-focus-small.png": {
+      "path": "docs/images/records/desktop-orbit-slider-focus-small.png",
+      "original_sha256": "5c59bbdd2adbd27ac2ef5169ce2ae69431621883349960c887dafb25cace8b42",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-orbit-zoom-orchid.png": {
+      "path": "docs/images/records/desktop-orbit-zoom-orchid.png",
+      "original_sha256": "6cbdb39780c04e8e31418f4c02dfbf5a9f1f88c8ab31d12ca1eaf8fbb14b351c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-recorded-analysis.png": {
+      "path": "docs/images/records/desktop-recorded-analysis.png",
+      "original_sha256": "74e83a36d2ba5d70498525dd2c4d953f7a3c0c080f3df1be16334f0df904e2d4",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-scenario.png": {
+      "path": "docs/images/records/desktop-scenario.png",
+      "original_sha256": "9a9f4bb0334e38079485a6c4299ea3230f18e2404d3045dcda59a2c33a5309a0",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-empty.png": {
+      "path": "docs/images/records/desktop-stations-empty.png",
+      "original_sha256": "e46c9431e84126c1e1b744da25d72f930a6f19dd442d387735b1b4a7347cd4f8",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-filtered.png": {
+      "path": "docs/images/records/desktop-stations-filtered.png",
+      "original_sha256": "119142a4757c2fdd37fbcfbbefc5c79005e91d0bfcc62b96130c0a268fdbc75e",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-labels.png": {
+      "path": "docs/images/records/desktop-stations-labels.png",
+      "original_sha256": "3c668d4bda491dec7a67a6ed441425a12d1e0c35838d6ba18ddf9a5182311d77",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-layout-wide.png": {
+      "path": "docs/images/records/desktop-stations-layout-wide.png",
+      "original_sha256": "12acbae5afae7338e11ac96d77e6cf825c12ff9223d636ca919d71f6949f6929",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-legend-custom.png": {
+      "path": "docs/images/records/desktop-stations-legend-custom.png",
+      "original_sha256": "cf41d60e125452fb1da857e4a4e91094ec49991d367f76e3d33d33dcc98ee205",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-legend-wide.png": {
+      "path": "docs/images/records/desktop-stations-legend-wide.png",
+      "original_sha256": "1ceea1535b8b3e62689ca15ea1267d9f6c08901391cbf753bed0ef9796e5d4dd",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-narrow-controls.png": {
+      "path": "docs/images/records/desktop-stations-narrow-controls.png",
+      "original_sha256": "786f04bed72a8e78923b6fbfc210567573c2dec8f7858b4d4e567dedfb43476e",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-narrow-map.png": {
+      "path": "docs/images/records/desktop-stations-narrow-map.png",
+      "original_sha256": "6f7cc20e76b77a9ba438457868743e487ba5d5552fbb6c305819941e6c5f4840",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-numeric-sort.png": {
+      "path": "docs/images/records/desktop-stations-numeric-sort.png",
+      "original_sha256": "26baa0114c4489c57ac69f818d2031a9125c6f2e0e84d70baf39ba0d8e1bf45b",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-stations-sorted-selection.png": {
+      "path": "docs/images/records/desktop-stations-sorted-selection.png",
+      "original_sha256": "f333bcbb4932e7bec8b9a69a553d3b8e2ff15d7a1bf26413dfa6df288c5cdab4",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-test-evidence-workspace-light.png": {
+      "path": "docs/images/records/desktop-test-evidence-workspace-light.png",
+      "original_sha256": "c5c9b8dc31d8688554883ab62d488b1ee88374f7889bc83f2846a1253294b6b5",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-test-evidence-workspace.png": {
+      "path": "docs/images/records/desktop-test-evidence-workspace.png",
+      "original_sha256": "86cfa6ee672e7ed40a3a6694aa09d702e1cf6e293ce1f6261ede995a0ef5e31d",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-visibility-context.png": {
+      "path": "docs/images/records/desktop-visibility-context.png",
+      "original_sha256": "a8eadd7b400846ddf69374200bd18f5042b7b41779d6cfb2a98533ec1466049c",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/images/desktop-visibility-responsive.png": {
+      "path": "docs/images/records/desktop-visibility-responsive.png",
+      "original_sha256": "1262082e0233ae031db29c044f7725fcc76eacce9e788df7bf4338103a5e3866",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/branch_consolidation_2026-10-10/README.md": {
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/README.md",
+      "original_sha256": "846d480ac375156f5ee2b76cea7e1049284a41c39101faa58c2bebb19b8d5163",
+      "byte_preserved": false,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/branch_consolidation_2026-10-10/branch_audit.json": {
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/branch_audit.json",
+      "original_sha256": "8adba5c52a8c8f607b9916cada2fa416878006fab61f3105c92de7411b75feda",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/branch_consolidation_2026-10-10/desktop_refreeze.json": {
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/desktop_refreeze.json",
+      "original_sha256": "0b7ec852d6c0b5da846092aa1c5ee7543c93951897e8d6ec7176a27952dcb68f",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/branch_consolidation_2026-10-10/environment.json": {
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/environment.json",
+      "original_sha256": "502901b418fa83f9cf4b5196e191be13952722412202a0d43a56282539f28798",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/branch_consolidation_2026-10-10/hygiene.json": {
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/hygiene.json",
+      "original_sha256": "d750b987dd91b4d9c6699966f63cc06c89eb59f8156a772307f1410007666745",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/branch_consolidation_2026-10-10/retired_tags_2026-10-25.json": {
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/retired_tags_2026-10-25.json",
+      "original_sha256": "fc490332a7a4d8985d2dda18b78732fea210a3d1d975dcaf3db0259d384544b4",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/branch_consolidation_2026-10-10/validation.json": {
+      "path": "docs/development/records/repository/branch_consolidation_2026-10-10/validation.json",
+      "original_sha256": "8de65524442cbb09c08e67209a90acf7d513597e24607f66bc39ecf77436205e",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository_hygiene/deletion_manifest.csv": {
+      "path": "docs/development/records/repository/repository_hygiene/deletion_manifest.csv",
+      "original_sha256": "d6dd5d64dea562b6322fb17dcf18c16bdc08bdc44c37228986b22a7d30a84ae6",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository_hygiene/post_cleanup_files.csv": {
+      "path": "docs/development/records/repository/repository_hygiene/post_cleanup_files.csv",
+      "original_sha256": "4ee7cca58f8e8a5e3f76c50b3b535c9b98832727e59728e668d0424485aa4d71",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository_hygiene/post_cleanup_inventory.json": {
+      "path": "docs/development/records/repository/repository_hygiene/post_cleanup_inventory.json",
+      "original_sha256": "ef15ad2cb2aceb6a1c69f6e058aef8d1cb668088cc55008aced97d573a35f972",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository_hygiene/pre_cleanup_files.csv": {
+      "path": "docs/development/records/repository/repository_hygiene/pre_cleanup_files.csv",
+      "original_sha256": "37689dc64e72acda52c45e40afcc5c9b98e7af208f6cfc5ed59f0b39d5fa8e34",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository_hygiene/pre_cleanup_inventory.json": {
+      "path": "docs/development/records/repository/repository_hygiene/pre_cleanup_inventory.json",
+      "original_sha256": "aafa4cd4fd686c1ccdb196315c78a143a31bb59182a61c9cf96638b6d9f7d806",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository_hygiene/reference_check_post.json": {
+      "path": "docs/development/records/repository/repository_hygiene/reference_check_post.json",
+      "original_sha256": "a4a3fe028fbb3723b419c105186325fed27dec07844787ef36a2b4d304efa150",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
+    },
+    "docs/development/repository_hygiene/reference_check_pre.json": {
+      "path": "docs/development/records/repository/repository_hygiene/reference_check_pre.json",
+      "original_sha256": "a4a3fe028fbb3723b419c105186325fed27dec07844787ef36a2b4d304efa150",
+      "byte_preserved": true,
+      "introduced_at": "4eb947a"
     }
   }
 }

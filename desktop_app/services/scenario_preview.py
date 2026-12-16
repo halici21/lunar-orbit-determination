@@ -20,7 +20,7 @@ from the same ``execution_payload`` and adds the run identity to.
   most ``max_arcs``), and a plan in which no window has enough samples is invalid here.
 
 Timing (measured 2026-12-14 on the development PC; numbers in
-``docs/development/desktop-scenario-preview-d5_2026-12-14.md``): with the
+``docs/development/records/desktop/desktop-scenario-preview-d5_2026-12-14.md``): with the
 plan cached a preview takes 0.2–1.2 ms. The plan is cached per duration, step, arc duration
 and arc stride. The largest plan within the form's spin limits (365 d, 0.5 h arcs every
 0.5 h: 17 520 windows) takes about 50 ms once. An opened file is not held to those limits:
