@@ -1,0 +1,41 @@
+{
+ "commit": "a3847a8",
+ "note": "G7 of WP4.10-I3 (after amendment A4); local runs of tools/run_tier.py with -n 8, LUNAR_OD_GRAVITY_ROOT filled by tools/fetch_gravity.py (copies, verified SHA-256), campaign data off. Skipped includes the tier's deselected resources; xfailed are strict expected failures already recorded elsewhere (WP3.3 K_G1, WP5.2 G_COEF).",
+ "tiers": {
+  "commit": {
+   "passed": true,
+   "tests": 1957,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 13,
+   "xfailed": 7,
+   "seconds": 179
+  },
+  "pr": {
+   "passed": true,
+   "tests": 1128,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 8,
+   "xfailed": 16,
+   "seconds": 1010
+  },
+  "nightly": {
+   "passed": true,
+   "tests": 3873,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 92,
+   "xfailed": 37,
+   "seconds": 1283
+  }
+ },
+ "changed_assertions": [
+  "tests/test_arc_handoff.py (f044695): the default process-noise test expects 0.01 m / 1e-6 m/s; formal and sqrt_formal chains use three arcs and arc 3 is the first with a prior; the profile test expects orbit_frame_map/3, the joint tolerances and joint_refit_arcs_1_2; process noise is added once, at arc 3; an unusable covariance names arc 3; the second-arc test expects the joint fit; the cold-start bank gained a third entry",
+  "tests/test_arc_handoff.py (f044695, new): stacked rows against one propagation, central-difference design of the joint fit, joint fit reaches the truth and adds information, too little data gives no joint fit, a non-converging joint fit raises, arc 2 reports the joint fit and arc 3 starts from it, fallback to the single-arc refit",
+  "tests/test_arc_handoff.py (ef23d29, 1e7106d; amendments A3, A4): the joint-fit spy test propagates its oracle at the joint tolerances; new test: every prior is propagated at the joint tolerances (joint and fallback paths), the arc fits keep the handoff tolerances",
+  "tests/test_scenarios.py (f6e57cb): five slow tests (formal/sqrt_formal covariance handoff, square-root information, process noise, augmented bias covariance, global-bias regression) gained a third arc and check the first prior at arc 3, because arc 2 is inside the joint fit (owner decision K1 = A); thresholds unchanged",
+  "tests/test_wp4_10i3_formal_handoff.py (new driver tests; 4876032): the parity-record test checks the C2TA records named by V2_parity_A4",
+  "tests/test_sqrt_update.py: changed on main (EU M7, owner-approved there), arrived with the merges"
+ ]
+}

@@ -41,7 +41,7 @@ import numpy as np
 import numpy.typing as npt
 import pytest
 
-from lunar_od import estimators, scenarios
+from lunar_od import estimators
 from lunar_od.estimators import _square_root_covariance_from_design
 from tests.test_k_variance_projection_bridge import N_STATE, _design, _exact_residual_sq, _scale
 from tests.test_square_root_covariance_lean_contracts import _exact_inverse
@@ -51,8 +51,6 @@ EPS = float(np.finfo(float).eps)
 FLOORED_INVERSES = [
     pytest.param(estimators._safe_covariance_from_information, id="estimators-cov"),
     pytest.param(estimators._safe_information_from_covariance, id="estimators-info"),
-    pytest.param(scenarios._safe_covariance_from_information, id="scenarios-cov"),
-    pytest.param(scenarios._safe_information_from_covariance, id="scenarios-info"),
 ]
 
 # Rows of U, times 2. U is symmetric and orthonormal, and U_kj**2 = 1/4.

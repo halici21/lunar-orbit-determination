@@ -1134,6 +1134,49 @@ EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256 = {
 }
 
 
+# WP4.10-I (2026-12-11, PR #161; the owner approved the file change with the plan
+# studies/phase17/configs/wp4_10i_formal_handoff_predeclaration.json, the new identity is
+# accepted or rejected with the merge): the batch formal and sqrt_formal handoffs call
+# lunar_od.arc_handoff and the square-root handoff helpers are removed.  Results of batch
+# formal runs change after the first arc; cold, hot and SR-UKF runs do not.
+#
+#   lunar_od/scenarios.py   0197f50b... -> 9bfa4e53...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+WP4_10I_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/scenarios.py":
+        "9bfa4e535ad020d47dd867a414e9fe26b068bf72c25b3a3eb0ad0639466e1c51",
+}
+
+
+# WP4.10-I2 (2026-12-11, PR #161; the owner approved this re-freeze with the plan
+# studies/phase17/configs/wp4_10i2_formal_handoff_predeclaration.json): the batch formal and
+# sqrt_formal modes hand over a converged refit of the first arc and pass outlier rejection on
+# to every measurement type.  cold, hot and SR-UKF runs do not change.
+#
+#   lunar_od/scenarios.py   9bfa4e53... -> cbf6e51d...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+WP4_10I2_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/scenarios.py":
+        "cbf6e51d22f2276f3305a0949b828e92a41f36814b2e76c64f8e40742df85e0e",
+}
+
+
+# WP4.10-I3 (2026-12-14, PR #161; the owner approved this re-freeze with the plan
+# studies/phase17/configs/wp4_10i3_formal_handoff_predeclaration.json): the batch formal and
+# sqrt_formal modes fit arcs 1 and 2 together without a prior, arc 2 reports that fit and arc 3
+# is the first arc with a prior; the default handoff process noise is 0.01 m / 1e-6 m/s.
+# Amendment A3 (owner-approved 2026-12-14 after the spent-seed V2 result): the joint fit is
+# propagated to arc 2 and to arc 3 at the joint-fit tolerances; amendment A4: so is every later
+# prior. cold, hot and SR-UKF runs do not change.
+#
+#   lunar_od/scenarios.py   cbf6e51d... -> 7fe550a3... (f044695) -> f31ca390... (A3) -> af77f56d... (A4)
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+WP4_10I3_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/scenarios.py":
+        "af77f56d8056d526ac3ee9a1460059b57fe28679dabc21affd9fbbb84d46e2a6",
+}
+
+
 # Desktop D4 run stages (2026-12-12, owner-authorized 2026-12-12): run_batch_arc_sequence
 # gains an optional arc_callback(arc_index, arc_count, arc_result) after each serial arc
 # (refused with parallel=True), and run_configured_scenario gains optional stage_callback
@@ -1193,6 +1236,19 @@ RUNNER_EPHEMERIS_TAIL_2026_12_11_REFROZEN_CURRENT_TREE_SHA256 = {
 SINGLE_BRANCH_MERGE_2026_12_15_REFROZEN_CURRENT_TREE_SHA256 = {
     "examples/run_scenario_config.py":
         "2603b339375e2f7787a5457531a6fc432aaa286c5ca629dbbe579b794a8c3241",
+}
+
+
+# WP4.10-I3 brought up to date with main (2026-12-16, owner-authorized 2026-12-16 with the WP4.10-I3
+# pull request): the WP4.10-I3 and the desktop D4 identities of scenarios.py touch different lines
+# and merge into one file with no new edits; both stay recorded above and in path-migration.json
+# refrozen_history_sha256.
+#
+#   lunar_od/scenarios.py   af77f56d... + 8d582805... -> 071f11ee...
+#     filtered-checkout (core.autocrlf=true) representation, as every table above
+WP4_10I3_MAIN_MERGE_2026_12_16_REFROZEN_CURRENT_TREE_SHA256 = {
+    "lunar_od/scenarios.py":
+        "071f11ee39e61a0dcbeb74069e1dde4a317cb479993a83c5b9339973553b541b",
 }
 
 
@@ -1265,12 +1321,16 @@ def expected_current_tree_sha256(relative_path: str) -> str:
     later campaign (newest authorization first).  Single resolution point so
     the gate and its test can never disagree.
     """
+    if relative_path in WP4_10I3_MAIN_MERGE_2026_12_16_REFROZEN_CURRENT_TREE_SHA256:
+        return WP4_10I3_MAIN_MERGE_2026_12_16_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in SINGLE_BRANCH_MERGE_2026_12_15_REFROZEN_CURRENT_TREE_SHA256:
         return SINGLE_BRANCH_MERGE_2026_12_15_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256:
         return DESKTOP_D5B_INITIAL_ORBIT_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256:
         return DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256[relative_path]
+    if relative_path in WP4_10I3_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256:
+        return WP4_10I3_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M7_SRUKF_QR_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M7_SRUKF_QR_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M8_D6_REFROZEN_CURRENT_TREE_SHA256:
@@ -1283,6 +1343,10 @@ def expected_current_tree_sha256(relative_path: str) -> str:
         return EU_M5_MAIN_MERGE_2026_12_10_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256:
         return EU_M5_CUBATURE_REFROZEN_CURRENT_TREE_SHA256[relative_path]
+    if relative_path in WP4_10I2_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256:
+        return WP4_10I2_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256[relative_path]
+    if relative_path in WP4_10I_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256:
+        return WP4_10I_FORMAL_HANDOFF_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256:
         return MEDIA_LINK_FREQUENCY_2026_12_04_REFROZEN_CURRENT_TREE_SHA256[relative_path]
     if relative_path in F4_UKF_ALPHA_DEFAULT_REFROZEN_CURRENT_TREE_SHA256:

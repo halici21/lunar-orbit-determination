@@ -121,7 +121,7 @@ sigma-point smoothers, dynamic model compensation and the noise estimators are l
 | Where does each filter state a correct covariance? | [`MATRIX_COMPLETE`](../../studies/phase17/reports/wp4_11_filter_stress_matrix.md): 15 cells, 300 trials each. The iterated smoother holds up to a 2 km prior on 4-hour arcs. The SR-UKF holds only with a 20 m prior on a 4-hour arc. Coloured noise, outliers or a wrong force model make every standard estimator too confident |
 | Why is the SR-UKF too confident on long arcs? | [`QUALIFIED_STM`](../../studies/phase17/reports/wp4_13_srukf_long_arc.md): each sigma point is integrated with its own steps. Prediction with the state-transition matrix passes all six cells; the default is unchanged |
 | Can a filter start from an iterated-smoother solution? | [`NOT_QUALIFIED`](../../studies/phase17/reports/wp4_12_ieks_start.md): 6 of 7 cells pass for the EKF |
-| Can the covariance be handed from arc to arc? | [`QUALIFIED_M2_MAP_QSMALL`](../../studies/phase17/reports/wp4_10r_formal_handoff.md) for a candidate; the production handoff is unchanged and too confident |
+| Can the covariance be handed from arc to arc? | Yes, for the batch estimators: [`QUALIFIED_FOR_PRODUCTION`](../../studies/phase17/reports/wp4_10i3_formal_handoff.md) (Turkish) in 14 of 14 synthetic scenarios, two on a held-out orbit. Largest mean NEES/6 1.20, limit 1.5. Three single trials with outliers are still too confident. Real data and force-model errors are not covered |
 
 Noise and uncertainty methods ([ADR 0001](../adr/0001-estimation-uncertainty-programme.md)):
 M2c, M3, M4, M5, M6, M7b and M8 pass; M2, M2b and M7 fail. The

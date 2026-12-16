@@ -1,0 +1,115 @@
+{
+ "status": "post-hoc, spent seeds, no verdict",
+ "max_iter": {
+  "recorded": 10,
+  "repeat": 40
+ },
+ "source": {
+  "git_commit": "2e70efcfde7b414a4cbc33feaba0abaf38bb1462",
+  "git_dirty": false
+ },
+ "scenarios": {
+  "P3_ELLIPTIC": {
+   "recorded": {
+    "arc_1_not_converged": 55,
+    "arc_1_nees_over_6_above_5": 1,
+    "arc_1_mean": 338.9092974861307,
+    "later_arc_max_of_mean": 27.572842984159436,
+    "later_arc_max_of_mean_without_high_arc_1": 0.9690833546108922,
+    "later_arc_max_of_mean_arc_1_converged": 1.0092757825698102,
+    "trials_high_at_a_later_arc": [
+     161
+    ]
+   },
+   "repeat": {
+    "arc_1_not_converged": 0,
+    "arc_1_nees_over_6_above_5": 0,
+    "arc_1_mean": 1.0344139633322706,
+    "later_arc_max_of_mean": 0.9706723257775042,
+    "later_arc_max_of_mean_without_high_arc_1": 0.9706723257775042,
+    "later_arc_max_of_mean_arc_1_converged": 0.9706723257775042,
+    "trials_high_at_a_later_arc": []
+   }
+  },
+  "P5_GLOBAL_BIAS": {
+   "recorded": {
+    "arc_1_not_converged": 16,
+    "arc_1_nees_over_6_above_5": 2,
+    "arc_1_mean": 14.328914437016506,
+    "later_arc_max_of_mean": 12.289698185960745,
+    "later_arc_max_of_mean_without_high_arc_1": 1.0082609382686876,
+    "later_arc_max_of_mean_arc_1_converged": 1.01751273124165,
+    "trials_high_at_a_later_arc": [
+     96
+    ]
+   },
+   "repeat": {
+    "arc_1_not_converged": 0,
+    "arc_1_nees_over_6_above_5": 1,
+    "arc_1_mean": 1.1872343357513282,
+    "later_arc_max_of_mean": 1.0044758801304041,
+    "later_arc_max_of_mean_without_high_arc_1": 1.004655637123405,
+    "later_arc_max_of_mean_arc_1_converged": 1.0044758801304041,
+    "trials_high_at_a_later_arc": []
+   }
+  },
+  "P6_OUTLIERS": {
+   "recorded": {
+    "arc_1_not_converged": 146,
+    "arc_1_nees_over_6_above_5": 33,
+    "arc_1_mean": 4.575439400046015,
+    "later_arc_max_of_mean": 1.9893144279088404,
+    "later_arc_max_of_mean_without_high_arc_1": 1.4640205022787014,
+    "later_arc_max_of_mean_arc_1_converged": 1.3268326472312975,
+    "trials_high_at_a_later_arc": [
+     4,
+     8,
+     26,
+     38,
+     40,
+     45,
+     60,
+     95,
+     96,
+     113,
+     129,
+     141,
+     148,
+     159,
+     169,
+     174,
+     182,
+     195
+    ]
+   },
+   "repeat": {
+    "arc_1_not_converged": 21,
+    "arc_1_nees_over_6_above_5": 32,
+    "arc_1_mean": 4.283299426958297,
+    "later_arc_max_of_mean": 1.7267616584895698,
+    "later_arc_max_of_mean_without_high_arc_1": 1.3846895201696996,
+    "later_arc_max_of_mean_arc_1_converged": 1.7501548682024552,
+    "trials_high_at_a_later_arc": [
+     4,
+     8,
+     26,
+     38,
+     45,
+     60,
+     95,
+     96,
+     113,
+     129,
+     135,
+     141,
+     148,
+     159,
+     169,
+     174,
+     182,
+     195
+    ]
+   }
+  }
+ }
+}

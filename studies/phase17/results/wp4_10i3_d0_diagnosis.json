@@ -1,0 +1,643 @@
+{
+ "id": "WP4.10-I3-D0",
+ "kind": "exploratory, spent seeds, no verdict",
+ "arcs": 3,
+ "process_noise_sigma_position_m_velocity_mps": [
+  0.01,
+  1e-06
+ ],
+ "predictions": {
+  "written": "2026-12-13, before any run of this script",
+  "decision_rule": "C1 (search repair) if F(oracle) < F(found) - 1e-6 in more than half of the wrong refits (refit NEES/6 > 5) in BOTH P11 and P6; otherwise cost failure: stop and return to the owner (K1 = A)",
+  "expected": "search failure in at least 60 % of the wrong refits of P11 and P6: the search starts from the fit with every component, where one large outlier on a 24 to 32 component arc can push good components past 3 sigma",
+  "clean_arc1": "in P6, P10 and P12 CLEAN_ARC1 lowers the arc-1 estimator mean NEES/6 to <= 1.2 and lowers the arc-2 mean NEES/6",
+  "trial_79": "the P11 trial 79 arc-2 value 5.10 is a chi-square tail draw; P2 (position, no outliers, same noise) shows trial-arcs above 5 at a rate of the same order"
+ },
+ "validity_AS_RUN_reproduces_q_diagnosis": {
+  "P11_POSITION_OUTLIERS": true,
+  "P6_OUTLIERS": true,
+  "P10_HELD_OUT_OUTLIERS": true,
+  "P12_ELLIPTIC_OUTLIERS": true
+ },
+ "scenarios": {
+  "P11_POSITION_OUTLIERS": {
+   "arc_mean_nees_over_6": {
+    "AS_RUN": [
+     7.106,
+     1.611,
+     1.224
+    ],
+    "CLEAN_ARC1": [
+     0.963,
+     1.019,
+     0.982
+    ]
+   },
+   "trials_above_5_per_arc": {
+    "AS_RUN": [
+     54,
+     5,
+     4
+    ],
+    "CLEAN_ARC1": [
+     0,
+     1,
+     1
+    ]
+   },
+   "trials_with_missed_outlier_arc1": 17,
+   "refit_mean_nees_over_6": {
+    "AS_RUN": 3.077128304057431,
+    "CLEAN_ARC1": 0.9744882174123919
+   },
+   "search_vs_cost": {
+    "refit_nees_above_5": {
+     "wrong_refits": 16,
+     "search_failures": 7,
+     "search_failure_fraction": 0.4375,
+     "raw_oracle_better": 7,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      8.956,
+      8.662,
+      -0.298,
+      -0.54,
+      -6.155,
+      34.462,
+      5.59,
+      -0.411,
+      7.687,
+      -2.048,
+      16.091,
+      -1.057,
+      -2.286,
+      2.426,
+      -5.223,
+      -0.54
+     ]
+    },
+    "by_missed_outlier": {
+     "wrong_refits": 17,
+     "search_failures": 6,
+     "search_failure_fraction": 0.35294117647058826,
+     "raw_oracle_better": 6,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      8.956,
+      8.662,
+      -0.298,
+      -2.762,
+      -0.54,
+      -6.155,
+      5.59,
+      -0.411,
+      7.687,
+      -2.048,
+      16.091,
+      -1.057,
+      -2.286,
+      2.426,
+      -5.223,
+      -5.633,
+      -0.54
+     ]
+    },
+    "by_estimator_arc1_nees_above_5": {
+     "wrong_refits": 54,
+     "search_failures": 18,
+     "search_failure_fraction": 0.3333333333333333,
+     "raw_oracle_better": 18,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      8.956,
+      1.215,
+      0.0,
+      16.019,
+      0.0,
+      8.662,
+      0.0,
+      22.62,
+      15.932,
+      -0.298,
+      0.0,
+      0.0,
+      15.433,
+      0.0,
+      26.271,
+      -0.54,
+      0.0,
+      0.0,
+      11.144,
+      -6.155,
+      0.0,
+      34.462,
+      0.0,
+      24.509,
+      5.59,
+      -0.411,
+      0.0,
+      0.0,
+      7.687,
+      6.921,
+      0.0,
+      -2.048,
+      0.0,
+      16.091,
+      -1.057,
+      0.0,
+      0.0,
+      -2.286,
+      0.0,
+      0.0,
+      2.426,
+      12.67,
+      0.0,
+      0.0,
+      25.026,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -5.223,
+      0.0,
+      0.0,
+      -0.54
+     ]
+    }
+   }
+  },
+  "P6_OUTLIERS": {
+   "arc_mean_nees_over_6": {
+    "AS_RUN": [
+     7.405,
+     1.025,
+     0.97
+    ],
+    "CLEAN_ARC1": [
+     1.541,
+     0.923,
+     0.914
+    ]
+   },
+   "trials_above_5_per_arc": {
+    "AS_RUN": [
+     59,
+     3,
+     1
+    ],
+    "CLEAN_ARC1": [
+     8,
+     1,
+     0
+    ]
+   },
+   "trials_with_missed_outlier_arc1": 19,
+   "refit_mean_nees_over_6": {
+    "AS_RUN": 2.264129949254195,
+    "CLEAN_ARC1": 1.1465360816941588
+   },
+   "search_vs_cost": {
+    "refit_nees_above_5": {
+     "wrong_refits": 21,
+     "search_failures": 6,
+     "search_failure_fraction": 0.2857142857142857,
+     "raw_oracle_better": 6,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      -0.0,
+      8.036,
+      -5.893,
+      -2.686,
+      -3.476,
+      -5.016,
+      6.514,
+      -0.912,
+      -0.089,
+      8.1,
+      -0.333,
+      -7.923,
+      4.019,
+      -1.269,
+      -0.78,
+      -0.869,
+      0.0,
+      22.421,
+      7.049,
+      -1.355,
+      -5.889
+     ]
+    },
+    "by_missed_outlier": {
+     "wrong_refits": 19,
+     "search_failures": 5,
+     "search_failure_fraction": 0.2631578947368421,
+     "raw_oracle_better": 5,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      -6.798,
+      8.036,
+      -5.893,
+      -4.476,
+      -2.686,
+      -3.476,
+      -5.016,
+      6.514,
+      -0.912,
+      -0.333,
+      -7.923,
+      4.019,
+      -1.269,
+      -0.78,
+      -0.869,
+      22.421,
+      7.049,
+      -1.355,
+      -5.889
+     ]
+    },
+    "by_estimator_arc1_nees_above_5": {
+     "wrong_refits": 59,
+     "search_failures": 27,
+     "search_failure_fraction": 0.4576271186440678,
+     "raw_oracle_better": 26,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      -0.0,
+      0.0,
+      -0.0,
+      0.0,
+      -5.893,
+      0.0,
+      0.0,
+      -0.0,
+      0.0,
+      -0.0,
+      16.441,
+      7.025,
+      -3.476,
+      0.0,
+      -0.0,
+      0.0,
+      -5.016,
+      -0.0,
+      6.514,
+      0.0,
+      -0.912,
+      -0.0,
+      0.0,
+      0.0,
+      -0.0,
+      -0.0,
+      -0.333,
+      -7.923,
+      0.0,
+      -0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.0,
+      0.0,
+      -0.78,
+      -0.869,
+      0.0,
+      -0.0,
+      -0.0,
+      0.0,
+      -0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.0,
+      0.0,
+      -0.0,
+      0.0,
+      7.049,
+      0.0,
+      0.0,
+      -0.0,
+      -5.889,
+      0.0,
+      0.0,
+      -0.0,
+      -0.0
+     ]
+    }
+   }
+  },
+  "P10_HELD_OUT_OUTLIERS": {
+   "arc_mean_nees_over_6": {
+    "AS_RUN": [
+     3.941,
+     0.953,
+     0.89
+    ],
+    "CLEAN_ARC1": [
+     1.108,
+     0.895,
+     0.878
+    ]
+   },
+   "trials_above_5_per_arc": {
+    "AS_RUN": [
+     43,
+     1,
+     0
+    ],
+    "CLEAN_ARC1": [
+     2,
+     0,
+     0
+    ]
+   },
+   "trials_with_missed_outlier_arc1": 45,
+   "refit_mean_nees_over_6": {
+    "AS_RUN": 4.124591715164715,
+    "CLEAN_ARC1": 1.036228164972381
+   },
+   "search_vs_cost": {
+    "refit_nees_above_5": {
+     "wrong_refits": 44,
+     "search_failures": 14,
+     "search_failure_fraction": 0.3181818181818182,
+     "raw_oracle_better": 14,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      -1.56,
+      3.653,
+      -6.93,
+      6.389,
+      -8.09,
+      -1.366,
+      2.433,
+      5.455,
+      -6.486,
+      -7.772,
+      2.503,
+      4.088,
+      5.101,
+      -2.877,
+      -6.543,
+      -7.51,
+      14.977,
+      -6.813,
+      -4.374,
+      -3.254,
+      -6.518,
+      -3.458,
+      -4.905,
+      16.153,
+      5.101,
+      2.672,
+      -0.724,
+      -0.867,
+      -6.451,
+      -3.464,
+      6.307,
+      -7.005,
+      -1.913,
+      -5.594,
+      -2.776,
+      -5.804,
+      7.092,
+      -2.949,
+      -5.288,
+      10.912,
+      -0.069,
+      -8.19,
+      0.0,
+      -1.989
+     ]
+    },
+    "by_missed_outlier": {
+     "wrong_refits": 45,
+     "search_failures": 14,
+     "search_failure_fraction": 0.3111111111111111,
+     "raw_oracle_better": 14,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      -1.56,
+      3.653,
+      -6.93,
+      6.389,
+      -8.09,
+      -1.366,
+      2.433,
+      -2.761,
+      5.455,
+      -6.486,
+      -7.772,
+      2.503,
+      4.088,
+      5.101,
+      -2.877,
+      -6.543,
+      -7.51,
+      14.977,
+      -6.813,
+      -4.374,
+      -3.254,
+      -6.518,
+      -3.458,
+      -4.905,
+      16.153,
+      5.101,
+      2.672,
+      -0.724,
+      -0.867,
+      -6.451,
+      -3.464,
+      6.307,
+      -7.005,
+      -1.913,
+      -5.594,
+      -2.776,
+      -5.804,
+      7.092,
+      -2.949,
+      -5.288,
+      10.912,
+      -0.069,
+      -8.19,
+      0.0,
+      -1.989
+     ]
+    },
+    "by_estimator_arc1_nees_above_5": {
+     "wrong_refits": 43,
+     "search_failures": 12,
+     "search_failure_fraction": 0.27906976744186046,
+     "raw_oracle_better": 12,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      -1.56,
+      -6.93,
+      6.389,
+      -8.09,
+      -1.366,
+      2.433,
+      -2.761,
+      2.503,
+      4.088,
+      -2.877,
+      0.0,
+      -6.543,
+      -7.51,
+      14.977,
+      -6.813,
+      -0.0,
+      -4.374,
+      -3.254,
+      -6.518,
+      -3.458,
+      -4.905,
+      5.101,
+      -0.724,
+      -0.0,
+      -6.451,
+      -0.0,
+      -3.464,
+      6.307,
+      0.0,
+      -7.005,
+      -1.913,
+      -5.594,
+      -2.776,
+      -0.0,
+      -0.0,
+      0.0,
+      -0.069,
+      -8.19,
+      5.68,
+      0.0,
+      -0.0,
+      -1.989,
+      14.164
+     ]
+    }
+   }
+  },
+  "P12_ELLIPTIC_OUTLIERS": {
+   "arc_mean_nees_over_6": {
+    "AS_RUN": [
+     3.936,
+     0.83,
+     0.858
+    ],
+    "CLEAN_ARC1": [
+     1.108,
+     0.8,
+     0.853
+    ]
+   },
+   "trials_above_5_per_arc": {
+    "AS_RUN": [
+     19,
+     0,
+     0
+    ],
+    "CLEAN_ARC1": [
+     0,
+     0,
+     0
+    ]
+   },
+   "trials_with_missed_outlier_arc1": 16,
+   "refit_mean_nees_over_6": {
+    "AS_RUN": 3.3862919625605445,
+    "CLEAN_ARC1": 1.0273610005596638
+   },
+   "search_vs_cost": {
+    "refit_nees_above_5": {
+     "wrong_refits": 15,
+     "search_failures": 6,
+     "search_failure_fraction": 0.4,
+     "raw_oracle_better": 6,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      -4.0,
+      3.045,
+      -0.138,
+      7.244,
+      -5.108,
+      7.546,
+      -6.488,
+      -1.887,
+      -1.057,
+      7.401,
+      7.408,
+      3.368,
+      -1.255,
+      -4.944,
+      -8.512
+     ]
+    },
+    "by_missed_outlier": {
+     "wrong_refits": 16,
+     "search_failures": 6,
+     "search_failure_fraction": 0.375,
+     "raw_oracle_better": 6,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      -0.111,
+      -4.0,
+      3.045,
+      -0.138,
+      7.244,
+      -5.108,
+      7.546,
+      -6.488,
+      -1.887,
+      -1.057,
+      7.401,
+      7.408,
+      3.368,
+      -1.255,
+      -4.944,
+      -8.512
+     ]
+    },
+    "by_estimator_arc1_nees_above_5": {
+     "wrong_refits": 19,
+     "search_failures": 5,
+     "search_failure_fraction": 0.2631578947368421,
+     "raw_oracle_better": 5,
+     "oracle_not_converged": 0,
+     "F_found_minus_F_oracle_of_wrong_refits": [
+      -0.0,
+      16.782,
+      -4.0,
+      -0.0,
+      0.0,
+      -0.0,
+      -0.138,
+      0.0,
+      -0.0,
+      -0.0,
+      -5.108,
+      -6.488,
+      -1.887,
+      9.425,
+      -1.057,
+      -1.255,
+      4.659,
+      -4.944,
+      -8.512
+     ]
+    }
+   }
+  },
+  "trial_79_reference_P2": {
+   "trial_arcs": 2200,
+   "trial_arcs_above_5": 1,
+   "chi2_6_expected_fraction_above_5": 3.930844818448459e-05
+  }
+ },
+ "provenance": {
+  "source": {
+   "git_commit": "6579d91daca8808bfe004b23620dc6eb808234e2",
+   "git_dirty": false
+  }
+ }
+}
