@@ -1,5 +1,23 @@
 # Repository architecture and artifact policy
 
+## Where a new file goes
+
+| File | Place | Rule |
+|---|---|---|
+| Library code | `src/lunar_od/` | Only the importable package |
+| Test | `tests/` | Flat folder; give the file a level in `tests/levels.py` |
+| Study driver, configuration, result, report | `studies/phase17/{scripts,configs,results,reports}/` | Predeclaration first; add a row to the [studies index](../../studies/README.md) |
+| Theory, validation or tutorial page | `docs/theory/`, `docs/validation/`, `docs/tutorials/` | Link it from the [documentation index](../README.md) |
+| Current procedure | `docs/development/` | Link it from its [index](README.md) |
+| Record of finished work | `docs/development/records/{desktop,numerical,repository}/` | Date in the file name; add a row to the [records index](records/README.md) |
+| Picture of a current desktop page | `docs/images/pages/` | Written by `tools/capture_desktop_pages.py` |
+| Picture for a dated record | `docs/images/records/` | Not replaced later |
+| Published figure | `docs/figures/<topic>/` | Drawn by a tool, with its source record beside it |
+| Maintenance tool | `tools/` | Runs from the repository root |
+| Local run or build output | `results/`, `outputs/` | Ignored by Git |
+
+## How the repository is built
+
 Only the importable `lunar_od` package belongs under `src/`. A normal editable
 install supplies imports to examples, study drivers and tests. The wheel
 contains the library and license; research evidence, fixtures and desktop
@@ -27,7 +45,7 @@ The roadmap, changelog and MkDocs configuration also live in `docs/`.
 Contribution guidance is in `.github/CONTRIBUTING.md`; project instructions
 are in `.claude/CLAUDE.md`. Pytest options share `pyproject.toml` with package
 metadata, preserving worktree-local discovery without a second root config.
-The [root cleanup guide](root-layout-cleanup.md) records the current paths and
+The [root cleanup guide](records/repository/root-layout-cleanup.md) records the current paths and
 the ten retained root files.
 
 Optional dependency profiles are grouped under `requirements/`. The standard
@@ -51,7 +69,7 @@ containing `raw` does not establish that a record is disposable. No committed
 scientific record or regression fixture was deleted by this migration.
 
 Original repository-hygiene inventories are immutable development evidence in
-`docs/development/repository_hygiene/`; their utilities live in
+`docs/development/records/repository/repository_hygiene/`; their utilities live in
 `tools/repository_hygiene/`. Preserved archives and their embedded paths are
 historical records. Resolve former locations using [path-migration.json](path-migration.json).
 

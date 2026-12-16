@@ -69,6 +69,8 @@ def main() -> int:
                 path = folder / name
                 if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
                     errors.append(f'Curated evidence changed: {path.relative_to(ROOT)}')
+    import build_readme_figures
+    errors.extend(build_readme_figures.stale_sources())
     print(f'{len(manifest["files"])} migrated paths; {preserved} preserved byte identities; '
           f'{len(documents)} documents / {link_count} local links checked.')
     for error in errors:

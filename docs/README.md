@@ -29,8 +29,8 @@
 - [Contributing](../.github/CONTRIBUTING.md)
 - [Release and DOI procedure](development/releases.md)
 - [Plans](plans/README.md): active work plans and the archive of finished ones
-- [Development documentation](development/README.md): procedures, desktop change records and
-  historical repository records
+- [Development documentation](development/README.md): current procedures
+- [Dated records](development/records/README.md): desktop change records and repository history
 - [Repository architecture and artifact policy](development/repository-layout.md)
 - [Earlier interfaces](legacy-tools.md)
 

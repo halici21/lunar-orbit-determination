@@ -1,0 +1,20 @@
+{
+  "producing_script": "tools/build_readme_figures.py",
+  "matplotlib": "3.10.7",
+  "hash": "SHA-256 of the record with LF line endings",
+  "figures": {
+    "orekit-agreement.png": {
+      "studies/phase17/results/wp5_1_orekit_oracle.json": "fef3dd10830edce0ce3658075aff59ec6ed76d800c212e880fe28ac1cbc1d396"
+    },
+    "lro-three-day-arc.png": {
+      "studies/phase17/results/phase_f2p_lro_three_day_arc_edited.json": "5cbbfd032c8a183d6f32040170a12841871d4abf3ca7a3ef69c74fc21480a5bb",
+      "studies/phase17/results/phase_f2l_lola_scoring.json": "848425a64077d9f320140eac402e76286369561bd3adccb8bace22569409f05e"
+    },
+    "covariance-handoff.png": {
+      "studies/phase17/results/wp4_10i3_formal_handoff_confirmation.json": "87473b5578a49aed90b14f3857dd9a618a20d29a1bce77d8320793a2d290b94d"
+    },
+    "filter-stress-matrix.png": {
+      "studies/phase17/results/wp4_11_filter_stress_matrix_confirmation.json": "b10e75d21cc9f9a3fd7cd514f3f08fdeb9595fb224952949dfe7119e68d0b5af"
+    }
+  }
+}

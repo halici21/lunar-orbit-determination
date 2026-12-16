@@ -6,87 +6,127 @@
 [![Release](https://img.shields.io/github/v/release/halici21/lunar-orbit-determination?include_prereleases&filter=v*&label=release)](https://github.com/halici21/lunar-orbit-determination/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**[Quickstart](docs/tutorials/quickstart.md) · [Status](docs/validation/project-status.md) · [Results](#results) · [Desktop](#desktop-workspace) · [Documentation](https://halici21.github.io/lunar-orbit-determination/) · [Download](https://github.com/halici21/lunar-orbit-determination/releases)**
+**[Results](#results) · [Desktop](#desktop-workspace) · [Quickstart](docs/tutorials/quickstart.md) · [Documentation](https://halici21.github.io/lunar-orbit-determination/) · [Status and limits](docs/validation/project-status.md) · [Download](https://github.com/halici21/lunar-orbit-determination/releases)**
 
-A Python library and a native Windows desktop workspace for orbit determination in low
-lunar orbit from ground radiometric tracking. It simulates tracking, fits orbits with batch
-and sequential estimators, reads real tracking files, and records the configuration, seed
-and source of each result.
+Lunar OD finds the orbit of a spacecraft around the Moon from ground-station range and
+Doppler. It is a Python library and a native Windows desktop workspace. It simulates
+tracking, reads real tracking files, fits orbits with batch and sequential estimators, and
+tests whether the stated uncertainty is correct.
 
-![The Çözüm page of the Lunar OD desktop: trust summary, error chart and the selected record](docs/images/pages/console-1440x900-workspace.png)
+| Real data | Independent check | Estimator tests | Test suite |
+|:---:|:---:|:---:|:---:|
+| **1.03 m · 2.04 mm/s** | **≤ 0.12 mm in one day** | **14 of 14 scenarios** | **4,261 passed, 0 failed** |
+| range and Doppler fit of three LRO days | orbit difference from Orekit in five cases | synthetic arcs where the handed-over covariance stays correct | last finished nightly run |
 
-The picture shows the [recorded synthetic UKF tutorial](docs/tutorials/desktop.md#explore-a-stored-run).
-The desktop interface is in Turkish.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/pages/console-1440x900-workspace-light.png">
+  <img alt="The Çözüm (solution) page of the Lunar OD desktop: trust summary, error chart and the selected record" src="docs/images/pages/console-1440x900-workspace.png">
+</picture>
 
-## What it contains
+*The solution page of the desktop with the [recorded synthetic tutorial](docs/tutorials/desktop.md#explore-a-stored-run).
+The interface is in Turkish.*
 
-| Part | Contents |
-|---|---|
-| Dynamics | Moon, Earth and Sun gravity with the DE440 ephemeris; state-transition and parameter sensitivities. Scenario options: J2, solar radiation pressure, shadow events. Library options: GRAIL harmonics, lunar tide, lunar radiation pressure, Earth shadow |
-| Measurements | Range, azimuth, elevation and range-rate; two-way range and counted Doppler with light time, station time and media. Library models: solid Earth tide, ΔDOR and lunar landmarks |
-| Estimators | BLS-LM, SRIF and SR-UKF in scenario runs and the desktop. Library modules: extended and iterated Kalman smoothers, sigma-point smoother, dynamic model compensation, noise estimation |
-| Tracking and orbit files | Reads UTDF, DSN TRK-2-34 and CCSDS TDM; writes CCSDS TDM, OEM, OPM and OCM |
-| Desktop | Scenario setup, monitored runs, solution review, run comparison, archive, station catalogue, visibility and orbit design |
+## Highlights
 
-Each combination of model and estimator has its own limits. The
-[support matrix](docs/validation/support-matrix.md) lists them.
-
-## Status
-
-State of `main` on 2026-12-16. The [project status](docs/validation/project-status.md) page
-gives every number with its source, and all failed verdicts.
-
-| Question | Answer |
-|---|---|
-| Which code is current? | `main`, the only permanent branch. The current [application release](https://github.com/halici21/lunar-orbit-determination/releases) is `v0.1.0-alpha.6` from 2026-12-16. It has the desktop pages shown here |
-| Do the tests pass? | Yes. Last finished [nightly run](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776531270) of the whole suite (`083cf82`): 4,261 passed, 0 failed, 108 skipped, 35 expected failures |
-| Does it agree with independent tools? | Mostly. Against Orekit, dynamics agree within 0.12 mm over one day and two-way range within 0.14 mm. Barycentric counted Doppler misses its limit: 3.8 µm/s against 1 µm/s |
-| Does it work on real tracking data? | In part. A three-day LRO fit met its limits; it differs from the LOLA orbit by 2.0 / 9.9 / 12.3 m RMS (radial / along-track / cross-track). Two GRAIL arcs failed their limits. The sealed LRO hold-out days have not been evaluated |
-| Is the V&V programme complete? | No. Phase gates as computed: F1 partial, F2 pass, **F3 fail**, F4 partial. F5–F8 are open |
-| Can I use it for a mission? | No. It is research software without flight qualification |
+- **Real tracking data.** Reads LRO tracking files (UTDF), DSN TRK-2-34 and CCSDS TDM. Writes
+  CCSDS TDM, OEM, OPM and OCM.
+- **Precise observables.** Two-way range and counted Doppler with light time, station clocks,
+  solid Earth tide and media delays, plus ΔDOR and lunar landmarks in the library.
+- **Full dynamics.** DE440 ephemeris, GRAIL gravity, lunar tide, solar and lunar radiation
+  pressure, shadow events and state-transition matrices.
+- **Batch, filter and smoother.** BLS-LM, SRIF and SR-UKF in scenario runs. Extended and iterated
+  Kalman smoothers, sigma-point smoother and dynamic model compensation in the library.
+- **Evidence before claims.** The limits of each study are committed before its first number.
+  Failed verdicts stay in the record.
 
 ## Results
 
-![Time reveal of the recorded batch-fit error curves](docs/figures/quickstart/fit-preview.gif)
+### An LRO orbit from real tracking
 
-- **[First fit](docs/research/results-gallery.md).** BLS-LM and SRIF fit the same synthetic
-  observations. The example needs no external data. It is one seed with a matched model, not a
-  ranking of the estimators.
-- **[Three-estimator comparison](docs/research/paired-benchmark.md).** 64 paired synthetic arcs
-  under a predeclared design. The median final position error is 52.3 m at nominal noise and
-  96.9 m at three times the noise. The medians of BLS-LM, SRIF and SR-UKF agree to 3 mm.
-- **[Filter stress matrix](studies/phase17/reports/wp4_11_filter_stress_matrix.md)** (Turkish).
-  15 conditions, 300 trials each. The SR-UKF states a correct covariance only with a 20 m prior
-  on a 4-hour arc; the iterated smoother holds up to a 2 km prior.
-- **[LRO orbit from real tracking](studies/phase17/reports/phase_f2_lro_od.md).** Range and
-  Doppler of three days in September 2009. Post-fit RMS is 1.03 m and 2.04 mm/s. These are
-  development data, not independent validation.
+![Range residual of each LRO tracking pass, and the difference from the LOLA orbit](docs/figures/readme/lro-three-day-arc.png)
 
-The [research studies guide](studies/README.md) lists every study with its outcome.
+Three days of range and Doppler from September 2009 give one orbit. The post-fit RMS is
+1.03 m and 2.04 mm/s; the limits were 2 m and 5 mm/s. The fourth day was predicted, not fitted.
+The stated accuracy of the LOLA orbit is about 10 m. The fitted solar-pressure coefficient is
+far above its physical prior, so the fit still absorbs a model error. These are development
+data, not independent validation. [Report](studies/phase17/reports/phase_f2_lro_od.md)
+
+### Agreement with an independent tool
+
+![Largest difference from Orekit in nine comparisons, as a fraction of the limit](docs/figures/readme/orekit-agreement.png)
+
+Eight of nine comparisons with Orekit are inside their limits. Barycentric counted Doppler is
+outside: 3.8 µm/s against 1 µm/s, attributed to round-off in the reference calculation. The
+gravity cases use a 20 s step limit; without it the default propagation is up to 1.7 mm from
+its own converged solution.
+[Report](studies/phase17/reports/wp5_1_orekit_oracle.md) ·
+[How the tools are aligned](docs/validation/external_cross_validation.md)
+
+### A covariance that stays correct from arc to arc
+
+![Largest mean NEES/6 of the former and the current handoff in 14 scenarios](docs/figures/readme/covariance-handoff.png)
+
+The former handoff between tracking arcs was too confident, by up to five orders of magnitude
+in NEES. The current one stays below the limit of 1.5 in all 14 scenarios, two of them on a
+held-out orbit. The scenarios are synthetic and have no force-model error.
+[Report](studies/phase17/reports/wp4_10i3_formal_handoff.md) (Turkish) ·
+[Design](docs/adr/0002-batch-formal-handoff-map-fit.md)
+
+### Where each estimator can be trusted
+
+![Covariance consistency of four estimators in 15 conditions](docs/figures/readme/filter-stress-matrix.png)
+
+The iterated smoother holds up to a 2 km prior on 4-hour arcs. The SR-UKF needs a 20 m prior
+and a 4-hour arc.
+Outliers, coloured noise or a wrong force model make all four too confident.
+[Report](studies/phase17/reports/wp4_11_filter_stress_matrix.md) (Turkish)
+
+### Three estimators, the same data
+
+![Final position error of BLS-LM, SRIF and SR-UKF at two noise levels](docs/figures/benchmark/position-distribution.png)
+
+On 64 paired synthetic arcs the median final position error is 52.3 m, and 96.9 m at three times
+the noise. The medians of the three estimators agree to 3 mm.
+[Experiment](docs/research/paired-benchmark.md) ·
+[a first fit that you can run yourself](docs/research/results-gallery.md#examples-you-can-run)
+
+**More:** [every study with its outcome](studies/README.md) ·
+[support matrix](docs/validation/support-matrix.md) ·
+[results gallery](docs/research/results-gallery.md)
 
 ## Desktop workspace
 
-- **Workspace navigation.** The sidebar follows the work: Senaryo, Koşu, Çözüm, Karşılaştır, Arşiv. The tools İstasyonlar, Görünürlük (contact plan and lunar ground track) and Yörünge tasarımı follow below.
-- **Scenario setup.** Önizleme shows the estimator, measurement, epoch, force model and arc plan beside the form, and the exact JSON that the run will use.
-- **Solution trust.** Çözüm puts the formal uncertainty, residuals, convergence, NIS consistency and error against the truth above the charts. A value without a record shows "Kayıt yok".
-- **Recorded analysis.** Use the PyQtGraph plot to inspect position error, velocity error or normalized NIS. The plot, timeline, record table and orbit marker share one selection.
-- **Orbit inspection.** Play saved epochs and toggle the orbit trace and sample points in the optional VisPy 3D view. The Qt projection is available when OpenGL cannot start.
-- **Run comparison.** Carry the selected record and time window into the A/B view. Differences require an exact epoch, arc and station match, and an alignment checklist says what else differs between the two runs.
+| Senaryo: set up a run and preview it | Karşılaştır: compare two runs |
+|---|---|
+| ![The Senaryo page with the form and its preview](docs/images/pages/scenario-1440x900-workspace.png) | ![The Karşılaştır page with the two tutorial runs](docs/images/pages/comparison-1440x900-workspace.png) |
+| **Yörünge tasarımı: design an orbit** | **İstasyonlar: choose ground stations** |
+| ![The Yörünge tasarımı page with a polar orbit](docs/images/pages/orbit-designer-1440x900-workspace.png) | ![The İstasyonlar page with the station map](docs/images/pages/stations-1440x900-workspace.png) |
 
-| Senaryo: form and live preview | Karşılaştır: two runs and their alignment | Yörünge tasarımı: orbit elements |
-|---|---|---|
-| ![The Senaryo page with the form and its preview](docs/images/pages/scenario-1440x900-workspace.png) | ![The Karşılaştır page with the two tutorial runs](docs/images/pages/comparison-1440x900-workspace.png) | ![The Yörünge tasarımı page with a polar orbit](docs/images/pages/orbit-designer-1440x900-workspace.png) |
+- **Set up and run.** The preview shows the exact configuration. Runs work in a separate process
+  with live stages and a cancel button.
+- **Judge a solution.** Uncertainty, residuals, convergence and consistency stand above the
+  charts. A value without a record is shown as missing.
+- **Compare fairly.** An alignment checklist says what else differs between two runs.
 
-[Every page](docs/images/README.md) is captured at two window sizes; a test compares the captures with the application.
+[All pages](docs/images/README.md) · [One-minute recording](docs/media/desktop/desktop-walkthrough.mp4) ·
+[Tutorial](docs/tutorials/desktop.md)
 
-From a source checkout, open **Örnek → Kayıtlı sentetik eğitimi aç** to explore the committed UKF example without SPICE kernels. The [desktop tutorial](docs/tutorials/desktop.md#explore-a-stored-run) shows how to compare the two saved seeds.
+## Quickstart
+
+```powershell
+python -m pip install -e .
+python examples/quickstart_od.py
+```
+
+This simulates tracking, fits the orbit with two estimators and saves tables, figures,
+configuration and seed in `outputs/quickstart/`. It needs no kernels or gravity files.
+The [tutorial](docs/tutorials/quickstart.md) shows the expected output.
 
 ## Install
 
 For a published Windows portable build, download the `*-windows-x64-portable.zip` asset from an [application release](https://github.com/halici21/lunar-orbit-determination/releases),
 extract the full archive to a writable directory, and open `LunarOD.cmd`.
 The current build is `v0.1.0-alpha.6`; its desktop has the pages shown above.
-Use the source setup below for the committed recording and the test suite.
 
 The reference environment is Windows x86_64 and Python 3.13.2. Core package
 metadata permits Python 3.10+, but other versions/platforms are not covered by
@@ -116,17 +156,7 @@ For optional VisPy 3D in the source desktop environment, install VisPy and use *
 .\.venv\Scripts\python.exe -m pip install vispy==0.17.0
 ```
 
-## First orbit determination fit
-
-```powershell
-python examples/quickstart_od.py
-```
-
-No kernels or gravity downloads are required. The example saves CSVs, PNG/SVG
-figures, the config, seed, environment and source hashes under `outputs/quickstart/`.
-Follow the [tutorial](docs/tutorials/quickstart.md) for expected output and model limits.
-
-For configured scenarios and the desktop:
+### Scenarios and the desktop
 
 ```powershell
 python examples/scenario_config_cli.py --schema
@@ -138,34 +168,43 @@ The desktop can open without SPICE data. Scientific scenarios require the
 [kernel setup](docs/windows-quickstart.md#spice-kernels); historical campaigns
 may additionally require external data described in [data/README.md](data/README.md).
 
+## Status and limits
+
+Research software, **not flight qualified**. State of `main` on 2026-12-16; the
+[project status](docs/validation/project-status.md) page gives every number with its source.
+
+| Question | Answer |
+|---|---|
+| Which code is current? | `main`, the only permanent branch. The current [application release](https://github.com/halici21/lunar-orbit-determination/releases) is `v0.1.0-alpha.6` |
+| Do the tests pass? | Yes. Last finished [nightly run](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776531270) of the whole suite (`083cf82`): 4,261 passed, 0 failed, 108 skipped, 35 expected failures |
+| Does real data work? | In part. The three-day LRO fit met its limits. Two GRAIL arcs failed theirs. The sealed LRO hold-out days have not been evaluated |
+| Is the V&V programme complete? | No. Phase gates as computed: F1 partial, F2 pass, **F3 fail**, F4 partial. F5–F8 are open |
+
+Most results are synthetic. Passing tests do not establish navigation accuracy, and
+comparisons with external tools hold only for their documented assumptions. The production
+ephemeris is **DE440**; earlier results used DE421, which stays selectable with
+`LUNAR_OD_PLANETARY_EPHEMERIS=DE421`. For superseded results and known defects see the
+[Phase 17 status](studies/phase17/reports/phase17_authoritative_status.md) and the
+[defect ledger](studies/phase17/reports/phase17_harden_defect_ledger.md).
+
 ## Repository layout
 
-```text
-src/lunar_od/           importable scientific library
-tests/                  unit, integration, regression and science checks
-examples/               runnable examples and retained compatibility drivers
-studies/                research studies with predeclarations, results and reports
-docs/                   theory, validation, research and development guidance
-desktop_app/            native application (separate from the library)
-tools/                  setup, verification and maintenance utilities
-fixtures/               small committed reference inputs
-data/                   external-data policy (large data are not bundled)
-archive/                immutable historical preservation material
-requirements/          optional, development, docs and pinned Windows profiles
-legacy/                earlier Tkinter and HTTP interfaces
-.claude/                AI coding-assistant project instructions and skills (not used at runtime)
-```
+| Folder | Contents |
+|---|---|
+| [`src/lunar_od/`](src/lunar_od) | The importable library |
+| [`desktop_app/`](desktop_app) | Windows desktop application |
+| [`studies/`](studies/README.md) | Every study: predeclaration, script, result and report |
+| [`tests/`](tests/README.md) | Unit, regression, science and contract tests |
+| [`examples/`](examples/README.md) | Runnable examples and baseline drivers |
+| [`docs/`](docs/README.md) | Theory, validation, tutorials and development guides |
+| [`tools/`](tools) | Setup, checks, figures and release tools |
+| [`requirements/`](requirements/README.md) | Dependency profiles; the core list is `requirements.txt` |
+| [`fixtures/`](fixtures), [`data/`](data/README.md) | Small reference inputs; policy for large external data |
+| [`archive/`](archive/README.md), [`legacy/`](legacy/README.md) | Preserved history; earlier Tkinter and HTTP interfaces |
+| `.claude/`, `.graphifyignore` | Settings of the AI coding assistant; not used at runtime |
 
-`.claude/` and `.graphifyignore` configure the AI coding assistant and its dependency graph
-used during development; the library, tests and desktop app do not read them.
-
-See the [architecture and artifact policy](docs/development/repository-layout.md)
-and [research studies guide](studies/README.md) for reproduction and historical
-path resolution. Local generated runs go to ignored `results/` or `outputs/`.
-
-The root `requirements.txt` remains the standard core dependency file.
-See [dependency profiles](requirements/README.md) and
-[earlier interface commands](legacy/README.md) for the grouped optional tools.
+The [repository guide](docs/development/repository-layout.md) says where a new file goes.
+Local runs go to the ignored folders `results/` and `outputs/`.
 
 ## Validation
 
@@ -183,24 +222,6 @@ comparison with an external reference fails. Tests that need other external stud
 skipped. The scheduled nightly on GitHub runs the whole suite with the slow tests. See
 [test levels and CI](docs/assurance/test-levels.md),
 [verification scope](docs/validation/verification.md) and [test categories](tests/README.md).
-
-## Research status and limitations
-
-Most results are synthetic validation and model self-consistency studies. Passing tests, UI
-checks or process completion do not establish navigation accuracy or estimator convergence.
-The project claims no flight qualification and no independent real-mission validation.
-Comparisons with external tools hold only for their documented assumptions.
-
-The production planetary ephemeris is **DE440** since roadmap phase C4-I. Earlier results used
-DE421, which remains selectable with `LUNAR_OD_PLANETARY_EPHEMERIS=DE421` and reproduces them
-bit for bit.
-
-For conclusions, superseded results and known defects, start with the
-[project status](docs/validation/project-status.md), the
-[authoritative Phase 17 status](studies/phase17/reports/phase17_authoritative_status.md)
-and the [defect ledger](studies/phase17/reports/phase17_harden_defect_ledger.md).
-The [baseline research guide](docs/research/research-guide.md) explains the
-models and earlier experiment families.
 
 ## Citation and license
 

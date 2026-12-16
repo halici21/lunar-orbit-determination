@@ -21,11 +21,11 @@ PHASE = sys.argv[2]
 OUT = ROOT / "outputs" / "repository_hygiene"
 TEXT_EXT = {".py", ".md", ".json", ".txt", ".ini", ".toml", ".cfg", ".yml", ".yaml",
             ".ui", ".qss", ".html", ".js", ".css", ".sh", ".ps1", ".bat", ".csv"}
-PROTECTED = {"docs/development/PYQT5_DESKTOP_APP_README.md", "examples/r2_measurement_fidelity_validation.py",
+PROTECTED = {"docs/development/records/desktop/PYQT5_DESKTOP_APP_README.md", "examples/r2_measurement_fidelity_validation.py",
              "studies/phase17/reports/phase17_geo_literature_contract.md",
              "studies/phase17/reports/phase17_geo_geometry_identifiability.md"}
 ORPHANS = {"examples/phase17_r1od_fd_convergence.py", "examples/phase17_r1od_qualification.py"}
-HYGIENE_OWN = ("outputs/repository_hygiene/", "docs/development/local_repository_hygiene_status_report.md")
+HYGIENE_OWN = ("outputs/repository_hygiene/", "docs/development/records/repository/local_repository_hygiene_status_report.md")
 
 
 def git(*args: str) -> str:
