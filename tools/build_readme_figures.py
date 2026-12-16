@@ -201,7 +201,8 @@ def build() -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 11, "axes.titlesize": 13, "axes.titleweight": "bold",
-                         "axes.labelcolor": INK, "text.color": INK, "font.family": "DejaVu Sans"})
+                         "axes.labelcolor": INK, "text.color": INK, "font.family": "DejaVu Sans",
+                         "figure.constrained_layout.w_pad": 0.14, "figure.constrained_layout.h_pad": 0.14})
     OUTPUT.mkdir(parents=True, exist_ok=True)
     drawings = dict(zip(FIGURES, (orekit, lro, handoff, stress)))
     for name, draw in drawings.items():

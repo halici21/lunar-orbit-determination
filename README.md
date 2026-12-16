@@ -39,16 +39,6 @@ The interface is in Turkish.*
 - **Evidence before claims.** The limits of each study are committed before its first number.
   Failed verdicts stay in the record.
 
-```mermaid
-flowchart LR
-    A[Scenario or<br/>tracking file] --> B[Measurement models<br/>light time · media · stations]
-    D[Dynamics<br/>gravity · radiation · tides] --> C
-    B --> C[Estimators<br/>batch · filter · smoother]
-    C --> E[Orbit and covariance]
-    E --> F[Consistency tests<br/>NEES · NIS · residuals]
-    E --> G[CCSDS files<br/>desktop · reports]
-```
-
 ## Results
 
 ### An LRO orbit from real tracking
