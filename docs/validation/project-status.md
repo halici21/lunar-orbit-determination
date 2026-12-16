@@ -1,7 +1,7 @@
 # Project status
 
 State of `main` on 2026-12-16, commit
-[`73a91e4`](https://github.com/halici21/lunar-orbit-determination/commit/73a91e406bee671c02cfb4d208d010aa17b80f14).
+[`083cf82`](https://github.com/halici21/lunar-orbit-determination/commit/083cf8260674ed5bfec42de3bf51052f19761f13).
 Every row links the record that holds the number. If a row and its record differ, the
 record is right.
 
@@ -35,6 +35,9 @@ of October 2026 (C1-I to C5-I and D2) the owner reviewed failed gates and accept
 | [Public checks](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057130): Windows desktop and library regressions | success | `73a91e4` |
 | [Library qualification](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057106): Windows and Linux, Python 3.10–3.13 | 8 of 8 jobs succeeded | `73a91e4` |
 
+- The nightly run is from before the new batch handoff (WP4.10-I3). With the handoff, the same
+  tier passed on a local computer: 4,277 passed, 0 failed, 92 skipped, 35 expected failures
+  ([report](../../studies/phase17/reports/wp4_10i3_formal_handoff.md), Turkish).
 - An **expected failure** is a predeclared gate that failed and stays in the suite. Each one
   has a row in the [amendment log](../assurance/amendment-log.md) (Turkish), and
   [a test](../../tests/test_xfail_amendment_trace.py) checks that.
