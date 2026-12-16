@@ -2,15 +2,6 @@
 
 ## Unreleased
 
-- Documentation: the README leads with the results. Four new figures show the LRO fit, the
-  agreement with Orekit, the covariance handoff and the filter stress matrix.
-  `tools/build_readme_figures.py` draws them from committed records, and
-  `tools/check_repository.py` reports a figure whose record changed.
-- Repository layout: 200 dated development records and their pictures moved to
-  `docs/development/records/` and `docs/images/records/`. Their content did not change except for
-  links. The [path manifest](development/path-migration.json) maps every old path, and the
-  [repository guide](development/repository-layout.md) says where a new file goes.
-
 ## 0.1.0-alpha.6 — 2026-12-16
 
 - **Breaking (WP4.10-I3, owner-approved plan 2026-12-14, confirmation `QUALIFIED_FOR_PRODUCTION`
@@ -41,6 +32,14 @@
     `handoff_joint_rtol` and `handoff_joint_atol`.
   See [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md) and the
   [report](../studies/phase17/reports/wp4_10i3_formal_handoff.md).
+- Documentation: the README leads with the results. Four new figures show the LRO fit, the
+  agreement with Orekit, the covariance handoff and the filter stress matrix.
+  `tools/build_readme_figures.py` draws them from committed records, and
+  `tools/check_repository.py` reports a figure whose record changed.
+- Repository layout: 200 dated development records and their pictures moved to
+  `docs/development/records/` and `docs/images/records/`. Their content did not change except for
+  links. The [path manifest](development/path-migration.json) maps every old path, and the
+  [repository guide](development/repository-layout.md) says where a new file goes.
 - Documentation: a [project status](validation/project-status.md) page gives the branch and
   release, the test runs, the gate verdicts, the results and their limits, each with its
   source. The README opens with a short version of it and shows three more desktop pages. The
