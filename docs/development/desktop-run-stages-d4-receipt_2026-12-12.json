@@ -1,0 +1,98 @@
+{
+  "record": "desktop-run-stages-d4_2026-12-12.md",
+  "base_commit": "784fd4587a06ea31fb1c1303201b2eac0cae4397",
+  "tested_commit": "44db43eb5987a2275ebabf6331fd9d6de8437e35",
+  "owner_decision": "2026-12-12: add arc_callback to the frozen src/lunar_od/scenarios.py and re-freeze it (answer 'Evet, kancayı ekle'); examples/run_scenario_config.py is re-frozen with it because it hands the callback on",
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen, LUNAR_OD_MOTION=0 (tests/conftest.py)",
+    "python": "3.13.2",
+    "pyqt5": "5.15.11",
+    "qt": "5.15.2",
+    "pyqtgraph": "0.14.0",
+    "pytest": "9.1.1",
+    "profile": "requirements/windows.txt installed in a worktree .venv, package installed with pip install -e . --no-deps"
+  },
+  "re_freeze": {
+    "src/lunar_od/scenarios.py": {"from": "0197f50bde3951a10be73ea40b8c291f25e23935e46e84cbe9c5174771f451be", "to": "8d582805625423fac5e34411de801641e385d8c1a4b2cb22115eb53c1e598d79"},
+    "examples/run_scenario_config.py": {"from": "511641de0a31e35d40092441c9cde40df51918e748407977f20a026cc3d699c4", "to": "35aa4787acdcd3a87e8e7f86b694b41a775254c84264cb75fb9c3b35586b0640"},
+    "representation": "filtered checkout (core.autocrlf=true), as every earlier identity",
+    "recorded_in": ["docs/development/path-migration.json", "examples/r2_measurement_fidelity_validation.py DESKTOP_D4_RUN_STAGES_REFROZEN_CURRENT_TREE_SHA256"],
+    "invariance_test": "tests/test_scenario_progress_callbacks.py::test_arc_callback_sees_every_arc_in_order_and_changes_nothing (estimated state, posterior covariance, final cost and stop reason bit-identical with and without the callback)"
+  },
+  "checks": [
+    {
+      "command": "python tools/run_tier.py commit",
+      "result": "1754 passed, 13 skipped, 2123 deselected, 15 xfailed, 41 subtests passed in 509.15 s",
+      "record": "results/test_runs/local_20261212T210828Z_10252.json (tier commit)"
+    },
+    {
+      "command": "python tools/run_tier.py desktop",
+      "result": "434 passed, 1 skipped, 3470 deselected in 127.72 s",
+      "record": "results/test_runs/local_20261212T211052Z_24372.json (tier desktop)",
+      "note": "20 more than D3: tests/test_run_stages.py"
+    },
+    {
+      "command": "python tools/run_tier.py pr",
+      "result": "1090 passed, 8 skipped, 2757 deselected, 14 xfailed, 36 errors, 0 failed in 5129.60 s (exit 1)",
+      "record": "results/test_runs/local_20261212T223642Z_35968.json (tier pr)",
+      "note": "All 36 errors are the REQ-SW-003 fail-closed gravity check: this machine's python_port/data/gravity has no grgm1200a/gggrx_1200a_sha.tab (the file is in _archive/data/). Not caused by D4."
+    },
+    {
+      "command": "LUNAR_OD_GRAVITY_ROOT=<scratch copy of python_port/data/gravity plus grgm1200a from _archive/data> python -m pytest <the 36 errored node ids> --require-kernels",
+      "result": "34 passed, 2 xfailed, 0 errors in 127.2 s",
+      "record": "results/test_runs/local_20261212T223928Z_22208.json",
+      "note": "The data were copied, not linked; the project data folders were not changed."
+    },
+    {
+      "command": "python -m pytest tests/test_r2_measurement_fidelity.py -k 'protect or byte_identical or partition'",
+      "result": "3 passed (R2 protection gate with the new identities)"
+    },
+    {
+      "command": "python -m pytest tests/test_scenarios.py tests/test_model_profile_transport.py tests/test_r0b_f1_executed_physics.py tests/test_r0a_force_config_parity.py tests/test_force_model_parity.py tests/test_scenario_progress_callbacks.py tests/test_run_stages.py tests/test_desktop_workflow.py -m 'not slow'",
+      "result": "138 passed"
+    },
+    {
+      "command": "python tools/check_repository.py",
+      "result": "597 migrated paths; 409 preserved byte identities; no errors"
+    },
+    {
+      "command": "git diff --check",
+      "result": "clean"
+    }
+  ],
+  "tree_state_note": "The three tier records say dirty: while they ran, this record, the D4 document, the README row and the four PNG captures were untracked files in the worktree. No code file differed from 44db43e.",
+  "real_job_smoke": {
+    "command": "python -u desktop_app/scenario_job.py <job.json> for a 0.5-day, at most two-arc job of each estimator",
+    "bls_lm": "exit 0 in 5.8 s; 6 events: kernels, measurements, solve(2), arc 1/2 final cost 16.297 (10 iterations, MaxIter), arc 2/2 final cost 36.339 (10, MaxIter), report(2)",
+    "ukf": "exit 0 in 5.7 s; 6 events: kernels, measurements, solve(2), arc 1/2 normalized mean NIS 0.550 (Converged), arc 2/2 0.638 (Converged), report(2)"
+  },
+  "sources": {
+    "barshalom2001estimation": "Bar-Shalom, Li and Kirubarajan (2001), section 5.4: the expected value 1 of the normalized NIS drawn on the SR-UKF arc chart (already in docs/references.bib since D3)"
+  },
+  "captures": {
+    "commands": [
+      "python tools/capture_desktop_shell.py OUT --view run",
+      "python tools/capture_desktop_shell.py OUT --view run-cancelled"
+    ],
+    "size_px": [1440, 900],
+    "motion": "off (end states)",
+    "job": "real BLS-LM desktop job, one day, at most five arcs (it made four), captured after its third arc; needs the SPICE kernels",
+    "tested_code": "44db43e",
+    "files": {
+      "docs/images/desktop-d4-run-cancelled-workspace-light.png": "f8a5a6c3902c30b0c9f0efd9a2e9470c9f0ae337aa04a3f2d30659ca58bc05ff",
+      "docs/images/desktop-d4-run-cancelled-workspace.png": "06788ddbc0906b0019eaed23d921c66a0922ebf5e3085957c2601474c5e876ed",
+      "docs/images/desktop-d4-run-running-workspace-light.png": "b7a47eb280d0f1a54e13701360ed032c27059a892377495ed6d5f70b0f5db618",
+      "docs/images/desktop-d4-run-running-workspace.png": "e0f119036dcbf6e71625e0642f737611b933a002241181ba12c4f3209447ba05"
+    }
+  },
+  "captures_redacted": {
+    "date": "2026-12-15",
+    "reason": "the pictures showed the user's Windows folder; a flat bar now covers it, and every other pixel is the same",
+    "original_sha256": {
+      "docs/images/desktop-d4-run-cancelled-workspace-light.png": "6fc657d64624197a58f6a61231fe964573c02ad73910b3dce292801cb960f700",
+      "docs/images/desktop-d4-run-cancelled-workspace.png": "6fb2358c28bf1088064a5035ee7cd1bfbffc2cfc2f35a4a04b17db6276cca16c",
+      "docs/images/desktop-d4-run-running-workspace-light.png": "402f07267943da710c958f24690364e11de258b908758689d8c11b2e293ec91c",
+      "docs/images/desktop-d4-run-running-workspace.png": "4f02458dbabc0a1b4573e3d1d2bf1f7a7d7cdedf5c3221733dc4b77a8385cdbe"
+    }
+  }
+}

@@ -23,9 +23,13 @@ def elapsed(t):
 
 
 class StoredOrbit(QWidget):
-    """Display recorded Cartesian positions. Never synthesize a missing orbit."""
-    def __init__(self, parent=None):
+    """Display recorded Cartesian positions. Never synthesize a missing orbit.
+
+    ``title`` replaces the recorded-run title (the Senaryo geometry preview, D5b).
+    """
+    def __init__(self, parent=None, title=None):
         super().__init__(parent)
+        self._title = title
         self.result = None
         self.selected_t = None
         self.yaw, self.pitch, self.zoom = .65, .55, 1.0
@@ -124,7 +128,7 @@ class StoredOrbit(QWidget):
         width = self.width() - 36
         title_font, detail_font = QFont("Segoe UI", 10), QFont("Segoe UI", 9)
         truth = self.result and self.result.metadata.get("state_role") == "truth"
-        title = "Referans yörünge (truth) · ○ kayıtlı yay tahmini" if truth else "Kaydedilmiş yörünge"
+        title = self._title or ("Referans yörünge (truth) · ○ kayıtlı yay tahmini" if truth else "Kaydedilmiş yörünge")
         help_text = "Sürükle: döndür · Tekerlek: yakınlaştır" if self._points else ""
         frame = f"Çerçeve: {self.result.metadata['frame']} · görünüm: km" if self._points else ""
         # Reserve the longest cursor message so playback never moves the plot.

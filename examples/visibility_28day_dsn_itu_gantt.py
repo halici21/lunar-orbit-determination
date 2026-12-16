@@ -21,6 +21,8 @@ from lunar_od import (  # noqa: E402
     sample_moon_centered_ephemeris,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def _intervals(mask: np.ndarray, step_s: float) -> list[tuple[float, float]]:
     padded = np.r_[False, np.asarray(mask, dtype=bool), False]
@@ -34,7 +36,7 @@ def _intervals(mask: np.ndarray, step_s: float) -> list[tuple[float, float]]:
 
 
 def main() -> None:
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     initial = fixture["initial_state"]
     constants = fixture["constants"]
@@ -138,7 +140,7 @@ def main() -> None:
     )
     fig.tight_layout(rect=(0.0, 0.035, 1.0, 1.0))
 
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     png_path = out_dir / "visibility_28day_dsn_itu_gantt.png"
     csv_path = out_dir / "visibility_28day_dsn_itu_summary.csv"

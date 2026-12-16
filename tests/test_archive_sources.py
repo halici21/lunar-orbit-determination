@@ -93,7 +93,7 @@ def test_test_runs_tab_summarises_the_latest_local_run(app, tmp_path):
         runs = ({"schema": "lunar-od-test-run-v1", "source": "local", "finished_at": "2026-10-25T10:00:00",
                  "passed": 10, "failed": 1, "errors": 0, "skipped": 2, "exit_status": 1,
                  "args": ["tests/test_x.py"], "failures": ["tests/test_x.py::test_a"]},)
-        page._job_ready(page._generation, runs)
+        page._job_ready(page._generation, (runs, None))  # (records, current commit)
         assert "Başarısız" in page.summary.text() and "10 geçti" in page.summary.text()
         page.table.setCurrentIndex(page.model.index(0, 0))
         assert "tests/test_x.py::test_a" in page.detail.toPlainText()

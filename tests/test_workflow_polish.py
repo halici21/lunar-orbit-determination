@@ -8,7 +8,8 @@ from unittest.mock import patch
 import pytest
 from PyQt5.QtCore import QSettings
 from PyQt5.QtWidgets import QApplication, QPushButton
-from app import MainWindow, _PRIMARY_NAV
+from app import MainWindow
+from services.navigation import ENTRIES
 from services.run_details import load_run_with_details, inspect_run
 from services.tracking_results import ResultLoadError
 from widgets.recorded_plot import TrackingChart
@@ -36,8 +37,9 @@ def window(app, tmp_path):
 
 def test_navigation_keeps_lazy_pages_and_selected_group(window, app):
     assert set(window._pages) == {"scenario"}
-    assert [v[0] for v in _PRIMARY_NAV] == [
-        "scenario", "run_monitor", "archive", "console", "stations", "visibility", "ground_track", "orbit_designer",
+    assert [entry.page_id for entry in ENTRIES] == [
+        "scenario", "run_monitor", "console", "comparison", "archive",
+        "stations", "visibility", "orbit_designer", "settings",
     ]
     window.navigate("settings")
     assert window._nav_btns["settings"].isChecked()
@@ -45,22 +47,21 @@ def test_navigation_keeps_lazy_pages_and_selected_group(window, app):
     window.navigate("scenario")
     assert window._nav_btns["scenario"].isChecked()
     assert sum(b.isChecked() for b in window._nav_btns.values()) == 1
-    # A page without its own sidebar entry highlights the page that contains it.
-    window._pages["comparison"] = window._pages["settings"]
-    window.navigate("comparison")
-    assert window._nav_btns["archive"].isChecked()
-    assert sum(b.isChecked() for b in window._nav_btns.values()) == 1
     assert set(window._page_factories).isdisjoint({"dashboard", "results", "analysis", "dynamics",
         "measurements", "estimators", "summary_comparison"})
+    # The orbit designer has its own entry, so its view is never a Görünürlük tab.
     window._nav_btns["orbit_designer"].click()
     tools = window._pages["visibility"]
-    assert tools.tabs.currentIndex() == 2
+    assert tools.current_view == 2 and tools.tab_strip.isHidden()
     assert window._nav_btns["orbit_designer"].isChecked()
-    tools.tabs.setCurrentIndex(1)
-    assert window._nav_btns["ground_track"].isChecked()
-    assert window.pageTitleLabel.text() == "Ay yüzey izi"
     window._nav_btns["visibility"].click()
-    assert tools.tabs.currentIndex() == 0
+    assert tools.current_view == 0 and not tools.tab_strip.isHidden()
+    assert [tools.tabs.tabText(i) for i in range(tools.tabs.count())] == ["Temas planı", "Ay yüzey izi"]
+    # A view without its own sidebar entry highlights the page that contains it.
+    tools.tabs.setCurrentIndex(1)
+    assert tools.current_view == 1 and window._nav_btns["visibility"].isChecked()
+    assert sum(b.isChecked() for b in window._nav_btns.values()) == 1
+    assert window.pageSubLabel.text() == "Yörüngenin Ay yüzeyindeki izi"
 
 
 def test_error_page_retry_replaces_failed_widget(window, app):
@@ -125,8 +126,17 @@ def test_console_details_async_and_failed_replacement_preserves_view(window, app
     window.open_in_result_console(tmp_path / "missing.csv")
     wait_until(app, lambda: "açılamadı" in console.status_label.text())
     assert console.result is before
-    assert console.path_label.text() == str(path)
+    assert console.path_label.text() == console.path_label.toolTip() == str(path)
     assert tree_text(console.run_details.tree) == summary
+
+
+def test_a_path_inside_the_workspace_is_shown_without_the_users_folders(tmp_path, monkeypatch):
+    import services.project_paths as project_paths
+    monkeypatch.setattr(project_paths, "RESULTS_DIR", tmp_path / "checkout" / "results")
+    inside = tmp_path / "checkout" / "results" / "run" / "a_ukf_updates.csv"
+    outside = tmp_path / "other" / "a_ukf_updates.csv"
+    assert project_paths.display_path(inside) == str(Path("results", "run", "a_ukf_updates.csv"))
+    assert project_paths.display_path(outside) == str(outside.resolve())
 
 
 def pixels(widget):

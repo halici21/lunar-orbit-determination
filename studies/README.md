@@ -2,7 +2,9 @@
 
 Every study keeps its predeclaration (committed before any number), driver script, result
 records and report. Reports state the outcome *as computed* by the predeclared rule and,
-separately, any owner adjudication.
+separately, any owner adjudication. An **adjudication** is the owner's decision to accept a
+gate that failed, after a review of the cause; the tables below name these gates. The
+[project status](../docs/validation/project-status.md) page gives the main results.
 
 ## Where things are
 
@@ -22,25 +24,33 @@ Files are named by campaign:
   tracking geometry, estimator hardening). Start with the [Phase 17 guide](phase17/README.md)
   and the [authoritative status](phase17/reports/phase17_authoritative_status.md).
 - `phase_<c|d|f><n>*` — the **roadmap phases** below (measurement realism, dynamics, real data).
+- `wp<n>_*` — work packages of the **V&V programme**, and `eu_m<n>_*` — the **estimation and
+  uncertainty programme**.
 
-## Roadmap phases C1–F2
+Two series use the letter F. Roadmap phases F1–F3 are the fits to real LRO tracking data. V&V
+programme phases F0–F8 are the assurance phases of the
+[programme plan](../docs/plans/active/vv-program.md) (Turkish).
+
+## Roadmap phases C1–F3
 
 A materiality survey (no production change) decides what an implementation phase (`-I`) must add.
 
 | Phase | Topic | Outcome | Report |
 |---|---|---|---|
 | C1 | Barycentric light time, Shapiro delay | Survey; implement list owner-accepted | [C1](phase17/reports/phase_c1_light_time_materiality.md) |
-| C1-I | Light-time implementation | `C1I_QUALIFIED` | [C1-I](phase17/reports/phase_c1i_light_time_implementation.md) |
+| C1-I | Light-time implementation | G3, G4 (Doppler), G5 and G6 FAIL as computed; accepted by owner adjudication: `C1I_QUALIFIED` | [C1-I](phase17/reports/phase_c1i_light_time_implementation.md) |
 | C2 | Time scales UTC/TAI/TT/TDB, station clocks | Survey | [C2](phase17/reports/phase_c2_time_scale_materiality.md) |
-| C2-I | Station time, clock consider parameter | `C2I_QUALIFIED` | [C2-I](phase17/reports/phase_c2i_station_time_implementation.md) |
+| C2-I | Station time, clock consider parameter | `C2I_NOT_QUALIFIED` as computed (G4 Doppler, G5, G6); accepted by owner adjudication: `C2I_QUALIFIED` | [C2-I](phase17/reports/phase_c2i_station_time_implementation.md) |
 | C3 | Station frames, EOP | Survey (`C3_INCONCLUSIVE` for the predict-PCK term) | [C3](phase17/reports/phase_c3_station_frame_materiality.md) |
-| C3-I | Station coordinates, solid Earth tide | `C3I_QUALIFIED` | [C3-I](phase17/reports/phase_c3i_station_displacement_implementation.md) |
+| C3-I | Station coordinates, solid Earth tide | `C3I_NOT_QUALIFIED` as computed (G5 SRIF: 6.5 mm against 1 mm); accepted by owner adjudication: `C3I_QUALIFIED` | [C3-I](phase17/reports/phase_c3i_station_displacement_implementation.md) |
 | C4 | DE440 vs DE421 | Survey; material | [C4](phase17/reports/phase_c4_de440_materiality.md) |
-| C4-I | DE440 production ephemeris | `C4I_QUALIFIED` | [C4-I](phase17/reports/phase_c4i_de440_implementation.md) |
+| C4-I | DE440 production ephemeris | `C4I_NOT_QUALIFIED` as computed (G5: two fixture tests); accepted by owner adjudication: `C4I_QUALIFIED` | [C4-I](phase17/reports/phase_c4i_de440_implementation.md) |
 | C5 | Troposphere, ionosphere, ramped uplink | Survey | [C5](phase17/reports/phase_c5_media_materiality.md) |
-| C5-I | Media calibration interface | `C5I_QUALIFIED` | [C5-I](phase17/reports/phase_c5i_media_implementation.md) |
+| C5-I | Media calibration interface | `C5I_NOT_QUALIFIED` as computed (G5 BLS-LM: 1.004 mm against 1 mm); accepted by owner adjudication: `C5I_QUALIFIED` | [C5-I](phase17/reports/phase_c5i_media_implementation.md) |
+| C6 | Lunar albedo and thermal radiation pressure on the LRO arc (linear survey) | `C6_NOT_QUALIFIED`: the quadrature gate failed in three runs. For information: the term does not explain the high K_SRP of the LRO fit | [C6](phase17/reports/phase_c6_lunar_radiation_survey.md) |
+| C7 | Lunar solid tide, Moon 1PN, Venus and Jupiter on the LRO arc (linear survey) | `C7_TIDE_MATERIAL`, `C7_PN_IMMATERIAL`, `C7_PLANETS_IMMATERIAL`, all gates PASS. The nonlinear refit with the tide (C7-I) was not run | [C7](phase17/reports/phase_c7_dynamics_candidates_survey.md) |
 | D1 | Integrator accuracy, shadow events | Characterization; closure hypothesis not confirmed | [D1](phase17/reports/phase_d1_integrator_characterization.md) |
-| D2 | Propagation profile (opt-in) | `D2_QUALIFIED` | [D2](phase17/reports/phase_d2_propagation_consistency.md) |
+| D2 | Propagation profile (opt-in) | `D2_NOT_QUALIFIED` as computed (G4, G6 and the SRIF status of G7); accepted by owner adjudication: `D2_QUALIFIED` | [D2](phase17/reports/phase_d2_propagation_consistency.md) |
 | D3 | Extended Kalman filter, RTS smoother | `D3_QUALIFIED` | [D3](phase17/reports/phase_d3_ekf_rts_smoother.md) |
 | D4 / D4-R | Iterated EKF + RTS smoother | D4 `NOT_QUALIFIED` as computed; `D4R_QUALIFIED` | [D4](phase17/reports/phase_d4_iterated_smoother.md) |
 | D5 / D5-R | Dynamic model compensation (Gauss-Markov) on the iterated smoother | D5 `NOT_QUALIFIED` as computed; `D5R_QUALIFIED` at sigma = 2e-6 m/s^2 (sweep; honest-cost matched criterion) | [D5](phase17/reports/phase_d5_dmc.md) |
@@ -48,10 +58,20 @@ A materiality survey (no production change) decides what an implementation phase
 | F1 | Real LRO two-way range residuals | H1 not met as computed; H2, H3 met | [F1](phase17/reports/phase_f1_lro_residuals.md) |
 | F1c | Real LRO two-way Doppler residuals | H1, H2 not met (constant Doppler bias); H3 met | [F1c](phase17/reports/phase_f1c_lro_doppler.md) |
 | F2 | First LRO orbit determination (12 h, range) | `F2_NOT_QUALIFIED` as computed | [F2](phase17/reports/phase_f2_lro_od.md) |
+| F2b–F2q | Priors, gravity degree, Doppler, longer arcs, empirical accelerations, Doppler editing | Each section has its own gates and several FAIL. The last fit, F2p (three days, range and Doppler), passes its gates: 1.030 m and 2.035 mm/s | [F2 §6–17.8](phase17/reports/phase_f2_lro_od.md) |
 | F2r–F2u | Post-fit error growth against LOLA; cross-track misfit on 2009-09-17/18 (window fits, C_N/S_N, FDF reference) | F2r `E_DYNAMICS_HYPOTHESES_NOT_SUFFICIENT`; F2s-1 `H_REF_SUPPORTED`; F2t `SPREAD` + `EMP_ABSORBS` (non-physical C_N); F2u `F2U_UNRESOLVED` | [F2 §17.9–17.12](phase17/reports/phase_f2_lro_od.md) |
-| F2 phase gate | Change of the LRO fit-day residual RMS / mean relative to F2p on current main (rescore C0–C2, refit C3) | **PASS**: C3 refit certified STATIONARY; all 10 gated metrics `unchanged` vs F2p (range RMS −2.5e-5 m, Doppler RMS +2.3e-4 mm/s); C0–C2 likewise | [F2 gate](../docs/validation/f2-phase-gate-2026-12-05.md) |
+| F3, F3b, F3c | Kalman filter and smoother with a stochastic acceleration on the three-day LRO arc; source of its prediction gain; shorter batch arcs | `F3_NO_DMC_GAIN`: closer to the next day's tracking data, farther from the LOLA orbit. F3b `F3B_MIXED`, F3c `F3C_SHORT_ARC_PARTIAL` | [F3](phase17/reports/phase_f3_lro_dmc_smoother.md) |
+| F3d | F3 and F3b repeated with accurate local transitions | `F3D_NOT_QUALIFIED` (two gates). For information: the conclusions of F3 and F3b do not change | [F3d](phase17/reports/phase_f3d_local_transition_requalification.md) |
 
-LRO tracking data and reference orbits are not committed; each F report names its PDS source.
+Every LRO day used in these studies is development data. The hold-out days 2009-264 to 267 are
+[sealed](phase17/configs/lro_data_partition.json). LRO tracking data and reference orbits are not committed; each F report names its PDS source.
+
+## V&V programme F1 and F2 (consistency, measurement model)
+
+| Study | Topic | Outcome | Report |
+|---|---|---|---|
+| F1 phase gate | Consistency and accuracy repairs WP1.1–WP1.10 against gates G1–G5 | PARTIAL as computed: G1, G2 and G4 PASS; G3 FAIL (BLS-LM median of the paired benchmark −1.84 %, limit 1 %); G5 PARTIAL | [F1 gate](../docs/validation/f1-phase-gate-2026-11-02.md) |
+| F2 phase gate | Change of the LRO fit-day residual RMS / mean relative to F2p on current main (rescore C0–C2, refit C3) | **PASS**: C3 refit certified STATIONARY; all 10 gated metrics `unchanged` vs F2p (range RMS −2.5e-5 m, Doppler RMS +2.3e-4 mm/s); C0–C2 likewise | [F2 gate](../docs/validation/f2-phase-gate-2026-12-05.md) |
 
 ## V&V programme F3 (force model, REQ-DYN-007)
 
@@ -63,6 +83,7 @@ Files are named `wp3_<n>_*`. Exploratory amendments are listed in the
 | WP3.1-R | Materiality survey of unmodelled force terms | Predeclared `WP3_1_INCONCLUSIVE`; exploratory A2 sets the WP3.2 scope (tide, albedo/IR, Earth shadow, SRP light time) | [WP3.1](phase17/reports/wp3_1_materiality_survey.md) |
 | WP3.2 S1 | Lunar solid tide, opt-in | Every gate PASS as predeclared | [S1](phase17/reports/wp3_2_s1_lunar_tide.md) |
 | WP3.2 S2 | Lunar albedo/IR radiation pressure, opt-in | NOT QUALIFIED as computed (L_G6 path consistency FAIL, 3 of 4 cases); exploratory L_G6-A attributes it to the C6 quadrature floor; merge is the owner's decision | [S2](phase17/reports/wp3_2_s2_lunar_radiation.md) |
+| WP3.2 S2-B, S2-C, S2-D | Quadrature of the lunar radiation term: Sun-aligned azimuth basis, then 144 azimuth nodes, then 120 × 144 nodes | S2-B and S2-C NOT QUALIFIED; **S2-D QUALIFIED** and in production (PR #178). The gradient near the Sun line stays an open item (strict xfail) | [S2-B…D](phase17/reports/wp3_2_s2b_lunar_radiation_basis.md) |
 | WP3.2 S3 | Earth shadow on the spacecraft, opt-in | NOT QUALIFIED as computed (E_G3(a) oracle precondition, E_G5(a) control ratio and E_G6 path consistency FAIL); exploratory E_G3(a)-A PASS, E_G6-A A1 FAIL (unsegmented Earth-penumbra kinks); merge is the owner's decision | [S3](phase17/reports/wp3_2_s3_earth_shadow.md) |
 | WP3.2 S4 | SRP light-time package (Poynting-Robertson, Sun at emission, lunar shadow at the ray crossing), opt-in | NOT QUALIFIED as computed (LT_G3(a) negative-control ratio 21x < 100x, LT_G4(a)/(d) finite-difference gradients at the predeclared steps FAIL); every other gate PASS, defaults byte-identical (83/83); exploratory FD-step diagnostic: the untouched production gradient fails the same oracle; merge is the owner's decision | [S4](phase17/reports/wp3_2_s4_srp_light_time.md) |
 | WP3.2 S5 | Predeclared hold-out replication of the WP3.1 A2 classification: 18 fresh synthetic cells (2027–2029, 50–200 km, β strata), production opt-in terms, D2 profile (REQ-DYN-007) | Every gate PASS; REPLICATED: tide 762σ, albedo/IR 181, Earth shadow 290, SRP light time 0.167, 1PN 0.013 and Venus/Jupiter 0.040 (document only); Earth J2 0.079 MARGINAL_NOT_REPLICATED; REQ-DYN-007 passed by the predeclared rule (S2–S4 stay NOT QUALIFIED) | [S5](phase17/reports/wp3_2_s5_replication.md) |
@@ -84,6 +105,7 @@ Files are named `wp3_<n>_*`. Exploratory amendments are listed in the
 | WP4.10-I3 | Plan (owner-approved 2026-12-13, K1–K3 = A): repair the no-prior outlier mask and the handoff process noise together. D0 diagnosis on spent seeds (41010): search failure vs cost failure of the truncated quadratic loss | D0: the loss itself prefers the wrong arc-1 solution in most wrong refits (search failures P11 44 %, P6 29 %, P10 32 %, P12 40 %; rule needed > 50 % in P11 and P6), so a search repair (C1) cannot fix most of it; without arc-1 outliers the refit is consistent in all four scenarios. Stopped for an owner decision (K1 = A); owner chose C2. C2 development (41010, spent): joint no-prior fit of arcs 1+2 passes G1, G3, G5 in all twelve (P11 arc 2 1.611 → 1.061, P9 G3 upper 0.988), but P3 has 2 failed trials (joint refit DampingLimit; both converge from a warm start), so the pre-registered support rule fails. C2W (warm start, 41010): gates pass again, but P3 and P5 have 1 failed trial each, so its rule fails too; cause: integration noise of the cost over the 8 h joint arc (the refit sits at the minimum, decrement 0.14-0.17 just above the 0.1 stop limit); 100x tighter handoff tolerances make the three failed refits converge in 2-3 iterations. C2T (joint refit at rtol 1e-13 / atol 1e-14): rule holds on 41010 (all twelve, 0 failed) and on 41008 (six scenarios, 0 failed, G3 below the WP4.10-I2 candidate everywhere); a single-trial NEES/6 tail remains (41010 P6 arc 2, 41008 P11 arc 6). Predeclaration draft 2026-12-14 ([md](phase17/configs/wp4_10i3_formal_handoff_predeclaration.md), [json](phase17/configs/wp4_10i3_formal_handoff_predeclaration.json)): seeds 41100/41101, new held-out P13/P14, gates unchanged; owner-approved 2026-12-14 (K1-K3 = A). Implementation `f044695` (amendment A1: joint fit stacks the arc rows), driver `eeaf38f` (A2: V2 (a) from arc 3). V2 on spent seeds FAILS in P3 only (V2 (b) 0.179 sigma at arc 3, limit 0.05); diagnosis ([json](phase17/results/wp4_10i3_v2_diagnosis.json)): the handoff propagation at rtol 1e-11 carries 14-40 mm integration error, 0.37-0.72 Mahalanobis of the thin joint covariance at arc 3 (1e-13: <= 0.011). No confirmation run; owner decision pending | [plan](phase17/configs/wp4_10i3_formal_handoff_plan.md) |
 | WP4.11 | Filter stress matrix in real Earth-Moon geometry: 7 estimator settings, 15 cells (prior, measurement type, arc, gap, coloured noise, outliers, force-model error, held-out orbit), 300 paired trials per cell | `MATRIX_COMPLETE` as computed, 15 of 15 cells valid. SR-UKF is consistent only with a 20 m prior and a 4 h arc (NEES/6 3.9 at 200 m, 761 at 2 km); IEKS up to 2 km. Large-prior, coloured-noise and physical-Q work supported; robust-update and BLS-LM damping defaults undecided. Production unchanged | [WP4.11](phase17/reports/wp4_11_filter_stress_matrix.md) |
 | WP4.12 | Start a filter from an IEKS solution with a large prior: adaptive window, nonlinearity index nu, EKF and SR-UKF targets, 8 cells (held-out orbit O3), 300 paired trials per cell | `NOT_QUALIFIED` as computed, 8 of 8 cells valid. IEKS to EKF passed 6 of 7 gated cells (2 km prior: r 1.07 vs 1.1e5 for the direct EKF) and failed the held-out position cell W7 (r 1.14, bound 1.26). IEKS to SR-UKF stays at r 1.28-1.33 on range-rate arcs, as from a 20 m prior. Production unchanged | [WP4.12](phase17/reports/wp4_12_ieks_start.md) |
+| WP4.13 | Diagnose the SR-UKF long-arc optimism: sigma points integrated one by one; candidates STM prediction and tolerance 1e-13 against the production default, 6 cells (held-out orbit O4), 300 paired trials per cell | `QUALIFIED_STM` as computed, mechanism `SUPPORTED`, 6 of 6 cells valid. SR-UKF with STM prediction passes every cell (r 0.90-1.03, RMS ratio bound <= 1.0022); tolerance 1e-13 fails only the 24 h cell (r 1.23, bound 1.33); the production default reaches r 232 on 24 h. The extra error is in the SR-UKF estimate, not a too-small covariance (exploratory). Production unchanged | [WP4.13](phase17/reports/wp4_13_srukf_long_arc.md) |
 
 ## V&V programme F5 (validation, real data)
 
@@ -92,7 +114,9 @@ Files are named `wp5_<n>_*`. Exploratory amendments are listed in the
 
 | Work package | Topic | Outcome | Report |
 |---|---|---|---|
+| WP5.1 | Orekit 13.1.9 as a permanent external oracle (stored fixtures, no Orekit needed to run the tests) | AC-3 partially met as computed: dynamics PASS in 5 of 5 cases (at most 0.115 mm over one day), two-way range PASS (5.8 µm Moon-centred, 0.13 mm barycentric), counted Doppler PASS Moon-centred (0.040 µm/s) and **FAIL** barycentric (3.8 µm/s, limit 1 µm/s); production propagation without a step limit **FAIL** in 2 of 5 cases (0.64 and 1.71 mm, limit 0.1 mm) | [WP5.1](phase17/reports/wp5_1_orekit_oracle.md) |
 | WP5.2 | External-oracle L2 tests in the PR tier: UTC->TT->TDB chain vs ERFA (pyerfa) and SPICE str2et 1972-2050, GRAIL 100x100 Pines (Python and Numba) vs SHTOOLS (pyshtools) | T_LEAP exact, T_CHAIN 1.46e-10 s <= 1 ns, T_SPICE_TT 2.4e-7 s <= 1 us, G_ACC max rel 3.95e-13 < 1e-12 PASS; G_COEF FAIL as computed (C00 0 vs 1, the files have no degree-0 record; n >= 1 bit-exact), strict xfail | [WP5.2](phase17/reports/wp5_2_external_l2.md) |
+| WP5.5 | Second real data set: GRAIL-A and GRAIL-B two-way S-band Doppler from DSN TRK-2-34 files, two arcs of 2012 (REQ-DATA-006) | **FAIL** as computed: post-fit RMS 0.711 mm/s and 18.30 m/s (limit 0.1 mm/s), residuals not white, the second arc did not converge; reader gate R2 also FAILs, R1 and R3 PASS | [WP5.5](phase17/reports/wp5_5_second_dataset.md) (Turkish) |
 | WP5.6 | UTDF reader hardening: count/rollover/discontinuity reason codes, pad_xmit == pad_rcv, TAI interval time across leap seconds, record-derived f_T/K/M, real archived fixtures (RD-11, REQ-DATA-005) | U_G1 (file-name time clause) and U_G7(b) (2 real 48-bit rollovers) FAIL as computed, all other gates PASS; 963 frozen-counter intervals with the Doppler-valid flag set on days 261/263; no study result moves (the F2e 3000 m/s filter drops exactly the count-coded intervals); exploratory A1 interval-mean discontinuity predictor removes 23 false alarms | [WP5.6](phase17/reports/wp5_6_utdf_hardening.md) |
 
 ## Estimation and uncertainty programme (EU, ADR 0001)
@@ -114,3 +138,4 @@ Files are named `eu_m<n>_*`; the package list is in
 | EU M3 | Sigma and correlation time of a measurement bias from post-fit residuals (REML with the orbit partials), 1600 synthetic trials | **PASS** as predeclared: 95 % intervals cover the truth 184–196 times of 200; mean NEES 5.8–6.4 with the estimate in `measurement_correlation_time_s` instead of 58–108 with white weights. With an additional white part that setting stays at 14–16; one GLS step gives 6.4–6.5 | [report](../docs/validation/eu-m3-bias-process-2026-12-11.md) |
 | EU M4 | Degrees of freedom and scale of heavy-tailed measurement noise from UKF innovations (Gaussian prediction error convolved with the t noise), 2000 synthetic trials | **PASS** as predeclared: 95 % intervals cover the truth 184–195 times of 200; heavy tails found in 196–200 of 200 t trials and 3–4 of 200 Gaussian trials. The fixed robust default nu = 5 is as good as the estimate (rms ratio 0.98–1.01); the robust filter stays optimistic for range rate (NEES 11) | [report](../docs/validation/eu-m4-student-t-dof-2026-12-12.md) |
 | EU M8 | Prior-whitened information spectrum of the D25 K_SRP problem, chi-square tail accuracy against mpmath, boundary behaviour of four guard functions | **PASS** as predeclared: spectrum posterior matches the exact rational covariance to 2.3e-13; with a K prior equal to K_TRUE the K direction is the only prior-dominated one (posterior/prior sd 0.935); broad-prior K sd 2.65 x K_TRUE (level WEAK). `chi_square_nis_gate` is 5.2e-4 off at 8 sigma and refuses from 8.26 sigma; guard defects D1-D6 recorded, no fix | [report](../docs/validation/eu-m8-information-spectrum-2026-12-12.md) |
+| EU M2–M4 joint | The three noise estimators on data with process noise, a measurement bias and heavy tails together; 4 cells of 100 trials | **FAIL** as predeclared: G1, G2, G3 and G5 FAIL, G4 PASS; hypotheses H1–H3 confirmed. M2 reads a bias as process noise, M3 reads process noise as a bias, and a bias hides heavy tails from M4. Read each estimate as a bound when the other sources may be present | [report](../docs/validation/eu-noise-identification-2026-12-14.md) (Turkish) |

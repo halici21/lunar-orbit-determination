@@ -13,36 +13,16 @@ from PyQt5 import uic
 from PyQt5.QtGui import QKeySequence
 
 from styles.theme import C
+from services.navigation import NAVIGATION, TITLES, WORKFLOW_PAGES, host_page, sidebar_owner
+from widgets.bottom_drawer import BottomDrawer, diagnostics_from_report
+from widgets.context_bar import ContextBar, context_from_metadata
+from widgets.nav_indicator import NavIndicator
 
 DESKTOP_DIR = Path(__file__).resolve().parent
 UI_PATH = DESKTOP_DIR / "ui" / "main_window.ui"
 
-# (page ID, visible name, description)
-_WORKSPACE_NAV = [
-    ("scenario", "Senaryo", "Ölçüm, kestirici ve çalışma süresi"),
-    ("run_monitor", "Canlı koşu", "Çalışan koşu ve işlem günlüğü"),
-    ("archive", "Arşiv", "Koşular, raporlar ve test geçmişi"),
-    ("console", "Analiz", "Yörünge, hata grafikleri ve ölçüm kayıtları"),
-]
-_TOOL_NAV = [
-    ("stations", "İstasyonlar", "Yer istasyonları ve ağ kataloğu"),
-    ("visibility", "Temas planı", "İstasyonların temas aralıkları"),
-    ("ground_track", "Ay yüzey izi", "Yörüngenin Ay yüzeyindeki izi"),
-    ("orbit_designer", "Yörünge tasarımı", "Yörünge geometrisi ve tasarım girdileri"),
-    ("settings", "Ayarlar", "Python ortamı, SPICE verileri ve görünüm"),
-]
-_PRIMARY_NAV = _WORKSPACE_NAV + _TOOL_NAV[:-1]
-_NAV = _WORKSPACE_NAV + _TOOL_NAV
-_NAV_PARENT = {"comparison": "archive"}
-_VISIBILITY_ROUTES = ("visibility", "ground_track", "orbit_designer")
-_SHORTCUT_ORDER = ("scenario", "run_monitor", "console", "archive", "stations",
-                   *_VISIBILITY_ROUTES)
-
-_TITLES: dict[str, tuple[str, str]] = {
-    page_id: (label, description) for page_id, label, description in _NAV
-}
-_TITLES["console"] = ("Yay analizi", "Kayıtlı zaman, yörünge ve kestirim tanılaması")
-_TITLES["comparison"] = ("Koşu karşılaştırması", "Ortak epoklar, farklar ve kaynak ayarları")
+#: Görünürlük page views addressed by location (see visibility_workspace_controller).
+_VISIBILITY_VIEWS = ("visibility", "ground_track", "orbit_designer")
 
 
 class _VisiblePageStack(QStackedWidget):
@@ -88,8 +68,16 @@ class MainWindow(QMainWindow):
         original_stack.deleteLater()
         self.pageStack.setMinimumWidth(960)
         self.pageScroll.setWidget(self.pageStack)
+        self.contextBar = ContextBar(self.pageHeaderFrame)
+        self.contextBar.activated.connect(self.open_result_details)
+        self.pageHeaderLayout.addWidget(self.contextBar)
+        self.drawer = BottomDrawer(self.contentFrame)
+        self.drawer.toggle.clicked.connect(self._drawer_chosen_by_user)
+        self._drawer_opened_for_run = False
+        parent_layout.addWidget(self.drawer)
 
         self._settings = QSettings("LunarOD", "DesktopApp")
+        self._motion_notice = self.apply_motion_setting()
         from controllers.environment_controller import EnvironmentController
         self.environment = EnvironmentController(self._settings, self)
         from services.workspace_session import read_session
@@ -116,6 +104,8 @@ class MainWindow(QMainWindow):
         self._restore_geometry()
         active = self._workspace_session.get("active", "scenario")
         self.navigate(active if active in ("console", "comparison", "archive") else "scenario")
+        if self._motion_notice:
+            self.set_status(self._motion_notice, C.YELLOW)
         self._startup_timer = QTimer(self)
         self._startup_timer.setSingleShot(True)
         self._startup_timer.timeout.connect(self.environment.refresh)
@@ -135,29 +125,45 @@ class MainWindow(QMainWindow):
         self.navScrollArea.setAccessibleName("Ana gezinme")
 
     def _build_nav(self) -> None:
+        """Sidebar of design brief §5.1: Akış, Araçlar and, at the bottom, Ayarlar."""
         self._nav_group = QButtonGroup(self)
         self._nav_group.setExclusive(True)
-        shortcuts = {page: number for number, page in enumerate(_SHORTCUT_ORDER, 1)}
-        for category, entries in (("ÇALIŞMA ALANI", _WORKSPACE_NAV), ("ARAÇLAR", _TOOL_NAV)):
-            label = QLabel(category, self.navWidget)
-            label.setProperty("role", "navSection")
-            self.navLayout.addWidget(label)
-            for page_id, label, hint in entries:
-                button = QPushButton(label, self.navWidget)
+        self._shortcuts: dict[str, QShortcut] = {}
+        for group in NAVIGATION:
+            if group.title:
+                section = QLabel(group.title, self.navWidget)
+                section.setProperty("role", "navSection")
+                self.navLayout.addWidget(section)
+            else:
+                self.navLayout.addStretch()
+            for entry in group.entries:
+                button = QPushButton(entry.label, self.navWidget)
                 button.setObjectName("workspaceNavButton")
                 button.setCheckable(True)
                 button.setCursor(Qt.PointingHandCursor)
-                button.setAccessibleName(label)
-                number = shortcuts.get(page_id)
-                button.setToolTip(f"{hint} · Alt+{number}" if number else hint)
-                button.clicked.connect(lambda _checked, page=page_id: self._navigate_from_shell(page))
+                button.setAccessibleName(entry.label)
+                key = f"Alt+{entry.shortcut}" if entry.shortcut else ""
+                button.setToolTip(f"{entry.hint} · {key}" if key else entry.hint)
+                button.clicked.connect(lambda _checked, page=entry.page_id: self._navigate_from_shell(page))
                 self._nav_group.addButton(button)
                 self.navLayout.addWidget(button)
-                self._nav_btns[page_id] = button
-                if number:
-                    shortcut = QShortcut(QKeySequence(f"Alt+{number}"), self)
-                    shortcut.activated.connect(lambda page=page_id: self._navigate_from_shell(page))
-        self.navLayout.addStretch()
+                self._nav_btns[entry.page_id] = button
+                if key:
+                    shortcut = QShortcut(QKeySequence(key), self)
+                    shortcut.activated.connect(lambda page=entry.page_id: self._navigate_from_shell(page))
+                    self._shortcuts[entry.page_id] = shortcut
+
+        self.navIndicator = NavIndicator(self.navWidget)
+
+    def apply_motion_setting(self) -> str:
+        """Switch motion from the environment, the saved choice or Windows; return a notice."""
+        from styles.motion import configure_motion, motion_enabled
+        try:
+            configure_motion(motion_enabled(self._settings))
+        except ValueError as exc:
+            configure_motion(False)
+            return f"Hareket ayarı okunamadı, hareketler kapalı: {exc}"
+        return ""
 
     def _navigate_from_shell(self, page_id: str) -> None:
         self.navigate(page_id)
@@ -175,6 +181,8 @@ class MainWindow(QMainWindow):
         self.environment_button.setToolTip("Ortam ve SPICE kernel raporunu aç")
         self.environment_button.clicked.connect(lambda: self.navigate("settings"))
         self.environment.changed.connect(self._update_environment_status)
+        self.environment.changed.connect(
+            lambda: self.drawer.set_diagnostics(diagnostics_from_report(self.environment.report)))
         self._progress = QProgressBar()
         self._progress.setFixedSize(180, 12)
         self._progress.setTextVisible(False)
@@ -232,8 +240,10 @@ class MainWindow(QMainWindow):
                 widget.set_overview(MissionController(widget))
             except Exception as exc:
                 widget.set_overview(self._error_page("console", exc))
-        if page_id == "visibility" and hasattr(widget, "tabs"):
-            widget.tabs.currentChanged.connect(self._visibility_location_changed)
+        if page_id == "visibility" and hasattr(widget, "view_changed"):
+            widget.view_changed.connect(self._visibility_view_changed)
+        if page_id == "run_monitor" and hasattr(widget, "_log"):
+            self.drawer.attach_log(widget._log)  # the run log lives in the shared drawer
         from styles.workspace_light import polish_page
         polish_page(widget)
         widget._workspace_size_policy = widget.sizePolicy()
@@ -268,15 +278,14 @@ class MainWindow(QMainWindow):
     # Navigation
     # ------------------------------------------------------------------
     def navigate(self, page_id: str) -> None:
-        if page_id == "mission":  # The overview is the first tab of Sonuçlar.
+        if page_id == "mission":  # The overview is the first tab of Çözüm.
             self.navigate("console")
             console = self._pages.get("console")
             if hasattr(console, "show_overview"):
                 console.show_overview()
             return
         location = page_id
-        if location in _VISIBILITY_ROUTES:
-            page_id = "visibility"
+        page_id = host_page(location)
         page = self._ensure_page(page_id)
         if page is None:
             return
@@ -293,25 +302,42 @@ class MainWindow(QMainWindow):
         self.pageStack.updateGeometry()
         self.pageScroll.verticalScrollBar().setValue(0)
         self.pageScroll.horizontalScrollBar().setValue(0)
-        if location in _VISIBILITY_ROUTES and hasattr(page, "show_tab"):
-            page.show_tab(_VISIBILITY_ROUTES.index(location))
+        if location in _VISIBILITY_VIEWS and hasattr(page, "show_tab"):
+            page.show_tab(_VISIBILITY_VIEWS.index(location))
         self._show_location(location)
+        self._place_drawer(page_id)
         if hasattr(page, "on_shown"):
             page.on_shown()
         from services.workspace_session import restore_page
         restore_page(self, page_id, page)
 
-    def _visibility_location_changed(self, index: int) -> None:
-        if self._active_page == "visibility" and 0 <= index < len(_VISIBILITY_ROUTES):
-            self._show_location(_VISIBILITY_ROUTES[index])
+    def _visibility_view_changed(self, view: int) -> None:
+        if self._active_page == "visibility":
+            self._show_location(_VISIBILITY_VIEWS[view])
 
     def _show_location(self, location: str) -> None:
-        title, description = _TITLES.get(location, (location, ""))
+        title, description = TITLES.get(location, (location, ""))
         self.pageTitleLabel.setText(title)
         self.pageSubLabel.setText(description)
-        highlighted = _NAV_PARENT.get(location, location)
+        highlighted = sidebar_owner(location)
+        self.contextBar.setVisible(highlighted in WORKFLOW_PAGES)
         for page_id, button in self._nav_btns.items():
             button.setChecked(page_id == highlighted)
+        self.navIndicator.follow(self._nav_btns.get(highlighted))
+
+    def _place_drawer(self, page_id: str) -> None:
+        """Koşu opens the drawer on its log; leaving Koşu closes it only if Koşu opened it."""
+        if page_id == "run_monitor":
+            if not self.drawer.is_expanded():
+                self.drawer.set_expanded(True)
+                self._drawer_opened_for_run = True
+            self.drawer.show_tab("Günlük")
+        elif self._drawer_opened_for_run:
+            self.drawer.set_expanded(False)
+            self._drawer_opened_for_run = False
+
+    def _drawer_chosen_by_user(self) -> None:
+        self._drawer_opened_for_run = False
 
     def open_in_result_console(self, path: "Path") -> None:
         self.navigate("console")
@@ -328,10 +354,11 @@ class MainWindow(QMainWindow):
             console.inspector_tabs.setCurrentIndex(0)
 
     def overview(self):
-        """The Sonuçlar overview tab (orbit, station map, Gantt), once created."""
+        """The Çözüm overview tab (orbit, station map, Gantt), once created."""
         return getattr(self._pages.get("console"), "overview", None)
 
     def _on_result_loaded(self, result):
+        self.contextBar.set_context(context_from_metadata(result.name, result.metadata))
         console = self._pages.get("console")
         overview = self.overview()
         if hasattr(overview, "set_result"):
@@ -380,6 +407,19 @@ class MainWindow(QMainWindow):
             extra_args=["--output", str(folder), "--run-id", run_id], auto_start=True,
             job_context={"folder": str(folder), "run_id": run_id})
 
+    def run_test_tier(self, tier: str) -> bool:
+        """Run ``tools/run_tier.py <tier>`` on the Koşu page; False when another job runs."""
+        page = self._ensure_page("run_monitor")
+        if not hasattr(page, "_worker"):
+            return False
+        if page._worker.is_running:
+            self.navigate("run_monitor")
+            self.set_status("Önce çalışan koşu bitmeli; test kademesi başlatılmadı.", C.YELLOW)
+            return False
+        self.navigate("run_monitor")
+        page.preset_script(str(DESKTOP_DIR.parent / "tools" / "run_tier.py"), extra_args=[tier], auto_start=True)
+        return True
+
     def run_desktop_job(self, job_path: "Path", folder: "Path", run_id: str) -> None:
         self.navigate("run_monitor")
         page = self._pages.get("run_monitor")
@@ -394,6 +434,14 @@ class MainWindow(QMainWindow):
         if page and hasattr(page, "set_files"):
             page.set_files(left, right, selection=selection)
 
+    def send_orbit_to_scenario(self, orbit: dict) -> bool:
+        """Yörünge tasarımı → Senaryoya gönder (D5b): fill the Senaryo orbit step and open it."""
+        page = self._ensure_page("scenario")
+        if page is None or not hasattr(page, "set_initial_orbit") or not page.set_initial_orbit(orbit):
+            return False
+        self.navigate("scenario")
+        return True
+
     def edit_archived_scenario(self, archived) -> None:
         page = self._ensure_page("scenario")
         if page and hasattr(page, "load_archived"):
@@ -406,6 +454,7 @@ class MainWindow(QMainWindow):
     def set_status(self, message: str, color: str = C.TEXT_MUTED) -> None:
         self._status_lbl.setText(message)
         self._status_lbl.setStyleSheet(f"color:{color}; padding:0 8px;")
+        self.drawer.add_message(message)
 
     def show_progress(self, visible: bool = True) -> None:
         self._progress.setVisible(visible)

@@ -14,9 +14,12 @@ from PyQt5.QtCore import Qt, QThread, pyqtSignal
 from PyQt5.QtGui import QColor
 from PyQt5 import uic
 
+from services.mission_data import station_catalog
 from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
 from styles.theme import C, FONT, MPL_DARK, NET_COLORS
 from styles.workspace_light import set_role
+from widgets.states import EmptyState
+from widgets.tool_empty_states import contact_plan_empty
 
 _LOG = logging.getLogger(__name__)
 
@@ -315,7 +318,7 @@ class VisibilityController(QWidget):
         self._scope_note = QLabel(
             "Sabit örnek başlangıç yörüngesi · SPICE ile ayrı görünürlük hesabı · "
             f"{_SAMPLE_STEP_S / 60:g} dk örnekleme. "
-            "Kayıtlı koşunun ölçüm takvimi: Sonuçlar › Genel görünüm."
+            "Kayıtlı koşunun ölçüm takvimi: Çözüm › Genel görünüm."
         )
         self._result_context = QLabel()
         self._result_context.setAccessibleName("Görünen görünürlük sonucunun kaynağı ve hesap ayarları")
@@ -336,14 +339,24 @@ class VisibilityController(QWidget):
             widget.setEnabled(not busy)
         self.computeBtn.setEnabled(not busy and bool(self._input_snapshot()[0]))
         self.progressBar.setVisible(busy)
+        self._sync_empty_state()
         self.exportCsvBtn.setEnabled(not busy and self._last_data is not None)
         self.exportPngBtn.setEnabled(not busy and self._last_data is not None and self._fig is not None)
+
+    def _sync_empty_state(self) -> None:
+        """The waiting map marks the selected stations; its action follows the compute button."""
+        if self.empty_state is None:
+            return
+        self.empty_state.preview.active = set(self._input_snapshot()[0])
+        self.empty_state.preview.update()
+        self.empty_state.action.setEnabled(self.computeBtn.isEnabled())
 
     def _inputs_changed(self) -> None:
         if self._busy:
             return
         selected = bool(self._input_snapshot()[0])
         self.computeBtn.setEnabled(selected)
+        self._sync_empty_state()
         if not selected:
             self._set_status("En az bir istasyon seçin.", C.YELLOW)
         elif self._last_data is None:
@@ -518,12 +531,9 @@ class VisibilityController(QWidget):
     def _init_canvas_placeholder(self) -> None:
         lay = QVBoxLayout(self.canvasHolder)
         lay.setContentsMargins(0, 0, 0, 0)
-        placeholder = QLabel("İstasyonları seçin; görünürlüğü hesaplayın.\nSPICE dosyalarını Ayarlar → Hesaplama ortamı bölümünden kontrol edebilirsiniz.")
-        placeholder.setWordWrap(True)
-        placeholder.setAlignment(Qt.AlignCenter)
-        set_role(placeholder, "placeholder")
-        lay.addWidget(placeholder)
-        self._placeholder_label = placeholder
+        stations = [s for s in station_catalog() if s["name"] in self._checkboxes] if self._checkboxes else []
+        self.empty_state: EmptyState | None = contact_plan_empty(stations, self._compute)
+        lay.addWidget(self.empty_state)
 
     def _show_gantt(self, data: dict) -> bool:
         try:
@@ -542,6 +552,7 @@ class VisibilityController(QWidget):
             item = lay.takeAt(0)
             if item.widget():
                 item.widget().deleteLater()
+        self.empty_state = None
 
         lay.addWidget(toolbar)
         lay.addWidget(canvas)

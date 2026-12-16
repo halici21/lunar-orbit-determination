@@ -21,8 +21,11 @@ from PyQt5.QtCore import Qt, QThread, QTimer, QSize, pyqtSignal, QEvent
 from PyQt5 import uic
 
 from services.project_paths import DESKTOP_APP_DIR, PYTHON_PORT
+from styles.motion import motion_on
 from styles.theme import C, FONT, MPL_DARK, NET_COLORS
 from styles.workspace_light import set_role
+from widgets.states import EmptyState
+from widgets.tool_empty_states import surface_track_empty
 
 _LOG = logging.getLogger(__name__)
 
@@ -885,7 +888,8 @@ class _OrbitDesigner(QWidget):
         gen_btn.setToolTip(
             "Analitik iki cisim yörüngesinin yaklaşık yüzey izini üretir.\n"
             "UTC epoku ve istasyon görünürlüğü yoktur. SPICE hesabı ayrı bir\n"
-            "örnek başlangıç kullanır; buradaki elemanları devralmaz."
+            "örnek başlangıç kullanır; buradaki elemanları devralmaz.\n"
+            "Senaryo koşusuna elemanları «Senaryoya gönder» aktarır."
         )
         self._generate_btn = gen_btn
         self._generate_text = gen_btn.text()
@@ -895,7 +899,7 @@ class _OrbitDesigner(QWidget):
 
         self._rotation_toggle = QCheckBox("3B kamerayı döndür")
         self._rotation_toggle.setObjectName("previewRotationToggle")
-        self._rotation_toggle.setChecked(True)
+        self._rotation_toggle.setChecked(motion_on())  # still by default when motion is reduced
         self._rotation_toggle.setAccessibleName("3B önizleme kamera dönüşü")
         camera_help = (
             "Kamerayı durdurup yörüngeyi fareyle inceleyebilirsiniz.\n"
@@ -908,11 +912,27 @@ class _OrbitDesigner(QWidget):
         self._rotation_toggle.toggled.connect(self._set_preview_rotation)
         ctrl_lay.addWidget(self._rotation_toggle)
 
+        send_btn = QPushButton("Senaryoya gönder")
+        send_btn.setObjectName("sendOrbitToScenarioButton")
+        send_btn.setToolTip(
+            "Bu elemanları Senaryo sayfasının başlangıç yörüngesi yapar. Elemanlar koşunun\n"
+            "epokunda Ay asal eksenlerine (MOON_PA_DE440) göredir; koşu MCI J2000 durumunu\n"
+            "SPICE ile hesaplar."
+        )
+        send_btn.clicked.connect(self._send_to_scenario)
+        ctrl_lay.addWidget(send_btn)
+        self._send_status = QLabel("")
+        self._send_status.setObjectName("sendOrbitStatus")
+        self._send_status.setWordWrap(True)
+        self._send_status.setStyleSheet(f"color:{C.TEXT_MUTED}; font-size:11px;")
+        ctrl_lay.addWidget(self._send_status)
+
         note = QLabel(
             "a − R_Ay: yarı büyük eksen ile Ay yarıçapının farkı.\n"
             "Analitik iki cisim ön incelemesi. Ay dönüşü sabit hızlı Z dönüşüdür;\n"
             "t=0 yerel başlangıçtır, UTC epoku ve istasyon görünürlüğü yoktur.\n"
-            "SPICE hesabı ayrı örnek başlangıç kullanır; bu elemanları devralmaz."
+            "Senaryoya gönder: elemanlar koşunun epokunda Ay asal eksenlerine\n"
+            "(MOON_PA_DE440) göre başlangıç durumunu tanımlar; koşu SPICE kullanır."
         )
         note.setWordWrap(True)
         note.setStyleSheet(f"color:{C.TEXT_TICK}; font-size:10px;")
@@ -963,6 +983,20 @@ class _OrbitDesigner(QWidget):
     # ------------------------------------------------------------------
     def _get_elements(self) -> dict:
         return {k: sp.value() for k, sp in self._spins.items()}
+
+    def _send_to_scenario(self) -> None:
+        """Give these elements to the Senaryo page (D5b); a refused orbit or a locked form says why."""
+        from services.initial_orbit_form import designer_orbit
+        e = self._get_elements()
+        try:
+            orbit = designer_orbit(e["alt_km"], e["e"], e["inc_deg"], e["raan_deg"], e["argp_deg"], e["nu0_deg"])
+        except ValueError as exc:
+            self._send_status.setText(str(exc))
+            return
+        window = self.window()
+        sent = hasattr(window, "send_orbit_to_scenario") and window.send_orbit_to_scenario(orbit)
+        self._send_status.setText("Senaryoya gönderildi." if sent else
+                                  "Senaryo formu şu anda kilitli (ortam kontrolü sürüyor); gönderilmedi.")
 
     def _update_preview(self) -> None:
         self._display_elems = self._get_elements()
@@ -1213,9 +1247,9 @@ class GroundTrackController(QWidget):
 
     def _build_model_notes(self) -> None:
         self._scope_note = QLabel(
-            "Örnek yörüngeyle ön inceleme; kayıtlı koşunun yörüngesi Sonuçlar › Genel görünüm sekmesindedir."
+            "Örnek yörüngeyle ön inceleme; kayıtlı koşunun yörüngesi Çözüm › Genel görünüm sekmesindedir."
         )
-        self._model_note = QLabel("İstasyonları seçip SPICE hesabını çalıştırın veya Yörünge tasarımı sekmesini açın.")
+        self._model_note = QLabel("İstasyonları seçip SPICE hesabını çalıştırın veya Yörünge tasarımı sayfasını açın.")
         self._model_note.setAccessibleName("Görünen yüzey izinin modeli ve kaynağı")
         self._model_note.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
         self._result_context = QLabel()
@@ -1236,7 +1270,7 @@ class GroundTrackController(QWidget):
         self._busy = busy
         for control in (self.paramsGroup, self.stationScrollArea, self.selectAllBtn, self.deselectAllBtn):
             control.setEnabled(not busy)
-        self.computeBtn.setEnabled(not busy and bool(self._input_snapshot()[0]))
+        self._set_compute_enabled(not busy and bool(self._input_snapshot()[0]))
         self.progressBar.setVisible(busy)
         retained = self._data is not None and self._fig is not None
         self.animGroup.setEnabled(not busy and retained)
@@ -1250,11 +1284,16 @@ class GroundTrackController(QWidget):
             if busy else designer._generate_tooltip
         )
 
+    def _set_compute_enabled(self, enabled: bool) -> None:
+        self.computeBtn.setEnabled(enabled)
+        if self.empty_state is not None:
+            self.empty_state.action.setEnabled(enabled)
+
     def _inputs_changed(self) -> None:
         if self._busy:
             return
         selected = bool(self._input_snapshot()[0])
-        self.computeBtn.setEnabled(selected)
+        self._set_compute_enabled(selected)
         if not selected:
             self._set_status("En az bir istasyon seçin.", C.YELLOW)
         elif self._data is None:
@@ -1626,6 +1665,7 @@ class GroundTrackController(QWidget):
             item = lay.takeAt(0)
             if item.widget():
                 item.widget().deleteLater()
+        self.empty_state = None
 
         lay.addWidget(toolbar)
         lay.addWidget(canvas)
@@ -1634,14 +1674,8 @@ class GroundTrackController(QWidget):
     def _init_placeholder(self) -> None:
         lay = QVBoxLayout(self.canvasHolder)
         lay.setContentsMargins(0, 0, 0, 0)
-        ph = QLabel(
-            "Ay yüzey izi burada görünür.\n"
-            "İstasyonları seçin ve “SPICE örneğini hesapla” düğmesine basın."
-        )
-        ph.setWordWrap(True)
-        ph.setAlignment(Qt.AlignCenter)
-        set_role(ph, "placeholder")
-        lay.addWidget(ph)
+        self.empty_state: EmptyState | None = surface_track_empty(self._compute)
+        lay.addWidget(self.empty_state)
 
     def _set_status(self, text: str, color: str = C.TEXT_MUTED) -> None:
         self.statusLabel.setText(text)

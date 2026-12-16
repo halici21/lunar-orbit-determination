@@ -38,6 +38,7 @@ def main(argv=None):
     from run_scenario_config import run_configured_scenario
     from lunar_od import write_scenario_summary_csv, plot_scenario_comparison
     from desktop_app.services.scenario_artifacts import write_console_bundle, publish_completion
+    from desktop_app.services.run_stages import format_arc_event, format_stage_event
     result_path = None
     def save_result(result, arcs, times, truth, epoch):
         nonlocal result_path
@@ -49,7 +50,10 @@ def main(argv=None):
             epoch_et_s=float(spiceypy.str2et(epoch)))
     result = run_configured_scenario(config, measurement_seed=options["measurement_seed"],
         cold_start_seed=options["cold_start_seed"], manifest_dir=folder,
-        desktop_options=options, artifact_callback=save_result)
+        desktop_options=options, artifact_callback=save_result,
+        stage_callback=lambda stage, count: print(format_stage_event(stage, count), flush=True),
+        arc_callback=lambda index, count, arc: print(
+            format_arc_event(index, count, config.estimator_type, arc), flush=True))
     summary = write_scenario_summary_csv([result], folder / f"{config.name}_summary.csv")
     figure = plot_scenario_comparison([result], folder / f"{config.name}_comparison.png", title=config.name)
     if result_path is None:

@@ -1,9 +1,83 @@
 # Verification
 
+The [project status](project-status.md) page gives the current results with their run and
+commit. This page says what each gate covers and how to run it. The counts of October 2026
+are at the end, as history.
+
 ## Public checks on each push / PR
 
 The current dependency profile is `requirements/windows.txt`; optional profiles
 are indexed in [requirements/README.md](../../requirements/README.md).
+
+[Public checks workflow](../../.github/workflows/public-checks.yml) runs on Windows
+with Python 3.13.2 and the validated pinned dependencies. It checks installation,
+then calls [run_public_checks.py](../../tools/run_public_checks.py).
+
+The runner selects the documented test modules in its TEST_FILES list. It sets
+PYTHONPATH to this checkout's `src` only (an inherited value is discarded), so a
+linked worktree tests its own source. It redirects project, campaign, gravity
+and kernel overrides to empty temporary directories. Tests use committed fixtures, not developer-local
+campaign files or SPICE kernels.
+
+Scope: core configuration, geometry, orbit and baseline dynamics; typed scenario
+configuration; desktop process lifecycle; source integrity; archive/derivation;
+comparison/export/reopening; rendering, layouts, preferences and sessions;
+read-only environment readiness and persistent kernel selection; linked mission
+map/Gantt/playback, geometry provenance and compact comparison report reopening;
+station catalogue filtering, empty states, keyboard find and CSV scope.
+
+    python tools/run_public_checks.py --junitxml outputs/public-checks.xml
+
+JUnit reports are uploaded even when the test step fails. The job has read-only
+repository permission. Official GitHub Actions are pinned to exact commits.
+
+This gate is a bounded public regression set. It is not the full scientific
+qualification suite, a long real mission run, or proof of estimator convergence.
+It runs 27 of the 43 desktop test files; the other 16 run only in the nightly tier
+([test levels and CI](../assurance/test-levels.md)).
+The checked-in numerical assertions and tolerances are unchanged.
+
+## Full local research regression
+
+From the repository root with the validated environment and required data:
+
+    python -m pytest -p tests.desktop_preferences tests --durations=15 -q
+
+For headless Windows rendering, set QT_QPA_PLATFORM=offscreen and point
+QT_QPA_FONTDIR at the Windows Fonts directory. The preferences plugin isolates
+QSettings. Normal desktop launch uses the Windows Qt backend.
+
+| Environment variable | External input |
+| --- | --- |
+| LUNAR_OD_KERNEL_DIR | SPICE kernels |
+| LUNAR_OD_PROJECT_ROOT | Parent project data, including historical ephemeris data |
+| LUNAR_OD_CAMPAIGN_ROOT | Read-only od_covariance_campaign tree |
+| LUNAR_OD_GRAVITY_ROOT | High-degree gravity coefficient files |
+
+The full suite includes Git-history provenance checks: use a Git clone with
+history for those checks. Source ZIP packages do not include Git history.
+A clone with no external data cannot reproduce every scientific campaign.
+Do not suppress collection errors or widen tolerances to make a data-free run green.
+
+## Long campaigns and release checks
+
+Reduced Monte Carlo, long arcs, high-degree gravity and external comparisons
+belong in explicit scientific campaigns with aligned assumptions and saved
+configs/seeds. Slow regressions need LUNAR_OD_RUN_SLOW_TESTS; the nightly tier sets
+it. They are not run on every commit.
+
+Before a source prerelease, verify the public gate, setup from an extracted clean
+source folder, desktop imports and screenshot. Tag the exact tested commit.
+Keep kernels, local runs, venvs and logs outside the source archive.
+
+References:
+[GitHub Python workflows](https://docs.github.com/en/actions/tutorials/build-and-test-code/python) ·
+[Workflow artifacts](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts)
+
+## History: public gate, October 2026
+
+These records keep the wording of their date.
+
 The public gate now includes the seeded OD tutorial, earlier-interface asset and
 checkout-path tests, and the relocated desktop reference-profile check: 290 passed
 in the [root layout cleanup](../development/root-layout-cleanup.md) verification.
@@ -30,33 +104,11 @@ passed 343 public cases, adding 12 render-failure/retention/retry checks.
 The [latest ground-track workflow gate](../development/ground-track-request-context_2026-10-18.md)
 passed 356 public cases, adding 13 request/context/model-ordering checks.
 
-[Public checks workflow](../../.github/workflows/public-checks.yml) runs on Windows
-with Python 3.13.2 and the validated pinned dependencies. It checks installation,
-then calls [run_public_checks.py](../../tools/run_public_checks.py).
+## History: full regression, October 2026
 
-The runner selects the documented test modules in its TEST_FILES list. It sets
-PYTHONPATH to this checkout's `src` only (an inherited value is discarded), so a
-linked worktree tests its own source. It redirects project, campaign, gravity
-and kernel overrides to empty temporary directories. Tests use committed fixtures, not developer-local
-campaign files or SPICE kernels.
-
-Scope: core configuration, geometry, orbit and baseline dynamics; typed scenario
-configuration; desktop process lifecycle; source integrity; archive/derivation;
-comparison/export/reopening; rendering, layouts, preferences and sessions;
-read-only environment readiness and persistent kernel selection; linked mission
-map/Gantt/playback, geometry provenance and compact comparison report reopening;
-station catalogue filtering, empty states, keyboard find and CSV scope.
-
-    python tools/run_public_checks.py --junitxml outputs/public-checks.xml
-
-JUnit reports are uploaded even when the test step fails. The job has read-only
-repository permission. Official GitHub Actions are pinned to exact commits.
-
-This gate is a bounded public regression set. It is not the full scientific
-qualification suite, a long real mission run, or proof of estimator convergence.
-The checked-in numerical assertions and tolerances are unchanged.
-
-## Full local research regression
+From November 2026 the phase gates and the nightly record the full regression: see the
+[F1](f1-phase-gate-2026-11-02.md), [F3](f3-phase-gate-2026-12-07.md) and
+[F4](f4-phase-gate-2026-12-06.md) gates (Turkish) and the project status.
 
 [Latest visibility-context regression](../development/visibility-context_2026-10-16.md):
 1,881 passed checks, 29 skipped (1,764 named cases and
@@ -110,38 +162,3 @@ the final report-compaction regression was validated in the final public gate.
 and 29 skipped; the 233-case public gate includes all 14 readiness cases.
 [The prior clean-install record](../development/main_workspace_readiness_2026-10-10.md) recorded
 1,747 passed and 29 skipped. Full local executions reused existing external data.
-
-From the repository root with the validated environment and required data:
-
-    python -m pytest -p tests.desktop_preferences tests --durations=15 -q
-
-For headless Windows rendering, set QT_QPA_PLATFORM=offscreen and point
-QT_QPA_FONTDIR at the Windows Fonts directory. The preferences plugin isolates
-QSettings. Normal desktop launch uses the Windows Qt backend.
-
-| Environment variable | External input |
-| --- | --- |
-| LUNAR_OD_KERNEL_DIR | SPICE kernels |
-| LUNAR_OD_PROJECT_ROOT | Parent project data, including historical ephemeris data |
-| LUNAR_OD_CAMPAIGN_ROOT | Read-only od_covariance_campaign tree |
-| LUNAR_OD_GRAVITY_ROOT | High-degree gravity coefficient files |
-
-The full suite includes Git-history provenance checks: use a Git clone with
-history for those checks. Source ZIP packages do not include Git history.
-A clone with no external data cannot reproduce every scientific campaign.
-Do not suppress collection errors or widen tolerances to make a data-free run green.
-
-## Long campaigns and release checks
-
-Reduced Monte Carlo, long arcs, high-degree gravity and external comparisons
-belong in explicit scientific campaigns with aligned assumptions and saved
-configs/seeds. Existing slow regressions remain opt-in through
-LUNAR_OD_RUN_SLOW_TESTS where supported. They are not run on every commit.
-
-Before a source prerelease, verify the public gate, setup from an extracted clean
-source folder, desktop imports and screenshot. Tag the exact tested commit.
-Keep kernels, local runs, venvs and logs outside the source archive.
-
-References:
-[GitHub Python workflows](https://docs.github.com/en/actions/tutorials/build-and-test-code/python) ·
-[Workflow artifacts](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts)

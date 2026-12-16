@@ -26,6 +26,8 @@
    QProcess execution/cancellation, a real tutorial solve and desktop shutdown.
 8. Publish source ZIP, wheel, portable ZIP, verification JSON and SHA256SUMS with
    exact commit, scope and known limits.
+9. Update the release rows of the README and of the
+   [project status](../validation/project-status.md) page, and `CITATION.cff`.
 
 ## Automated build and publication
 

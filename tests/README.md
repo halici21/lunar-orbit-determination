@@ -19,12 +19,16 @@ preferences. `python -m pytest` also discovers the same suite; the preferences
 plugin protects local user settings during GUI checks.
 
 `python tools/run_public_checks.py` runs the existing public subset with
-external-data overrides pointed at empty temporary directories. Scientific
-tests keep their existing missing-data skip policies. Historical provenance
+external-data overrides pointed at empty temporary directories.
+`python tools/run_tier.py <tier>` runs one CI tier: `commit`, `pr`, `nightly` or another
+name from `--list`. Every test has a level (L0–L7) and resource markers;
+[test levels and CI](../docs/assurance/test-levels.md) defines them.
+
+Tests at level L2 and above fail when a SPICE kernel or a gravity field is missing. Tests
+that need other external study data are skipped. Historical provenance
 tests need Git history and Windows filtered-checkout line endings. Long study
 campaigns are manual and are not added to default CI.
 
-For the existing opt-in slow profile, set `LUNAR_OD_RUN_SLOW_TESTS=1` before
-running the suite and remove the override afterward. It covers seeded Monte
-Carlo, long-arc UKF, counted-Doppler light time, square-root stress and scenario
-handoff regressions; its cost and input requirements make it a manual gate.
+The nightly tier also runs the slow tests: seeded Monte Carlo, long-arc UKF,
+counted-Doppler light time, square-root stress and scenario handoff. To run them
+locally, set `LUNAR_OD_RUN_SLOW_TESTS=1` and remove the override afterward.

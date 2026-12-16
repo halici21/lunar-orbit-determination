@@ -58,7 +58,7 @@ def test_partial_run_and_failed_comparison_have_next_steps(tmp_path):
     try:
         console._accept_result(*load_run_with_details(a))
         assert "yarım kalmış olabilir" in console.result_overview.text()
-        assert "Çalıştır ekranını kontrol edin" in console.result_overview.text()
+        assert "Koşu sayfasını kontrol edin" in console.result_overview.text()
         comparison.set_files(a,tmp_path/"missing.csv")
         wait_until(app,lambda: not comparison._jobs)
         assert comparison.comparison is None

@@ -15,12 +15,18 @@ Use the [Phase 17 reproduction guide](../../studies/phase17/README.md) for scrip
 configurations, results and provenance. The [baseline research guide](../research/research-guide.md)
 explains earlier estimator-comparison families.
 
-## Roadmap phases C1–F2
+## After Phase 17
 
-After Phase 17 the work follows a roadmap: materiality surveys and implementations for
-light time, time scales, station frames, DE440, media and propagation (C1–D2), then real
-LRO tracking (F1–F2). Their files carry the `phase_` prefix in the same study directories.
-The [research studies guide](../../studies/README.md) lists every phase with its outcome.
+| Files | Work |
+|---|---|
+| `phase_c*`, `phase_d*` | Surveys and implementations for light time, time scales, station frames, DE440, media, propagation, Kalman smoothers and empirical accelerations |
+| `phase_f*` | Real LRO range and Doppler |
+| `wp<n>_*` | Work packages of the V&V programme: force model (WP3), estimators (WP4), external oracles and real data (WP5) |
+| `eu_m<n>_*` | Estimation and uncertainty programme |
+
+The files share one set of study directories. The
+[research studies guide](../../studies/README.md) lists every study with its outcome, and the
+[project status](../validation/project-status.md) page gives the main verdicts.
 
 ## A safe reading order
 

@@ -14,12 +14,15 @@ read the dated files as history, not as current instructions.
 | [Releases and DOI](releases.md) | Release gate, automated publication, Zenodo account step |
 | [Maintenance and verification automation](maintenance.md) | Recurring checks and dependency upkeep |
 | [Root layout cleanup](root-layout-cleanup.md) | Old root commands and their current equivalents |
-| [Performance optimization plan](plan.md) | Open performance items |
+| [Plans](../plans/README.md) | Active work plans and the archive of finished ones |
 
 ## Desktop application
 
-- [Desktop result workflow](../../desktop_app/RESULT_WORKFLOW.md): the six pages and how earlier page names map to them.
-- Design briefs from the first desktop iterations: [PyQt5 brief](PYQT5_DESKTOP_APP_BRIEF.md),
+- [Desktop design brief](desktop-design-brief.md) (2026-12-12, accepted): audit, design rules and work
+  packages D1–D7 for the next desktop iteration.
+- [Desktop result workflow](../../desktop_app/RESULT_WORKFLOW.md): the pages and how earlier page names map to them.
+- [Every page as it looks now](../images/README.md), and how to check or replace the captures.
+- Design briefs from the first desktop iterations: [PyQt5 brief](../plans/archive/pyqt5-desktop-app-brief.md),
   [desktop app brief](PYQT5_DESKTOP_APP_README.md), [interface design notes (Türkçe)](UI_README.md).
 
 ### Desktop change records
@@ -29,6 +32,16 @@ with the commands, screenshots and checks that verified it.
 
 | Date | Area | Record |
 |---|---|---|
+| 2026-12-15 | Desktop captures | [Screenshot regression of every page (D7)](desktop-screenshot-regression-d7_2026-12-15.md) |
+| 2026-12-15 | Desktop comparison | [Alignment checklist and Görünürlük empty states (D6)](desktop-comparison-visibility-d6_2026-12-15.md) |
+| 2026-12-14 | Desktop initial orbit | [Initial orbit, epoch and geometry preview (D5b)](desktop-initial-orbit-d5b_2026-12-14.md) |
+| 2026-12-14 | Desktop scenario preview | [Senaryo two-column layout and live preview (D5)](desktop-scenario-preview-d5_2026-12-14.md) |
+| 2026-12-12 | Desktop run stages | [Koşu stages and live arc chart (D4)](desktop-run-stages-d4_2026-12-12.md) |
+| 2026-12-12 | Desktop trust panel | [Çözüm trust panel on the tutorial and LRO records (D3)](desktop-trust-panel-d3_2026-12-12.md) |
+| 2026-12-12 | Desktop motion | [Motion, reduced-motion setting and softer surfaces (M1)](desktop-motion-m1_2026-12-12.md) |
+| 2026-12-12 | Test evidence | [Test tiers in the archive, staleness, few-arc records](desktop-test-evidence_2026-12-12.md) |
+| 2026-12-12 | Workspace shell | [Shell D2: workflow navigation, context bar, bottom drawer](desktop-shell-d2_2026-12-12.md) |
+| 2026-12-12 | Design system | [Design foundation D1: tokens, components, two palettes](desktop-foundation-d1_2026-12-12.md) |
 | 2026-10-26 | Orbit preview | [Resume rotation from the inspected view](orbit-camera-resume_2026-10-26.md) |
 | 2026-10-25 | Orbit preview | [Pause the orbit camera for inspection](orbit-camera-control_2026-10-25.md) |
 | 2026-10-23 | Orbit preview | [Skip camera frames outside the viewport](orbit-preview-visibility_2026-10-23.md) |

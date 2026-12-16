@@ -7,19 +7,21 @@ marker, so each cadence runs a stated set rather than a hand-kept file list.
 
 ## Levels
 
-| Level | Marker | Oracle | Tests (2026-11-26) |
+| Level | Marker | Oracle | Tests (2026-12-16) |
 |---|---|---|---|
-| L0 | `analytic` | closed form, convex reference problem, invariant, same-model recovery | 777 |
-| L1 | `derivative` | finite-difference or Richardson check of a Jacobian, STM or partial | 376 |
-| L2 | `external_oracle` | independent tool or record: SPICE, ERFA/SOFA, Orekit, MATLAB fixtures, published standards | 298 |
+| L0 | `analytic` | closed form, convex reference problem, invariant, same-model recovery | 1278 |
+| L1 | `derivative` | finite-difference or Richardson check of a Jacobian, STM or partial | 384 |
+| L2 | `external_oracle` | independent tool or record: SPICE, ERFA/SOFA, Orekit, MATLAB fixtures, published standards | 369 |
 | L3 | `model_mismatch` | truth and estimator deliberately use different models | 11 |
-| L4 | `statistical` | Monte Carlo, NIS/NEES, chi-square, whiteness | 56 |
-| L5 | `real_data` | real tracking or real gravity-field data | 7 |
-| L6 | `golden` | frozen record of the project's own outputs (snapshots, approved bytes) | 298 |
-| L7 | `contract_negative` | interface, schema, provenance, UI-workflow and fail-closed contracts | 1012 |
+| L4 | `statistical` | Monte Carlo, NIS/NEES, chi-square, whiteness | 59 |
+| L5 | `real_data` | real tracking or real gravity-field data | 9 |
+| L6 | `golden` | frozen record of the project's own outputs (snapshots, approved bytes) | 305 |
+| L7 | `contract_negative` | interface, schema, provenance, UI-workflow and fail-closed contracts | 1904 |
 
-Resource markers: `benchmark` (wall-clock speed assertions, WP7.3), `spice` (916 tests), `campaign` (313), `qt` (322), `numba` (181) and
-`slow` (21). The derived marker `requires_kernels` (431) marks every `spice` test at L2
+The total is 4319 tests, collected at `73a91e4` without the external campaign data.
+
+Resource markers: `benchmark` (wall-clock speed assertions, WP7.3), `spice` (1328 tests), `campaign` (283), `qt` (590), `numba` (194),
+`gravity` (36), `reference_platform` (15) and `slow` (30). The derived marker `requires_kernels` (485) marks every `spice` test at L2
 or above.
 
 The counts show where the suite is thin: L3 and L5 are small, as the independent
@@ -131,6 +133,15 @@ on the reference platform stays a FAIL, and an off-platform PASS is not evidence
   the reference platform every one of them **fails** at setup, so the tier cannot
   report a verdict from the wrong machine.
 
+Two R2 tests (2026-12-15) depend on the CPU in the same way but keep running everywhere.
+On AVX2 runners, and locally with `OPENBLAS_CORETYPE=Haswell`,
+`test_estimator_metadata_qualifies_nonconvergence_alias_and_selector` measures 0.0186675
+against the pin 0.0187477: the pin is exact on the reference platform and checked to
+1 % off it. Five OpenBLAS kernels (SkylakeX, Haswell, Zen, Sandybridge, Nehalem) meet the
+1 %; the SSE3-only Prescott kernel (0.0090673) does not (no recorded hosted run used it).
+`test_r3_p04b_a07_production_is_no_worse_than_model_s_against_truth` does not rank errors below one rounding quantum. An `OPENBLAS_CORETYPE` override also
+makes a machine differ from the reference platform.
+
 `campaign` data is a separate case: hosted runners never have it, so those tests
 still skip there. They run in the local kernel-backed full regression.
 
@@ -143,22 +154,39 @@ commits, so the nightly workflow checks out the full history (`fetch-depth: 0`).
 [`tools/run_tier.py`](../../tools/run_tier.py) defines each tier; run
 `python tools/run_tier.py --list` to print them.
 
-| Tier | When | Selection (`-m`) | Kernels | Tests | Workflow |
+| Tier | When | Selection (`-m`) | Kernels | Tests (2026-12-16) | Workflow |
 |---|---|---|---|---|---|
-| commit | every push and PR | `(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow and not reference_platform and not gravity and not benchmark` | none | 1354 | [Scientific tiers](../../.github/workflows/scientific-tiers.yml) |
-| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform and not benchmark` | required, plus GL1800F and GRGM1200A | 1075 | Scientific tiers |
+| commit | every push and PR | `(analytic or derivative or contract_negative) and not spice and not campaign and not qt and not slow and not reference_platform and not gravity and not benchmark` | none | 2021 | [Scientific tiers](../../.github/workflows/scientific-tiers.yml) |
+| desktop | manual, before pushing a desktop change | `qt and not slow and not spice and not campaign` | none | 583 | none; see below |
+| pr | every PR | `(external_oracle or ((analytic or derivative or contract_negative) and spice)) and not campaign and not qt and not slow and not reference_platform and not benchmark` | required, plus GL1800F and GRGM1200A | 1157 | Scientific tiers |
 | reference | manual, on the reference platform (recording machine) | `reference_platform` | required | 15 | none (hosted runners are not guaranteed to be the reference platform) |
-| nightly | 01:17 UTC daily, manual | all tests, slow tests on (L3 + L4 + full regression) | required | 2835 | [Scientific nightly](../../.github/workflows/scientific-nightly.yml) |
-| release | `v*` tags, manual | `real_data` | required | 7 | Scientific nightly |
+| nightly | 01:17 UTC daily, manual | all tests, slow tests on (L3 + L4 + full regression) | required | 4319 | [Scientific nightly](../../.github/workflows/scientific-nightly.yml) |
+| release | `v*` tags, manual | `real_data` | required | 9 | Scientific nightly |
 | random | manual (WP7.3, REQ-SW-004) | `not benchmark`, shuffled by pytest-randomly with `--randomly-seed=N` | required | full regression | none |
 
-Desktop (`qt`) tests stay in the required **Public checks** workflow. The four
+The required **Public checks** workflow runs 27 of the 43 desktop (`qt`) test files: the
+ones that `TEST_FILES` in [`tools/run_public_checks.py`](../../tools/run_public_checks.py)
+names. The other 16 run only in the nightly tier, so run the desktop tier before you push a
+desktop change. The four
 required checks (Windows public checks, Documentation build, Library qualification,
 Dependencies review) keep their names and content. The scientific tiers are added
 alongside them and are not required checks.
 
+`tests/test_desktop_page_captures.py` compares every desktop page with its committed
+capture in [`docs/images/pages`](../images/README.md). The pixels are comparable only with
+the recorded font files. With other fonts, as on the hosted runners, the comparison skips
+and names the files (with `--reference-platform` it fails); the pages are still rendered
+and checked for parts that are cut off at the side. A Windows font update therefore needs
+`python tools/capture_desktop_pages.py --update`.
+
+Every tier passes its name to pytest in `LUNAR_OD_TEST_TIER`; the session record in
+`results/test_runs/` keeps it with the level counts, and the desktop Arşiv › Test koşuları
+tab shows each tier's latest run, flagged `↺ Eski` after three days, on another commit or
+with uncommitted changes.
+
 ```powershell
 python tools/run_tier.py commit
+python tools/run_tier.py desktop
 python tools/run_tier.py pr
 python tools/run_tier.py reference
 python tools/run_tier.py nightly

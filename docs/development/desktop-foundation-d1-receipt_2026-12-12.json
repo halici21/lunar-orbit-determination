@@ -1,0 +1,50 @@
+{
+  "record": "desktop-foundation-d1_2026-12-12.md",
+  "base_commit": "1df00ebf8f5dd17dc52504938a0d7fb9090c5632",
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen",
+    "python": "3.13.2",
+    "numpy": "2.4.3",
+    "pyqt5": "5.15.11",
+    "qt": "5.15.2",
+    "pyqtgraph": "0.14.0",
+    "pytest": "9.1.1",
+    "profile": "requirements/windows.txt installed in a worktree .venv, package installed with pip install -e . --no-deps"
+  },
+  "checks": [
+    {
+      "command": "python -m pytest tests/test_desktop_design_tokens.py tests/test_desktop_components.py tests/test_ground_track_legibility.py tests/test_workspace_appearance.py",
+      "result": "passed (D1 tests plus the directly affected palette and appearance tests)"
+    },
+    {
+      "command": "python tools/run_tier.py commit",
+      "result": "1718 passed, 13 skipped, 2035 deselected, 15 xfailed, 41 subtests passed in 632.92 s",
+      "note": "kernel-free L0 + L1 + L7; excludes qt"
+    },
+    {
+      "command": "python -m pytest -m \"qt and not slow and not spice and not campaign\"",
+      "result": "350 passed, 1 skipped, 3431 deselected in 136.94 s",
+      "note": "first run aborted inside pytest-qt event processing after test_desktop_components.py test 20 (no Python traceback); the components now connect signals to bound methods, the cursor group skips deleted plots and every test widget is owned by qtbot; the rerun passed"
+    },
+    {
+      "command": "python tools/check_repository.py",
+      "result": "597 migrated paths; 409 preserved byte identities; 221 documents / 769 local links checked; no errors"
+    }
+  ],
+  "captures": {
+    "command": "python tools/capture_component_gallery.py docs/images",
+    "size_px": [1280, 760],
+    "files": {
+      "docs/images/desktop-d1-components-workspace.png": "6fef91e1c0e7a2faefbffb0aff38462b851fa0b0076394eab9a0220f31731d12",
+      "docs/images/desktop-d1-components-workspace-light.png": "296286681930e10a9fba2938d5e0d35fc1bbbe56190cfff5a8b5e8a15cc5a6a7"
+    },
+    "content": "synthetic illustration values; production widgets"
+  },
+  "status_colour_contrast_min": {
+    "rule": "WCAG 2.2 SC 1.4.3, 4.5:1, on bg, paper, field, hover and selection of each palette",
+    "enforced_by": "tests/test_desktop_design_tokens.py::test_every_status_colour_reads_as_text_on_every_ground_of_its_palette"
+  },
+  "test_changes": {
+    "tests/test_ground_track_legibility.py": "palette parameter gece/modern/orchid -> workspace/workspace_light, because the three palettes are retired (decision K2)"
+  }
+}

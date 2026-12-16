@@ -4,9 +4,9 @@ This report compares the state hot start with the formal handoff. The formal and
 sqrt_formal modes run the same MAP fit on the propagated covariance
 (``lunar_od.arc_handoff``); sqrt_formal also reports the square-root factors.
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/formal_handoff_report.py
+    python examples/formal_handoff_report.py
 """
 
 from __future__ import annotations
@@ -33,9 +33,16 @@ from lunar_od import (  # noqa: E402
     write_scenario_summary_csv,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
+#: Ephemeris table length past the last truth epoch [s]. The estimators propagate with VODE Adams, which
+#: steps past the requested epoch and interpolates back (78 s past it, measured in this report), and
+#: MoonCenteredEphemeris refuses queries more than 10 s outside its table.
+EPHEMERIS_TAIL_S = 3600.0
+
 
 def main() -> None:
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     if not fixture_path.is_file():
         raise FileNotFoundError(f"Fixture not found: {fixture_path}")
 
@@ -55,7 +62,7 @@ def main() -> None:
     max_gap_s = 20.0 * 60.0
 
     t_eval_s = np.arange(0.0, duration_h * 3600.0 + sample_step_s, sample_step_s)
-    t_ephem_s = np.arange(0.0, duration_h * 3600.0 + ephem_step_s, ephem_step_s)
+    t_ephem_s = np.arange(0.0, duration_h * 3600.0 + EPHEMERIS_TAIL_S + ephem_step_s, ephem_step_s)
 
     station_names = ["Goldstone DSN", "Madrid DSN", "Canberra DSN", "ITU Ayazaga"]
     stations_by_name = {station.name: station for station in range_rate_stations()}
@@ -144,7 +151,7 @@ def main() -> None:
     finally:
         spice.kclear()
 
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     summary_csv = write_scenario_summary_csv(scenarios, out_dir / "formal_handoff_summary.csv")
     comparison_png = plot_scenario_comparison(
         scenarios,

@@ -1,19 +1,22 @@
 # Native scenario workflow
 
-## Current page layout (2026-10-23)
+## Current page layout (2026-12-15)
 
-The sidebar has six task pages plus Ayarlar. Sections below that predate this
-layout use the old page names; read them through this map:
+The sidebar follows the work (`services/navigation.py`): Senaryo, Koşu, Çözüm,
+Karşılaştır, Arşiv (Alt+1 to Alt+5), then İstasyonlar, Görünürlük and Yörünge tasarımı
+(Alt+6 to Alt+8), then Ayarlar. [Every page as it looks now](../docs/images/README.md).
+Sections below that predate this layout use the old page names; read them through this map:
 
 | Old name | Now |
 |---|---|
 | Scenario Builder | **Senaryo** (measurement type and station network are in the main form) |
-| Run Monitor | **Çalıştır** — monitors the job started from Senaryo; no script picker |
-| Sonuçlar / result console | **Sonuçlar** tabs *Grafikler* and *Kayıtlar* |
-| Görev görünümü | **Sonuçlar › Genel görünüm** (first tab) |
+| Run Monitor, Çalıştır, Canlı koşu | **Koşu** — monitors the job started from Senaryo; no script picker |
+| Sonuçlar, Analiz, result console | **Çözüm** tabs *Hata ve kovaryans* (was *Grafikler*) and *Kayıtlar* |
+| Görev görünümü | **Çözüm › Genel görünüm** (first tab) |
 | Koşu arşivi | **Arşiv** |
-| Karşılaştırma | opened from **Arşiv** ("Karşılaştır"), "← Arşive dön" returns |
-| Temas planı, Yüzey izi, Yörünge tasarımı | tabs of **Görünürlük** |
+| Karşılaştırma | **Karşılaştır**; also opened from **Arşiv**, "← Arşive dön" returns |
+| Temas planı, Yüzey izi | tabs of **Görünürlük** |
+| Yörünge tasarımı | its own sidebar page |
 | İstasyonlar | **İstasyonlar** (network presets removed: the executor accepts only single/multi) |
 
 Removed: Genel bakış, Dosya tarayıcı, the legacy CSV summary comparison, and the
@@ -22,12 +25,15 @@ Analiz is no longer in the sidebar; `controllers/analysis_controller.py` is kept
 byte-identical because the R2 measurement-fidelity gate hash-freezes it.
 Widget looks come from `styles/workspace_light.py`; pages pick a shared look with
 `set_role(widget, "caption" | "eyebrow" | "placeholder" | "summary" | "log" | "disclosure" | "danger")`.
-The default palette is **Gece** (sunumatik.vercel.app catalogue: near-black ground,
-hairline borders, one gold accent for the primary action, active item and focus);
-Modern and Orchid stay selectable in Ayarlar. Use palette tokens (`C.*`), never
-hex literals, so all three palettes keep working; `C.LAND` colours map land.
+Two palettes exist since D1: the dark `workspace` (default) and `workspace_light`,
+selected in Ayarlar. Use palette tokens (`C.*`), never hex literals, so both keep
+working; `C.LAND` colours map land.
 
-**Sonuçlar › CCSDS dışa aktar** (WP6.2) writes the loaded arc solutions as CCSDS
+A change of any page changes its committed capture. Look at the change with
+`python tools/capture_desktop_pages.py --check`, and replace the captures with `--update`
+when it is intended.
+
+**Çözüm › CCSDS dışa aktar** (WP6.2) writes the loaded arc solutions as CCSDS
 OEM, OPM (selected arc) or OCM via `services/ccsds_export.py`; it needs the
 manifest's `epoch_et_s`, so runs saved before it stay view-only. Contract and
 tests: `docs/tutorials/ccsds-odm.md`.
@@ -41,7 +47,7 @@ Run Monitor launches `desktop_app/scenario_job.py` via QProcess. The child valid
 the form-to-backend translation with the canonical ScenarioConfig loader, then calls
 `examples/run_scenario_config.py::run_configured_scenario`. The UI stays responsive.
 When the child writes a completion record and exits successfully, the console opens
-that exact run. Disable “Tamamlanınca konsolda aç” to stay in Run Monitor.
+that exact run. Disable “Bitince sonucu Çözüm sayfasında aç” to stay in Run Monitor.
 
 ## Station catalogue
 
@@ -89,7 +95,9 @@ or oversized custom names may hide; all markers and table records remain.
 ## Independent visibility planning
 
 **Temas planı** uses the fixed example initial state and existing SPICE worker,
-with 600-second geometric-visibility samples. Mission is the recorded-run
+with 600-second geometric-visibility samples. Until the first result, both Görünürlük
+tabs show a dimmed map and the action that fills them; the station map fills the
+markers of the selected stations. Mission is the recorded-run
 measurement timeline. The caption shows epoch and submitted duration/elevation/
 gap settings; its tooltip lists the actual stations. Request controls lock while
 pending. Later edits mark the displayed/exported prior request; restoring values
@@ -101,7 +109,7 @@ retain existing page scrollbars; all parameter/export controls remain reachable.
 
 ## Mission overview
 
-New installations open **Görev görünümü**. Saved safe workspace pages remain
+New installations open **Senaryo**. Saved safe workspace pages remain
 restorable. Stations, visibility planning and lunar ground track are primary
 sidebar tools; opening the mission page does not load Matplotlib, propagate an
 orbit or run a solver. Its Earth coastline and station coordinates are local
@@ -115,11 +123,11 @@ description. Resetting either widget to no result restores the opening guidance
 and invalidates its cached plot. No samples or contacts are generated by these
 placeholders.
 
-The archive's **Harita ve yörüngeyi aç** routes through the same background,
+The archive's **Çözüm'de aç** routes through the same background,
 hash-verified loader as Result Console. An accepted result snapshot is shared
 with the mission page. Failed replacements preserve the previous result and
 show the load error; a folder containing multiple runs opens the visible console
-picker. The console also has a **Görev görünümü** shortcut.
+picker. The overview is the console's first tab.
 
 Mission view shows the loaded run's verified process status alongside its
 recorded arc-success fields. Missing success fields remain unknown; completion
@@ -256,6 +264,22 @@ hashing, validation and export use background tasks. Failed/cancelled replacemen
 loads preserve the last accepted comparison. Edited selectors do not relabel the
 currently displayed data. Each source can be reopened in Result Console.
 
+Each run shows its trust header (final 3σ, residuals, convergence, NIS, error versus
+truth). **Hizalama** lists what a fair comparison holds equal: true trajectory,
+measurement model and schedule (with the SPICE kernels of `<run>_run_provenance.json`),
+visibility, noise seed, initial error (seed and arc order) and initial covariance.
+
+| Status | Meaning |
+|---|---|
+| Geçti | both runs recorded the evidence and it is equal |
+| Uyarı | the declared variable ("İncelenen değişken") differs and explains the difference: no other recorded setting that can cause it has changed |
+| Kaldı | a difference the declared variable does not explain |
+| Kayıt yok | one run did not record the evidence |
+
+The line under the summary names other changed settings, different code or package
+versions and runs with uncommitted code. The source paths
+fold after a load; **Kaynak dosyalar** shows them again.
+
 The screen provides charts, exact matched rows, statistics, settings differences,
 source snapshots and interpretation limits. The selected configuration variable
 is marked in the difference table; other differences remain visible. Configuration
@@ -280,12 +304,12 @@ for these pages.
 Median, p95 (linear order-statistic quantile), max and RMS of recorded error norms
 are shown with N for **all records** and **exactly paired records** separately.
 CSV delta is B minus A of the recorded scalar error norms, not a Cartesian state
-difference. NIS/NEES acceptance or algorithm ranking is not computed. Measurement
-realizations and initial covariance artifacts are not available to establish full
-fairness. A single arc/seed cannot establish statistical significance; small N
+difference. NIS/NEES acceptance or algorithm ranking is not computed. The checklist
+needs records: measurement values are not compared, and desktop jobs do not record
+their initial covariance, so that row shows Kayıt yok. A single arc/seed cannot establish statistical significance; small N
 is explicitly called out.
 
-Export writes `lunar-od-recorded-comparison-v1` JSON with units, snapshots, metadata,
+Export writes `lunar-od-recorded-comparison-v1` JSON with units, snapshots, alignment, metadata,
 source SHA-256, notes, differences and statistics, plus a `_paired.csv` only when
 N>0. Source overwrite is rejected; zero-pair export rejects an existing stale
 paired CSV name. Outputs are staged before replacement; cancelled staging leaves
@@ -301,7 +325,7 @@ remain separate.
 
 ## Derive a new scenario from a native run
 
-Select one native archive entry and choose **Koşuyu temel al**. A background
+Select one native archive entry and choose **Senaryoya kopyala**. A background
 worker verifies result sources, manifest/job hashes, the complete typed native
 form and its agreement with the stored job. It also compares the saved effective
 configuration against the current canonical configuration. Unsupported fields,
@@ -374,7 +398,7 @@ boundaries and missing values interrupt continuous lines, and batch solutions
 remain discrete. The run selection and export use the original rows. See
 `tests/test_tracking_render_semantics.py` and `tests/test_workflow_polish.py`.
 
-## Modern / Orchid appearance
+## Appearance
 
 Stored orbit plots reserve separate wrapped text bands for the legend, drag/zoom
 help, frame, kilometre units and selected saved-state epoch. Orbit geometry and
@@ -382,14 +406,13 @@ the current-state marker are clipped to the intervening drawing viewport, so
 zooming cannot obscure those labels. The complete orbit is smaller at the
 minimum plot size; zoom remains available. Playback keeps the cached base image.
 
-The default Modern theme uses the Sunumatik palette gallery's white/plaster
-surfaces and signal-red accent. Orchid uses Berry Wine / Orchid Mist.
 Appearance is stored under app_settings/appearance in the existing QSettings.
 Save the choice on Settings and reopen the app; changing a preference never
-reconstructs an active scenario or interrupts a worker. Unknown values use Modern.
+reconstructs an active scenario or interrupts a worker. An unknown or retired choice
+loads the default palette and leaves a notice on Ayarlar.
 Both main.py and the standalone result_console.py resolve the theme before
 importing page or plot modules. The legacy MPL_DARK name is retained for callers,
-but its colors follow the selected light theme.
+but its colors follow the selected palette.
 
 The results page separates charts and recorded rows into tabs. Filters and the
 inspector are expandable, retaining selection, source rows and filter values.

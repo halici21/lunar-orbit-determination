@@ -1,0 +1,43 @@
+{
+  "record": "desktop-test-evidence_2026-12-12.md",
+  "base_commit": "de3f9e8c",
+  "tested_commit": "6cf86e44",
+  "environment": {
+    "platform": "win32, QT_QPA_PLATFORM=offscreen",
+    "python": "3.13.2",
+    "pyqt5": "5.15.11",
+    "qt": "5.15.2",
+    "pytest": "9.1.1",
+    "profile": "requirements/windows.txt installed in a worktree .venv, package installed with pip install -e . --no-deps"
+  },
+  "checks": [
+    {
+      "command": "python tools/run_tier.py commit",
+      "result": "1750 passed, 13 skipped, 2065 deselected, 15 xfailed, 41 subtests passed in 642.71 s",
+      "record": "results/test_runs/local_20261212T174701Z_14688.json (tier commit, clean tree)"
+    },
+    {
+      "command": "python tools/run_tier.py desktop",
+      "result": "376 passed, 1 skipped, 3466 deselected in 122.98 s",
+      "record": "results/test_runs/local_20261212T174922Z_31244.json (tier desktop, clean tree)"
+    },
+    {
+      "command": "python tools/check_repository.py",
+      "result": "597 migrated paths; 409 preserved byte identities; no errors once this receipt exists"
+    }
+  ],
+  "defect_found": "evidence_summary cut 'commit kayıt yok' to 'commit ' with a [:7] slice; fixed before commit, covered by test_summary_of_a_record_without_time_or_commit_says_so",
+  "captures": {
+    "command": "python tools/capture_desktop_shell.py docs/images --view tests",
+    "size_px": [1440, 900],
+    "input": "this worktree's results/test_runs (six local records)",
+    "files": {
+      "docs/images/desktop-test-evidence-workspace.png": "86cfa6ee672e7ed40a3a6694aa09d702e1cf6e293ce1f6261ede995a0ef5e31d",
+      "docs/images/desktop-test-evidence-workspace-light.png": "c5c9b8dc31d8688554883ab62d488b1ee88374f7889bc83f2846a1253294b6b5"
+    },
+    "note": "ages are relative to the capture time; after this receipt is committed the two records belong to the previous commit, so the archive shows them as ↺ Eski (başka commit üzerinde) until the tiers run again"
+  },
+  "test_changes": {
+    "tests/test_archive_sources.py": "the test-runs tab job now returns (records, current commit)"
+  }
+}

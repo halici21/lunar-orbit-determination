@@ -3,9 +3,9 @@
 The campaign uses SPICE-backed truth, Earth-station visibility, and the same
 measurement and initialization realizations for both estimators.
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/two_way_doppler_bls_ukf_comparison.py --noise
+    python examples/two_way_doppler_bls_ukf_comparison.py --noise
 """
 
 from __future__ import annotations
@@ -49,62 +49,76 @@ from baseline_bls_ukf_comparison import (  # noqa: E402
     _scenario_reduced_chi_square,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
+#: Ephemeris table length past the last truth epoch [s]. The estimators propagate with VODE Adams, which
+#: steps past the requested epoch and interpolates back (27 s past it with `--max-arcs 100`, measured), and
+#: MoonCenteredEphemeris refuses queries more than 10 s outside its table.
+EPHEMERIS_TAIL_S = 3600.0
+
 
 def main() -> None:
     args = _parse_args()
-    context = _build_experiment(args)
-    arcs = context["arcs"]
-    if args.max_arcs is not None:
-        arcs = _select_representative_arcs(arcs, args.max_arcs)
-    if not arcs:
-        raise RuntimeError("No OD-ready two-way Doppler arcs were produced.")
+    import spiceypy as spice
 
-    cold_bank = make_cold_start_bank(
-        len(arcs),
-        sigma_pos_m=args.cold_sigma_pos_m,
-        sigma_vel_mps=args.cold_sigma_vel_mps,
-        seed=args.seed,
-    )
-    scenarios = []
-    runtimes: dict[str, float] = {}
-    for start_mode in args.start_modes:
-        for estimator_type in ("bls_lm", "ukf"):
-            label = f"Two-way {estimator_type.upper()} {start_mode}"
-            print(f"Running {label} on {len(arcs)} arcs...")
-            started = perf_counter()
-            scenario = run_batch_arc_sequence(
-                arcs,
-                "range_rate",
-                start_mode,
-                estimator_type,
-                context["mu_moon"],
-                context["mu_earth"],
-                context["mu_sun"],
-                context["earth_position"],
-                context["sun_position"],
-                cold_start_bank=cold_bank,
-                label=label,
-                max_iter=args.max_iter,
-                tol_cost_stability=args.tol_cost_stability,
-                rtol=args.rtol,
-                atol=args.atol,
-                process_noise_covariance=_process_noise(args, estimator_type, start_mode),
-                ukf_transform_config=(
-                    UnscentedTransformConfig(alpha=args.ukf_alpha)
-                    if estimator_type == "ukf"
-                    else None
-                ),
-                ukf_adaptive_config=(
-                    _ukf_adaptive_config(args)
-                    if estimator_type == "ukf"
-                    else None
-                ),
-                ukf_covariance_form="square_root",
-            )
-            runtimes[label] = perf_counter() - started
-            scenarios.append(scenario)
+    # The two-way Doppler residuals of both estimators need ITRF93 station states.
+    load_spice_kernels()
+    try:
+        context = _build_experiment(args)
+        arcs = context["arcs"]
+        if args.max_arcs is not None:
+            arcs = _select_representative_arcs(arcs, args.max_arcs)
+        if not arcs:
+            raise RuntimeError("No OD-ready two-way Doppler arcs were produced.")
 
-    out_dir = Path("python_port") / "results" / "two_way_doppler_bls_ukf"
+        cold_bank = make_cold_start_bank(
+            len(arcs),
+            sigma_pos_m=args.cold_sigma_pos_m,
+            sigma_vel_mps=args.cold_sigma_vel_mps,
+            seed=args.seed,
+        )
+        scenarios = []
+        runtimes: dict[str, float] = {}
+        for start_mode in args.start_modes:
+            for estimator_type in ("bls_lm", "ukf"):
+                label = f"Two-way {estimator_type.upper()} {start_mode}"
+                print(f"Running {label} on {len(arcs)} arcs...")
+                started = perf_counter()
+                scenario = run_batch_arc_sequence(
+                    arcs,
+                    "range_rate",
+                    start_mode,
+                    estimator_type,
+                    context["mu_moon"],
+                    context["mu_earth"],
+                    context["mu_sun"],
+                    context["earth_position"],
+                    context["sun_position"],
+                    cold_start_bank=cold_bank,
+                    label=label,
+                    max_iter=args.max_iter,
+                    tol_cost_stability=args.tol_cost_stability,
+                    rtol=args.rtol,
+                    atol=args.atol,
+                    process_noise_covariance=_process_noise(args, estimator_type, start_mode),
+                    ukf_transform_config=(
+                        UnscentedTransformConfig(alpha=args.ukf_alpha)
+                        if estimator_type == "ukf"
+                        else None
+                    ),
+                    ukf_adaptive_config=(
+                        _ukf_adaptive_config(args)
+                        if estimator_type == "ukf"
+                        else None
+                    ),
+                    ukf_covariance_form="square_root",
+                )
+                runtimes[label] = perf_counter() - started
+                scenarios.append(scenario)
+    finally:
+        spice.kclear()
+
+    out_dir = ROOT / "results" / "two_way_doppler_bls_ukf"
     out_dir.mkdir(parents=True, exist_ok=True)
     suffix = _suffix(args, len(arcs))
     detail_csv = write_scenario_summary_csv(
@@ -193,7 +207,7 @@ def _parse_args() -> argparse.Namespace:
 
 def _build_experiment(args: argparse.Namespace) -> dict:
     fixture = json.loads(
-        (Path("python_port") / "fixtures" / "spice_snapshots.json").read_text(encoding="utf-8")
+        (ROOT / "fixtures" / "spice_snapshots.json").read_text(encoding="utf-8")
     )
     initial = fixture["initial_state"]
     constants = fixture["constants"]
@@ -204,67 +218,63 @@ def _build_experiment(args: argparse.Namespace) -> dict:
     mu_sun = float(np.asarray(constants["mu_sun_km3_s2"]).reshape(-1)[0] * 1e9)
     duration_s = float(args.duration_h) * 3600.0
     t_eval_s = np.arange(0.0, duration_s + args.sample_step_s, args.sample_step_s)
-    t_ephem_s = np.arange(0.0, duration_s + args.ephemeris_step_s, args.ephemeris_step_s)
+    t_ephem_s = np.arange(0.0, duration_s + EPHEMERIS_TAIL_S + args.ephemeris_step_s, args.ephemeris_step_s)
 
     import spiceypy as spice
 
-    load_spice_kernels()
-    try:
-        et0 = float(spice.str2et(epoch_utc))
-        ephemeris = sample_moon_centered_ephemeris(et0, t_ephem_s)
-        xforms = sample_j2000_to_itrf93_transforms(et0, t_eval_s)
-        truth = propagate_truth_with_ephemeris(
-            t_eval_s,
-            x0_mci,
-            mu_moon,
-            mu_earth,
-            mu_sun,
-            ephemeris,
-            rtol=args.rtol,
-            atol=args.atol,
-        )
-        station_by_name = {station.name: station for station in range_rate_stations()}
-        stations = tuple(station_by_name[name] for name in args.stations)
-        visibility_config = VisibilityConfig(
-            r_moon_mean_m=float(initial["r_moon_mean_m"]),
-            earth_rotation_rad_s=7.292115e-5,
-            epoch_utc=epoch_utc,
-            min_elevation_deg=args.min_elevation_deg,
-        )
-        seg_starts, seg_ends, vis_mask_raw, net_vis_filled = analyze_visibility_gap_with_transforms(
-            t_eval_s,
-            truth,
-            stations,
-            ephemeris.earth_position,
-            xforms,
-            args.max_gap_s,
-            visibility_config,
-        )
-        physics = RangeRatePhysicsConfig(
-            mode="two_way_counted_doppler",
-            count_interval_s=args.count_interval_s,
-            output_unit="mps_equivalent",
-            local_state_model=args.local_state_model,
-        )
-        arcs = build_measurement_arcs(
-            "range_rate",
-            t_eval_s,
-            truth,
-            seg_starts,
-            seg_ends,
-            vis_mask_raw,
-            stations,
-            ephemeris.earth_position,
-            ephemeris.earth_velocity,
-            et0,
-            noise=args.noise,
-            rng=np.random.default_rng(args.seed + 1),
-            min_samples=args.min_samples,
-            range_rate_physics=physics,
-        )
-        arcs = _trim_two_way_boundary_observations(arcs, physics)
-    finally:
-        spice.kclear()
+    et0 = float(spice.str2et(epoch_utc))
+    ephemeris = sample_moon_centered_ephemeris(et0, t_ephem_s)
+    xforms = sample_j2000_to_itrf93_transforms(et0, t_eval_s)
+    truth = propagate_truth_with_ephemeris(
+        t_eval_s,
+        x0_mci,
+        mu_moon,
+        mu_earth,
+        mu_sun,
+        ephemeris,
+        rtol=args.rtol,
+        atol=args.atol,
+    )
+    station_by_name = {station.name: station for station in range_rate_stations()}
+    stations = tuple(station_by_name[name] for name in args.stations)
+    visibility_config = VisibilityConfig(
+        r_moon_mean_m=float(initial["r_moon_mean_m"]),
+        earth_rotation_rad_s=7.292115e-5,
+        epoch_utc=epoch_utc,
+        min_elevation_deg=args.min_elevation_deg,
+    )
+    seg_starts, seg_ends, vis_mask_raw, net_vis_filled = analyze_visibility_gap_with_transforms(
+        t_eval_s,
+        truth,
+        stations,
+        ephemeris.earth_position,
+        xforms,
+        args.max_gap_s,
+        visibility_config,
+    )
+    physics = RangeRatePhysicsConfig(
+        mode="two_way_counted_doppler",
+        count_interval_s=args.count_interval_s,
+        output_unit="mps_equivalent",
+        local_state_model=args.local_state_model,
+    )
+    arcs = build_measurement_arcs(
+        "range_rate",
+        t_eval_s,
+        truth,
+        seg_starts,
+        seg_ends,
+        vis_mask_raw,
+        stations,
+        ephemeris.earth_position,
+        ephemeris.earth_velocity,
+        et0,
+        noise=args.noise,
+        rng=np.random.default_rng(args.seed + 1),
+        min_samples=args.min_samples,
+        range_rate_physics=physics,
+    )
+    arcs = _trim_two_way_boundary_observations(arcs, physics)
 
     return {
         "mu_moon": mu_moon,

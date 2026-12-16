@@ -3,19 +3,22 @@
 Build reproducible lunar tracking experiments, fit orbital states, and inspect
 recorded runs in a native desktop workspace.
 
+**Where the project stands:** the [project status](../validation/project-status.md) page gives
+the current branch and release, test results, gate verdicts and known limits.
+
 **Start here:** [Run a data-free OD fit](../tutorials/quickstart.md) ·
 [Explore the results](../research/results-gallery.md) ·
 [Try the desktop tutorial](../tutorials/desktop.md) ·
 [Check supported combinations](../validation/support-matrix.md)
 
-![Lunar OD desktop workspace with a focused analysis chart](../images/desktop-recorded-analysis.png)
+![The Çözüm page of the Lunar OD desktop with the recorded tutorial run](../images/pages/console-1440x900-workspace.png)
 
 ## Two ways to use the project
 
 | Python library | Windows desktop |
 |---|---|
 | Configure and reproduce numerical experiments from scripts | Configure scenarios, monitor execution and compare recorded runs |
-| Install with `python -m pip install -e .` | Extract the Windows portable ZIP and open `LunarOD.cmd`, or use source setup |
+| Install with `python -m pip install -e .` | Use source setup for the pages shown here. The portable ZIP with `LunarOD.cmd` is an older build |
 | Start with the seeded batch-fit tutorial | Follow the [desktop walkthrough](../tutorials/desktop.md) |
 
 ## Evidence you can inspect
@@ -27,8 +30,12 @@ explains what CI checks and where research qualification begins. The
 The [paired three-estimator experiment](../research/paired-benchmark.md) publishes
 64 seeded trials, raw inputs, error distributions and solver-termination limits.
 
-The project is research software. Its main evidence is synthetic and does not
-establish flight qualification or real-mission navigation accuracy.
+The [external cross-validation](../validation/external_cross_validation.md) compares the
+dynamics and the two-way observables with Orekit.
+
+The project is research software. Its main evidence is synthetic. One real LRO arc met its
+fit limits and two GRAIL arcs did not. This does not establish flight qualification or
+real-mission navigation accuracy.
 
 ## Reuse and citation
 

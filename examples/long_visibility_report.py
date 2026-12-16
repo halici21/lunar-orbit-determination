@@ -4,9 +4,9 @@ This script uses the MATLAB-exported initial-state fixture as the golden
 starting point, then propagates a longer truth trajectory with Python dynamics
 and SPICE Earth/Sun ephemerides.
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/long_visibility_report.py
+    python examples/long_visibility_report.py
 """
 
 from __future__ import annotations
@@ -30,9 +30,11 @@ from lunar_od import (  # noqa: E402
     write_visibility_summary_csv,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def main() -> None:
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     if not fixture_path.is_file():
         raise FileNotFoundError(f"Fixture not found: {fixture_path}")
 
@@ -100,7 +102,7 @@ def main() -> None:
         ],
     }
 
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     for case_name, station_names in cases.items():
         _run_case(
             case_name,

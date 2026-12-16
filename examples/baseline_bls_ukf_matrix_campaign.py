@@ -6,10 +6,10 @@ thesis-facing campaign surfaces:
 - Gaussian Monte Carlo over multiple measurement/cold-start seeds.
 - Initial-error scale sweep over 0.5x / 1x / 2x / 4x style cases.
 
-Run from the project root, for example:
+Run from the repository root, for example:
 
-    python python_port/examples/baseline_bls_ukf_matrix_campaign.py --campaign gaussian_mc --num-seeds 20
-    python python_port/examples/baseline_bls_ukf_matrix_campaign.py --campaign initial_sweep
+    python examples/baseline_bls_ukf_matrix_campaign.py --campaign gaussian_mc --num-seeds 20
+    python examples/baseline_bls_ukf_matrix_campaign.py --campaign initial_sweep
 """
 
 from __future__ import annotations
@@ -42,10 +42,12 @@ from baseline_bls_ukf_comparison import (  # noqa: E402
     _scenario_reduced_chi_square,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def main() -> None:
     args = _parse_args()
-    out_dir = Path("python_port") / "results" / "baseline_bls_ukf_matrix"
+    out_dir = ROOT / "results" / "baseline_bls_ukf_matrix"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = _suffix(args)

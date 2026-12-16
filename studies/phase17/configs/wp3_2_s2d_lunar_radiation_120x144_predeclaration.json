@@ -1,0 +1,38 @@
+{
+  "study": "F3 WP3.2 S2-D: Sun-aligned LRP cap quadrature with 120 rings x 144 azimuth nodes",
+  "date": "2026-12-12",
+  "written": "2026-12-12, after the S2-C results (report studies/phase17/reports/wp3_2_s2b_lunar_radiation_basis.md section 6, NOT QUALIFIED: C_G4 dense 4.33e-4) and before any S2-D code change, test change or gate number. Already seen: the exploratory S2-C diagnostic evaluated 120 x 144 on the 8 worst of the 200 L_G2 samples (worst 8.8e-5). Because of that, the dense gate also runs on a fresh sample set no rule has been evaluated on",
+  "base": "branch fix/lunar-radiation-sun-basis at a8199ef (S2-C, draft PR #178)",
+  "scope_decision": "owner choice 2026-12-12 (chat): option (a) of S2-C, 120 x 144",
+  "question": "With the Sun-aligned basis, 120 rings and 144 azimuth nodes, does the LRP quadrature meet the 3e-4 accuracy requirement on the seen dense set and on a fresh dense set, while staying continuous, mirror-symmetric and exactly differentiated?",
+  "change": {
+    "code": "src/lunar_od/lunar_radiation.py: LunarRadiationOptions.n_theta default 60 -> 120; provenance text names 120 x 144; basis, n_phi = 144 and _SUN_LINE_SIN unchanged",
+    "unchanged": "radiance model, LRP opt-in (paths without lunar_radiation unchanged by construction), the C6 study script"
+  },
+  "gates": {
+    "D_G1_MIRROR_SYMMETRY": "as C_G1: L_G2 samples (200, seed 20261110), |g . m| <= 1e-13 |g|",
+    "D_G2_SWITCH_CONTINUITY": "as C_G2: 50 cases (seed 20261212), +-1 mm, residual after the linear term <= 1e-12 |g|",
+    "D_G3_GRADIENT": "as C_G3: complex step <= 1e-10, reference value vs production <= 1e-12, numba vs py_func <= 1e-12",
+    "D_G4_ACCURACY": "(a) L_G3 axis cases (closed forms <= 1e-10, subsolar transverse <= 1e-12) and the 21-point grid <= 3e-4; (d) the 200 L_G2 samples (seen) against the adaptive cap integral, worst <= 3e-4; (e) a fresh set of 200 samples drawn by make_samples(seed=20261213) (same distribution, never evaluated), worst <= 3e-4",
+    "D_G6_REGRESSION": "tests/test_wp3_2_lunar_radiation.py with LUNAR_OD_RUN_SLOW_TESTS=1 (L_G6 marker rule applied), tests/test_wp3_2_lunar_radiation_transport.py, tests/test_wp3_2_s5_replication.py, tests/test_xfail_amendment_trace.py, tests/test_wp3_1_force_terms.py, tests/test_phase_c6_lunar_radiation.py pass; the commit tier passes except the known local environment failure test_cold_start_parallel_matches_serial (fails identically on unchanged main here); tools/check_repository.py passes"
+  },
+  "not_gates": {
+    "B_G3_near_line": "unchanged from S2-C: rounding-limited, measured and reported, open owner item",
+    "C6_distance": "dropped in S2-C (amendment log 2026-12-12)"
+  },
+  "informational": {
+    "dense_comparison": "C6 (60 x 72 seed) and S2-C (60 x 144 Sun-aligned) on both dense sets",
+    "cost": "kernel time per call (value; value and gradient) for 60 x 144 and 120 x 144",
+    "L_G6": "the four cases re-run; the S2-B marker rule applies: a passing case loses its strict xfail and the amendment log records it"
+  },
+  "expectations": "stated before the run, not gates: D_G1 ~1e-15; D_G2 ~1e-14; D_G3 ~1e-14; D_G4(d) and (e) worst ~1e-4 (the 8 diagnosed samples gave <= 8.8e-5; other samples may be worse); cost ~2x S2-C (~4x C6); L_G6 all four within limits",
+  "reject_if": "if any D_G gate fails, S2-D is reported as computed and not offered for merge",
+  "outputs": {
+    "module": "src/lunar_od/lunar_radiation.py",
+    "tests": "tests/test_wp3_2_lunar_radiation.py",
+    "script": "studies/phase17/scripts/wp3_2_s2d_gates.py",
+    "results": "studies/phase17/results/wp3_2_s2d_gates.json",
+    "report": "section 7 of studies/phase17/reports/wp3_2_s2b_lunar_radiation_basis.md",
+    "records_if_qualified": "docs/assurance/amendment-log.md, docs/assurance/assumptions-and-limits.md item 15, docs/changelog.md"
+  }
+}

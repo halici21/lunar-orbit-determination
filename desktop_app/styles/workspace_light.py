@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from styles.theme import C
+from styles.tokens import STATUS_SPECS, TYPE_SCALE_PX, status_color
 
 UI_FONT = "'Segoe UI Variable Text', 'Segoe UI'"
 DISPLAY_FONT = "'Segoe UI Variable Display', 'Segoe UI'"
@@ -60,13 +61,11 @@ def workspace_stylesheet():
     check = _icon("check", C.ON_ACCENT)
     return f"""
 QWidget {{ background:{C.BG_DEEP}; color:{C.TEXT_PRIMARY}; font-family:{UI_FONT}; font-size:13px; }}
-QWidget#actionBar {{ border-top:1px solid {C.BORDER_MAIN}; }}
 QLabel {{ background:transparent; }}
 QFrame#workspaceBar {{background:{C.BG_PANEL}; border-bottom:1px solid {C.BORDER_MAIN};}}
 QFrame#sidebarFrame {{background:{C.BG_SIDEBAR}; border-right:1px solid {C.BORDER_MAIN};}}
 QWidget#navWidget, QScrollArea#navScrollArea {{background:{C.BG_SIDEBAR};}}
 QFrame#pageHeaderFrame {{background:{C.BG_DEEP}; border-bottom:1px solid {C.BORDER_MAIN};}}
-QFrame#workspaceScenarioSummary {{background:{C.BG_PANEL}; border:1px solid {C.BORDER_MAIN}; border-radius:8px;}}
 QLabel#workspaceSummaryTitle {{color:{C.TEXT_PRIMARY}; font-weight:600; font-size:15px;}}
 QLabel#workspaceMark {{color:{C.NAV_ACTIVE}; font-size:19px; font-weight:700;}}
 QLabel#brandTitleLabel {{color:{C.TEXT_PRIMARY}; font-size:17px; font-weight:650;}}
@@ -74,8 +73,8 @@ QLabel#pageTitleLabel {{color:{C.TEXT_PRIMARY}; font-family:{DISPLAY_FONT}; font
 QLabel#pageSubLabel {{color:{C.TEXT_MUTED}; font-size:12px;}}
 QLabel[role="navSection"] {{color:{C.TEXT_MUTED}; font-family:{MONO_FONT}; font-size:10px; padding:9px 8px 4px;}}
 QPushButton#workspaceNavButton {{
-    text-align:left; padding:5px 8px; min-height:23px; border:1px solid transparent;
-    border-radius:6px; color:{C.TEXT_SECONDARY}; background:transparent;
+    text-align:left; padding:6px 12px; min-height:24px; border:1px solid transparent;
+    border-radius:8px; color:{C.TEXT_SECONDARY}; background:transparent;
 }}
 QPushButton#workspaceNavButton:hover {{background:{C.BG_HOVER}; color:{C.TEXT_PRIMARY};}}
 QPushButton#workspaceNavButton:checked {{
@@ -86,7 +85,7 @@ QLabel#workspaceTitle, QLabel#consoleTitle {{ font-family:{DISPLAY_FONT}; font-s
 QLabel#detailHeading {{ font-size:14px; font-weight:600; }}
 QLabel#selectionValue {{ font-size:26px; font-family:{MONO_FONT}; }}
 
-QPushButton {{ background:transparent; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; border-radius:8px; padding:6px 14px; min-height:20px; font-weight:normal; }}
+QPushButton {{ background:transparent; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; border-radius:10px; padding:6px 16px; min-height:20px; font-weight:normal; }}
 QPushButton:hover {{ background:{C.BG_HOVER}; border-color:{C.TEXT_MUTED}; }}
 QPushButton:pressed {{ background:{C.BG_ACTIVE}; }}
 QPushButton:checked {{ background:{C.BG_ACTIVE}; color:{C.NAV_ACTIVE_FG}; border-color:{C.NAV_ACTIVE}; }}
@@ -96,21 +95,21 @@ QPushButton[primary="true"] {{ color:{C.ON_ACCENT}; background:{C.NAV_ACTIVE}; b
 QPushButton[primary="true"]:hover {{ background:{C.NAV_ACTIVE_FG}; border-color:{C.NAV_ACTIVE_FG}; }}
 QPushButton[primary="true"]:disabled {{ color:{C.TEXT_MUTED}; background:{C.BG_PANEL}; border-color:{C.BORDER_MAIN}; }}
 
-QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {{ background:{C.BG_FIELD}; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; border-radius:8px; padding:5px 10px; min-height:22px; selection-background-color:{C.BG_ACTIVE}; selection-color:{C.TEXT_PRIMARY}; }}
-QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {{ border-color:{C.TEXT_MUTED}; }}
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {{ border-color:{C.NAV_ACTIVE}; }}
-QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {{ color:{C.TEXT_MUTED}; border-color:{C.BORDER_MAIN}; }}
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateTimeEdit {{ background:{C.BG_FIELD}; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; border-radius:8px; padding:5px 10px; min-height:22px; selection-background-color:{C.BG_ACTIVE}; selection-color:{C.TEXT_PRIMARY}; }}
+QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover, QDateTimeEdit:hover {{ border-color:{C.TEXT_MUTED}; }}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateTimeEdit:focus {{ border-color:{C.NAV_ACTIVE}; }}
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QDateTimeEdit:disabled {{ color:{C.TEXT_MUTED}; border-color:{C.BORDER_MAIN}; }}
 QLineEdit[readOnly="true"] {{ background:transparent; border-color:{C.BORDER_MAIN}; color:{C.TEXT_SECONDARY}; }}
 QComboBox {{ padding-right:28px; }}
 QComboBox::drop-down {{ border:0; width:26px; subcontrol-origin:padding; subcontrol-position:center right; }}
 QComboBox::down-arrow {{ image:url("{down}"); width:14px; height:14px; }}
 QComboBox QAbstractItemView {{ background:{C.BG_PANEL}; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; padding:4px; outline:0; selection-background-color:{C.BG_ACTIVE}; selection-color:{C.TEXT_PRIMARY}; }}
-QSpinBox, QDoubleSpinBox {{ padding-right:24px; }}
-QSpinBox::up-button, QDoubleSpinBox::up-button {{ subcontrol-origin:border; subcontrol-position:top right; width:22px; border:0; background:transparent; }}
-QSpinBox::down-button, QDoubleSpinBox::down-button {{ subcontrol-origin:border; subcontrol-position:bottom right; width:22px; border:0; background:transparent; }}
-QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{ image:url("{up}"); width:11px; height:11px; }}
-QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{ image:url("{down}"); width:11px; height:11px; }}
-QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {{ background:{C.BG_HOVER}; border-radius:6px; }}
+QSpinBox, QDoubleSpinBox, QDateTimeEdit {{ padding-right:24px; }}
+QSpinBox::up-button, QDoubleSpinBox::up-button, QDateTimeEdit::up-button {{ subcontrol-origin:border; subcontrol-position:top right; width:22px; border:0; background:transparent; }}
+QSpinBox::down-button, QDoubleSpinBox::down-button, QDateTimeEdit::down-button {{ subcontrol-origin:border; subcontrol-position:bottom right; width:22px; border:0; background:transparent; }}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow, QDateTimeEdit::up-arrow {{ image:url("{up}"); width:11px; height:11px; }}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QDateTimeEdit::down-arrow {{ image:url("{down}"); width:11px; height:11px; }}
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover, QDateTimeEdit::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover, QDateTimeEdit::down-button:hover {{ background:{C.BG_HOVER}; border-radius:6px; }}
 
 QCheckBox {{ spacing:8px; background:transparent; }}
 QCheckBox::indicator {{ width:16px; height:16px; border:1px solid {C.BORDER_MID}; border-radius:4px; background:{C.BG_FIELD}; }}
@@ -155,27 +154,64 @@ QSlider::groove:horizontal {{ background:{C.BORDER_MID}; height:3px; border-radi
 QSlider::sub-page:horizontal {{ background:{C.NAV_ACTIVE}; height:3px; border-radius:1px; }}
 QSlider::handle:horizontal {{ background:{C.NAV_ACTIVE}; width:14px; height:14px; margin:-6px 0; border-radius:7px; }}
 QSlider::handle:horizontal:focus {{ background:{C.BG_DEEP}; border:2px solid {C.NAV_ACTIVE}; width:10px; height:10px; margin:-6px 0; }}
-QToolTip {{ background:{C.BG_PANEL}; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; border-radius:6px; padding:6px 8px; }}
+QToolTip {{ background:{C.BG_PANEL}; color:{C.TEXT_PRIMARY}; border:1px solid {C.BORDER_MID}; border-radius:8px; padding:6px 10px; }}
 QMenuBar {{ background:{C.BG_DEEP}; color:{C.TEXT_SECONDARY}; border-bottom:1px solid {C.BORDER_MAIN}; }}
 QMenuBar::item {{ padding:5px 10px; background:transparent; }}
 QMenuBar::item:selected {{ background:{C.BG_HOVER}; color:{C.TEXT_PRIMARY}; }}
-QMenu {{ background:{C.BG_PANEL}; border:1px solid {C.BORDER_MID}; padding:4px; }}
+QMenu {{ background:{C.BG_PANEL}; border:1px solid {C.BORDER_MID}; border-radius:10px; padding:6px; }}
 QMenu::item {{ padding:6px 18px; border-radius:6px; }}
 QMenu::item:selected {{ background:{C.BG_ACTIVE}; }}
 QStatusBar {{ background:{C.BG_DEEP}; color:{C.TEXT_MUTED}; border-top:1px solid {C.BORDER_MAIN}; }}
 QToolBar {{ background:transparent; border:none; }}
 QToolButton {{ color:{C.TEXT_SECONDARY}; background:transparent; border-radius:6px; padding:3px; }}
 QToolButton:hover {{ background:{C.BG_HOVER}; }}
+QTabBar QToolButton {{ background:{C.BG_DEEP}; border-radius:0; }}
 QDialog, QMessageBox {{ background:{C.BG_PANEL}; }}
 
 QLabel[role="caption"] {{ color:{C.TEXT_MUTED}; font-size:12px; }}
 QLabel[role="eyebrow"] {{ color:{C.NAV_ACTIVE}; font-size:11px; font-weight:600; letter-spacing:1px; }}
 QLabel[role="placeholder"] {{ color:{C.TEXT_MUTED}; font-size:13px; }}
-QLabel[role="summary"] {{ background:{C.BG_PANEL}; border:1px solid {C.BORDER_MAIN}; border-radius:10px; padding:12px 16px; color:{C.TEXT_SECONDARY}; }}
+QLabel[role="summary"] {{ background:{C.BG_PANEL}; border:1px solid {C.BORDER_MAIN}; border-radius:12px; padding:12px 16px; color:{C.TEXT_SECONDARY}; }}
 QPlainTextEdit[role="log"] {{ color:{C.TEXT_SECONDARY}; font-family:{MONO_FONT}; font-size:11px; border-radius:8px; padding:6px; }}
 QPushButton[role="disclosure"] {{ background:transparent; border:0; text-align:left; padding:6px 0; color:{C.TEXT_MUTED}; }}
 QPushButton[role="disclosure"]:hover {{ color:{C.TEXT_PRIMARY}; background:transparent; }}
 QPushButton[role="disclosure"]:focus {{ border:0; color:{C.NAV_ACTIVE_FG}; }}
 QPushButton[role="danger"] {{ color:{C.RED}; border-color:{C.RED}; }}
 QPushButton[role="danger"]:disabled {{ color:{C.TEXT_MUTED}; border-color:{C.BORDER_MAIN}; }}
+""" + _component_stylesheet()
+
+
+def _component_stylesheet():
+    """Roles of the D1 components (status_pill, readouts, states, time_plot) and the D2 shell
+    (context_bar, bottom_drawer), the test archive (tier_evidence_strip) and the D5 Senaryo form
+    (step_section, and the ``invalid`` property of a field that a validation message names)."""
+    pills = "".join(
+        f'QLabel[role="statusPill"][status="{status.value}"] {{ color:{status_color(status, C.DARK)}; '
+        f'border-color:{status_color(status, C.DARK)}; }}\n'
+        for status in STATUS_SPECS)
+    t = TYPE_SCALE_PX
+    return f"""
+QLabel[role="statusPill"] {{ border:1px solid {C.BORDER_MID}; border-radius:10px; padding:1px 8px; font-size:{t['caption']}px; }}
+{pills}QLabel[role="readoutLabel"] {{ color:{C.TEXT_MUTED}; font-size:{t['caption']}px; }}
+QLabel[role="heroValue"] {{ color:{C.TEXT_PRIMARY}; font-family:{MONO_FONT}; font-size:{t['hero']}px; }}
+QLabel[role="metricValue"] {{ color:{C.TEXT_PRIMARY}; font-family:{MONO_FONT}; font-size:{t['section']}px; }}
+QLabel[role="readoutUnit"] {{ color:{C.TEXT_SECONDARY}; font-size:{t['body']}px; }}
+QLabel[role="readoutContext"] {{ color:{C.TEXT_MUTED}; font-size:{t['caption']}px; }}
+QLabel[role="stateTitle"] {{ color:{C.TEXT_PRIMARY}; font-size:{t['section']}px; font-weight:600; }}
+QLabel[role="stateText"] {{ color:{C.TEXT_SECONDARY}; font-size:{t['body']}px; }}
+QFrame[role="errorPanel"] {{ border:1px solid {status_color("fail", C.DARK)}; border-radius:8px; }}
+QPushButton[role="contextBar"] {{ text-align:left; padding:2px 8px; border:1px solid transparent; border-radius:4px;
+    color:{C.TEXT_SECONDARY}; background:transparent; font-size:{t['caption']}px; min-height:0; }}
+QPushButton[role="contextBar"]:hover {{ border-color:{C.BORDER_MID}; color:{C.TEXT_PRIMARY}; }}
+QPushButton[role="contextBar"]:disabled {{ color:{C.TEXT_MUTED}; }}
+QFrame[role="bottomDrawer"] {{ border-top:1px solid {C.BORDER_MAIN}; background:{C.BG_PANEL}; }}
+QFrame[role="tierStrip"] {{ background:{C.BG_PANEL}; border:1px solid {C.BORDER_MAIN}; border-radius:12px; }}
+QFrame[role="navIndicator"] {{ background:{C.NAV_ACTIVE}; border:0; border-radius:1px; }}
+QFrame[role="stepSection"] {{ border:0; border-top:1px solid {C.BORDER_MAIN}; background:transparent; }}
+QPushButton[role="stepHeader"] {{ text-align:left; border:0; background:transparent; padding:10px 0 2px 0; min-height:0;
+    color:{C.TEXT_PRIMARY}; font-size:{t['section']}px; font-weight:600; }}
+QPushButton[role="stepHeader"]:hover, QPushButton[role="stepHeader"]:focus {{ color:{C.NAV_ACTIVE}; background:transparent; border:0; }}
+QLineEdit[invalid="true"], QComboBox[invalid="true"], QSpinBox[invalid="true"], QDoubleSpinBox[invalid="true"] {{
+    border:1px solid {status_color("fail", C.DARK)}; }}
+QCheckBox[invalid="true"] {{ color:{status_color("fail", C.DARK)}; }}
 """

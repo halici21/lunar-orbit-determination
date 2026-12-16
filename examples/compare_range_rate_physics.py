@@ -1,15 +1,15 @@
 """Compare instantaneous geometric RR and simplified two-way counted Doppler.
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/compare_range_rate_physics.py
+    python examples/compare_range_rate_physics.py
 
 Outputs:
 
-- python_port/results/range_rate_physics_comparison.csv
-- python_port/results/range_rate_physics_residual_mismatch.csv
-- python_port/results/range_rate_physics_comparison_summary.csv
-- python_port/results/range_rate_physics_comparison.png
+- results/range_rate_physics_comparison.csv
+- results/range_rate_physics_residual_mismatch.csv
+- results/range_rate_physics_comparison_summary.csv
+- results/range_rate_physics_comparison.png
 """
 
 from __future__ import annotations
@@ -35,10 +35,12 @@ from lunar_od import (  # noqa: E402
     sample_moon_centered_ephemeris,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def main() -> None:
     args = _parse_args()
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     if not fixture_path.is_file():
         raise FileNotFoundError(f"Fixture not found: {fixture_path}")
 
@@ -118,24 +120,25 @@ def main() -> None:
                 bias_rr_mps=args.bias_rr_mps,
             )
             two_way_cases.append((count_interval_s, two_way_obs, two_way_pass_geo))
+
+        rows = []
+        mismatch_rows = []
+        for count_interval_s, two_way_obs, two_way_pass_geo in two_way_cases:
+            rows.extend(_comparison_rows(geometric_obs, two_way_obs, stations, count_interval_s))
+            mismatch_rows.extend(
+                _mismatch_rows(
+                    state_history,
+                    two_way_obs,
+                    geometric_pass_geo,
+                    two_way_pass_geo,
+                    stations,
+                    count_interval_s,
+                )
+            )
     finally:
         spice.kclear()
 
-    rows = []
-    mismatch_rows = []
-    for count_interval_s, two_way_obs, two_way_pass_geo in two_way_cases:
-        rows.extend(_comparison_rows(geometric_obs, two_way_obs, stations, count_interval_s))
-        mismatch_rows.extend(
-            _mismatch_rows(
-                state_history,
-                two_way_obs,
-                geometric_pass_geo,
-                two_way_pass_geo,
-                stations,
-                count_interval_s,
-            )
-        )
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     detail_csv = _write_detail_csv(rows, out_dir / f"{args.output_prefix}_comparison.csv")
     mismatch_csv = _write_mismatch_csv(mismatch_rows, out_dir / f"{args.output_prefix}_residual_mismatch.csv")
@@ -184,7 +187,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-prefix",
         default="range_rate_physics",
-        help="Prefix for result filenames in python_port/results.",
+        help="Prefix for result filenames in results/.",
     )
     parser.add_argument(
         "--stations",

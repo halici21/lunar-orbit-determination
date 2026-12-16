@@ -1,8 +1,8 @@
 """Compare GST visibility against SPICE ITRF93-transform visibility.
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/compare_visibility_models.py
+    python examples/compare_visibility_models.py
 """
 
 from __future__ import annotations
@@ -26,9 +26,11 @@ from lunar_od import (  # noqa: E402
     sample_moon_centered_ephemeris,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def main() -> None:
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     if not fixture_path.is_file():
         raise FileNotFoundError(f"Fixture not found: {fixture_path}")
 
@@ -102,7 +104,7 @@ def main() -> None:
         config,
     )
 
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = out_dir / "visibility_gst_vs_spice_summary.csv"
     png_path = out_dir / "visibility_gst_vs_spice_comparison.png"

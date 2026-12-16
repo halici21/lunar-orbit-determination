@@ -1,0 +1,142 @@
+{
+  "schema": "lunar-od-environment-v1",
+  "checked_at": "2026-12-15T15:17:10.142977+00:00",
+  "ready": true,
+  "python_executable": "python.exe",
+  "kernel_dir": "D:\\spice\\kernels",
+  "searched_paths": [
+    "D:\\spice\\kernels"
+  ],
+  "duration_h": null,
+  "checks": [
+    {
+      "name": "Python",
+      "status": "ok",
+      "detail": "3.13.2 / 64 bit · doğrulanmış profil: 3.13 / 64 bit"
+    },
+    {
+      "name": "numpy",
+      "status": "ok",
+      "detail": "2.4.3 · referans: 2.4.3"
+    },
+    {
+      "name": "scipy",
+      "status": "ok",
+      "detail": "1.17.1 · referans: 1.17.1"
+    },
+    {
+      "name": "numba",
+      "status": "ok",
+      "detail": "0.65.1 · referans: 0.65.1"
+    },
+    {
+      "name": "spiceypy",
+      "status": "ok",
+      "detail": "8.2.0 · referans: 8.2.0"
+    },
+    {
+      "name": "matplotlib",
+      "status": "ok",
+      "detail": "3.10.7 · referans: 3.10.7"
+    },
+    {
+      "name": "pandas",
+      "status": "ok",
+      "detail": "3.0.6 · referans: 3.0.6"
+    },
+    {
+      "name": "pyqtgraph",
+      "status": "ok",
+      "detail": "0.14.0 · referans: 0.14.0"
+    },
+    {
+      "name": "h5py",
+      "status": "ok",
+      "detail": "3.16.0 · referans: 3.16.0"
+    },
+    {
+      "name": "PyQt5",
+      "status": "ok",
+      "detail": "5.15.11 · referans: 5.15.11"
+    },
+    {
+      "name": "Kernel klasörü",
+      "status": "ok",
+      "detail": "D:\\spice\\kernels"
+    },
+    {
+      "name": "SPICE yükleme / örnek epoklar",
+      "status": "ok",
+      "detail": "UTC 2027-03-02 23:32:37 · 0–0 sa · 1 epok. Earth/Sun, ITRF93, DE421 ve DE440 sorguları geçti. Bu kontrol bütün epokların kapsamını veya çözüm yakınsamasını doğrulamaz."
+    }
+  ],
+  "kernels": [
+    {
+      "name": "naif0012.tls.txt",
+      "status": "ok",
+      "detail": "5,257 bayt · okunabilir",
+      "size_bytes": 5257
+    },
+    {
+      "name": "moon_de440_220930.txt",
+      "status": "ok",
+      "detail": "19,571 bayt · okunabilir",
+      "size_bytes": 19571
+    },
+    {
+      "name": "moon_pa_de440_200625.bpc",
+      "status": "ok",
+      "detail": "12,863,488 bayt · okunabilir",
+      "size_bytes": 12863488
+    },
+    {
+      "name": "de440.bsp",
+      "status": "ok",
+      "detail": "119,799,808 bayt · okunabilir",
+      "size_bytes": 119799808
+    },
+    {
+      "name": "earth_assoc_itrf93.tf.txt",
+      "status": "ok",
+      "detail": "7,522 bayt · okunabilir",
+      "size_bytes": 7522
+    },
+    {
+      "name": "moon_080317.tf.txt",
+      "status": "ok",
+      "detail": "21,437 bayt · okunabilir",
+      "size_bytes": 21437
+    },
+    {
+      "name": "earth_000101_270128_261102.bpc",
+      "status": "ok",
+      "detail": "5,157,888 bayt · okunabilir",
+      "size_bytes": 5157888
+    },
+    {
+      "name": "earth_2025_250826_2125_predict.bpc",
+      "status": "ok",
+      "detail": "19,179,520 bayt · okunabilir",
+      "size_bytes": 19179520
+    },
+    {
+      "name": "moon_pa_de421_1900-2050.bpc",
+      "status": "ok",
+      "detail": "1,770,496 bayt · okunabilir",
+      "size_bytes": 1770496
+    },
+    {
+      "name": "gm_de440.tpc",
+      "status": "ok",
+      "detail": "12,406 bayt · okunabilir",
+      "size_bytes": 12406
+    },
+    {
+      "name": "pck00010.tpc.txt",
+      "status": "ok",
+      "detail": "126,143 bayt · okunabilir",
+      "size_bytes": 126143
+    }
+  ],
+  "recording_note": "Output of desktop_app/environment_probe.py on the reference machine, used by tools/capture_desktop_pages.py. Folder paths are replaced by neutral names."
+}

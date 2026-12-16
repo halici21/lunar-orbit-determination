@@ -1,0 +1,2 @@
+update_id,arc_id,t_s,station_id,position_error_m,velocity_error_mps,normalized_nis,accepted,operational_success,stop_reason,observed_station_ids,start_s,end_s,x_m,y_m,z_m,vx_mps,vy_mps,vz_mps
+1,1,0.0,,38.79946128007431,0.02119834437216842,,,,STATIONARY,"103,105,126",0.0,0.0,533712.4442221301,739073.0906396512,-1516166.2794509297,1575.100265918932,34.608373846812825,564.7153977817602

@@ -5,7 +5,8 @@ for dependency-update review, the library platform matrix and release gates.
 
 Use main as the current development base. Keep changes focused and describe
 their purpose, affected behavior, commands run and required external data.
-Use a small pull request for review.
+Use a small pull request for review. Report a vulnerability as the
+[security policy](SECURITY.md) says, not in a public issue.
 
 `main` is the integration branch. Use a short-lived branch for a focused change;
 merge after required CI checks, then delete the merged branch. The
@@ -39,7 +40,9 @@ Do not loosen an assertion or update a frozen hash simply to make tests pass.
 
 For UI work, keep long calculations off the UI thread, preserve typed settings,
 source identity and stored epochs, and exercise cancellation/error paths.
-Process completion and operational success must remain distinct.
+Process completion and operational success must remain distinct. When a page changes on
+purpose, look at `python tools/capture_desktop_pages.py --check`, then replace the
+[captures](../docs/images/README.md) with `--update` in the same change.
 
 ## Files and evidence
 
@@ -50,6 +53,10 @@ and provenance before proposing such a change.
 
 Add a saved config, seed, code identity and input provenance for claimed numerical
 results. State missing inputs and qualification limits explicitly.
+
+A pull request that closes a phase gate, changes a main verdict or publishes a release also
+[updates the home page](../docs/development/maintenance.md#keep-the-home-page-current): the
+README status table and the project status page.
 
 ## Report a problem
 

@@ -16,6 +16,7 @@ def main():
     parser.add_argument("--state-step-s", type=float, default=600.0)
     parser.add_argument("--ephemeris-step-s", type=float, default=3600.0)
     parser.add_argument("--output-dir")
+    parser.add_argument("--epoch-utc")
     args = parser.parse_args()
     from desktop_app.services.environment_readiness import inspect_environment
     report = inspect_environment(**vars(args))

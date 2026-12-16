@@ -13,7 +13,7 @@ Durum tarihi: 2026-12-12, `origin/main` `b74129a`.
 |---|---|---|---|
 | SRS | Software Requirements Specification (ECSS-E-ST-40C); NPR 7150.2 SWE-050 | [requirements.md](requirements.md) | Var. Gereksinimler kimlikli. Her satır bir doğrulama yöntemi (T/A/I/D) ve bir WP taşır. |
 | ICD | Interface Control Document (ECSS-E-ST-40C) | [docs/development/icd.md](../development/icd.md) | WP8.3 ile eklendi. Giriş ve çıkış formatlarını, birimleri, epoch zaman ölçeklerini ve çerçeveleri listeler. |
-| SVVP | Software Verification and Validation Plan | [vv-program.md](vv-program.md) ve [test-levels.md](test-levels.md) | Var. `vv-program.md` fazları ve iş paketlerini verir. `test-levels.md` test seviyelerini ve CI kadansını verir. |
+| SVVP | Software Verification and Validation Plan | [vv-program.md](../plans/active/vv-program.md) ve [test-levels.md](test-levels.md) | Var. `vv-program.md` fazları ve iş paketlerini verir. `test-levels.md` test seviyelerini ve CI kadansını verir. |
 | SVR | Software Verification Report (ECSS-E-ST-40C); NPR 7150.2 SWE-052 | [verification-matrix.csv](verification-matrix.csv) | Var, elle tutulur. Bir üreteç yok. Aşağıdaki "SVR" bölümüne bakın. |
 
 ECSS-E-ST-40C SVVP rolünü iki belgeye böler: doğrulama planı ve geçerleme planı. Bu depo iki

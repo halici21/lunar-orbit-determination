@@ -8,9 +8,9 @@ This is a final sanity check for the two-way counted Doppler path:
 - two-way counted Doppler range-rate measurements
 - SRIF cold and hot-start OD
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/quick_two_way_spice_campaign.py
+    python examples/quick_two_way_spice_campaign.py
 """
 
 from __future__ import annotations
@@ -41,10 +41,17 @@ from lunar_od import (  # noqa: E402
     write_visibility_summary_csv,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+
+#: Ephemeris table length past the last truth epoch [s]. The estimators propagate with VODE Adams, which
+#: steps past the requested epoch and interpolates back (13 s past it with `--max-arcs 100`, measured), and
+#: MoonCenteredEphemeris refuses queries more than 10 s outside its table.
+EPHEMERIS_TAIL_S = 3600.0
+
 
 def main() -> None:
     args = _parse_args()
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     initial = fixture["initial_state"]
     constants = fixture["constants"]
@@ -57,7 +64,7 @@ def main() -> None:
 
     duration_s = args.duration_h * 3600.0
     t_eval_s = np.arange(0.0, duration_s + args.sample_step_s, args.sample_step_s)
-    t_ephem_s = np.arange(0.0, duration_s + args.ephemeris_step_s, args.ephemeris_step_s)
+    t_ephem_s = np.arange(0.0, duration_s + EPHEMERIS_TAIL_S + args.ephemeris_step_s, args.ephemeris_step_s)
 
     import spiceypy as spice
 
@@ -120,36 +127,36 @@ def main() -> None:
             min_samples=args.min_samples,
             range_rate_physics=rr_physics,
         )
+
+        od_arcs = _select_representative_arcs(arcs, args.max_arcs)
+        if not od_arcs:
+            raise RuntimeError("No OD-ready two-way arcs were produced. Try a longer duration or lower min-samples.")
+        print(f"Running two-way SRIF on {len(od_arcs)} representative arcs...")
+
+        cold_bank = make_cold_start_bank(len(od_arcs), sigma_pos_m=200.0, sigma_vel_mps=0.035, seed=args.seed)
+        scenarios = [
+            run_srif_arc_sequence(
+                od_arcs,
+                "range_rate",
+                start_mode,
+                mu_moon,
+                mu_earth,
+                mu_sun,
+                ephemeris.earth_position,
+                ephemeris.sun_position,
+                cold_start_bank=cold_bank,
+                label=f"Two-way {start_mode}",
+                max_iter=args.max_iter,
+                tol_cost_stability=args.tol_cost_stability,
+                rtol=1e-10,
+                atol=1e-11,
+            )
+            for start_mode in ("cold", "hot")
+        ]
     finally:
         spice.kclear()
 
-    od_arcs = _select_representative_arcs(arcs, args.max_arcs)
-    if not od_arcs:
-        raise RuntimeError("No OD-ready two-way arcs were produced. Try a longer duration or lower min-samples.")
-    print(f"Running two-way SRIF on {len(od_arcs)} representative arcs...")
-
-    cold_bank = make_cold_start_bank(len(od_arcs), sigma_pos_m=200.0, sigma_vel_mps=0.035, seed=args.seed)
-    scenarios = [
-        run_srif_arc_sequence(
-            od_arcs,
-            "range_rate",
-            start_mode,
-            mu_moon,
-            mu_earth,
-            mu_sun,
-            ephemeris.earth_position,
-            ephemeris.sun_position,
-            cold_start_bank=cold_bank,
-            label=f"Two-way {start_mode}",
-            max_iter=args.max_iter,
-            tol_cost_stability=args.tol_cost_stability,
-            rtol=1e-10,
-            atol=1e-11,
-        )
-        for start_mode in ("cold", "hot")
-    ]
-
-    out_dir = Path("python_port") / "results"
+    out_dir = ROOT / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     detail_csv = write_scenario_summary_csv(scenarios, out_dir / "quick_two_way_spice_od_summary.csv")
     plot_png = plot_scenario_comparison(

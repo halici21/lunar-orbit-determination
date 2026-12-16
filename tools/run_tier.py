@@ -1,6 +1,7 @@
 """Run one verification tier of the Lunar OD test suite (WP7.2, REQ-SW-002).
 
     python tools/run_tier.py commit            # every push: L0 + L1 + L7, kernel-free
+    python tools/run_tier.py desktop           # desktop change: offscreen Qt tests, kernel-free
     python tools/run_tier.py pr                # every PR: L2 + kernel-backed L0/L1/L7
     python tools/run_tier.py reference         # reference platform: SIMD-sensitive gate replays
     python tools/run_tier.py nightly           # L3 + L4 + full regression incl. slow
@@ -13,6 +14,8 @@ Every tier runs with --strict-levels, so an unclassified test file stops the run
 the table row that fixes it. Kernel-backed tiers pass --require-kernels: a missing
 kernel FAILS every `spice` test instead of skipping it (REQ-SW-003). Kernels come from
 LUNAR_OD_KERNEL_DIR (CI: tools/fetch_kernels.py); see docs/assurance/test-levels.md.
+The tier name is passed to pytest in LUNAR_OD_TEST_TIER; tests/conftest.py writes it
+into the session's test-run record, which the desktop Arşiv shows per tier.
 """
 from __future__ import annotations
 
@@ -32,6 +35,10 @@ TIERS: dict[str, tuple[str, bool, bool, str]] = {
         " and not reference_platform and not gravity and not benchmark",
         False, False,
         "every push: L0 + L1 + L7 that need no kernels, campaign data or desktop"),
+    "desktop": (
+        "qt and not slow and not spice and not campaign",
+        False, False,
+        "desktop change: the offscreen PyQt5 tests that need no kernels or campaign data"),
     "pr": (
         "(external_oracle or ((analytic or derivative or contract_negative) and spice)) "
         "and not campaign and not qt and not slow and not reference_platform and not benchmark",
@@ -104,6 +111,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if args.list else 2
     extra = [a for a in args.pytest_args if a != "--"]
     env = child_environment(args.tier, os.environ)
+    env["LUNAR_OD_TEST_TIER"] = args.tier
     if args.junitxml:
         Path(args.junitxml).resolve().parent.mkdir(parents=True, exist_ok=True)
     command = command_for(args.tier, extra, args.junitxml)

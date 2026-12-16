@@ -370,8 +370,8 @@ def test_unknown_batch_estimator_and_operational_status_stay_unknown(app, tmp_pa
     widget = RecordedComparisonController()
     try:
         widget.accept_comparison(compare_results(result, result))
-        assert "BİLİNMİYOR" in widget.summary_labels[0].text() or "BILINMIYOR" in widget.summary_labels[0].text()
-        assert "Operasyonel başarı bilinmiyor" in widget.summary_labels[0].text()
+        assert "BİLİNMİYOR" in widget.header.cards[0].caption.text() or "BILINMIYOR" in widget.header.cards[0].caption.text()
+        assert "Operasyonel başarı bilinmiyor" in widget.header.cards[0].caption.text()
     finally:
         widget.close()
 
@@ -413,7 +413,7 @@ def test_native_navigation_archive_to_comparison_to_console(app, tmp_path):
         comparison = window._pages["comparison"]
         wait(app, lambda: comparison.comparison is not None)
         assert window.pageStack.currentWidget() is comparison
-        assert window._nav_btns["archive"].isChecked()  # comparison lives inside Arşiv
+        assert window._nav_btns["comparison"].isChecked()  # Karşılaştır has its own entry
         assert {Path(comparison.comparison.left.sources[0]["path"]), Path(comparison.comparison.right.sources[0]["path"])} == {a, b}
         comparison.open_source(0)
         console = window._pages["console"]

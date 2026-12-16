@@ -20,6 +20,8 @@ MARKER = "reference_platform"
 NUMPY_FEATURES: tuple[str, ...] = ("AVX512F", "AVX512_SKX")
 #: Environment variables that change the Numba code-generation target away from the host.
 NUMBA_TARGET_OVERRIDES: tuple[str, ...] = ("NUMBA_CPU_NAME", "NUMBA_CPU_FEATURES", "NUMBA_DISABLE_JIT")
+#: Environment variable that makes OpenBLAS use another CPU's kernels than the host's.
+OPENBLAS_TARGET_OVERRIDE = "OPENBLAS_CORETYPE"
 #: Windows C runtime build of the recording machine (ucrtbase.dll 10.0.26100.x). Windows Server 2022's
 #: 10.0.20348 returns a different last bit of asin for identical input (WP2.7 G3, diagnostic run 46929308602).
 UCRT_BUILD = 26100
@@ -62,6 +64,8 @@ def reference_platform_problem() -> str | None:
     overrides = [name for name in NUMBA_TARGET_OVERRIDES if os.environ.get(name)]
     if overrides:
         problems.append("Numba target overridden by " + ", ".join(overrides))
+    if os.environ.get(OPENBLAS_TARGET_OVERRIDE):
+        problems.append(f"OpenBLAS kernel overridden by {OPENBLAS_TARGET_OVERRIDE}")
     try:
         import llvmlite.binding as llvm
 

@@ -2,42 +2,226 @@
 
 ## Unreleased
 
-- **Breaking (WP4.10-I3, PR #161, owner-approved 2026-12-14):** the batch `formal` and `sqrt_formal`
-  start modes fit arcs 1 and 2 together without a prior when they have at least two measurement
-  components per unknown. Differences for a caller:
-  - arc 2 reports that joint fit at its first epoch (no prior, no process noise;
-    `termination_detail` ends with `JOINT_FIT_WITH_ARC_1`); arc 3 is the first arc with a prior;
-  - `process_noise_covariance=None` now means 0.01 m and 1e-6 m/s (1 sigma), not 0.1 m and 1e-5 m/s;
-  - the joint fit, and every prior propagation of the chain, integrate at rtol 1e-13 and atol 1e-14
-    (`arc_handoff.JOINT_FIT_RTOL`, `JOINT_FIT_ATOL`); a joint fit that does not converge raises `ArcHandoffError` naming both arcs;
-  - `handoff_model` is `orbit_frame_map/3`; `handoff_first_arc` can be `joint_refit_arcs_1_2`, and
-    the profile gains `handoff_joint_rtol` and `handoff_joint_atol`;
-  - new public `arc_handoff.refit_first_arcs`.
-  The reported first arc, `cold`, `hot` and every SR-UKF mode are unchanged. See
-  [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md), decision 9.
-- **Breaking:** the batch `formal` and `sqrt_formal` start modes use a new arc-to-arc handoff
-  (`lunar_od.arc_handoff`, WP4.10-I). The selected estimator still solves the first arc; one
-  maximum a posteriori fit in orbit-frame coordinates solves every later arc. The former handoff
-  was overconfident by orders of magnitude in NEES (WP4.10). Differences for a caller:
+- **Breaking (WP4.10-I3, owner-approved plan 2026-12-14, confirmation `QUALIFIED_FOR_PRODUCTION`
+  2026-12-16):** the batch `formal` and `sqrt_formal` start modes use a new arc-to-arc handoff
+  (`lunar_od.arc_handoff`, `lunar_od.arc_outliers`, `lunar_od.orbit_frame`). The former handoff was
+  overconfident by orders of magnitude in NEES (WP4.10). The selected estimator still solves the
+  first arc and its reported result does not change; `cold`, `hot` and every SR-UKF mode are
+  unchanged. Differences for a caller:
   - every result of a later arc changes, and `formal` and `sqrt_formal` now give the same numbers;
-  - `process_noise_covariance=None` means 0.1 m and 1e-5 m/s (1 sigma) in these modes; pass a
+  - arcs 1 and 2 are fitted together without a prior when they have at least two measurement
+    components per unknown; arc 2 reports that fit at its own first epoch (`termination_detail`
+    ends with `JOINT_FIT_WITH_ARC_1`) and arc 3 is the first arc with a prior. With fewer
+    components a converged refit of arc 1 is handed to arc 2;
+  - one maximum a posteriori fit in orbit-frame coordinates solves every later arc;
+  - `process_noise_covariance=None` now means 0.01 m and 1e-6 m/s (1 sigma) between arcs; pass a
     6x6 zero matrix for no process noise;
-  - the handoff and its fit integrate at `min(rtol, 1e-11)` and `min(atol, 1e-12)` and keep their
-    own limit of 40 iterations, whatever `max_iter` says;
-  - a covariance that is not positive definite raises `arc_handoff.ArcHandoffError` with the arc
-    number; the former code raised its small eigenvalues to a floor;
-  - `ScenarioResult.numerical_profile` gains `handoff_model`, `handoff_process_noise_covariance`,
-    `handoff_rtol` and `handoff_atol`.
-  - the first arc handed over is a refit run to convergence (`handoff_first_arc` in the same
-    profile), used when the arc has at least two measurement components per unknown; the reported
-    first-arc result stays the estimator's own, and a refit that does not converge is an error;
-  - with `robust_outlier_rejection=True` one truncated quadratic cost decides fit and rejections
-    (`lunar_od.arc_outliers`, WP4.10-I2), also for `position`; a prior that the arc contradicts is
-    dropped with a warning, and `termination_detail` ends with `PRIOR_DROPPED`;
-  - that option together with `two_way_range` or a measurement bias logs a warning: these two
-    cases are not qualified.
-  The reported first arc, `cold`, `hot` and every SR-UKF mode are unchanged. See
-  [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md).
+  - the arc fits integrate at `min(rtol, 1e-11)` and `min(atol, 1e-12)`, the joint fit and every
+    prior propagation at 1e-13 and 1e-14; the fits keep their own limit of 40 iterations;
+  - a covariance that is not positive definite, and a joint fit or refit that does not converge,
+    raise `arc_handoff.ArcHandoffError` with the arc number; the former code raised small
+    eigenvalues to a floor;
+  - with `robust_outlier_rejection=True` one truncated quadratic cost decides fit and rejections,
+    also for `position`; a prior that the arc contradicts is dropped with a warning and
+    `termination_detail` ends with `PRIOR_DROPPED`. Together with `two_way_range` or a measurement
+    bias this option logs a warning: these two cases are not qualified;
+  - `ScenarioResult.numerical_profile` gains `handoff_model` (`orbit_frame_map/3`),
+    `handoff_first_arc`, `handoff_process_noise_covariance`, `handoff_rtol`, `handoff_atol`,
+    `handoff_joint_rtol` and `handoff_joint_atol`.
+  See [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md) and the
+  [report](../studies/phase17/reports/wp4_10i3_formal_handoff.md).
+- Documentation: a [project status](validation/project-status.md) page gives the branch and
+  release, the test runs, the gate verdicts, the results and their limits, each with its
+  source. The README opens with a short version of it and shows three more desktop pages. The
+  [studies index](../studies/README.md) now lists C6, C7, F2b–F2q, F3–F3d, WP3.2 S2-B…D, WP5.1,
+  WP5.5 and the joint noise study, and says which gates of C1-I…C5-I and D2 failed as computed
+  before the owner accepted them. The [support matrix](validation/support-matrix.md) separates
+  scenario paths from library-only modules. The test counts in
+  [test levels and CI](assurance/test-levels.md) are current; that page no longer says that the
+  required checks run every desktop test. New `.github/SECURITY.md` and
+  `.github/CODE_OF_CONDUCT.md`. No change to `src/lunar_od`.
+- Desktop D7: `docs/images/pages/` holds every page of the desktop at 1440 × 900 and 1024 ×
+  700 on both palettes, and each whole page and tab on the dark one;
+  `tests/test_desktop_page_captures.py` renders them again and compares each pixel (`python
+  tools/capture_desktop_pages.py --check`, `--update`). The README, the desktop tutorial and
+  the Windows guide use the current page names and pictures. Fixes that the captures showed:
+  the orbit preview of Yörünge tasarımı starts still when motion is reduced; Çözüm and Arşiv
+  show paths relative to the workspace folder (the full path is in the tooltip); plot axes
+  keep the unit of their label instead of "(x0.001)"; in a high window the bottom drawer
+  stays at the bottom; the scroll arrows of a narrow tab bar no longer cover tab names;
+  messages name Çözüm and Koşu instead of earlier page names. Koşu shows its job folder and
+  command relative to the workspace folder, and its log names the result file instead of
+  printing the `LUNAR_OD_RESULT` JSON; Karşılaştır folds the chosen files while they load.
+  `docs/media/desktop` holds a new walkthrough video of these pages. See
+  `docs/development/desktop-screenshot-regression-d7_2026-12-15.md`.
+- Desktop D6: Karşılaştır shows the trust header of A and B side by side and an alignment
+  checklist: true trajectory, measurement model and schedule, visibility, noise seed,
+  initial error and initial covariance. A row passes only when both runs recorded equal
+  evidence; a missing record shows "Kayıt yok"; a difference is the declared variable only
+  when no other recorded setting can cause it. Differences in code, packages and other
+  settings are named beside the rows. The exported comparison report
+  (`lunar-od-recorded-comparison-v1`) has a new key `alignment`, and `measurement_seed` is
+  a new choice of "İncelenen değişken". Both Görünürlük tabs show a dimmed map and their action until a result exists. See
+  `docs/development/desktop-comparison-visibility-d6_2026-12-15.md`.
+- Test only: two tests of `tests/test_r2_measurement_fidelity.py` failed on hosted runners
+  without AVX-512 (nightlies since 2026-12-04). The P04b comparison with model S no longer
+  ranks errors below one rounding quantum, c ulp(rho) / (2 Tc) plus one ulp of the
+  observable; the estimate-shift pin stays exact on the reference platform and is checked to
+  1 % off it. `tests/reference_platform.py` also reports an `OPENBLAS_CORETYPE` override.
+  No change to `src/lunar_od`.
+- Test only: `test_dmc_batch_whitening` failed every recorded nightly (2026-12-04 to
+  2026-12-14, 0.00108 or 0.00121 against a fixed 1e-3 sigma) because the Levenberg-Marquardt
+  endpoint depends on the OpenBLAS CPU kernel. The endpoint bound is now the sum of the two
+  fits' Gauss-Newton decrements, and the posterior covariances must agree to 1e-7 in sigma
+  units. No change to `src/lunar_od`.
+- `requirements/windows.txt` pins `pytest-qt` 4.5.0. Since the desktop stack is on `main`,
+  43 desktop tests use its `qtbot` fixture; without it the desktop and nightly tiers end
+  in errors.
+- Re-frozen (owner-authorized 2026-12-15, single-branch merge): the desktop stack (D4, D5b)
+  and the scenario-runner ephemeris tail (PR #172) both re-froze
+  `examples/run_scenario_config.py`. They change different lines and merge into one file
+  with no new edits (`af07cf5d...` + `978c82ce...` -> `2603b339...`); both identities stay
+  in `refrozen_history_sha256` and in the R2 gate tables.
+- Re-frozen (owner-authorized 2026-12-14, desktop D5b): a scenario config may name its
+  own `epoch_utc` (UTC, `YYYY-MM-DD HH:MM:SS`) and `initial_orbit_moon_pa`: Keplerian
+  elements of the state in a rotating lunar principal-axes frame (`MOON_PA_DE440` by
+  default, or `MOON_PA_DE421`) at that epoch, the convention of
+  `fixtures/spice_snapshots.json`. Both or neither; without them the fixture's epoch and
+  state are used and every result is bit-identical. `run_configured_scenario` turns the
+  elements into the MCI J2000 state with SPICE `sxform` and the truth GM (new
+  `src/lunar_od/initial_orbit.py`, Vallado 2013 Algorithm 10). `run_configured_scenario`
+  also takes `measurement_callback` (default `None`): it sees the truth, the visibility
+  mask and the measurement arcs before the solve and may stop the run (the Senaryo
+  geometry preview, `desktop_app/services/scenario_geometry.py`). New identities of
+  `src/lunar_od/scenario_config.py` and `examples/run_scenario_config.py` in
+  `docs/development/path-migration.json` and the R2 protection gate.
+- The run provenance (`*_run_provenance.json`) records `run_options.initial_state_mci_j2000_m_mps`
+  and `run_options.initial_state_source` for every scenario run.
+- `tests/test_desktop_bridge_provenance.py` expected the bridge identity of the 2026-11-08
+  consolidation; the D4 re-freeze had moved it. It now expects the D5b identity and keeps
+  D4 recorded.
+- Desktop D5b: the Senaryo form has the fields `epoch_utc` and `initial_orbit` (both
+  `null` by default) and submits them as the config's `epoch_utc` and
+  `initial_orbit_moon_pa` only when set. The `form` object of `job.json` and
+  `submission.json` therefore has two more keys; archived forms without them load with
+  both `null` (`FORM_FIELDS_ADDED_AFTER_ARCHIVES`). The "Yörünge ve epok" step has an
+  editable UTC epoch and a "Fikstüre dön" button; the orbit designer has "Senaryoya
+  gönder". `desktop_app/environment_probe.py` takes `--epoch-utc`, and the pre-run check
+  samples the kernels from the form's epoch. New `units.km_to_m`, `units.deg_to_rad`,
+  `units.rad_to_deg` (NIST SP 811 Table 6).
+- Desktop D5b: "Geometri önizlemesi" on the Senaryo preview column computes, in its own
+  process (`desktop_app/geometry_probe.py`), the form's truth orbit (3D), the station
+  contact plan and the measurement rows per station, from the runner's own measurement
+  stage; it solves nothing. `StoredOrbit` takes an optional `title`.
+
+- Senaryo two-column layout and live preview (D5): four steps (Yörünge ve epok,
+  İstasyonlar ve ölçümler, Kuvvet modeli, Kestirici) on the left; on the right a live
+  preview with form validation, epoch (UTC), frame, initial-state source, seeds, the
+  truth force-model terms and fingerprint, and the planned arc windows. An invalid form
+  blocks `Koşuyu başlat` and names the field; a SPICE error shows an ErrorPanel with an
+  Ayarlar › Ortam button. See `docs/development/desktop-scenario-preview-d5_2026-12-14.md`.
+- **Breaking (desktop):** the Senaryo JSON preview is the submission document
+  `lunar-od-desktop-submission-v1` (`schema`, `config`, `options`, `form`). It is
+  byte-identical to the new `submission.json` that `prepare_desktop_job` writes into each
+  job folder; before, the preview showed the form alone. `Kaydet…` and `Aç…` still use
+  the form, so `Aç…` refuses a document copied with `Kopyala` and names its fields.
+- **Breaking (desktop):** `execution_payload` checks the 250 000 planned-window limit on
+  the runner's grid end, as `planned_segments` does, not on the duration alone;
+  `submission_text` refuses text that UTF-8 cannot write; the preview refuses a
+  prescribed plan in which no window can become an arc. The runner refused all three
+  later.
+- New `src/lunar_od/units.py` (common layer): `m_to_km`, `h_to_s`, `days_to_h` and
+  `days_to_s`, tested against NIST SP 811 (2008), section 4.3, Table 5 and section 5.1.1,
+  Table 6 (`nist_sp811_2008` in `docs/references.bib`).
+- Desktop preflight: the SPICE check of the environment probe failed on every machine
+  since WP7.4 (a relative import in the path-loaded `spice_loader.py`), so
+  `Koşuyu başlat` always opened Ayarlar. It now uses the package loader with its
+  manifest check. A kernel file missing from an existing folder is reported as
+  "Dosya eksik" instead of the OS text.
+- Koşu stages and live arc chart (D4): a scenario job prints `LUNAR_OD_STAGE` events
+  (`desktop_app/services/run_stages.py`); the Koşu page shows kernel yükleme → ölçüm
+  üretimi → yay çözümü i/N → rapor and one point per finished arc (BLS-LM and SRIF
+  final cost on a log axis, SR-UKF normalized mean NIS against its expected 1). A
+  failed or cancelled job names the stage it stopped in and lists the files it left;
+  "Sonucu aç" is "Çözümü aç". See `docs/development/desktop-run-stages-d4_2026-12-12.md`.
+- Re-frozen (owner-authorized 2026-12-12): `lunar_od.scenarios.run_batch_arc_sequence`
+  takes an optional `arc_callback(arc_index, arc_count, arc_result)`, called after each
+  serial arc and refused with `parallel=True`; `examples/run_scenario_config.py`
+  `run_configured_scenario` takes optional `stage_callback(stage, arc_count)` and
+  `arc_callback`. Without them every result is bit-identical. New identities in
+  `docs/development/path-migration.json` and the R2 protection gate.
+- Çözüm trust panel (D3): a header with the 3σ position uncertainty and four status
+  tiles (residual RMS, convergence, average NIS against its 95 % χ² interval, position
+  error), the tabs Artıklar, Tutarlılık, Yakınsama and Ürünler, and a provenance strip.
+  Optional `<run>_convergence.csv` and `<run>_pass_residuals.csv` evidence files;
+  `tools/export_lro_console_record.py` writes the F2p LRO fit as a desktop record
+  (`docs/media/desktop/data/lro_f2p_s1/`). See
+  `docs/development/desktop-trust-panel-d3_2026-12-12.md`.
+- **Breaking (desktop):** the Çözüm tab "Grafikler" is "Hata ve kovaryans"; Kayıtlar
+  moved after Yörünge. `services.run_details.inspect_run` adds `trust_records`. A
+  saved workspace session stores the tab index, so a session saved before this change
+  reopens on another Çözüm tab.
+- Desktop motion (M1): the bottom drawer slides, a sidebar bar glides to the highlighted
+  entry, the context bar fades in on a new run, and running states breathe; 150-200 ms,
+  deceleration easing. Ayarlar › Görünüm › Hareket (system / on / off) and
+  `LUNAR_OD_MOTION` switch it; the Windows animation setting is followed and an
+  unreadable setting turns motion off. Softer radii. Tests run with motion off. See
+  `docs/development/desktop-motion-m1_2026-12-12.md`.
+- Test evidence: `tools/run_tier.py desktop` (kernel-free offscreen Qt tests); every tier
+  run records its tier and level counts in `results/test_runs/`; the desktop Arşiv ›
+  Test koşuları tab shows each tier's latest verdict (↺ Eski after three days, on another
+  commit or with uncommitted changes) and runs a tier on Koşu. New one- and two-arc record
+  tests. See `docs/development/desktop-test-evidence_2026-12-12.md`.
+- Desktop shell (D2): workflow sidebar (Akış, Araçlar, Ayarlar), `Alt+1…8` remapped
+  to the sidebar order, Karşılaştır entry, two-tab Görünürlük with the orbit designer
+  as its own entry, run context bar and the shared "Günlük · Mesajlar · Tanılama"
+  drawer. See `docs/development/desktop-shell-d2_2026-12-12.md`.
+- **Breaking (desktop):** `app._NAV`, `_PRIMARY_NAV`, `_TOOL_NAV`, `_WORKSPACE_NAV`,
+  `_TITLES` and `_VISIBILITY_ROUTES` are removed; the sidebar model is
+  `desktop_app/services/navigation.py`. `VisibilityWorkspaceController.tabs` has two
+  tabs; use `show_tab(2)` and `view_changed` for the orbit designer view.
+- Desktop (design brief D1): `styles/tokens.py` adds the status tokens (glyph, word, colour per palette; every colour
+  meets WCAG 2.2 4.5:1 on its palette grounds), the type scale and spacing; `widgets/status_pill.py`,
+  `widgets/readouts.py` (`HeroValue`, `MetricTile`), `widgets/states.py` (`EmptyState`, `ErrorPanel`) and
+  `widgets/time_plot.py` (`TimePlot` on a UTC axis with a ±n·σ band, rejected-point markers and a shared
+  `TimeCursorGroup`). No page uses them yet; D3–D5 adopt them.
+- **Breaking (desktop):** the `modern`, `gece` and `orchid` palettes are retired (decision K2); `workspace` (dark,
+  default) and `workspace_light` remain. A saved retired choice loads the default and the Settings page says so.
+  `styles.appearance.apply_palette` now raises `ValueError` for an unknown palette name instead of falling back.
+- **Fix: eight SPICE example reports run again.** `formal_handoff_report.py`,
+  `formal_bias_handoff_report.py`, `formal_handoff_process_noise_report.py`,
+  `long_visibility_od_report.py`, `long_visibility_rr_od_report.py`,
+  `long_visibility_rr_noise_bias_report.py`, `thesis_factorial_report.py` and
+  `real_visibility_bls_ukf_matrix.py` sampled the ephemeris only up to the last truth
+  epoch and stopped with `EphemerisCoverageError` when VODE Adams stepped past it. They
+  now sample one hour further. They also find `fixtures/` and write `results/` from the
+  script's location, so they run from the repository root. The coverage check in
+- **Fix: the scenario runner and desktop bridge run the default SRIF scenario again.**
+  `examples/run_scenario_config.py` sampled the ephemeris only up to the last truth
+  epoch. The estimators' VODE Adams propagation stepped up to 78 s past it, so the
+  default 4 h scenario with SRIF (and UKF, and BLS-LM range-rate cold start) stopped
+  with `EphemerisCoverageError`; one BLS-LM case sometimes wrote results after the
+  error was swallowed inside the integrator. The runner now samples the ephemeris
+  3600 s further and records `ephemeris_tail_s` in its run provenance. Truth and
+  measurements do not change; the last arc's BLS-LM estimate moves by at most 1e-5 m.
+  Owner-authorized re-freeze `511641de...` -> `978c82ce...`. The coverage check in
+  `lunar_od.ephemeris` is unchanged.
+
+- **Fix: two-way Doppler examples keep their SPICE kernels.**
+  `compare_range_rate_physics.py`, `quick_two_way_spice_campaign.py`,
+  `two_way_doppler_bls_ukf_comparison.py` and `bls_7day_ablation_appendix.py` unloaded the
+  kernels before the two-way Doppler residuals were evaluated, which need the ITRF93 station
+  states, and stopped with `StationStateEvaluationError` (`SPICE(FRAMEDATANOTFOUND)`). They
+  now unload the kernels after the last evaluation. `quick_two_way_spice_campaign.py` and
+  `two_way_doppler_bls_ukf_comparison.py` with `--max-arcs 100` then raised
+  `EphemerisCoverageError`; they now sample the ephemeris one hour past the last truth epoch.
+  Their default-argument summary CSVs do not change.
+- **Fix: examples run from the repository root.** Sixteen examples looked for
+  `python_port/fixtures` and wrote `python_port/results` below the working directory. They
+  now resolve `fixtures/` and `results/` from the script's location. `run_all_experiments.py`
+  runs `<repository>/examples/<script>` from the repository root in a checkout of any name,
+  and lists its expected outputs relative to the repository root. **Breaking:** its
+  `run_experiments` takes `repo_root` instead of `project_root`.
 - Tests: two EU M7 cases of `tests/test_sqrt_update.py::test_qr_update_removes_the_downdate_digit_loss_of_eu_m7`
   changed (`wide_250` -> `wide_194`, `project_43` -> `project_35`). The downdate error is round-off and depends on the
   OpenBLAS kernel the CPU selects: `wide_250` gave 1.07e-6 with SkylakeX but 2.35e-7 with Haswell/Zen, so its 1e-6
@@ -54,6 +238,12 @@
   inherited `PYTHONPATH` is still discarded. Each runner builds the environment in a new `child_environment`
   function; tier selections, the public test list and the data isolation are unchanged. CI installs the same
   checkout, so there the same code is tested.
+- `lunar_od.lunar_radiation`: the cap quadrature takes its azimuth axis from the Sun direction projected on the
+  nadir tangent plane, not from a fixed seed axis that switched at `|z_x| = 0.9`. The old switch made the sum jump
+  by up to 4.5e-4 of the acceleration. `LunarRadiationOptions` now defaults to 120 x 144 nodes (was 60 x 72). The
+  worst error against the adaptive cap integral falls from 6.8e-4 to 9.0e-5, the 6-, 42- and 48-state paths now
+  agree to 3.3e-6 m (L_G6 passes), and a call costs about 4x more (estimate). The acceleration with LRP on changes
+  by up to about 7e-4 relative (estimate from the two errors); paths with LRP off do not change (WP3.2 S2-B/S2-D).
 - `filters.py` EU M7 stage 2 (owner-authorised re-freeze `2115361d...` -> `53f6955e...`): new opt-in
   `UnscentedTransformConfig.covariance_update`. `"downdate"` (default) is bitwise unchanged; `"qr"` forms the SR-UKF
   posterior factor by one QR of the sigma-point array (`lunar_od.sqrt_update.qr_measurement_update`) instead of `m`

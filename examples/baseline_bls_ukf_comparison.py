@@ -9,9 +9,9 @@ Baseline definition:
 - optional Gaussian measurement noise and no model mismatch
 - identical cold-start perturbations for BLS-LM and UKF
 
-Run from the project root:
+Run from the repository root:
 
-    python python_port/examples/baseline_bls_ukf_comparison.py
+    python examples/baseline_bls_ukf_comparison.py
 """
 
 from __future__ import annotations
@@ -48,6 +48,8 @@ from lunar_od import (  # noqa: E402
     sample_moon_centered_ephemeris,
     write_scenario_summary_csv,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
@@ -127,7 +129,7 @@ def main() -> None:
         scenarios.append(ukf)
 
     suffix = _filename_suffix(args)
-    out_dir = Path("python_port") / "results" / "baseline_bls_ukf"
+    out_dir = ROOT / "results" / "baseline_bls_ukf"
     summary_csv = write_scenario_summary_csv(scenarios, out_dir / f"baseline_bls_ukf_{suffix}_arc_summary.csv")
     aggregate_csv = _write_aggregate_csv(
         scenarios,
@@ -267,7 +269,7 @@ def _regular_experiment(args: argparse.Namespace) -> dict:
 
 
 def _spice_visibility_experiment(args: argparse.Namespace) -> dict:
-    fixture_path = Path("python_port") / "fixtures" / "spice_snapshots.json"
+    fixture_path = ROOT / "fixtures" / "spice_snapshots.json"
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     initial = fixture["initial_state"]
     constants = fixture["constants"]
