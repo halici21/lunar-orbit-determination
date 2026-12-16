@@ -15,7 +15,7 @@ tests whether the stated uncertainty is correct.
 
 | Real data | Independent check | Estimator tests | Test suite |
 |:---:|:---:|:---:|:---:|
-| **1.03 m · 2.04 mm/s** | **≤ 0.12 mm in one day** | **14 of 14 scenarios** | **4,176 passed, 0 failed** |
+| **1.03 m · 2.04 mm/s** | **≤ 0.12 mm in one day** | **14 of 14 scenarios** | **4,261 passed, 0 failed** |
 | range and Doppler fit of three LRO days | orbit difference from Orekit in five cases | synthetic arcs where the handed-over covariance stays correct | last finished nightly run |
 
 <picture>
@@ -176,7 +176,7 @@ Research software, **not flight qualified**. State of `main` on 2026-12-16; the
 | Question | Answer |
 |---|---|
 | Which code is current? | `main`, the only permanent branch. The current [application release](https://github.com/halici21/lunar-orbit-determination/releases) is `v0.1.0-alpha.6` |
-| Do the tests pass? | Yes. Last finished [nightly run](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650125569) of the whole suite (`73a91e4`, before the new batch handoff): 4,176 passed, 0 failed, 108 skipped, 35 expected failures |
+| Do the tests pass? | Yes. Last finished [nightly run](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776531270) of the whole suite (`083cf82`): 4,261 passed, 0 failed, 108 skipped, 35 expected failures |
 | Does real data work? | In part. The three-day LRO fit met its limits. Two GRAIL arcs failed theirs. The sealed LRO hold-out days have not been evaluated |
 | Is the V&V programme complete? | No. Phase gates as computed: F1 partial, F2 pass, **F3 fail**, F4 partial. F5–F8 are open |
 
