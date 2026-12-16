@@ -1,0 +1,516 @@
+{
+ "schema": "lunar_od.predeclaration/1",
+ "id": "WP4.10-I-FORMAL-HANDOFF-PRODUCTION",
+ "declared": "2026-12-11",
+ "declared_before_any_confirmation_run": true,
+ "status": "owner approved, confirmation not yet run",
+ "owner_approval": {
+  "date": "2026-12-11",
+  "approved_draft_commit": "b031fa5",
+  "answer": "Onayla ve uygula",
+  "I1_scope": "A",
+  "I2_tolerance": "A",
+  "I3_preset_accuracy": "A"
+ },
+ "base_commit": "b0af51e63b2f3a079b6e5556a77601132328d2af",
+ "follows": "WP4.10-R (QUALIFIED_M2_MAP_QSMALL); owner decision D3 = A: the qualified handoff becomes the default of formal and sqrt_formal",
+ "requirement": "REQ-EST-003",
+ "question": "Does the M2 handoff, built into run_batch_arc_sequence and run at the production default settings, keep the consistency and accuracy that WP4.10-R showed, over every batch measurement type and solve-for that the formal modes accept?",
+ "why_not_a_plain_merge": {
+  "tolerance": "WP4.10-R ran at rtol = atol = 1e-12. Scenario configs and the desktop default to rtol 1e-10, atol 1e-11 and max_iter 10 (thesis_matrix.THESIS_*). At rtol 1e-10 the study solver reported only 90 % converged fits at the worst S3 arc (40 trials of base 41005, prototype run, not archived): the remaining correction was 0.011 to 0.018 sigma, just above its 0.01 sigma test, and the integration noise of the cost rejected every further step.",
+  "scope": "WP4.10-R covered six-state position and range_rate fits with the SRIF first arc. Production also runs two_way_range, measurement biases, 3-sigma outlier rejection, BLS-LM, SRP and propagation profiles through the same handoff."
+ },
+ "implementation": {
+  "new_modules": {
+   "src/lunar_od/orbit_frame.py": "orbit-frame coordinates, their inverse and closed-form Jacobian (from wp4_10_handoff_core and wp4_10r_map_core)",
+   "src/lunar_od/arc_handoff.py": "equilibrated prior factor, Levenberg-Marquardt MAP fit, whitened model of one arc, and the one function that scenarios.py calls",
+   "src/lunar_od/exceptions.py": "base error class and the handoff error (engineering rules: create on first need)"
+  },
+  "solver_changes_against_wp4_10r": [
+   "a rejected step whose whole undamped correction is at most STATIONARITY_DECREMENT_TOL = 0.1 sigma ends the fit as converged; this is the existing HARDEN-D27 rule and threshold",
+   "measurement biases are appended to the unknowns; their prior is the marginal and cross covariance handed over with the state; biases are constant, no process noise",
+   "the 3-sigma rejection mask is fixed during one fit and renewed between fits until it repeats, at most 10 times; otherwise the arc is reported as not converged",
+   "the fit and the propagation between arcs use min(rtol, 1e-11) and min(atol, 1e-12) (decision I2)"
+  ],
+  "process_noise": "process_noise_covariance = None means Qsmall (0.1 m, 1e-5 m/s) in the batch formal modes; a given 6x6 or full matrix replaces it; an all-zero matrix means no process noise. The UKF keeps today's meaning of None.",
+  "modes": "formal and sqrt_formal call the same function. sqrt_formal stays SRIF-only and still returns the square-root information fields. Both names stay because stored scenario files use them.",
+  "estimator_type": "the chosen estimator (BLS-LM or SRIF) solves arc 1. Every later arc is solved by the MAP fit. A BLS-LM against SRIF comparison in a formal mode therefore compares arc 1 only; docs will say so.",
+  "fail_closed": "a handed-over covariance that is not positive definite raises the handoff error with the arc number; no floor and no silent hot start",
+  "provenance": "numerical_profile gains the handoff model, its process noise and the tolerances that ran",
+  "removed": "_propagate_sqrt_information_handoff and its helpers in scenarios.py. _propagate_formal_handoff stays for the UKF. The closed WP4.10 scripts are reproducible at the commit named in their records.",
+  "unchanged": "cold, hot, every UKF mode, estimators.py, filters.py, measurement and dynamics modules"
+ },
+ "affected_records": {
+  "tests_that_run_the_batch_formal_path": [
+   "tests/test_scenarios.py (6 slow tests)",
+   "tests/test_model_profile_transport.py (2 tests)",
+   "tests/test_epoch_translation_consistency.py (calls the removed function)"
+  ],
+  "measured_how": "a spy on both handoff functions over the 18 test files that name a formal mode or a scenario runner, slow tests on, external campaign data off",
+  "frozen_hashes": "no frozen hash or golden number from a batch formal run was found by that search. If the full nightly tier shows one, it is listed and re-frozen only after owner approval (REQ-SW-007).",
+  "examples_to_update": [
+   "formal_handoff_process_noise_report.py (case Q0 must pass a zero matrix)"
+  ],
+  "documents": "thesis table tab:range_rate_ablation has two 'formal' BLS-LM rows computed with today's handoff. They keep their old provenance; new runs will give other numbers. Re-running them is not part of this package."
+ },
+ "development_results": {
+  "source": "studies/phase17/results/wp4_10i_formal_handoff_exploratory.json (script wp4_10i_exploratory.py), spent base 41005",
+  "cases": {
+   "P1_srif": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 1.07,
+     "A": 26.55
+    },
+    "arc_1_nees_over_6": 1.54,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.639
+    },
+    "rms_position_m_median": {
+     "M2": 2.78,
+     "A": 3.88,
+     "H": 111.65
+    },
+    "rms_ratio_M2_to_A": [
+     0.611,
+     0.77
+    ]
+   },
+   "P2_srif": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 0.86,
+     "A": 3149.96
+    },
+    "arc_1_nees_over_6": 1.02,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.556
+    },
+    "rms_position_m_median": {
+     "M2": 90.89,
+     "A": 322.0,
+     "H": 1234.26
+    },
+    "rms_ratio_M2_to_A": [
+     0.299,
+     0.415
+    ]
+   },
+   "P3_srif": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 0.92,
+     "A": 3004.75
+    },
+    "arc_1_nees_over_6": 1.17,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.778
+    },
+    "rms_position_m_median": {
+     "M2": 2.17,
+     "A": 2.35,
+     "H": 281.46
+    },
+    "rms_ratio_M2_to_A": [
+     0.967,
+     1.041
+    ]
+   },
+   "P4_two_way_range": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 1.02,
+     "A": 15894.12
+    },
+    "arc_1_nees_over_6": 1.02,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.722
+    },
+    "rms_position_m_median": {
+     "M2": 124.42,
+     "A": 190.52,
+     "H": 3477.74
+    },
+    "rms_ratio_M2_to_A": [
+     0.366,
+     0.505
+    ]
+   },
+   "P5_global_bias": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 1.04,
+     "A": 127.65
+    },
+    "arc_1_nees_over_6": 1.54,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.0
+    },
+    "rms_position_m_median": {
+     "M2": 2.93,
+     "A": 5.41,
+     "H": 261.08
+    },
+    "rms_ratio_M2_to_A": [
+     0.558,
+     0.75
+    ]
+   },
+   "P6_outliers": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 1.19,
+     "A": 1518.86
+    },
+    "arc_1_nees_over_6": 2.02,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.556
+    },
+    "rms_position_m_median": {
+     "M2": 6.26,
+     "A": 40.98,
+     "H": 265.67
+    },
+    "rms_ratio_M2_to_A": [
+     0.21,
+     0.342
+    ]
+   },
+   "P7_112_arcs_bls": {
+    "trials": 18,
+    "max_nees_over_6": {
+     "M2": 1.08,
+     "A": 751.82
+    },
+    "arc_1_nees_over_6": 1.2,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.0
+    },
+    "rms_position_m_median": {
+     "M2": 0.99,
+     "A": 0.84,
+     "H": 52.82
+    },
+    "rms_ratio_M2_to_A": [
+     1.253,
+     1.381
+    ]
+   },
+   "P1_bls_10_iterations": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 1.07,
+     "A": 1.39
+    },
+    "arc_1_nees_over_6": 1.08,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.0
+    },
+    "rms_position_m_median": {
+     "M2": 2.59,
+     "A": 2.09,
+     "H": 67.18
+    },
+    "rms_ratio_M2_to_A": [
+     1.312,
+     1.439
+    ]
+   },
+   "P1_bls_200_iterations": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 1.07,
+     "A": 24.85
+    },
+    "arc_1_nees_over_6": 1.52,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.917
+    },
+    "rms_position_m_median": {
+     "M2": 2.8,
+     "A": 3.87,
+     "H": 111.62
+    },
+    "rms_ratio_M2_to_A": [
+     0.631,
+     0.791
+    ]
+   },
+   "P3_bls_10_iterations": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 0.92,
+     "A": 3102.79
+    },
+    "arc_1_nees_over_6": 1.28,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.0
+    },
+    "rms_position_m_median": {
+     "M2": 2.08,
+     "A": 2.23,
+     "H": 59.92
+    },
+    "rms_ratio_M2_to_A": [
+     0.958,
+     1.031
+    ]
+   },
+   "P3_rtol_1e-9": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 0.92,
+     "A": 134445.28
+    },
+    "arc_1_nees_over_6": 1.15,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.222
+    },
+    "rms_position_m_median": {
+     "M2": 2.19,
+     "A": 3.74,
+     "H": 278.05
+    },
+    "rms_ratio_M2_to_A": [
+     0.584,
+     0.671
+    ]
+   },
+   "P3_rtol_1e-9_no_cap": {
+    "trials": 36,
+    "max_nees_over_6": {
+     "M2": 5.79,
+     "A": 134445.28
+    },
+    "arc_1_nees_over_6": 1.15,
+    "converged_fraction_worst_arc": {
+     "M2": 1.0,
+     "A": 0.222
+    },
+    "rms_position_m_median": {
+     "M2": 2.08,
+     "A": 3.74,
+     "H": 278.05
+    },
+    "rms_ratio_M2_to_A": [
+     0.615,
+     0.693
+    ]
+   }
+  },
+  "expected": "P1 to P6 pass. P7 fails a 1.05 accuracy limit against today's handoff (decision I3). P3 is close to the 1.05 limit: WP4.10-R measured 1.0486 with 200 trials.",
+  "accuracy_loss": "With BLS-LM at max_iter 10 today's handoff almost never converges (under 3 % of the fits). It stops near the propagated start, which helps in a simulation without force-model error. Run to convergence (max_iter 200), the same handoff is less accurate than M2. In the 112-arc preset today's errors are smaller, but its covariance is wrong by the factor shown in max_nees_over_6."
+ },
+ "design": {
+  "experimental_unit": "one seeded trial of consecutive arcs",
+  "controlled_variable": "the source tree: base commit against candidate commit. Both run the public run_batch_arc_sequence on the same truth, arcs, noise and cold start.",
+  "settings": {
+   "rtol": 1e-10,
+   "atol": 1e-11,
+   "max_iter": 10,
+   "bls_lambda0": "production default"
+  },
+  "variants": {
+   "NEW": "candidate commit, formal",
+   "BASE": "base commit, formal",
+   "HOT": "candidate commit, hot"
+  },
+  "scenarios": {
+   "P1_RANGE_RATE": {
+    "measurement_type": "range_rate",
+    "estimator_type": "srif",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 6.0,
+    "trials": 200,
+    "held_out": false
+   },
+   "P2_POSITION": {
+    "measurement_type": "position",
+    "estimator_type": "srif",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 6.0,
+    "trials": 200,
+    "held_out": false
+   },
+   "P3_ELLIPTIC": {
+    "measurement_type": "range_rate",
+    "estimator_type": "srif",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 24.0,
+    "trials": 200,
+    "held_out": false,
+    "initial_state_mci_m_mps": [
+     -1683117.113,
+     -583048.871,
+     673246.845,
+     190.951122,
+     -1506.017325,
+     -530.225315
+    ],
+    "note": "S3 of WP4.10-R"
+   },
+   "P4_TWO_WAY_RANGE": {
+    "measurement_type": "two_way_range",
+    "estimator_type": "srif",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 6.0,
+    "trials": 200,
+    "held_out": false
+   },
+   "P5_GLOBAL_BIAS": {
+    "measurement_type": "range_rate",
+    "estimator_type": "srif",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 6.0,
+    "trials": 200,
+    "held_out": false,
+    "bias_mode": "global_full",
+    "true_bias_sigma": [
+     100.0,
+     0.01,
+     0.0008726646259971648,
+     0.0008726646259971648
+    ],
+    "units": "m, m/s, rad, rad"
+   },
+   "P6_OUTLIERS": {
+    "measurement_type": "range_rate",
+    "estimator_type": "srif",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 6.0,
+    "trials": 200,
+    "held_out": false,
+    "robust_outlier_rejection": true,
+    "outlier_fraction": 0.03,
+    "outlier_size_sigma": [
+     6.0,
+     20.0
+    ]
+   },
+   "P7_28_DAY_BLS": {
+    "measurement_type": "range_rate",
+    "estimator_type": "bls_lm",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 112,
+    "arc_stride_h": 6.0,
+    "trials": 100,
+    "held_out": false,
+    "note": "arc layout, estimator and settings of the desktop preset '28-Day Stability'"
+   },
+   "P8_HELD_OUT": {
+    "measurement_type": "range_rate",
+    "estimator_type": "srif",
+    "network": "multi",
+    "arc_duration_h": 2.0,
+    "sample_step_s": 600.0,
+    "arcs": 12,
+    "arc_stride_h": 12.0,
+    "trials": 200,
+    "held_out": true,
+    "initial_state_mci_m_mps": [
+     -1258378.213,
+     1210875.0,
+     838918.809,
+     -198.848564,
+     -1033.247448,
+     1193.091385
+    ],
+    "orbit": "200 km circular, inclination 60 deg, RAAN 120 deg, argument of latitude 30 deg, Moon-centred J2000, epoch of P1",
+    "looked_at_before_declaration": "observation count per arc (5 to 18) and minimum altitude (199.9 km); no fit was run"
+   }
+  },
+  "seeds": {
+   "scheme": "lunar_od.monte_carlo.make_trial_specs",
+   "development_base": 41005,
+   "confirmation_base": 41008,
+   "bootstrap_seed": 41009,
+   "bias_and_outlier_draws": "SeedSequence([trial seed, 9])"
+  }
+ },
+ "validity_controls": {
+  "V1_pairing": "the arc-1 estimates of NEW and BASE are bitwise equal in every trial",
+  "V2_parity": "production M2 at rtol = atol = 1e-12 reproduces the WP4.10-R study M2 within 0.05 sigma in every orbit-frame coordinate, every arc, first 20 trials of base 41005, scenarios S1 to S3",
+  "V3_defect": "BASE exceeds the G1 limit in at least one scenario",
+  "rule": "V1 or V2 failing gives INVALID_SETUP; V3 failing gives DEFECT_NOT_REPRODUCED"
+ },
+ "thresholds": {
+  "anees_over_6_per_arc_max": 1.5,
+  "anees_over_6_mean_min": 0.5,
+  "accuracy_ratio_upper_max": 1.05,
+  "accuracy_ratio_upper_max_P7_vs_BASE": 1.5,
+  "unit_invariance_max": 0.0001,
+  "converged_fraction_min": 0.95,
+  "parity_sigma_max": 0.05,
+  "bootstrap_resamples": 10000,
+  "bootstrap_confidence": 0.95
+ },
+ "gates": {
+  "G1_not_overconfident": "trial-mean orbit-frame NEES/6 of the state <= 1.5 at every arc after the first, every scenario",
+  "G2_not_overconservative": "mean of those values >= 0.5, every scenario",
+  "G3_accuracy": "per-trial RMS position error over the arcs after the first, paired: geometric-mean ratio NEW/BASE and NEW/HOT, one-sided 95 % bootstrap upper bound <= 1.05; NEW/BASE in P7 <= 1.5 (decision I3)",
+  "G4_unit_invariance": "prior information from P in (m, m/s) and in (km, mm/s) agrees within 1e-4 in normalised entries",
+  "G5_convergence": "at least 95 % of the fits converge at every arc after the first",
+  "G6_unchanged_modes": "cold and hot (BLS-LM, SRIF) and cold, hot, formal (UKF) give bitwise equal states and covariances at the base and candidate commits, two trials of P1",
+  "G7_tests": "commit, pr and nightly tiers pass at the candidate commit; every changed assertion is listed with its reason",
+  "unchanged": "the limits of G1 to G5 are those of WP4.10-R except for P7 in G3",
+  "diagnostic_only": "arc 1 NEES (arc 1 is not changed here), Cartesian NEES, iteration counts, run time"
+ },
+ "decision": {
+  "rule": "QUALIFIED_FOR_PRODUCTION when every validity control and gate passes in every scenario, the held-out P8 included; otherwise NOT_QUALIFIED",
+  "after_qualified": "the implementation pull request is offered for merge; the owner merges",
+  "after_not_qualified": "nothing is merged; main keeps today's handoff; the report names the failed gate"
+ },
+ "owner_decisions": {
+  "I1_scope": {
+   "A_recommended": "all batch measurement types and solve-for states listed in the design",
+   "B": "only six-state position and range_rate; the formal modes refuse biases, outlier rejection and two_way_range with an error"
+  },
+  "I2_tolerance": {
+   "A_recommended": "the handoff fit runs at rtol <= 1e-11, atol <= 1e-12 whatever the caller asks for, and the result records it",
+   "B": "the caller's tolerance is used as given"
+  },
+  "I3_preset_accuracy": {
+   "A_recommended": "accept up to 1.5 times today's position error in P7 in exchange for a valid covariance",
+   "B": "keep 1.05 in P7; development says this fails, so production would stay as it is"
+  }
+ },
+ "limits": [
+  "Truth and estimator share the dynamics. Qsmall is not a model of force-model error; real data need their own process noise.",
+  "A station_full bias with unobserved stations already fails on arc 1 (rank-deficient covariance). This package does not change that.",
+  "SRP and propagation profiles are covered by tests that compare the options that reach the propagator, not by Monte Carlo.",
+  "Position-type biases are covered by the existing two-arc tests, not by Monte Carlo.",
+  "Synthetic data only. LRO tracking data and sealed hold-out days are not read."
+ ],
+ "amendments": "any change after owner approval is an entry in docs/assurance/amendment-log.md before the affected runs"
+}

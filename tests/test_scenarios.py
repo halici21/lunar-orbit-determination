@@ -771,7 +771,7 @@ class ScenarioTests(unittest.TestCase):
         mu_moon = 4902.800066e9
         r0norm = 1737.4e3 + 100e3
         x_true0 = np.array([r0norm, 30e3, -20e3, -15.0, math.sqrt(mu_moon / r0norm), 4.0])
-        t_all_s = np.arange(0.0, 2101.0, 60.0)
+        t_all_s = np.arange(0.0, 3601.0, 60.0)   # three arcs: arc 3 is the first with a prior (WP4.10-I3)
 
         get_earth_pos = lambda t: np.tile(np.array([384400e3, 0.0, 0.0]), (np.size(np.asarray(t)), 1))
         get_sun_pos = lambda t: np.tile(np.array([149.6e9, 0.0, 0.0]), (np.size(np.asarray(t)), 1))
@@ -799,10 +799,12 @@ class ScenarioTests(unittest.TestCase):
         arcs = (
             _build_position_arc(1, 0, 12, t_all_s, x_truth, stations),
             _build_position_arc(2, 20, 32, t_all_s, x_truth, stations),
+            _build_position_arc(3, 40, 52, t_all_s, x_truth, stations),
         )
         cold_bank = (
             np.array([80.0, -70.0, 40.0, 0.04, -0.025, 0.015]),
             np.array([500.0, -400.0, 250.0, 0.20, -0.15, 0.10]),
+            np.array([-450.0, 380.0, -220.0, -0.18, 0.14, -0.09]),
         )
 
         formal = run_srif_arc_sequence(
@@ -822,15 +824,16 @@ class ScenarioTests(unittest.TestCase):
         )
 
         self.assertEqual(formal.start_mode, "formal")
-        self.assertEqual(len(formal.arc_results), 2)
+        self.assertEqual(len(formal.arc_results), 3)
         self.assertIsNone(formal.arc_results[0].prior_covariance)
         self.assertIsNotNone(formal.arc_results[0].posterior_covariance)
-        self.assertIsNotNone(formal.arc_results[1].prior_covariance)
-        self.assertIsNotNone(formal.arc_results[1].posterior_covariance)
-        self.assertLess(formal.arc_results[1].initial_position_error_m, np.linalg.norm(cold_bank[1][:3]))
+        self.assertIsNone(formal.arc_results[1].prior_covariance)       # inside the joint fit of arcs 1 and 2
+        self.assertIsNotNone(formal.arc_results[2].prior_covariance)
+        self.assertIsNotNone(formal.arc_results[2].posterior_covariance)
+        self.assertLess(formal.arc_results[2].initial_position_error_m, np.linalg.norm(cold_bank[2][:3]))
 
-        p_prior = formal.arc_results[1].prior_covariance
-        p_post = formal.arc_results[1].posterior_covariance
+        p_prior = formal.arc_results[2].prior_covariance
+        p_post = formal.arc_results[2].posterior_covariance
         np.testing.assert_allclose(p_prior, p_prior.T, atol=1e-8)
         np.testing.assert_allclose(p_post, p_post.T, atol=1e-8)
         self.assertTrue(np.all(np.linalg.eigvalsh(p_prior) > 0.0))
@@ -841,7 +844,7 @@ class ScenarioTests(unittest.TestCase):
         mu_moon = 4902.800066e9
         r0norm = 1737.4e3 + 100e3
         x_true0 = np.array([r0norm, 30e3, -20e3, -15.0, math.sqrt(mu_moon / r0norm), 4.0])
-        t_all_s = np.arange(0.0, 2101.0, 60.0)
+        t_all_s = np.arange(0.0, 3601.0, 60.0)   # three arcs: arc 3 is the first with a prior (WP4.10-I3)
 
         get_earth_pos = lambda t: np.tile(np.array([384400e3, 0.0, 0.0]), (np.size(np.asarray(t)), 1))
         get_sun_pos = lambda t: np.tile(np.array([149.6e9, 0.0, 0.0]), (np.size(np.asarray(t)), 1))
@@ -869,10 +872,12 @@ class ScenarioTests(unittest.TestCase):
         arcs = (
             _build_position_arc(1, 0, 12, t_all_s, x_truth, stations),
             _build_position_arc(2, 20, 32, t_all_s, x_truth, stations),
+            _build_position_arc(3, 40, 52, t_all_s, x_truth, stations),
         )
         cold_bank = (
             np.array([80.0, -70.0, 40.0, 0.04, -0.025, 0.015]),
             np.array([500.0, -400.0, 250.0, 0.20, -0.15, 0.10]),
+            np.array([-450.0, 380.0, -220.0, -0.18, 0.14, -0.09]),
         )
 
         formal = run_srif_arc_sequence(
@@ -909,9 +914,9 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(sqrt_formal.start_mode, "sqrt_formal")
         self.assertIsNone(sqrt_formal.arc_results[0].prior_sqrt_information)
         self.assertIsNotNone(sqrt_formal.arc_results[0].posterior_sqrt_information)
-        self.assertIsNotNone(sqrt_formal.arc_results[1].prior_sqrt_information)
-        self.assertIsNotNone(sqrt_formal.arc_results[1].posterior_sqrt_information)
-        self.assertLess(sqrt_formal.arc_results[1].initial_position_error_m, np.linalg.norm(cold_bank[1][:3]))
+        self.assertIsNotNone(sqrt_formal.arc_results[2].prior_sqrt_information)
+        self.assertIsNotNone(sqrt_formal.arc_results[2].posterior_sqrt_information)
+        self.assertLess(sqrt_formal.arc_results[2].initial_position_error_m, np.linalg.norm(cold_bank[2][:3]))
 
         r_post = sqrt_formal.arc_results[0].posterior_sqrt_information
         info_post = sqrt_formal.arc_results[0].stats.posterior_information
@@ -919,8 +924,8 @@ class ScenarioTests(unittest.TestCase):
         self.assertLess(rel_err, 1e-10)
 
         np.testing.assert_allclose(
-            sqrt_formal.arc_results[1].prior_covariance,
-            formal.arc_results[1].prior_covariance,
+            sqrt_formal.arc_results[2].prior_covariance,
+            formal.arc_results[2].prior_covariance,
             rtol=1e-7,
             atol=1e-7,
         )
@@ -930,7 +935,7 @@ class ScenarioTests(unittest.TestCase):
         mu_moon = 4902.800066e9
         r0norm = 1737.4e3 + 100e3
         x_true0 = np.array([r0norm, 30e3, -20e3, -15.0, math.sqrt(mu_moon / r0norm), 4.0])
-        t_all_s = np.arange(0.0, 2101.0, 60.0)
+        t_all_s = np.arange(0.0, 3601.0, 60.0)   # three arcs: arc 3 is the first with a prior (WP4.10-I3)
 
         get_earth_pos = lambda t: np.tile(np.array([384400e3, 0.0, 0.0]), (np.size(np.asarray(t)), 1))
         get_sun_pos = lambda t: np.tile(np.array([149.6e9, 0.0, 0.0]), (np.size(np.asarray(t)), 1))
@@ -958,10 +963,12 @@ class ScenarioTests(unittest.TestCase):
         arcs = (
             _build_position_arc(1, 0, 12, t_all_s, x_truth, stations),
             _build_position_arc(2, 20, 32, t_all_s, x_truth, stations),
+            _build_position_arc(3, 40, 52, t_all_s, x_truth, stations),
         )
         cold_bank = (
             np.array([80.0, -70.0, 40.0, 0.04, -0.025, 0.015]),
             np.array([500.0, -400.0, 250.0, 0.20, -0.15, 0.10]),
+            np.array([-450.0, 380.0, -220.0, -0.18, 0.14, -0.09]),
         )
         q_state = np.diag([2.0**2] * 3 + [2.0e-4**2] * 3)
 
@@ -998,10 +1005,10 @@ class ScenarioTests(unittest.TestCase):
             atol=1e-13,
         )
 
-        self.assertIsNotNone(sqrt_formal.arc_results[1].prior_sqrt_information)
+        self.assertIsNotNone(sqrt_formal.arc_results[2].prior_sqrt_information)
         np.testing.assert_allclose(
-            sqrt_formal.arc_results[1].prior_covariance,
-            formal.arc_results[1].prior_covariance,
+            sqrt_formal.arc_results[2].prior_covariance,
+            formal.arc_results[2].prior_covariance,
             rtol=5e-7,
             atol=5e-7,
         )
@@ -1011,7 +1018,7 @@ class ScenarioTests(unittest.TestCase):
         mu_moon = 4902.800066e9
         r0norm = 1737.4e3 + 100e3
         x_true0 = np.array([r0norm, 30e3, -20e3, -15.0, math.sqrt(mu_moon / r0norm), 4.0])
-        t_all_s = np.arange(0.0, 2101.0, 60.0)
+        t_all_s = np.arange(0.0, 3601.0, 60.0)   # three arcs: arc 3 is the first with a prior (WP4.10-I3)
         true_bias = np.array([10.0, 1.0e-5, -1.0e-5])
 
         get_earth_pos = lambda t: np.tile(np.array([384400e3, 0.0, 0.0]), (np.size(np.asarray(t)), 1))
@@ -1040,6 +1047,7 @@ class ScenarioTests(unittest.TestCase):
         arcs = [
             _build_position_arc(1, 0, 12, t_all_s, x_truth, stations),
             _build_position_arc(2, 20, 32, t_all_s, x_truth, stations),
+            _build_position_arc(3, 40, 52, t_all_s, x_truth, stations),
         ]
         for arc in arcs:
             arc.obs_data[:, 1:4] += true_bias.reshape(1, 3)
@@ -1056,6 +1064,7 @@ class ScenarioTests(unittest.TestCase):
             cold_start_bank=(
                 np.array([50.0, -45.0, 30.0, 0.03, -0.02, 0.01]),
                 np.array([300.0, -250.0, 120.0, 0.10, -0.08, 0.04]),
+                np.array([-280.0, 230.0, -110.0, -0.09, 0.07, -0.035]),
             ),
             initial_bias=np.zeros(3),
             label="formal augmented",
@@ -1065,10 +1074,10 @@ class ScenarioTests(unittest.TestCase):
         )
 
         self.assertEqual(formal.arc_results[0].posterior_covariance.shape, (9, 9))
-        self.assertEqual(formal.arc_results[1].prior_covariance.shape, (9, 9))
-        self.assertEqual(formal.arc_results[1].posterior_covariance.shape, (9, 9))
-        self.assertGreater(np.linalg.norm(formal.arc_results[1].prior_covariance[:6, 6:]), 0.0)
-        self.assertGreater(np.linalg.norm(formal.arc_results[1].posterior_covariance[:6, 6:]), 0.0)
+        self.assertEqual(formal.arc_results[2].prior_covariance.shape, (9, 9))
+        self.assertEqual(formal.arc_results[2].posterior_covariance.shape, (9, 9))
+        self.assertGreater(np.linalg.norm(formal.arc_results[2].prior_covariance[:6, 6:]), 0.0)
+        self.assertGreater(np.linalg.norm(formal.arc_results[2].posterior_covariance[:6, 6:]), 0.0)
         self.assertLess(np.linalg.norm(formal.arc_results[-1].estimated_bias - true_bias), 5.0)
 
     @slow
@@ -1136,7 +1145,8 @@ class ScenarioTests(unittest.TestCase):
 
         self.assertEqual(len(formal.arc_results), 3)
         self.assertEqual(formal.arc_results[0].posterior_covariance.shape, (10, 10))
-        self.assertEqual(formal.arc_results[1].prior_covariance.shape, (10, 10))
+        self.assertIsNone(formal.arc_results[1].prior_covariance)       # inside the joint fit of arcs 1 and 2
+        self.assertEqual(formal.arc_results[2].prior_covariance.shape, (10, 10))
         self.assertEqual(final.posterior_covariance.shape, (10, 10))
         self.assertGreater(np.linalg.norm(final.posterior_covariance[:6, 6:]), 0.0)
         self.assertLess(final.final_position_error_m, 35.0)

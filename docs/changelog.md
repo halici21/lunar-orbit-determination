@@ -4,6 +4,34 @@
 
 ## 0.1.0-alpha.6 — 2026-12-16
 
+- **Breaking (WP4.10-I3, owner-approved plan 2026-12-14, confirmation `QUALIFIED_FOR_PRODUCTION`
+  2026-12-16):** the batch `formal` and `sqrt_formal` start modes use a new arc-to-arc handoff
+  (`lunar_od.arc_handoff`, `lunar_od.arc_outliers`, `lunar_od.orbit_frame`). The former handoff was
+  overconfident by orders of magnitude in NEES (WP4.10). The selected estimator still solves the
+  first arc and its reported result does not change; `cold`, `hot` and every SR-UKF mode are
+  unchanged. Differences for a caller:
+  - every result of a later arc changes, and `formal` and `sqrt_formal` now give the same numbers;
+  - arcs 1 and 2 are fitted together without a prior when they have at least two measurement
+    components per unknown; arc 2 reports that fit at its own first epoch (`termination_detail`
+    ends with `JOINT_FIT_WITH_ARC_1`) and arc 3 is the first arc with a prior. With fewer
+    components a converged refit of arc 1 is handed to arc 2;
+  - one maximum a posteriori fit in orbit-frame coordinates solves every later arc;
+  - `process_noise_covariance=None` now means 0.01 m and 1e-6 m/s (1 sigma) between arcs; pass a
+    6x6 zero matrix for no process noise;
+  - the arc fits integrate at `min(rtol, 1e-11)` and `min(atol, 1e-12)`, the joint fit and every
+    prior propagation at 1e-13 and 1e-14; the fits keep their own limit of 40 iterations;
+  - a covariance that is not positive definite, and a joint fit or refit that does not converge,
+    raise `arc_handoff.ArcHandoffError` with the arc number; the former code raised small
+    eigenvalues to a floor;
+  - with `robust_outlier_rejection=True` one truncated quadratic cost decides fit and rejections,
+    also for `position`; a prior that the arc contradicts is dropped with a warning and
+    `termination_detail` ends with `PRIOR_DROPPED`. Together with `two_way_range` or a measurement
+    bias this option logs a warning: these two cases are not qualified;
+  - `ScenarioResult.numerical_profile` gains `handoff_model` (`orbit_frame_map/3`),
+    `handoff_first_arc`, `handoff_process_noise_covariance`, `handoff_rtol`, `handoff_atol`,
+    `handoff_joint_rtol` and `handoff_joint_atol`.
+  See [ADR 0002](adr/0002-batch-formal-handoff-map-fit.md) and the
+  [report](../studies/phase17/reports/wp4_10i3_formal_handoff.md).
 - Documentation: a [project status](validation/project-status.md) page gives the branch and
   release, the test runs, the gate verdicts, the results and their limits, each with its
   source. The README opens with a short version of it and shows three more desktop pages. The
