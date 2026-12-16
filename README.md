@@ -83,9 +83,12 @@ Outliers, coloured noise or a wrong force model make all four too confident.
 
 ### Three estimators, the same data
 
-| ![Batch-fit error curves over time](docs/figures/quickstart/fit-preview.gif) | ![Final position error of BLS-LM, SRIF and SR-UKF at two noise levels](docs/figures/benchmark/position-distribution.png) |
-|---|---|
-| [First fit](docs/research/results-gallery.md): BLS-LM and SRIF on the same synthetic observations. No external data needed | [64 paired arcs](docs/research/paired-benchmark.md): median final error 52.3 m, and 96.9 m at three times the noise. The medians agree to 3 mm |
+![Final position error of BLS-LM, SRIF and SR-UKF at two noise levels](docs/figures/benchmark/position-distribution.png)
+
+On 64 paired synthetic arcs the median final position error is 52.3 m, and 96.9 m at three times
+the noise. The medians of the three estimators agree to 3 mm.
+[Experiment](docs/research/paired-benchmark.md) ·
+[a first fit that you can run yourself](docs/research/results-gallery.md#examples-you-can-run)
 
 **More:** [every study with its outcome](studies/README.md) ·
 [support matrix](docs/validation/support-matrix.md) ·
