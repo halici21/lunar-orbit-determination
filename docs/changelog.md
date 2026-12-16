@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Documentation: the README leads with the results. Four new figures show the LRO fit, the
+  agreement with Orekit, the covariance handoff and the filter stress matrix.
+  `tools/build_readme_figures.py` draws them from committed records, and
+  `tools/check_repository.py` reports a figure whose record changed.
+
 ## 0.1.0-alpha.6 — 2026-12-16
 
 - **Breaking (WP4.10-I3, owner-approved plan 2026-12-14, confirmation `QUALIFIED_FOR_PRODUCTION`

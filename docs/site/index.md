@@ -13,6 +13,19 @@ the current branch and release, test results, gate verdicts and known limits.
 
 ![The Çözüm page of the Lunar OD desktop with the recorded tutorial run](../images/pages/console-1440x900-workspace.png)
 
+## Main results
+
+![Range residual of each LRO tracking pass, and the difference from the LOLA orbit](../figures/readme/lro-three-day-arc.png)
+
+*One orbit from three days of real LRO tracking. The post-fit RMS is 1.03 m and 2.04 mm/s.
+These are development data, not independent validation.*
+
+![Largest difference from Orekit in nine comparisons, as a fraction of the limit](../figures/readme/orekit-agreement.png)
+
+*Eight of nine comparisons with Orekit are inside their predeclared limits.*
+
+The [results gallery](../research/results-gallery.md) has the other figures and their sources.
+
 ## Two ways to use the project
 
 | Python library | Windows desktop |

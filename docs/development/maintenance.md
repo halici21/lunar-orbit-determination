@@ -57,5 +57,8 @@ written by hand. Update both in the pull request that:
 2. publishes an application release;
 3. changes what the desktop pages show.
 
+The four result figures of the README come from `python tools/build_readme_figures.py`. Draw
+them again when one of their records changes; `tools/check_repository.py` reports a stale one.
+
 Take each number from its record and link the record or the CI run. Give the date and the
 commit. Do not remove a failed verdict.
