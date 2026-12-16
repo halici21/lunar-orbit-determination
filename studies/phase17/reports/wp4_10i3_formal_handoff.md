@@ -106,7 +106,15 @@ Birleşik kodun aynı sonucu verdiğini şöyle sınadım: on altı senaryonun i
 modlarını birleşik ağaçta yeniden koştum. Süre kaydı
 dışında bütün diziler hüküm kaydıyla bit bit aynı çıktı.
 
-Test kademeleri birleşik ağaçta: TIER_RESULT
+Test kademeleri birleşik ağaçta (`4638633`, yerel, sabit `requirements/windows.txt` ortamı):
+
+| Kademe | Geçen | Kalan | Atlanan | Beklenen başarısızlık |
+|---|---:|---:|---:|---:|
+| `commit` | 2083 | 0 | 13 | 8 |
+| `pr` | 1135 | 0 | 8 | 16 |
+| `nightly` | 4277 | 0 | 92 | 35 |
+
+Kampanya verisi, Orekit ya da GRGM660PRIM dosyası isteyen testler atlandı.
 
 ## Yorum
 
