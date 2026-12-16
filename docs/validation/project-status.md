@@ -1,7 +1,7 @@
 # Project status
 
 State of `main` on 2026-12-16, commit
-[`73a91e4`](https://github.com/halici21/lunar-orbit-determination/commit/73a91e406bee671c02cfb4d208d010aa17b80f14).
+[`083cf82`](https://github.com/halici21/lunar-orbit-determination/commit/083cf8260674ed5bfec42de3bf51052f19761f13).
 Every row links the record that holds the number. If a row and its record differ, the
 record is right.
 
@@ -21,25 +21,31 @@ of October 2026 (C1-I to C5-I and D2) the owner reviewed failed gates and accept
 | Item | State |
 |---|---|
 | Current code | `main`, the only permanent branch. Changes arrive as pull requests. Four checks are required: Windows public checks, documentation build, library qualification and dependency review |
-| Latest application release | [`v0.1.0-alpha.5`](https://github.com/halici21/lunar-orbit-determination/releases/tag/v0.1.0-alpha.5), a pre-release of 2026-10-25 |
-| Not in that release | The redesigned desktop pages, the CCSDS and TRK-2-34 readers, and the V&V work since then. See [Unreleased](../changelog.md) and the [full comparison](https://github.com/halici21/lunar-orbit-determination/compare/v0.1.0-alpha.5...main) |
+| Latest application release | `v0.1.0-alpha.6`, a pre-release of 2026-12-16, on the [releases page](https://github.com/halici21/lunar-orbit-determination/releases). The [changelog](../changelog.md) lists its contents |
+| Not in that release | Changes under **Unreleased** in the [changelog](../changelog.md) |
 | Next planned release | `0.2.0`, the last work package of the [V&V programme](../plans/active/vv-program.md) (Turkish) |
 
 ## Tests
 
 | Run | Result | Commit |
 |---|---|---|
-| [Nightly](https://github.com/halici21/lunar-orbit-determination/actions/runs/49639067955): the whole suite with SPICE kernels and gravity fields | 4,086 passed, 0 failed, 107 skipped, 35 expected failures | `51c660e` |
-| [Pull-request tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49648858633): external oracles and kernel-backed tests | 1,133 passed, 0 failed, 8 skipped, 16 expected failures | `876d6e0` |
-| [Commit tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057105): tests without kernels | 1,997 passed, 0 failed, 17 skipped, 8 expected failures | `73a91e4` |
-| [Public checks](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057130): Windows desktop and library regressions | success | `73a91e4` |
-| [Library qualification](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057106): Windows and Linux, Python 3.10–3.13 | 8 of 8 jobs succeeded | `73a91e4` |
+| [Nightly](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776531270): the whole suite with SPICE kernels and gravity fields | 4,261 passed, 0 failed, 108 skipped, 35 expected failures | `083cf82` |
+| [Pull-request tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49752663729): external oracles and kernel-backed tests | 1,135 passed, 0 failed, 8 skipped, 16 expected failures | `4c52a73` |
+| [Commit tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776488505): tests without kernels | 2,080 passed, 0 failed, 17 skipped, 8 expected failures | `083cf82` |
+| [Public checks](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776488528): Windows desktop and library regressions | success | `083cf82` |
+| [Library qualification](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776488670): Windows and Linux, Python 3.10–3.13 | 8 of 8 jobs succeeded | `083cf82` |
 
 - An **expected failure** is a predeclared gate that failed and stays in the suite. Each one
   has a row in the [amendment log](../assurance/amendment-log.md) (Turkish), and
   [a test](../../tests/test_xfail_amendment_trace.py) checks that.
 - Most **skipped** nightly tests need study data that is not in the repository, or the
   reference CPU. Hosted runners have neither.
+- The **release tier** (`real_data`, started by a `v*` tag) has 9 tests.
+  [On a hosted runner](https://github.com/halici21/lunar-orbit-determination/actions/runs/49668834277)
+  1 passed, 7 skipped and 1 was an expected failure (a GRAIL gate of WP5.5). The seven need the
+  GRGM660PRIM gravity file, which the workflow does not fetch. With that file 5 pass and 2 fail
+  (local run, 2026-12-16). The two failing tests expect error messages that have changed since;
+  the guards that they test still refuse the model.
 - All 11 scheduled nightlies from 2026-12-04 to 2026-12-14 failed. The causes were test limits
   that depended on the runner's CPU, a shallow checkout and a missing test dependency. The
   [changelog](../changelog.md) describes the repairs.

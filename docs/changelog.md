@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.6 — 2026-12-16
+
 - **Breaking (WP4.10-I3, owner-approved plan 2026-12-14, confirmation `QUALIFIED_FOR_PRODUCTION`
   2026-12-16):** the batch `formal` and `sqrt_formal` start modes use a new arc-to-arc handoff
   (`lunar_od.arc_handoff`, `lunar_od.arc_outliers`, `lunar_od.orbit_frame`). The former handoff was
@@ -196,6 +198,7 @@
   epoch and stopped with `EphemerisCoverageError` when VODE Adams stepped past it. They
   now sample one hour further. They also find `fixtures/` and write `results/` from the
   script's location, so they run from the repository root. The coverage check in
+  `lunar_od.ephemeris` is unchanged.
 - **Fix: the scenario runner and desktop bridge run the default SRIF scenario again.**
   `examples/run_scenario_config.py` sampled the ephemeris only up to the last truth
   epoch. The estimators' VODE Adams propagation stepped up to 78 s past it, so the
@@ -378,6 +381,97 @@
   `RuntimeError` as an infinite cost. Other errors now reach the caller.
 - Desktop: station-list, station-map, orbit-preview and output-folder failures are
   logged instead of silently ignored. A failing preview rotation switches itself off.
+
+### Merged without an entry at the time (2026-10-30 to 2026-12-10)
+
+Changed behaviour. A result of `0.1.0-alpha.5` can differ for each of these items:
+
+- **GM values follow the ephemeris.** A DE440 run uses the DE440 GM values. `0.1.0-alpha.5` used the
+  DE431 values with the DE440 ephemeris (1.07e-8 relative in the GM of the Moon).
+  `LUNAR_OD_PLANETARY_EPHEMERIS=DE421` keeps the DE431 values (WP1.2, PR #99).
+- **Earth position between samples.** One cubic Hermite curve gives the position and the velocity.
+  `0.1.0-alpha.5` used two separate PCHIP tables. In the runs of the
+  [F1 gate](validation/f1-phase-gate-2026-11-02.md) the old position was up to 48.6 m from SPICE and the
+  new one 54 µm; the end of four 1-day arcs moved by 15 to 350 mm.
+  `earth_interpolation="legacy_pchip"` gives the former tables (PR #61).
+- **Default lunar J2.** The axis is the MOON_PA_DE440 pole at the exact epoch, with the GRGM1200A
+  coefficient and reference radius. `lunar_j2_model="iau_mean_pole_legacy"` gives the former model bit
+  for bit (X-02, PR #103).
+- **SR-UKF start covariance.** The default is 180 m and 0.03 m/s, the cold-start error that the runner
+  injects. It was 100 m and 0.1 m/s (WP1.9, PR #68).
+- **SR-UKF propagation.** The predicted counted Doppler uses the lunar J2 and the solar pressure of the
+  run; the short histories around each count had neither. A step shorter than 1e-5 of the scenario time
+  (0.9 s after one day) is propagated; it was skipped. With solar pressure the default integrator is
+  DOP853 with shadow events instead of VODE Adams (PR #61).
+- **SR-UKF covariance.** Jitter is added only after a failed factorisation and relative to each state;
+  the fixed value doubled an angle variance of 1e-12 rad². A frozen state keeps its updated
+  cross-covariance, and the prior of a regularised bias counts once, not at every update. A failed
+  Cholesky downdate is factored again with a warning; it stopped the run (WP4.4; PR #83, #84, #131).
+- **Breaking: scenario JSON.** An unknown key is an error, and `noise: true` needs `measurement_seed`.
+  Every run writes `<name>_run_provenance.json` (WP1.6, PR #72).
+- **Breaking: SPICE kernels are verified.** `load_spice_kernels` compares each kernel with its recorded
+  SHA-256 and raises `KernelIntegrityError` for an unknown or changed file; `verify=False` turns the
+  check off (WP7.4, PR #77).
+- **BLS-LM and SRIF convergence.** Both declare convergence only at the caller's tolerance. SRIF scores
+  each step on one propagation path; mixed paths could keep it at the iteration limit. BLS-LM scores
+  every iteration at the caller's tolerance, so 24-hour arcs that stopped early now converge. The
+  posterior covariance comes from a QR of the design instead of clipped eigenvalues (WP4.1 to WP4.3 and
+  WP4.2-R; PR #78, #80, #81, #112).
+- **Fits with an explicit prior.** BLS-LM and SRIF fits of position and range-rate data accept a step on
+  the data cost plus the prior cost. They used the data cost alone (PR #61).
+- **Observability summary.** Rank, condition number and weakest direction do not depend on the units of
+  the states. The opt-in automatic bias constraints compare each bias with its own information
+  (WP4.3b, PR #82).
+- **Light-time profiles** use the implicit light-time Jacobian by default. The first-order map, with
+  row errors up to 4.6 %, stays available by name (WP2.5, PR #111).
+- **Landmark coordinates** are read in the mean-Earth frame `MOON_ME_DE440_ME421` by default;
+  `MOON_PA_DE440` is an option (WP2.6, PR #113).
+- **Elevation and visibility.** The elevation uses `atan2`; `arcsin` was up to 1e-8 rad off near the
+  zenith. On a non-uniform time grid, gap bridging uses the duration of the gap instead of a number of
+  samples (WP2.7, PR #114).
+- **Breaking: force contract.** Enabled lunar harmonics need a `rotation_mode` (X-12, PR #106). The
+  scenario default of `lunar_gravity_frame` is `MOON_PA_DE440`; no scenario run reads it yet
+  (X-01, PR #107).
+- **Monte Carlo seeds** come from `SeedSequence`, so runs with neighbouring base seeds no longer share
+  trials. `seed_scheme="legacy_offset"` gives the former seeds (WP4.7, PR #86).
+- **Measurement and frame fixes.** `spice_ssb` stellar aberration counted the motion of the Moon twice
+  (18 arcseconds, PR #73). The counted-Doppler histories of the SR-UKF interpolated a rotation
+  linearly, with a station error of 15 to 244 m between grid nodes (PR #69). The counted-Doppler
+  light-time solver could stop without convergence more than about 1.5 days after the scenario epoch
+  (PR #71). The sampled lunar orientation was a step function of time (PR #100).
+- **Desktop form.** Hidden settings come from the library: tolerances 1e-10 and 1e-11, a 600 s
+  ephemeris step, a start damping of 1e-2 and an independent cold-start seed. They were 1e-8, 1e-10,
+  3600 s, 1e-3 and the noise seed (X-11, PR #104).
+
+New and opt-in. The [studies index](../studies/README.md) lists the studies and their verdicts. Some
+items have tests but no study:
+
+- Kalman smoothers: `run_lunar_ekf`, `rts_smooth` and `run_lunar_iterated_smoother`, with analytic
+  measurement partials (D3, D4, D6; PR #62, #64). Dynamic model compensation in the EKF, the SR-UKF and
+  a batch fit (D5, WP0.2, WP4.8; PR #63, #67, #87 to #90, #94).
+- CCSDS Tracking Data Message reader and writer: `lunar_od.ccsds_tdm`, `lunar_od.tdm_ingestion`
+  (WP6.1, PR #120).
+- Barycentric counted Doppler with media delays, a barycentric ΔDOR, DSN station coordinates and
+  Earth-orientation profiles (WP2.1 to WP2.6; PR #109, #110, #113).
+- Force terms: lunar solid tide, lunar albedo and thermal radiation, Earth shadow and solar-pressure
+  light time. The last two are **not qualified** (WP3.2; PR #118, #124, #126).
+- Solar pressure and a numerical profile (integrator, shadow events) in the scenario JSON and in every
+  estimator; a search for shadow passages shorter than one step; a bounded trust-region solver with a
+  stationarity check, `lunar_od.bounded_least_squares` (PR #61).
+- An explicit principal-axes frame for a loaded gravity model, which the state transition needs
+  (WP1.7, PR #96); the executed ephemeris in the force fingerprint (WP1.5, PR #70); a check that two
+  runs use the same numerical profile (WP1.8, PR #101).
+- Visibility with light time: `geometry="light_time_downlink"` or `"light_time_two_way"`
+  (WP2.7, PR #114).
+- Time-correlated measurement noise in the batch estimators, gain-ratio damping, and chi-square and
+  Ljung-Box consistency tests (WP4.2b, WP4.5, WP4.6; PR #79, #85, #91, #92).
+- Innovation log-likelihood and cubature point rules for the SR-UKF (EU M1, M5; PR #147).
+- Stored Orekit 13.1.9 results as an external reference, reason codes in the UTDF reader, and test
+  levels with CI tiers (WP5.1, WP5.6, WP7.1; PR #121, #123, #125).
+- The `accelerated`, `desktop`, `dev` and `docs` extras of the package (WP7.6, PR #75).
+
+These two lists cover the library. They leave out pull requests that only add studies, gates, tests or
+documents.
 
 ## 0.1.0-alpha.5 — 2026-10-25
 

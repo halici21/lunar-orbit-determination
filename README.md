@@ -3,7 +3,7 @@
 [![Public checks](https://github.com/halici21/lunar-orbit-determination/actions/workflows/public-checks.yml/badge.svg?branch=main)](https://github.com/halici21/lunar-orbit-determination/actions/workflows/public-checks.yml)
 [![Scientific nightly](https://github.com/halici21/lunar-orbit-determination/actions/workflows/scientific-nightly.yml/badge.svg?branch=main)](https://github.com/halici21/lunar-orbit-determination/actions/workflows/scientific-nightly.yml)
 [![Documentation](https://github.com/halici21/lunar-orbit-determination/actions/workflows/documentation.yml/badge.svg?branch=main)](https://halici21.github.io/lunar-orbit-determination/)
-[![Release](https://img.shields.io/github/v/release/halici21/lunar-orbit-determination?include_prereleases&filter=v*&label=release)](https://github.com/halici21/lunar-orbit-determination/releases/tag/v0.1.0-alpha.5)
+[![Release](https://img.shields.io/github/v/release/halici21/lunar-orbit-determination?include_prereleases&filter=v*&label=release)](https://github.com/halici21/lunar-orbit-determination/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **[Quickstart](docs/tutorials/quickstart.md) · [Status](docs/validation/project-status.md) · [Results](#results) · [Desktop](#desktop-workspace) · [Documentation](https://halici21.github.io/lunar-orbit-determination/) · [Download](https://github.com/halici21/lunar-orbit-determination/releases)**
@@ -38,8 +38,8 @@ gives every number with its source, and all failed verdicts.
 
 | Question | Answer |
 |---|---|
-| Which code is current? | `main`, the only permanent branch. The last application release, [`v0.1.0-alpha.5`](https://github.com/halici21/lunar-orbit-determination/releases/tag/v0.1.0-alpha.5), is from 2026-10-25. It does not have the desktop pages shown here |
-| Do the tests pass? | Yes. Last finished [nightly run](https://github.com/halici21/lunar-orbit-determination/actions/runs/49639067955) of the whole suite (`51c660e`): 4,086 passed, 0 failed, 107 skipped, 35 expected failures |
+| Which code is current? | `main`, the only permanent branch. The current [application release](https://github.com/halici21/lunar-orbit-determination/releases) is `v0.1.0-alpha.6` from 2026-12-16. It has the desktop pages shown here |
+| Do the tests pass? | Yes. Last finished [nightly run](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776531270) of the whole suite (`083cf82`): 4,261 passed, 0 failed, 108 skipped, 35 expected failures |
 | Does it agree with independent tools? | Mostly. Against Orekit, dynamics agree within 0.12 mm over one day and two-way range within 0.14 mm. Barycentric counted Doppler misses its limit: 3.8 µm/s against 1 µm/s |
 | Does it work on real tracking data? | In part. A three-day LRO fit met its limits; it differs from the LOLA orbit by 2.0 / 9.9 / 12.3 m RMS (radial / along-track / cross-track). Two GRAIL arcs failed their limits. The sealed LRO hold-out days have not been evaluated |
 | Is the V&V programme complete? | No. Phase gates as computed: F1 partial, F2 pass, **F3 fail**, F4 partial. F5–F8 are open |
@@ -85,8 +85,8 @@ From a source checkout, open **Örnek → Kayıtlı sentetik eğitimi aç** to e
 
 For a published Windows portable build, download the `*-windows-x64-portable.zip` asset from an [application release](https://github.com/halici21/lunar-orbit-determination/releases),
 extract the full archive to a writable directory, and open `LunarOD.cmd`.
-The current build is `v0.1.0-alpha.5`; its desktop is older than the pages shown above.
-Use the source setup below for the current desktop and the committed recording.
+The current build is `v0.1.0-alpha.6`; its desktop has the pages shown above.
+Use the source setup below for the committed recording and the test suite.
 
 The reference environment is Windows x86_64 and Python 3.13.2. Core package
 metadata permits Python 3.10+, but other versions/platforms are not covered by

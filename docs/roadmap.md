@@ -29,8 +29,8 @@ verdicts and limits of each item.
 - Four [test tiers](assurance/test-levels.md) in CI: commit, pull request, nightly and release.
 - Preserved [study records](../studies/README.md) with current, superseded and failed verdicts.
 
-The last [application release](https://github.com/halici21/lunar-orbit-determination/releases)
-is older than this list. Use the source setup for the current state.
+The current [application release](https://github.com/halici21/lunar-orbit-determination/releases),
+`v0.1.0-alpha.6`, has the items of this list.
 
 ## Next research milestones
 
