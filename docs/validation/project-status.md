@@ -29,15 +29,12 @@ of October 2026 (C1-I to C5-I and D2) the owner reviewed failed gates and accept
 
 | Run | Result | Commit |
 |---|---|---|
-| [Nightly](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650125569): the whole suite with SPICE kernels and gravity fields | 4,176 passed, 0 failed, 108 skipped, 35 expected failures | `73a91e4` |
-| [Pull-request tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49648858633): external oracles and kernel-backed tests | 1,133 passed, 0 failed, 8 skipped, 16 expected failures | `876d6e0` |
-| [Commit tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057105): tests without kernels | 1,997 passed, 0 failed, 17 skipped, 8 expected failures | `73a91e4` |
-| [Public checks](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057130): Windows desktop and library regressions | success | `73a91e4` |
-| [Library qualification](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650057106): Windows and Linux, Python 3.10–3.13 | 8 of 8 jobs succeeded | `73a91e4` |
+| [Nightly](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776531270): the whole suite with SPICE kernels and gravity fields | 4,261 passed, 0 failed, 108 skipped, 35 expected failures | `083cf82` |
+| [Pull-request tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49752663729): external oracles and kernel-backed tests | 1,135 passed, 0 failed, 8 skipped, 16 expected failures | `4c52a73` |
+| [Commit tier](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776488505): tests without kernels | 2,080 passed, 0 failed, 17 skipped, 8 expected failures | `083cf82` |
+| [Public checks](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776488528): Windows desktop and library regressions | success | `083cf82` |
+| [Library qualification](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776488670): Windows and Linux, Python 3.10–3.13 | 8 of 8 jobs succeeded | `083cf82` |
 
-- The nightly run is from before the new batch handoff (WP4.10-I3). With the handoff, the same
-  tier passed on a local computer: 4,277 passed, 0 failed, 92 skipped, 35 expected failures
-  ([report](../../studies/phase17/reports/wp4_10i3_formal_handoff.md), Turkish).
 - An **expected failure** is a predeclared gate that failed and stays in the suite. Each one
   has a row in the [amendment log](../assurance/amendment-log.md) (Turkish), and
   [a test](../../tests/test_xfail_amendment_trace.py) checks that.

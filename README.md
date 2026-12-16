@@ -39,7 +39,7 @@ gives every number with its source, and all failed verdicts.
 | Question | Answer |
 |---|---|
 | Which code is current? | `main`, the only permanent branch. The current [application release](https://github.com/halici21/lunar-orbit-determination/releases) is `v0.1.0-alpha.6` from 2026-12-16. It has the desktop pages shown here |
-| Do the tests pass? | Yes. Last finished [nightly run](https://github.com/halici21/lunar-orbit-determination/actions/runs/49650125569) of the whole suite (`73a91e4`, before the new batch handoff): 4,176 passed, 0 failed, 108 skipped, 35 expected failures |
+| Do the tests pass? | Yes. Last finished [nightly run](https://github.com/halici21/lunar-orbit-determination/actions/runs/49776531270) of the whole suite (`083cf82`): 4,261 passed, 0 failed, 108 skipped, 35 expected failures |
 | Does it agree with independent tools? | Mostly. Against Orekit, dynamics agree within 0.12 mm over one day and two-way range within 0.14 mm. Barycentric counted Doppler misses its limit: 3.8 µm/s against 1 µm/s |
 | Does it work on real tracking data? | In part. A three-day LRO fit met its limits; it differs from the LOLA orbit by 2.0 / 9.9 / 12.3 m RMS (radial / along-track / cross-track). Two GRAIL arcs failed their limits. The sealed LRO hold-out days have not been evaluated |
 | Is the V&V programme complete? | No. Phase gates as computed: F1 partial, F2 pass, **F3 fail**, F4 partial. F5–F8 are open |
