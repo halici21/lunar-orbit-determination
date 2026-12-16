@@ -1,5 +1,33 @@
 # Qualified source, wheel and Windows portable releases
 
+## Version by version
+
+`main` advances in numbered versions. It is the only permanent branch; there is no
+separate release or development branch.
+
+1. Every pull request that changes behavior, results, files for users or
+   documentation adds its entry under `## Unreleased` in the
+   [changelog](../changelog.md). An entry names its work package and any failed
+   verdict. `Unreleased` is the content of the next version.
+2. A version is due when a coherent set of work is complete, not on a fixed date. A
+   change that alters default results gets a version before more such changes follow.
+3. A release pull request sets the version and the date in `pyproject.toml`,
+   `CITATION.cff` and the changelog, and updates the README and the
+   [project status](../validation/project-status.md) page.
+4. The nightly tier passes on the exact `main` commit that gets the tag. A failure
+   stops the release; its repair is a new pull request, and the nightly tier runs again.
+5. The repository owner approves each publication. An approval is valid for one version.
+6. Only then the annotated `v<version>` tag goes on that commit. The tag publishes the
+   release, so push that one tag by name and never with `git push --tags`.
+7. After publication, compare the downloaded assets with `SHA256SUMS` and the tag commit,
+   run `LunarOD.cmd --check` from the extracted portable ZIP, and add the release notes.
+
+Tag on the date that the files give. If the tag moves to a later day, change the date in a
+pull request first, because `main` must not name a release date that is wrong.
+
+Alpha versions count up: `0.1.0-alpha.6`, `0.1.0-alpha.7`. The [roadmap](../roadmap.md)
+gives the acceptance evidence for `0.2.0`.
+
 ## Distribution types
 
 - **Windows source preview:** tracked source and launch/setup scripts; Python and

@@ -14,6 +14,10 @@ merge after required CI checks, then delete the merged branch. The
 scientific-inconsistency issue form for model/result discrepancies and the bug
 form for installation or application behavior.
 
+`main` advances [version by version](../docs/development/releases.md#version-by-version).
+Add an entry under `## Unreleased` in the [changelog](../docs/changelog.md) in the same
+pull request.
+
 ## Set up
 
 Install the validated Windows environment using setup_windows.cmd, or follow

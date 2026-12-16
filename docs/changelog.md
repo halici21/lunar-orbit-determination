@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Documentation: the [release procedure](development/releases.md#version-by-version) now says
+  how `main` advances version by version: entries collect under `Unreleased`, the nightly tier
+  passes on the commit that gets the tag, and the owner approves each publication. No change to
+  `src/lunar_od`.
+
 ## 0.1.0-alpha.6 — 2026-12-16
 
 - **Breaking (WP4.10-I3, owner-approved plan 2026-12-14, confirmation `QUALIFIED_FOR_PRODUCTION`
