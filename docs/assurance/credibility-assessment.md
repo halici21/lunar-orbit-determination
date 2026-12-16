@@ -259,6 +259,9 @@ ele alınmıştır.
 WP4.10-R `QUALIFIED_M2_MAP_QSMALL`, üretim değişmedi ([rapor](../../studies/phase17/reports/wp4_10r_formal_handoff.md)).
 `formal` yay devri önseli aşırı güvenlidir (REQ-EST-003 satırı).
 
+**Güncelleme 2026-12-16 (değerlendirmeden sonra, seviyeyi değiştirmez).** WP4.10-I3 `QUALIFIED_FOR_PRODUCTION`
+([rapor](../../studies/phase17/reports/wp4_10i3_formal_handoff.md)); toplu `formal` devri bu paketle değişti.
+
 ### 3.6 Results Robustness — seviye 2
 
 **Ölçüt (Tablo 5, E.4.2.3).** Seviye 2: birkaç değişkenin ve parametrenin duyarlılığı nicel olarak
@@ -362,7 +365,7 @@ bir şey yazmadım.
 - **WP5.4 (tek seferlik hold-out) koşmadı.** AC-4 ve AC-5 için kanıt yok. Validation seviyesi buna
   bağlıdır.
 - **WP4.10-I** taslak PR [#161](https://github.com/halici21/lunar-orbit-determination/pull/161)'de
-  NOT_QUALIFIED olarak duruyor. `main`'de kaydı yok.
+  NOT_QUALIFIED olarak duruyor. `main`'de kaydı yok. (2026-12-16: yerini WP4.10-I3 aldı; bölüm 3.5'teki güncelleme.)
 - **WP8.2 (UQ raporu)** başlamadı.
 
 ## 5. Açık maddeler (sahip kararı)

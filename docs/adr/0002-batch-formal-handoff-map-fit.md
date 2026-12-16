@@ -1,10 +1,10 @@
 # ADR 0002 — Batch formal handoff by one orbit-frame MAP fit
 
-- Status: Proposed, not on `main`. The owner approved both plans on 2026-12-11. Both confirmation runs gave
-  `NOT_QUALIFIED`: WP4.10-I on G1 ([report](../../studies/phase17/reports/wp4_10i_formal_handoff.md)), the
-  repair WP4.10-I2 on G3 in the held-out P9 orbit only ([report](../../studies/phase17/reports/wp4_10i2_formal_handoff.md)).
-  The second repair WP4.10-I3 (decisions 3 and 9) was approved on 2026-12-14; its confirmation run is pending
-- Date: 2026-12-11, amended 2026-12-14
+- Status: Accepted. WP4.10-I3 (decisions 3 and 9) gave `QUALIFIED_FOR_PRODUCTION` on 2026-12-16
+  ([report](../../studies/phase17/reports/wp4_10i3_formal_handoff.md)). The two earlier candidates gave
+  `NOT_QUALIFIED`: WP4.10-I on G1 ([report](../../studies/phase17/reports/wp4_10i_formal_handoff.md)), WP4.10-I2
+  on G3 in the held-out P9 orbit only ([report](../../studies/phase17/reports/wp4_10i2_formal_handoff.md))
+- Date: 2026-12-11, amended 2026-12-14, accepted 2026-12-16
 - Plans: [WP4.10-I](../../studies/phase17/configs/wp4_10i_formal_handoff_predeclaration.md), its repair
   [WP4.10-I2](../../studies/phase17/configs/wp4_10i2_formal_handoff_predeclaration.md) and the second repair
   [WP4.10-I3](../../studies/phase17/configs/wp4_10i3_formal_handoff_predeclaration.md)
@@ -67,3 +67,7 @@ components although the weakly observed direction is a rotation of the whole orb
 Formal results of later arcs change; earlier published tables that used them were not re-run.
 The SR-UKF, `cold` and `hot` do not change. `sqrt_formal` gives no numerical benefit over
 `formal` any more; it only reports the square-root factors.
+
+The qualification covers synthetic data with matched force models. Single trials with outliers can still
+be overconfident (three trials with NEES/6 of 25 to 60 in the confirmation run), and the reported first
+arc stays the estimator's own result, outside the qualified handoff.

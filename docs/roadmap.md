@@ -39,7 +39,6 @@ is older than this list. Use the source setup for the current state.
 | Hold-out evaluation on real LRO data (WP5.4) | One run of a frozen pipeline on the sealed days; primary metric: prediction residuals on unseen tracking data; commit and criteria fixed in the predeclaration |
 | Real Doppler below 0.1 mm/s (REQ-DATA-006) | At least two independent real arcs pass the WP5.5 gates; both GRAIL arcs failed |
 | Force model of the LRO arc | An explanation for the fitted solar-pressure coefficient (0.0745 m²/kg) and the along-track growth, which WP3.4 left unexplained |
-| Covariance handoff between arcs (WP4.10) | Production uses a handoff that passed its gates on a held-out orbit; the qualified candidate is not in production |
 | SR-UKF prediction default (WP4.13) | Owner decision on prediction with the state-transition matrix, which passed all six cells |
 | Long-arc propagation accuracy (REQ-DYN-006) | A reference solution that passes its own gates on every orbit for 1–28 days |
 | Accuracy budget from measurement to orbit (WP8.2) | Model-error terms from the force and measurement studies, with a consider analysis |
