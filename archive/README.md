@@ -14,7 +14,7 @@ so absolute paths and older layouts inside them are historical, not current inst
 Former branch heads: work that never reached `main` is kept as the tag
 `snapshot/phase17r0-desktop-wip-2026-10-10`. The `branch-history/2026-10-10/*` tags were retired on
 2026-10-25 because every tagged commit is in `main`; their names and commits are recorded in
-`docs/development/branch_consolidation_2026-10-10/retired_tags_2026-10-25.json`.
+[`retired_tags_2026-10-25.json`](../docs/development/records/repository/branch_consolidation_2026-10-10/retired_tags_2026-10-25.json).
 
 ## Worktree snapshots — 2026-09-24
 

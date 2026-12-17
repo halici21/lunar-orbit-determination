@@ -10,6 +10,10 @@
   marked `UNVERIFIED`); the data type 6 record of `lunar_od.trk234` is TRK-2-34 Table 3-16, not 3-11;
   `lunar_od.solid_tide` now names the equation numbers of the IERS chapter. The bibliography entry
   `nist_sp811_2008` had no closing brace and is repaired.
+- Documentation: the [release procedure](development/releases.md#version-by-version) now says
+  how `main` advances version by version: entries collect under `Unreleased`, the nightly tier
+  passes on the commit that gets the tag, and the owner approves each publication. No change to
+  `src/lunar_od`.
 
 ## 0.1.0-alpha.6 — 2026-12-16
 
