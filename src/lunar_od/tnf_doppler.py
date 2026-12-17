@@ -9,9 +9,10 @@ whose two samples share t_start gives the received cycles exactly:
 
 Moyer (2000), chapter 13 [moyer2000descanso2], writes the ramped two-way Doppler observable as
 
-    F2 = (M2 / Tc) * integral_{t3a}^{t3b} f_REF(t3) dt3 - N / Tc        (equation number UNVERIFIED)
+    F2 = (M2 / Tc) * integral_{t3a}^{t3b} f_REF(t3) dt3 - N / Tc        (eqs. 13-33 and 13-34)
 
-with N = M2 * integral_{t1a}^{t1b} f_T(t1) dt1 the cycles the station transmitted between the matching
+(Moyer's f_REF contains the ratio M2, eq. 13-9; here f_REF is the uplink-level frequency), with
+N = M2 * integral_{t1a}^{t1b} f_T(t1) dt1 the cycles the station transmitted between the matching
 transmit epochs, M2 the transponder ratio (240/221 at S band, read from the record). The DSN ODF uses a
 constant reference f_REF = f_ref (TRK-2-18 Table 3-3b items 18-19 [dsn820013trk218]); WP5.5 checked this
 reading against the GRAIL ODFs. The project's model :func:`lunar_od.relativistic_light_time.counted_doppler`
@@ -32,6 +33,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from lunar_od._scimeta import scientific_method, source
 from lunar_od.constants import SPEED_OF_LIGHT_M_S
 from lunar_od.exceptions import TrackingFileFormatError
 from lunar_od.trk234 import RampRecord, TotalCountPhase, UtcTag
@@ -77,11 +79,17 @@ class CountInterval:
             raise ValueError("reference_hz must be positive")
         return self.turnaround * Fraction(reference_hz)
 
+    @scientific_method("lunar_od.tnf_doppler.doppler_hz", operation="radiometrics.two_way_doppler.observed")
+    @source("REF-MOYER2000DESCANSO2", where="eqs. (13-33), (13-34)", review="equation_read",
+            note="constant reference frequency; M2 is written outside f_REF")
     def doppler_hz(self, reference_hz: float) -> float:
         """F2 = M2 f_ref - N / Tc [Hz] (module docstring)."""
         tc = Fraction(self.count_time_s)
         return float(self._scaled_reference(reference_hz) - Fraction(self.delta_phase_q32, 1 << 32) / tc)
 
+    @scientific_method("lunar_od.tnf_doppler.range_rate_mps", operation="radiometrics.two_way_doppler.range_rate")
+    @source("REF-MOYER2000DESCANSO2", where="eqs. (13-33), (13-34)", review="equation_read", relation="adapts",
+            note="F2 scaled by c / (2 M2 f_ref); the scaling is a convention of this project")
     def range_rate_mps(self, reference_hz: float) -> float:
         """v = (c / 2) (M2 f_ref Tc - N) / (M2 f_ref Tc) [m/s equivalent] (module docstring)."""
         full = self._scaled_reference(reference_hz) * Fraction(self.count_time_s)
@@ -114,6 +122,9 @@ def _on_grid(tag: UtcTag, count_time_s: float) -> bool:
     return float(tag.seconds) % count_time_s == 0.0
 
 
+@scientific_method("lunar_od.tnf_doppler.form_count_intervals", operation="radiometrics.two_way_doppler.count")
+@source("REF-DSN820013TRK234", where="Appendix A, notes 33 and 36", review="equation_read",
+        note="reported phase is phi_i - phi_start; a new phase start breaks the count")
 def form_count_intervals(phases: Iterable[TotalCountPhase], spacecraft_id: int, *, count_time_s: float = 10.0,
                          band: int = S_BAND) -> tuple[list[CountInterval], dict[str, int]]:
     """Non-overlapping two-way count intervals whose endpoints are samples on the ``count_time_s`` grid.

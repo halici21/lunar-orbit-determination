@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Eight functions carry a machine-readable link to the equation or table they implement
+  (`lunar_od._scimeta`, adapted from YKN; [source metadata](development/source-metadata.md)). The
+  decorators attach metadata only; results do not change. `tools/export_references.py` derives the
+  reference store from `docs/references.bib`.
+- Documentation: the two-way Doppler equation of `lunar_od.tnf_doppler` is Moyer (2000) eq. 13-33 (it was
+  marked `UNVERIFIED`); the data type 6 record of `lunar_od.trk234` is TRK-2-34 Table 3-16, not 3-11;
+  `lunar_od.solid_tide` now names the equation numbers of the IERS chapter. The bibliography entry
+  `nist_sp811_2008` had no closing brace and is repaired.
+
 ## 0.1.0-alpha.6 — 2026-12-16
 
 - **Breaking (WP4.10-I3, owner-approved plan 2026-12-14, confirmation `QUALIFIED_FOR_PRODUCTION`

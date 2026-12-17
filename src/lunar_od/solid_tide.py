@@ -1,12 +1,13 @@
 """IERS Conventions (2010) solid Earth tide station displacement (Phase C3-I).
 
 Phase C3 found the solid tide worth 0.23 m at DSN stations and 1.1 sigma of OD; production had none. This is
-the conventional (tide-free) displacement of IERS 2010 section 7.1.1 (Mathews et al. 1997):
+the conventional (tide-free) displacement of IERS 2010 section 7.1.1 [iers2010tn36] (Mathews et al. 1997):
 
-* step 1: degree-2 and degree-3 in-phase terms (eqs. 7.5, 7.6) with the latitude dependence of h2 and l2,
-  the out-of-phase diurnal/semidiurnal terms (mantle anelasticity) and the L1 latitude-dependence terms;
-* step 2: frequency-dependent corrections of the diurnal band (Table 7.3a) and the long-period band
-  (Table 7.3b).
+* step 1: degree-2 and degree-3 in-phase terms (chapter 7, eqs. 5 and 6) with the latitude dependence of h2
+  and l2, the out-of-phase diurnal/semidiurnal terms (mantle anelasticity, eqs. 10 and 11) and the L1
+  latitude-dependence terms (eqs. 8 and 9);
+* step 2: frequency-dependent corrections of the diurnal band (eq. 12, Table 7.3a) and the long-period band
+  (eq. 13, Table 7.3b).
 
 The step-1 corrections, the step-2 tables and the Doodson arguments are transcribed from pyTMD 3.0.9
 (``pyTMD/predict/solid_earth.py``, ``pyTMD/astro.py``; MIT licence, Copyright (c) 2017 Tyler C Sutterley; see
@@ -16,11 +17,14 @@ from __future__ import annotations
 
 import numpy as np
 
+from ._scimeta import scientific_method, source
+
 A_EARTH_M = 6378136.3
 H2_0, L2_0, H3, L3 = 0.6078, 0.0847, 0.292, 0.015
 
 #: Table 7.3a (reduced, as DEHANTTIDEINEL STEP2DIU): Doodson multipliers (tau, s, h, p, N', ps) and
 #: corrections [mm]: radial in-phase, radial out-of-phase, transverse in-phase, transverse out-of-phase.
+#: K1 radial out-of-phase is -0.80 as in STEP2DIU.F; the 2018 text of Table 7.3a prints -0.78.
 _DIURNAL = np.array([
     [1, -3, 0, 2, 0, 0, -0.01, 0.0, 0.0, 0.0], [1, -3, 2, 0, 0, 0, -0.01, 0.0, 0.0, 0.0],
     [1, -2, 0, 1, -1, 0, -0.02, 0.0, 0.0, 0.0], [1, -2, 0, 1, 0, 0, -0.08, 0.0, -0.01, 0.01],
@@ -132,6 +136,9 @@ def _step2(r, args):
     return out * 1e-3
 
 
+@scientific_method("lunar_od.solid_tide.displacement", operation="geodesy.station_displacement.solid_tide")
+@source("REF-IERS2010TN36", where="ch. 7, eqs. (5), (6), (8)-(13), Tables 7.3a and 7.3b", review="equation_read",
+        note="Table values as in the IERS routines STEP2DIU.F and STEP2LON.F")
 def solid_tide_displacement_ecef(r_station_ecef_m, r_sun_ecef_m, r_moon_ecef_m, mjd_tt: float, ut_fraction: float,
                                  *, mass_ratio_sun: float, mass_ratio_moon: float) -> np.ndarray:
     """Conventional tide-free solid Earth tide displacement [m] (ECEF) of a station; ``mass_ratio_*`` = GM_body /

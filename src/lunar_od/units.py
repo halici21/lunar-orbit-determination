@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import math
 
+from ._scimeta import scientific_method, source
+
 __all__ = ["H_PER_DAY", "M_PER_KM", "RAD_PER_DEG", "S_PER_DAY", "S_PER_H", "days_to_h", "days_to_s",
            "deg_to_rad", "h_to_s", "km_to_m", "m_to_km", "rad_to_deg"]
 
@@ -32,11 +34,15 @@ def m_to_km(length_m: float) -> float:
     return length_m / M_PER_KM
 
 
+@scientific_method("lunar_od.units.km_to_m", operation="units.length.convert")
+@source("REF-NIST-SP811-2008", where="sec. 4.3, Table 5", review="equation_read")
 def km_to_m(length_km: float) -> float:
     """``length_km`` kilometres in metres."""
     return length_km * M_PER_KM
 
 
+@scientific_method("lunar_od.units.deg_to_rad", operation="units.angle.convert")
+@source("REF-NIST-SP811-2008", where="sec. 5.1.1, Table 6", review="equation_read")
 def deg_to_rad(angle_deg: float) -> float:
     """``angle_deg`` degrees in radians."""
     return angle_deg * RAD_PER_DEG

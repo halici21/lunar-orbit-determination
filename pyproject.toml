@@ -9,7 +9,7 @@ description = "Lunar orbit determination research framework"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-license-files = ["LICENSE", "LICENSES/ERFA.txt", "LICENSES/pyTMD.txt"]
+license-files = ["LICENSE", "LICENSES/ERFA.txt", "LICENSES/pyTMD.txt", "LICENSES/YKN.txt"]
 authors = [{name = "Cemil Eray Halıcı"}]
 dynamic = ["dependencies"]
 
@@ -69,3 +69,11 @@ markers = [
     "reference_platform: SIMD-sensitive gate replay; meaningful only on the reference platform (tests/reference_platform.py)",
     "requires_kernels: derived; spice test at L2+ that fails, not skips, without kernels (REQ-SW-003)",
 ]
+
+# Checks of the source metadata (docs/development/source-metadata.md). YKN is a developer tool at a
+# pinned commit, not a dependency; tools/export_references.py writes the store from docs/references.bib.
+[tool.ykn]
+roots = ["src"]
+decorator-modules = ["_scimeta"]
+references = [".science/references.json"]
+policy = "development"
