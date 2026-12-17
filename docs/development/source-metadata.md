@@ -1,6 +1,6 @@
 # Source metadata of scientific functions
 
-Pilot of 2026-12-17: eight functions carry a machine-readable link to the source they implement.
+Nineteen functions carry a machine-readable link to the source they implement (state of 2026-12-17).
 The decorators come from [YKN](https://github.com/ayberkdt/YKN) and only attach metadata. They
 return the same function object, so signatures and results do not change.
 
@@ -45,6 +45,17 @@ A link is a statement about a source. It is not evidence that the code is correc
 | `arc_handoff.map_fit` | `more1978` | Eqs. (3.1), (3.2) (`adapts`) |
 | `units.deg_to_rad` | `nist_sp811_2008` | Section 5.1.1, Table 6 |
 | `units.km_to_m` | `nist_sp811_2008` | Section 4.3, Table 5 |
+| `media.zhd_iers` | `iers2010tn36` | Chapter 9, eqs. (9.4), (9.11) |
+| `media.single_layer_mapping` | `iers2010tn36` | Chapter 9, eq. (9.42) |
+| `media.iono_delay_m` | `iers2010tn36` | Chapter 9, eqs. (9.21), (9.41), constant 40.3 instead of 40.308 (`adapts`) |
+| `media.niell_mapping` | `orekit_13_1_9` | `NiellMappingFunctionModel`, `TroposphericModelUtils` |
+| `media.refraction_coefficients` | `erfa_2_0_1` | `refco.c` |
+| `station_frames.helmert_parameters` | `proj_9_5_0` | `data/ITRF2020`, entry ITRF93 |
+| `station_frames.itrf2020_to_itrf93` | `proj_9_5_0` | Helmert transform page, 3D Helmert (`adapts`) |
+| `station_time.dtdb` | `erfa_2_0_1` | `dtdb.c` |
+| `lunar_tide.tide_degree_acceleration` | `iers2010tn36` | Chapter 6, eq. (6.6) (`adapts`) |
+| `orbit_frame.orbit_frame_state_jacobian` | `sola_2018` | Eq. (145) |
+| `tail_probability.chi2_log_sf` | `dlmf` | Eq. 8.9.2 (`adapts`) |
 
 Files under a freeze gate are not marked: a decorator changes their hash, so they need the owner's
 approval and the re-freeze procedure first.

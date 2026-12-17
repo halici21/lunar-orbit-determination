@@ -9,11 +9,11 @@ through the potential
     V_n = k_n GM_B R^(2n+1) / (|d|^(n+1) r^(n+1)) P_n(c),    c = r_hat . d_hat,
 
 whose gradient is ``a = A r^-(n+2) [-(n+1) P_n r_hat + P_n'(c) q]`` with ``q = d_hat - c r_hat`` and
-``A = k_n GM_B R^(2n+1) / |d|^(n+1)``.  It is the IERS 2010 eq. 6.6 coefficient form summed over
-orders by the addition theorem.  An elastic (no lag) tide is axially symmetric about ``d``, so no
-body-fixed frame enters: the term uses the same Moon-centred Earth and Sun positions as the
-third-body terms.  The Moon's deformation exerts no net force on its own centre of mass, so there is
-no indirect term.
+``A = k_n GM_B R^(2n+1) / |d|^(n+1)``.  It is the IERS 2010 eq. 6.6 (key ``iers2010tn36``)
+coefficient form summed over orders by the addition theorem.  An elastic (no lag) tide is axially
+symmetric about ``d``, so no body-fixed frame enters: the term uses the same Moon-centred Earth and
+Sun positions as the third-body terms.  The Moon's deformation exerts no net force on its own centre
+of mass, so there is no indirect term.
 
 Static field convention.  The full tide is added, which is right only for a static field that
 excludes the permanent tide.  GL1800F's label says so for its degree-2 and -3 coefficients.  The
@@ -32,6 +32,8 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
+
+from ._scimeta import scientific_method, source
 
 #: GL1800F label (jggrx_1800f_sha.lbl): estimated degree-2 and -3 Love numbers and reference radius.
 K2_GL1800F: float = 0.024223
@@ -187,6 +189,9 @@ def _degree_term(r, d, gm, n, k, radius, gradient: bool):
     return acc, grad
 
 
+@scientific_method("lunar_od.lunar_tide.tide_degree_acceleration", operation="dynamics.solid_tide.acceleration")
+@source("REF-IERS2010TN36", where="ch. 6, eq. (6.6)", review="equation_read", relation="adapts",
+        note="written there for the Earth; here for the Moon, with one real Love number per degree")
 def tide_degree_acceleration(r_sc_m, r_body_m, mu_body_m3_s2, degree, love_number, radius_m) -> np.ndarray:
     """Acceleration (3,) of one degree of the tide raised by one body, m/s^2."""
     r = _vector(r_sc_m, "r_sc_m")

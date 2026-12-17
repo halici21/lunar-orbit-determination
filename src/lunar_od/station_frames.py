@@ -5,9 +5,9 @@ coordinates (ITRF 2020, the realization real DSN coordinates are published in) t
 orientation misplaces a station by up to 0.33 m (1.4 sigma of OD), and that the production Earth PCK
 (NAIF long-term predict kernel) drifts from IERS Earth orientation after its creation date (112 m at 2027).
 
-* :func:`itrf2020_to_itrf93` - the 14-parameter EPSG transformation ITRF 2020 -> ITRF 93 (Altamimi et al. 2023,
-  doi 10.1029/2023GL106373; distributed in PROJ ``data/ITRF2020``), position-vector convention, parameters
-  evaluated at the epoch of the coordinates. Orekit's transcription of the same transformation omits the
+* :func:`itrf2020_to_itrf93` - the 14-parameter EPSG transformation ITRF 2020 -> ITRF 93, as distributed in
+  PROJ 9.5.0 ``data/ITRF2020`` (key ``proj_9_5_0``), position-vector convention, parameters evaluated at the
+  epoch of the coordinates. Orekit's transcription of the same transformation omits the
   scale; ``include_scale=False`` reproduces it.
 * :func:`predicted_earth_orientation_start_et` / :func:`is_predicted_earth_orientation` - whether an epoch lies
   in the predicted part of a loaded NAIF predict PCK (``earth_YYYY_YYMMDD_YYYY_predict.bpc``; YYMMDD is the
@@ -24,6 +24,8 @@ from pathlib import Path
 
 import numpy as np
 
+from ._scimeta import scientific_method, source
+
 #: EPSG ITRF2020 -> ITRF93 at 2015.0: translation [m], scale [ppb], rotation [mas], and their rates per year.
 _T = np.array([-65.8, 1.9, -71.3]) * 1e-3
 _T_DOT = np.array([-2.8, -0.2, -2.3]) * 1e-3
@@ -37,12 +39,18 @@ _ET_2015 = 5479.0 * 86400.0
 _YEAR_S = 365.25 * 86400.0
 
 
+@scientific_method("lunar_od.station_frames.helmert_parameters", operation="geodesy.frame.helmert_parameters")
+@source("REF-PROJ-9-5-0", where="data/ITRF2020, entry <ITRF93>", review="equation_read")
 def helmert_parameters(et_s: float) -> tuple[np.ndarray, float, np.ndarray]:
     """(translation [m], scale [-], rotation [rad]) of ITRF 2020 -> ITRF 93 at TDB epoch ``et_s``."""
     dt = (float(et_s) - _ET_2015) / _YEAR_S
     return _T + _T_DOT * dt, (_D_PPB + _D_DOT_PPB * dt) * 1e-9, (_R_MAS + _R_DOT_MAS * dt) * _MAS
 
 
+@scientific_method("lunar_od.station_frames.itrf2020_to_itrf93", operation="geodesy.frame.helmert_transform")
+@source("REF-PROJ-9-5-0", where="Helmert transform page, 3D Helmert, position-vector convention",
+        review="equation_read", relation="adapts",
+        note="small-angle rotation, no product of scale and rotation; 6e-9 m from the full form at Canberra, 1993-2026")
 def itrf2020_to_itrf93(r_m, et_s: float, *, include_scale: bool = True) -> np.ndarray:
     """ITRF 2020 position(s) [m] -> ITRF 93 at epoch ``et_s``: X93 = X + T + D X + R X, R = [[0, -r3, r2],
     [r3, 0, -r1], [-r2, r1, 0]] (position-vector convention)."""

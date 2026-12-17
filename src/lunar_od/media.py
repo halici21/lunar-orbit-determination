@@ -6,11 +6,14 @@ ionosphere; production had none. This module is the calibration interface: zenit
 the vertical TEC are inputs (DSN media calibrations in phase F), mapped to the line of sight; a default climatology
 serves synthetic work.
 
-* :func:`zhd_iers` - IERS Conventions 2010 eq. 9.11 (Davis et al. 1985 form of Saastamoinen);
+* :func:`zhd_iers` - IERS Conventions 2010 eqs. 9.4 and 9.11 (Davis et al. 1985 form of Saastamoinen; key
+  ``iers2010tn36``);
 * :func:`niell_mapping` - Niell (1996) hydrostatic (seasonal, height-corrected) and wet mapping functions, with
-  the coefficients and algorithm as carried in Orekit 13.1.9 ``NiellMappingFunctionModel``;
+  the coefficients and algorithm as carried in Orekit 13.1.9 ``NiellMappingFunctionModel`` (key
+  ``orekit_13_1_9``);
 * :func:`black_eisner_mapping` - kept to reproduce the C5 survey;
-* :func:`single_layer_mapping`, :func:`iono_delay_m` - thin-shell ionosphere;
+* :func:`single_layer_mapping`, :func:`iono_delay_m` - thin-shell ionosphere, IERS Conventions 2010 eqs. 9.42
+  and 9.41. The constant here is 40.3, the IERS value 40.308: the delay is 2.0e-4 (relative) smaller;
 * :class:`MediaModel` - the per-pass configuration and :meth:`MediaModel.leg_delays`.
 
 The troposphere is non-dispersive (same delay for group and phase); the ionosphere delays the group (range,
@@ -22,6 +25,8 @@ import math
 from dataclasses import asdict, dataclass
 
 import numpy as np
+
+from ._scimeta import scientific_method, source
 
 #: Niell (1996) coefficients at latitudes 15, 30, 45, 60, 75 deg (Orekit NiellMappingFunctionModel).
 _LAT_DEG = np.array([15.0, 30.0, 45.0, 60.0, 75.0])
@@ -46,6 +51,8 @@ def standard_pressure_hpa(h_m: float) -> float:
     return 1013.25 * (1.0 - 2.2557e-5 * h_m) ** 5.2568
 
 
+@scientific_method("lunar_od.media.zhd_iers", operation="media.troposphere.zenith_hydrostatic_delay")
+@source("REF-IERS2010TN36", where="ch. 9, eqs. (9.4), (9.11)", review="equation_read")
 def zhd_iers(p_hpa: float, lat_rad: float, h_m: float) -> float:
     """Zenith hydrostatic delay [m], IERS Conventions 2010 eq. 9.11."""
     return 0.0022768 * p_hpa / (1.0 - 0.00266 * math.cos(2.0 * lat_rad) - 0.28e-6 * h_m)
@@ -56,6 +63,9 @@ def _continued_fraction(a: float, b: float, c: float, el: float) -> float:
     return (1.0 + a / (1.0 + b / (1.0 + c))) / (s + a / (s + b / (s + c)))
 
 
+@scientific_method("lunar_od.media.niell_mapping", operation="media.troposphere.mapping_function")
+@source("REF-OREKIT-13-1-9", where="NiellMappingFunctionModel.mappingFactors, TroposphericModelUtils",
+        review="equation_read", note="all nine coefficient rows compared; the paper of Niell (1996) was not read")
 def niell_mapping(el_rad: float, lat_rad: float, h_m: float, doy: float) -> tuple[float, float]:
     """Niell (1996) (hydrostatic, wet) mapping factors at elevation ``el_rad``, geodetic latitude ``lat_rad``,
     height ``h_m`` and day of year ``doy`` (fractional)."""
@@ -77,11 +87,17 @@ def black_eisner_mapping(el_rad: float) -> float:
     return 1.001 / math.sqrt(0.002001 + math.sin(el_rad) ** 2)
 
 
+@scientific_method("lunar_od.media.single_layer_mapping", operation="media.ionosphere.mapping_function")
+@source("REF-IERS2010TN36", where="ch. 9, eq. (9.42)", review="equation_read",
+        note="default shell height 350 km; the IGS value quoted there is 450 km")
 def single_layer_mapping(el_rad: float, layer_height_m: float = 350e3, earth_radius_m: float = 6371e3) -> float:
     """Thin-shell obliquity STEC / VTEC."""
     return 1.0 / math.sqrt(1.0 - (earth_radius_m * math.cos(el_rad) / (earth_radius_m + layer_height_m)) ** 2)
 
 
+@scientific_method("lunar_od.media.iono_delay", operation="media.ionosphere.first_order_delay")
+@source("REF-IERS2010TN36", where="ch. 9, eqs. (9.21), (9.41)", review="equation_read", relation="adapts",
+        note="constant 40.3 instead of 40.308")
 def iono_delay_m(stec_tecu: float, freq_hz: float) -> float:
     """First-order ionospheric delay [m] (group delay; the phase is advanced by the same amount)."""
     return IONO_K * stec_tecu / freq_hz ** 2
@@ -95,8 +111,11 @@ def default_vtec_tecu(local_time_h: float) -> float:
 # ----------------------------------------------------------------------
 # F2 WP2.2 slice 3 (MEAS-07): elevation refraction
 # ----------------------------------------------------------------------
+@scientific_method("lunar_od.media.refraction_coefficients", operation="media.refraction.constants")
+@source("REF-ERFA-2-0-1", where="refco.c, eraRefco", review="equation_read")
 def refraction_coefficients(phpa: float, tc: float, rh: float, wl_um: float) -> tuple[float, float]:
-    """(A, B) [rad] of dZ = A tan Z + B tan^3 Z; a port of SOFA iauRefco (optical for wl <= 100 um, else radio).
+    """(A, B) [rad] of dZ = A tan Z + B tan^3 Z; a port of ERFA eraRefco, derived from
+    SOFA iauRefco (key ``erfa_2_0_1``; optical for wl <= 100 um, else radio).
 
     Qualified against pyerfa's refco (gate WP2.2 G10). The model is meant for zenith distances below ~75 deg."""
     optic = wl_um <= 100.0

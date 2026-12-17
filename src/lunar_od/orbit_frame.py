@@ -15,6 +15,8 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 
+from lunar_od._scimeta import scientific_method, source
+
 __all__ = ["orbit_frame_coordinates", "orbit_frame_state", "orbit_frame_state_jacobian"]
 
 FloatArray = NDArray[np.float64]
@@ -55,6 +57,9 @@ def _skew(v: FloatArray) -> FloatArray:
     return np.array([[0.0, -v[2], v[1]], [v[2], 0.0, -v[0]], [-v[1], v[0], 0.0]])
 
 
+@scientific_method("lunar_od.orbit_frame.state_jacobian", operation="orbit.coordinates.state_jacobian")
+@source("REF-SOLA-2018", where="eq. (145)", review="equation_read",
+        note="the left Jacobian of SO(3) only; the orbit-frame coordinates are defined in this module")
 def orbit_frame_state_jacobian(xi: FloatArray, reference: FloatArray) -> FloatArray:
     """d(orbit_frame_state)/d(xi), closed form.
 

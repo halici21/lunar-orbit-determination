@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Eleven more functions carry a source link ([source metadata](development/source-metadata.md)):
+  tropospheric and ionospheric delay, the ITRF2020 to ITRF93 transformation, TDB - TT, the lunar solid
+  tide, the orbit-frame Jacobian and the chi-square tail. Results do not change.
+- Documentation: `lunar_od.station_frames` cited the paper on the ITRF2020 plate motion model for the
+  transformation parameters. The parameters come from the EPSG database through PROJ; the docstring now
+  says so. The values were correct.
 - Eight functions carry a machine-readable link to the equation or table they implement
   (`lunar_od._scimeta`, adapted from YKN; [source metadata](development/source-metadata.md)). The
   decorators attach metadata only; results do not change. `tools/export_references.py` derives the

@@ -20,6 +20,7 @@ import math
 from scipy.special import erfc, gammaincc, gammaln
 from scipy.stats import chi2
 
+from lunar_od._scimeta import scientific_method, source
 from lunar_od.exceptions import LunarODError
 
 __all__ = ["TailProbabilityError", "chi2_log_sf", "chi2_quantile_from_sigma"]
@@ -68,6 +69,9 @@ def _log_upper_gamma_fraction(a: float, z: float) -> float:
     raise TailProbabilityError("the continued fraction did not converge.")
 
 
+@scientific_method("lunar_od.tail_probability.chi2_log_sf", operation="statistics.chi_square.log_survival")
+@source("REF-DLMF", where="eq. 8.9.2", review="equation_read", relation="adapts",
+        note="even contraction of the fraction, used only below 1e-280; gammaincc above")
 def chi2_log_sf(x: float, dof: float) -> float:
     """``log P(chi2_dof > x)``, accurate also where the probability is below the smallest double."""
     if not math.isfinite(dof) or dof <= 0.0 or math.isnan(x):
