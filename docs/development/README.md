@@ -13,6 +13,7 @@ Current procedures for working on the repository. Finished work is in the
 | [Releases and DOI](releases.md) | Release gate, automated publication, Zenodo account step |
 | [Maintenance and verification automation](maintenance.md) | Recurring checks and dependency upkeep |
 | [Authoritative implementations](authoritative-implementations.md) | Which module owns Doppler, range, light time, ephemeris and frames |
+| [Source metadata](source-metadata.md) | How a function names the equation it implements, and how the link is checked |
 | [Numerical core reliability](numerical-core-reliability.md) | Error budget and qualification of the numerical core |
 | [Repository size](repository-size-2026-12.md) | What takes space in the repository |
 | [Plans](../plans/README.md) | Active work plans and the archive of finished ones |

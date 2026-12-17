@@ -61,7 +61,10 @@
   publisher   = {Jet Propulsion Laboratory; John Wiley \& Sons (2003)},
   year        = {2000},
   doi         = {10.1002/0471728470},
-  note        = {Chapter 13, Doppler observables. Cited by src/lunar_od/tnf_doppler.py.},
+  note        = {Chapter 13, Doppler observables: eqs. (13-9), (13-33), (13-34), (13-38) and (13-50)
+                 read on 2026-12-17 in the JPL edition
+                 (https://descanso.jpl.nasa.gov/monograph/series2/Descanso2_all.pdf).
+                 Cited by src/lunar_od/tnf_doppler.py.},
 }
 
 @article{schweppe1965,
@@ -839,6 +842,8 @@
   note        = {Section 4.3, Table 5 (SI prefixes): kilo, symbol k, factor 10^3. Checked on
                  2026-12-13 in the NIST web version 3.2 (July 2008) of chapter 4; the DOI link was not
                  resolved. Cited by src/lunar_od/units.py and tests/test_units.py.},
+}
+
 @inproceedings{vandermerwe2001,
   author    = {Van der Merwe, R. and Wan, E. A.},
   title     = {The square-root unscented {Kalman} filter for state and parameter-estimation},
@@ -900,4 +905,31 @@
   pages   = {80--83},
   year    = {1945},
   doi     = {10.2307/3001968},
+}
+
+@techreport{iers2010tn36,
+  author      = {Petit, G{\'e}rard and Luzum, Brian},
+  title       = {{IERS} Conventions (2010)},
+  type        = {IERS Technical Note},
+  number      = {36},
+  institution = {International Earth Rotation and Reference Systems Service (IERS)},
+  year        = {2010},
+  note        = {Chapter 7, section 7.1.1.1, eqs. (5), (6), (8) to (13) and Tables 7.3a and 7.3b read on
+                 2026-12-17 in the updated chapter of 2018-02-01
+                 (https://iers-conventions.obspm.fr/content/chapter7/icc7.pdf). Table 7.3a of that text
+                 gives Rf(op) = -0.78 mm for K1; the IERS routine STEP2DIU.F gives -0.80 mm.
+                 Cited by src/lunar_od/solid_tide.py.},
+}
+
+@inproceedings{more1978,
+  author    = {Mor{\'e}, Jorge J.},
+  title     = {The {Levenberg-Marquardt} algorithm: Implementation and theory},
+  booktitle = {Numerical Analysis, Lecture Notes in Mathematics 630},
+  publisher = {Springer},
+  pages     = {105--116},
+  year      = {1978},
+  doi       = {10.1007/BFb0067700},
+  note      = {Record checked at Crossref 2026-12-17. Eqs. (2.4), (3.1) and (3.2) and algorithm (2.5) read in the
+               report version CONF-770636-1 (1977), https://www.osti.gov/servlets/purl/7256021.
+               Cited by src/lunar_od/arc_handoff.py.},
 }

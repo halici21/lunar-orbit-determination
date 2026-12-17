@@ -289,6 +289,7 @@ FILE_LEVELS: dict[str, tuple[str, str]] = {
     "test_shadow_events.py": (_A, ""),
     "test_shadow_grazing_regression.py": (_A, ""),
     "test_shapiro_epoch_derivative.py": (_D, ""),
+    "test_source_metadata.py": (_C, ""),
     "test_spice_loader.py": (_C, ""),
     "test_spice_snapshots.py": (_X, "spice"),
     "test_srif_acceptance_wp4_1.py": (_A, "spice"),

@@ -14,7 +14,8 @@ first two arcs are fitted together without a prior when they have enough measure
 short arc alone cannot tell some outliers from a state error. Outlier rejection and the
 check of the prior are in :mod:`lunar_od.arc_outliers`.
 
-The fit is Levenberg-Marquardt on a QR factor (no normal matrix, no eigenvalue floor).
+The fit is Levenberg-Marquardt (More 1978 [more1978], eqs. 3.1 and 3.2) as one stacked least
+squares problem (no normal matrix, no eigenvalue floor).
 
 Units: m, m/s, rad, s. Epochs are seconds from the scenario epoch (TDB).
 """
@@ -28,6 +29,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from lunar_od import estimators as est
+from lunar_od._scimeta import scientific_method, source
 from lunar_od.arc_outliers import COMPONENTS_PER_UNKNOWN, RobustFit, robust_map_fit
 from lunar_od.dynamics import propagate_augmented_state
 from lunar_od.exceptions import LunarODError
@@ -194,6 +196,9 @@ def _least_squares(rows: FloatArray, rhs: FloatArray, size: FloatArray) -> Float
     return np.linalg.lstsq(rows / size, rhs, rcond=None)[0] / size
 
 
+@scientific_method("lunar_od.arc_handoff.map_fit", operation="estimation.least_squares.levenberg_marquardt")
+@source("REF-MORE1978", where="eqs. (3.1), (3.2)", review="equation_read", relation="adapts",
+        note="D holds the current column norms; the damping follows fixed factors, not a step bound")
 def map_fit(model: Model, prior_factor: FloatArray, start: FloatArray) -> MapFit:
     """Minimise ``|e(xi)|^2 + |R xi|^2`` by Levenberg-Marquardt, from ``start``.
 

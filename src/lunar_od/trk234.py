@@ -27,6 +27,7 @@ from datetime import date, timedelta
 from fractions import Fraction
 from pathlib import Path
 
+from lunar_od._scimeta import scientific_method, source
 from lunar_od.exceptions import TrackingFileFormatError
 
 __all__ = ["UtcTag", "TotalCountPhase", "RampRecord", "DopplerCount", "TnfContents", "read_tnf",
@@ -129,7 +130,7 @@ class RampRecord:
 
 @dataclass(frozen=True)
 class DopplerCount:
-    """One data type 6 record (Table 3-11; 26 m MFR stations only)."""
+    """One data type 6 record (Table 3-16; 26 m MFR stations only)."""
 
     tag: UtcTag
     spacecraft_id: int
@@ -284,6 +285,9 @@ def _file_header(b: bytes) -> tuple[str | None, int, int]:
     return b[40:end].decode("ascii", errors="replace"), end + 40, len(b) - _EOF_MARKER_BYTES
 
 
+@scientific_method("lunar_od.trk234.read_tnf", operation="radiometrics.tracking_file.decode")
+@source("REF-DSN820013TRK234", where="Tables 3-12, 3-16 and 3-23; Appendix A, note 8", review="equation_read",
+        note="covers the decoded data types 9, 6 and 17; the framing tables were not re-read")
 def read_tnf(data: bytes) -> TnfContents:
     """Frame and decode one TRK-2-34 file held in memory (see the module docstring)."""
     b = bytes(data)
