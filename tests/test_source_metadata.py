@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-from lunar_od import (arc_handoff, lunar_tide, media, orbit_frame, solid_tide, station_frames, station_time,
+from lunar_od import (arc_handoff, lunar_tide, media, odf, orbit_frame, solid_tide, station_frames, station_time,
                       tail_probability, tnf_doppler, trk234, units)
 from lunar_od._scimeta import metadata_of, scientific_method, source
 
@@ -28,11 +28,15 @@ MARKED = {
     "lunar_od.media.refraction_coefficients": media.refraction_coefficients,
     "lunar_od.media.single_layer_mapping": media.single_layer_mapping,
     "lunar_od.media.zhd_iers": media.zhd_iers,
+    "lunar_od.odf.read_odf": odf.read_odf,
     "lunar_od.orbit_frame.state_jacobian": orbit_frame.orbit_frame_state_jacobian,
     "lunar_od.solid_tide.displacement": solid_tide.solid_tide_displacement_ecef,
     "lunar_od.station_frames.helmert_parameters": station_frames.helmert_parameters,
     "lunar_od.station_frames.itrf2020_to_itrf93": station_frames.itrf2020_to_itrf93,
     "lunar_od.station_time.dtdb": station_time.dtdb,
+    "lunar_od.station_time.spice_utc_chain_tdb_seconds": station_time.spice_utc_chain_tdb_seconds,
+    "lunar_od.station_time.tai_minus_utc": station_time.tai_minus_utc,
+    "lunar_od.station_time.utc_to_tdb_seconds": station_time.utc_to_tdb_seconds,
     "lunar_od.tail_probability.chi2_log_sf": tail_probability.chi2_log_sf,
     "lunar_od.tnf_doppler.doppler_hz": tnf_doppler.CountInterval.doppler_hz,
     "lunar_od.tnf_doppler.form_count_intervals": tnf_doppler.form_count_intervals,

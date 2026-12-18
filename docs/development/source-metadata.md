@@ -1,6 +1,6 @@
 # Source metadata of scientific functions
 
-Nineteen functions carry a machine-readable link to the source they implement (state of 2026-12-17).
+Twenty-three functions carry a machine-readable link to the source they implement (state of 2026-12-18).
 The decorators come from [YKN](https://github.com/ayberkdt/YKN) and only attach metadata. They
 return the same function object, so signatures and results do not change.
 
@@ -53,6 +53,10 @@ A link is a statement about a source. It is not evidence that the code is correc
 | `station_frames.helmert_parameters` | `proj_9_5_0` | `data/ITRF2020`, entry ITRF93 |
 | `station_frames.itrf2020_to_itrf93` | `proj_9_5_0` | Helmert transform page, 3D Helmert (`adapts`) |
 | `station_time.dtdb` | `erfa_2_0_1` | `dtdb.c` |
+| `station_time.tai_minus_utc` | `naif_time_required_reading` | Computing UTC from TDB, eq. (6); `DELTET/DELTA_AT` |
+| `station_time.utc_to_tdb_seconds` | `naif_time_required_reading`, `erfa_2_0_1` | Eq. (6); `cal2jd.c`, `dtdb.c` |
+| `station_time.spice_utc_chain_tdb_seconds` | `naif_time_required_reading` | Eqs. (1)–(3), (6); M at TT, not TDB (`adapts`) |
+| `odf.read_odf` | `dsn820013trk218` | Section 3, Tables 3-3a/b, 3-4a/b, 3-8; Section 2, notes (5), (7), (8) |
 | `lunar_tide.tide_degree_acceleration` | `iers2010tn36` | Chapter 6, eq. (6.6) (`adapts`) |
 | `orbit_frame.orbit_frame_state_jacobian` | `sola_2018` | Eq. (145) |
 | `tail_probability.chi2_log_sf` | `dlmf` | Eq. 8.9.2 (`adapts`) |
