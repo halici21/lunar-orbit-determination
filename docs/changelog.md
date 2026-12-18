@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Four more functions carry a source link ([source metadata](development/source-metadata.md)): the
+  ODF reader and three UTC-to-TDB time functions. Results do not change.
 - Eleven more functions carry a source link ([source metadata](development/source-metadata.md)):
   tropospheric and ionospheric delay, the ITRF2020 to ITRF93 transformation, TDB - TT, the lunar solid
   tide, the orbit-frame Jacobian and the chi-square tail. Results do not change.

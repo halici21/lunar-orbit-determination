@@ -160,6 +160,9 @@ def _leap_table():
     return _LEAP_CACHE[key]
 
 
+@scientific_method("lunar_od.station_time.tai_minus_utc", operation="time.tai_minus_utc")
+@source("REF-NAIF-TIME-REQUIRED-READING", where="Computing UTC from TDB, eq. (6) (DeltaAT); DELTET/DELTA_AT",
+        review="equation_read")
 def tai_minus_utc(utc_calendar_s_past_j2000) -> np.ndarray:
     """TAI - UTC [s] at UTC calendar seconds past 2000-01-01T12:00 (formal, as the leapseconds kernel)."""
     epochs, dat = _leap_table()
@@ -240,6 +243,11 @@ def _parse_tag(tag) -> tuple[int, int, int, float]:
     return int(y), int(mo), int(d), float(sod)
 
 
+@scientific_method("lunar_od.station_time.utc_to_tdb_seconds", operation="time.utc_to_tdb")
+@source("REF-NAIF-TIME-REQUIRED-READING", where="Computing UTC from TDB, eq. (6); Terrestrial Time (TT)",
+        review="equation_read", note="TT = UTC + DeltaAT + 32.184 s")
+@source("REF-ERFA-2-0-1", where="cal2jd.c, eraCal2jd; dtdb.c, eraDtdb", review="equation_read",
+        note="the calendar date is not validated, as eraCal2jd would")
 def utc_to_tdb_seconds(utc_tags: Iterable, et0_s: float, site: Site | None = None) -> np.ndarray:
     """UTC station tags -> TDB seconds past ``et0`` (``et0`` itself is seconds of TDB past J2000).
 
@@ -265,6 +273,10 @@ def utc_to_tdb_seconds(utc_tags: Iterable, et0_s: float, site: Site | None = Non
     return tt_rel + dtdb(d1, d2, ut, *_site_args(site))
 
 
+@scientific_method("lunar_od.station_time.spice_utc_chain_tdb_seconds", operation="time.utc_to_tdb")
+@source("REF-NAIF-TIME-REQUIRED-READING", where="The Relationship between TT and TDB, eqs. (1)-(3); eq. (6)",
+        review="equation_read", relation="adapts",
+        note="M is evaluated at TT, not TDB as eq. (3) says; the difference is below 6e-13 s")
 def spice_utc_chain_tdb_seconds(utc_tags: Sequence, et0_s: float) -> np.ndarray:
     """The same tags through SPICE's own chain (leap seconds + DELTET), for comparisons: TDB seconds past et0.
     TT is formed exactly as in :func:`utc_to_tdb_seconds`; SPICE's TDB - TT is its analytic K sin(E) model."""

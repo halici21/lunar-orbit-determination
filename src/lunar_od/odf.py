@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
+from lunar_od._scimeta import scientific_method, source
 from lunar_od.exceptions import TrackingFileFormatError
 
 __all__ = ["OdfObservation", "OdfRamp", "OdfContents", "read_odf", "read_odf_file", "RECORD_BYTES"]
@@ -148,6 +149,9 @@ def _label(records: list[tuple[int, ...]], raw: bytes) -> tuple[int, str, str]:
     return records[1][4], raw[36:44].decode("ascii", "replace").strip(), raw[44:52].decode("ascii", "replace").strip()
 
 
+@scientific_method("lunar_od.odf.read_odf", operation="radiometrics.tracking_file.decode")
+@source("REF-DSN820013TRK218", where="sec. 3, Tables 3-3a/b, 3-4a/b and 3-8; Section 2 notes (5), (7), (8)",
+        review="equation_read", note="every bit field of Tables 3-3b and 3-4b compared with the decoder")
 def read_odf(data: bytes) -> OdfContents:
     """Decode one ODF held in memory; fails closed on any structural violation (module docstring)."""
     raw = bytes(data)
