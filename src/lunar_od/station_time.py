@@ -222,9 +222,28 @@ def tdb_minus_tt_rate(et0_s: float, t_s, site: Site | None = None):
 _ISO = re.compile(r"^\s*(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2}(?:\.\d*)?)\s*Z?\s*$")
 
 
+_MONTH_DAYS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+_LAST_SECOND_OF_DAY_S = 86401.0                      # a leap-second day has 86401 s (seconds 86400 to 86401)
+
+
+def _days_in_month(year: int, month: int) -> int:
+    """Days in a Gregorian month: February has 29 in a leap year (the leap-year test of eraCal2jd)."""
+    leap = month == 2 and year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    return _MONTH_DAYS[month - 1] + int(leap)
+
+
 def _mjd(year: int, month: int, day: int) -> int:
     """Modified Julian Date of 0h of a Gregorian calendar date (the eraCal2jd algorithm). C integer division
-    truncates toward zero: (month - 14) / 12 is -1 for January and February and 0 otherwise."""
+    truncates toward zero: (month - 14) / 12 is -1 for January and February and 0 otherwise.
+
+    Raises ValueError where eraCal2jd returns an error status: a year before -4799 (-1), a month outside 1-12
+    (-2) or a day outside the month (-3). The formula alone rolls such a date over (2025-02-30 -> 2025-03-02)."""
+    if year < -4799:
+        raise ValueError(f"year {year} is before -4799, the first year of the eraCal2jd algorithm")
+    if not 1 <= month <= 12:
+        raise ValueError(f"month {month} of {year:04d} is not 1-12")
+    if not 1 <= day <= _days_in_month(year, month):
+        raise ValueError(f"day {day} is not a day of {year:04d}-{month:02d}")
     my = -1 if month < 3 else 0
     iypmy = year + my
     return int((1461 * (iypmy + 4800)) // 4 + (367 * (month - 2 - 12 * my)) // 12
@@ -237,17 +256,24 @@ def _parse_tag(tag) -> tuple[int, int, int, float]:
         if not m:
             raise ValueError(f"UTC tag {tag!r} is not YYYY-MM-DDTHH:MM:SS[.fff][Z]")
         y, mo, d, hh, mm = (int(m.group(i)) for i in range(1, 6))
-        sod = hh * 3600.0 + mm * 60.0 + float(m.group(6))
-        return y, mo, d, sod
-    y, mo, d, sod = tag
-    return int(y), int(mo), int(d), float(sod)
+        ss = float(m.group(6))
+        if hh > 23 or mm > 59 or ss >= 61.0:
+            raise ValueError(f"UTC tag {tag!r}: time of day out of range (HH <= 23, MM <= 59, SS < 61)")
+        sod = hh * 3600.0 + mm * 60.0 + ss
+    else:
+        y, mo, d, sod = tag
+        y, mo, d, sod = int(y), int(mo), int(d), float(sod)
+    if not 0.0 <= sod < _LAST_SECOND_OF_DAY_S:
+        raise ValueError(f"UTC tag {tag!r}: seconds of day {sod} not in [0, 86401)")
+    _mjd(y, mo, d)
+    return y, mo, d, sod
 
 
 @scientific_method("lunar_od.station_time.utc_to_tdb_seconds", operation="time.utc_to_tdb")
 @source("REF-NAIF-TIME-REQUIRED-READING", where="Computing UTC from TDB, eq. (6); Terrestrial Time (TT)",
         review="equation_read", note="TT = UTC + DeltaAT + 32.184 s")
 @source("REF-ERFA-2-0-1", where="cal2jd.c, eraCal2jd; dtdb.c, eraDtdb", review="equation_read",
-        note="the calendar date is not validated, as eraCal2jd would")
+        note="the calendar date is validated as eraCal2jd validates it")
 def utc_to_tdb_seconds(utc_tags: Iterable, et0_s: float, site: Site | None = None) -> np.ndarray:
     """UTC station tags -> TDB seconds past ``et0`` (``et0`` itself is seconds of TDB past J2000).
 
@@ -256,7 +282,8 @@ def utc_to_tdb_seconds(utc_tags: Iterable, et0_s: float, site: Site | None = Non
     :func:`dtdb` evaluated at TT and at ``site`` (geocentric when None) with the UTC fraction of the day as
     ``ut``. The whole-day part is subtracted from ``et0`` exactly before the seconds of the day are added, so the
     result carries only the final double rounding. A tag inside a leap second (seconds_of_day >= 86400) is
-    accepted; its ``ut`` is clipped to the end of the day.
+    accepted; its ``ut`` is clipped to the end of the day. A tag with an invalid calendar date, a clock time out
+    of range or seconds of the day outside [0, 86401) raises ValueError; no tag is rolled over to another day.
     """
     tags = [_parse_tag(x) for x in utc_tags]
     if not tags:

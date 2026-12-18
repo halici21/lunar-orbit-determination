@@ -55,6 +55,24 @@ class SeriesTests(unittest.TestCase):
                                ((2026, 10, 22), 61335), ((1999, 3, 1), 51238), ((2024, 2, 29), 60369)):
             self.assertEqual(S._mjd(y, m, d), mjd)
 
+    def test_calendar_mjd_rejects_dates_that_era_cal2jd_rejects(self):
+        """eraCal2jd (ERFA 2.0.1, cal2jd.c) returns status -1/-2/-3 for these; the formula would roll them over."""
+        for y, m, d in ((2025, 2, 30), (2025, 2, 29), (2100, 2, 29), (2026, 4, 31), (2026, 13, 1), (2026, 0, 10),
+                        (2026, 1, 0), (-4800, 3, 1)):
+            with self.assertRaises(ValueError, msg=(y, m, d)):
+                S._mjd(y, m, d)
+        self.assertEqual(S._mjd(2000, 2, 29), 51603)    # 2000 is a leap year (divisible by 400)
+
+    def test_utc_tag_parsing_fails_closed(self):
+        """No tag is rolled over to another day: invalid date, clock time or seconds of the day raise."""
+        for tag in ("2025-02-30T00:00:00", "2026-01-01T24:00:00", "2026-01-01T10:60:00", "2026-01-01T10:00:61",
+                    (2025, 2, 30, 0.0), (2026, 1, 1, -0.001), (2026, 1, 1, 86401.0), (2026, 1, 1, float("nan"))):
+            with self.assertRaises(ValueError, msg=tag):
+                S._parse_tag(tag)
+        # A leap second (23:59:60.5, seconds of day 86400.5) stays valid, as before.
+        self.assertEqual(S._parse_tag("2016-12-31T23:59:60.5"), (2016, 12, 31, 86400.5))
+        self.assertEqual(S._parse_tag((2016, 12, 31, 86400.5)), (2016, 12, 31, 86400.5))
+
 
 @unittest.skipUnless(_SPICE_OK, _SKIP_REASON)
 class UtcTests(unittest.TestCase):

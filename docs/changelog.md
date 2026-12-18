@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fix: `lunar_od.station_time.utc_to_tdb_seconds` and `spice_utc_chain_tdb_seconds` (and through them
+  `lunar_od.ccsds_tdm` UTC epochs) now raise `ValueError` for an invalid calendar date, a clock time out of
+  range or seconds of the day outside [0, 86401). Before, such a tag rolled over to another day without an
+  error (2025-02-30 was read as 2025-03-02). Valid tags, leap seconds included, give the same results.
 - Four more functions carry a source link ([source metadata](development/source-metadata.md)): the
   ODF reader and three UTC-to-TDB time functions. Results do not change.
 - Eleven more functions carry a source link ([source metadata](development/source-metadata.md)):
