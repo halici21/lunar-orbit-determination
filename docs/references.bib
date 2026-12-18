@@ -186,7 +186,9 @@
   title        = {{ERFA} (Essential Routines for Fundamental Astronomy) 2.0.1, via pyerfa 2.0.1.5},
   howpublished = {https://github.com/liberfa/erfa ; https://pypi.org/project/pyerfa/2.0.1.5/},
   note         = {BSD-3-Clause, derived from IAU SOFA. Source of src/lunar_od/_erfa_dtdb_table.py and the
-                  WP5.2 time oracle. Cited by tests/test_wp5_2_time_chain_vs_erfa.py.},
+                  WP5.2 time oracle. Files src/dtdb.c and src/refco.c of the tag v2.0.1 read on 2026-12-17.
+                  Cited by tests/test_wp5_2_time_chain_vs_erfa.py, src/lunar_od/station_time.py and
+                  src/lunar_od/media.py.},
 }
 
 @article{fairhead_bretagnon_1990,
@@ -918,7 +920,10 @@
                  2026-12-17 in the updated chapter of 2018-02-01
                  (https://iers-conventions.obspm.fr/content/chapter7/icc7.pdf). Table 7.3a of that text
                  gives Rf(op) = -0.78 mm for K1; the IERS routine STEP2DIU.F gives -0.80 mm.
-                 Cited by src/lunar_od/solid_tide.py.},
+                 Also read on 2026-12-17: chapter 6, eq. (6.6), version of 2018-02-01, and chapter 9,
+                 eqs. (9.4), (9.11), (9.21), (9.41) and (9.42), version of 2013-06-10.
+                 Cited by src/lunar_od/solid_tide.py, src/lunar_od/lunar_tide.py and
+                 src/lunar_od/media.py.},
 }
 
 @inproceedings{more1978,
@@ -932,4 +937,22 @@
   note      = {Record checked at Crossref 2026-12-17. Eqs. (2.4), (3.1) and (3.2) and algorithm (2.5) read in the
                report version CONF-770636-1 (1977), https://www.osti.gov/servlets/purl/7256021.
                Cited by src/lunar_od/arc_handoff.py.},
+}
+
+@misc{proj_9_5_0,
+  author       = {{PROJ contributors}},
+  title        = {{PROJ} coordinate transformation software library, version 9.5.0},
+  howpublished = {https://github.com/OSGeo/PROJ/tree/9.5.0},
+  note         = {File data/ITRF2020 (generated from the EPSG database) and the page Helmert transform
+                  (docs/source/operations/transformations/helmert.rst) read on 2026-12-17.
+                  Cited by src/lunar_od/station_frames.py.},
+}
+
+@misc{orekit_13_1_9,
+  author       = {{CS GROUP}},
+  title        = {{Orekit}, version 13.1.9},
+  howpublished = {https://github.com/CS-SI/Orekit/tree/13.1.9},
+  note         = {Classes NiellMappingFunctionModel and TroposphericModelUtils (package
+                  org.orekit.models.earth.troposphere) read on 2026-12-17. They cite Niell (1996),
+                  doi 10.1029/95JB03048, which was not read. Cited by src/lunar_od/media.py.},
 }

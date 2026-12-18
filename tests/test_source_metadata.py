@@ -11,7 +11,8 @@ import sys
 
 import pytest
 
-from lunar_od import arc_handoff, solid_tide, tnf_doppler, trk234, units
+from lunar_od import (arc_handoff, lunar_tide, media, orbit_frame, solid_tide, station_frames, station_time,
+                      tail_probability, tnf_doppler, trk234, units)
 from lunar_od._scimeta import metadata_of, scientific_method, source
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +22,18 @@ import export_references as export  # noqa: E402
 
 MARKED = {
     "lunar_od.arc_handoff.map_fit": arc_handoff.map_fit,
+    "lunar_od.lunar_tide.tide_degree_acceleration": lunar_tide.tide_degree_acceleration,
+    "lunar_od.media.iono_delay": media.iono_delay_m,
+    "lunar_od.media.niell_mapping": media.niell_mapping,
+    "lunar_od.media.refraction_coefficients": media.refraction_coefficients,
+    "lunar_od.media.single_layer_mapping": media.single_layer_mapping,
+    "lunar_od.media.zhd_iers": media.zhd_iers,
+    "lunar_od.orbit_frame.state_jacobian": orbit_frame.orbit_frame_state_jacobian,
     "lunar_od.solid_tide.displacement": solid_tide.solid_tide_displacement_ecef,
+    "lunar_od.station_frames.helmert_parameters": station_frames.helmert_parameters,
+    "lunar_od.station_frames.itrf2020_to_itrf93": station_frames.itrf2020_to_itrf93,
+    "lunar_od.station_time.dtdb": station_time.dtdb,
+    "lunar_od.tail_probability.chi2_log_sf": tail_probability.chi2_log_sf,
     "lunar_od.tnf_doppler.doppler_hz": tnf_doppler.CountInterval.doppler_hz,
     "lunar_od.tnf_doppler.form_count_intervals": tnf_doppler.form_count_intervals,
     "lunar_od.tnf_doppler.range_rate_mps": tnf_doppler.CountInterval.range_rate_mps,
@@ -56,7 +68,7 @@ def test_every_link_names_an_entry_of_the_bibliography():
 def test_method_identifiers_are_unique():
     identifiers = [name for _, name in _first_arguments("scientific_method")]
     assert sorted(identifiers) == sorted(set(identifiers))
-    assert set(MARKED) <= set(identifiers)
+    assert set(MARKED) == set(identifiers)
 
 
 @pytest.mark.parametrize("method_id", sorted(MARKED))

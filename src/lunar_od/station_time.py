@@ -5,8 +5,9 @@ model of TDB - TT is 12-16 us from the Fairhead-Bretagnon series (1.8 sigma of O
 converted from UTC), and that the station-dependent part of TDB - TT, absent from production, is worth
 0.6 sigma (its rate scales every station-measured interval). This module provides:
 
-* :func:`dtdb` - a port of ERFA ``eraDtdb`` (same inputs, same algorithm; coefficients generated from the
-  ERFA 2.0.1 C source into :mod:`lunar_od._erfa_dtdb_table`), and :func:`dtdb_rate`, its analytic derivative;
+* :func:`dtdb` - a port of ERFA ``eraDtdb`` (key ``erfa_2_0_1``; same inputs, same algorithm;
+  coefficients generated from the ERFA 2.0.1 C source into
+  :mod:`lunar_od._erfa_dtdb_table`), and :func:`dtdb_rate`, its analytic derivative;
 * :func:`tdb_minus_tt` / :func:`tdb_minus_tt_rate` - the same at a production epoch ``et0 + t`` (seconds of
   TDB past J2000), with the epoch kept in two parts so ``et0 + t`` is never formed;
 * :func:`utc_to_tdb_seconds` - UTC station tags to TDB seconds past ``et0`` (TAI - UTC from the loaded
@@ -25,6 +26,7 @@ from typing import Iterable, Sequence
 import numpy as np
 
 from . import _erfa_dtdb_table as _T
+from ._scimeta import scientific_method, source
 
 DJ00 = 2451545.0
 DJM = 365250.0
@@ -126,6 +128,8 @@ def _evaluate(date1, date2, ut, elong, u, v, *, rate: bool):
     return (dwt + (dwf + dwj) * _DT_DTMILL).reshape(shape)
 
 
+@scientific_method("lunar_od.station_time.dtdb", operation="time.tdb_minus_tt")
+@source("REF-ERFA-2-0-1", where="dtdb.c, eraDtdb", review="equation_read")
 def dtdb(date1, date2, ut, elong=0.0, u=0.0, v=0.0):
     """TDB - TT [s]: ERFA ``eraDtdb(date1, date2, ut, elong, u, v)``, vectorised. ``date1 + date2`` is the TDB
     (TT acceptable) Julian date, ``ut`` the UT fraction of a day, ``elong`` [rad], ``u``/``v`` [km]."""
