@@ -22,6 +22,8 @@ def deg_to_rad(angle_deg: float) -> float: ...
    and leave `review` out: the link is then `pending`.
 4. Choose `relation`: `implements` (default), `adapts`, `approximates`, `uses_constants` or `background`.
 5. Keep the citation in the docstring. The decorator does not replace it.
+6. Add the file that you opened to `docs/source-files.json`: address, date, size, SHA-256 and the part that
+   you read. Do not add the file itself to the repository.
 
 | `review` | Meaning in this repository |
 |---|---|
@@ -70,8 +72,22 @@ approval and the re-freeze procedure first.
 when a link names a source that is not in the bibliography, when two functions use one method
 identifier, or when an entry of the bibliography cannot be read.
 
-YKN itself is an optional developer tool, not a dependency. It needs Python 3.11 or newer. The pilot
-used commit `85d2929b82451bea52e33f2a277083c8a0fdc247`. From a checkout of that commit on `PYTHONPATH`:
+The test also fails when a linked source has no file in `docs/source-files.json`. Two commands use that record:
+
+```powershell
+python tools/source_files.py check FOLDER
+python tools/source_files.py links
+```
+
+`check` compares the files of a local folder with the recorded digests. A web page of NIST, DLMF or NAIF
+can change without a change of its equations, so a new download can differ from the copy that was read.
+`links` lists the links without a second reader. On 2026-12-22 this is all 24 of them: every link is
+`equation_read` and none is `mapping_reviewed`.
+
+YKN itself is an optional developer tool, not a dependency. It needs Python 3.11 or newer. The checks were
+last run on 2026-12-22 with commit `b19c44a47b2f1d49196a88f35f77980b3e53ba6d`: 23 methods and no errors. The
+decorator file of YKN did not change between `85d2929`, the origin of our copy, and that commit. From a
+checkout of the commit on `PYTHONPATH`:
 
 ```powershell
 python tools/export_references.py

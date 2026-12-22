@@ -191,7 +191,7 @@ def test_invalid_k_source_is_rejected():
 
 def test_cr_and_area_compose_into_the_product():
     options = SRPOptions.from_cr_and_area_to_mass(1.5, 0.02)
-    assert options.require_k() == pytest.approx(0.03, rel=1e-15)
+    assert options.require_k() == pytest.approx(0.03, rel=1e-15, abs=0.0)
     assert "C_R * A/m" in options.provenance
 
 
@@ -200,7 +200,7 @@ def test_cr_and_area_compose_into_the_product():
 # ======================================================================
 def test_solar_pressure_constant_matches_s_over_c():
     assert SOLAR_PRESSURE_1AU_N_M2 == pytest.approx(
-        SOLAR_IRRADIANCE_1AU_W_M2 / SPEED_OF_LIGHT_M_S, rel=1e-15
+        SOLAR_IRRADIANCE_1AU_W_M2 / SPEED_OF_LIGHT_M_S, rel=1e-15, abs=0.0
     )
     assert SOLAR_PRESSURE_1AU_N_M2 == pytest.approx(4.539807e-6, rel=1e-6)
 
@@ -226,7 +226,7 @@ def test_force_is_anti_solar_with_the_sun_at_plus_x():
 def test_magnitude_at_one_au_is_p_times_k():
     a = srp_acceleration(np.zeros(3), np.array([AU_M, 0.0, 0.0]), 0.01)
     assert np.linalg.norm(a) == pytest.approx(
-        SOLAR_PRESSURE_1AU_N_M2 * 0.01, rel=1e-14
+        SOLAR_PRESSURE_1AU_N_M2 * 0.01, rel=1e-14, abs=0.0
     )
 
 
@@ -234,8 +234,8 @@ def test_inverse_square_sun_distance_scaling():
     near = solar_pressure_at(0.5 * AU_M)
     at_au = solar_pressure_at(AU_M)
     far = solar_pressure_at(2.0 * AU_M)
-    assert near / at_au == pytest.approx(4.0, rel=1e-14)
-    assert far / at_au == pytest.approx(0.25, rel=1e-14)
+    assert near / at_au == pytest.approx(4.0, rel=1e-14, abs=0.0)
+    assert far / at_au == pytest.approx(0.25, rel=1e-14, abs=0.0)
 
 
 def test_sun_distance_is_not_pinned_to_one_au():
@@ -250,8 +250,8 @@ def test_sun_distance_is_not_pinned_to_one_au():
 def test_acceleration_is_linear_in_k_at_fixed_geometry():
     a1 = srp_acceleration(R_SC, R_SUN, 0.01)
     a2 = srp_acceleration(R_SC, R_SUN, 0.03)
-    assert np.linalg.norm(a2) / np.linalg.norm(a1) == pytest.approx(3.0, rel=1e-14)
-    assert a2 == pytest.approx(3.0 * a1, rel=1e-14)
+    assert np.linalg.norm(a2) / np.linalg.norm(a1) == pytest.approx(3.0, rel=1e-14, abs=0.0)
+    assert a2 == pytest.approx(3.0 * a1, rel=1e-14, abs=0.0)
 
 
 def test_zero_k_gives_exactly_zero_acceleration():
@@ -405,7 +405,7 @@ def test_no_shadow_model_ignores_the_occultation():
 @requires_oracle
 def test_oracle_constants_match():
     oracle = _load_phase13_oracle()
-    assert SOLAR_PRESSURE_1AU_N_M2 == pytest.approx(oracle.P_SRP_1AU_N_M2, rel=1e-15)
+    assert SOLAR_PRESSURE_1AU_N_M2 == pytest.approx(oracle.P_SRP_1AU_N_M2, rel=1e-15, abs=0.0)
     assert AU_M == oracle.AU_M
     assert R_SUN_M == oracle.R_SUN_M
     assert R_MOON_M == pytest.approx(oracle.R_MOON_M, rel=1e-15)

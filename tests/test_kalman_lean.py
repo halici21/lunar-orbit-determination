@@ -84,4 +84,4 @@ def test_kr_scalar_variance_recursion_converges_to_the_positive_root(a, p0):
     coeffs = (h**2 * a**2, h**2 * q + r - a**2 * r, -q * r)
     root = -coeffs[2] / coeffs[1] if a == 0.0 else max(np.roots(coeffs).real)
     assert root > 0.0
-    assert p == pytest.approx(root, rel=1e-13)  # 500 steps of a contraction: round-off only
+    assert p == pytest.approx(root, rel=1e-13, abs=0.0)  # 500 steps of a contraction: round-off only

@@ -240,7 +240,7 @@ def test_k_scale_choice_does_not_change_the_physical_estimate(fx):
     assert a.k_srp_estimate == b.k_srp_estimate
     assert a.final_cost == b.final_cost
     assert a.posterior_covariance[6, 6] == pytest.approx(
-        b.posterior_covariance[6, 6], rel=1e-9)
+        b.posterior_covariance[6, 6], rel=1e-9, abs=0.0)
 
 
 # ======================================================================

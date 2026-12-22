@@ -35,7 +35,7 @@ def test_nielsen_update_follows_the_published_rule(rho, factor):
     """lambda <- lambda max(1/3, 1 - (2 rho - 1)^3) after an accepted step."""
     damping = _LMDamping(1e-2, "nielsen")
     damping.accepted(rho * 4.0, 4.0)
-    assert damping.value == pytest.approx(1e-2 * factor, rel=1e-15)
+    assert damping.value == pytest.approx(1e-2 * factor, rel=1e-15, abs=0.0)
 
 
 def test_nielsen_rejections_double_nu_and_an_acceptance_resets_it():
@@ -45,7 +45,7 @@ def test_nielsen_rejections_double_nu_and_an_acceptance_resets_it():
         assert damping.value == expected
     damping.accepted(1.0, 1.0)                          # rho = 1 -> / 3, nu back to 2
     damping.rejected()
-    assert damping.value == pytest.approx(64.0 / 3.0 * 2.0, rel=1e-15)
+    assert damping.value == pytest.approx(64.0 / 3.0 * 2.0, rel=1e-15, abs=0.0)
 
 
 def test_fixed_schedule_is_the_historical_one():

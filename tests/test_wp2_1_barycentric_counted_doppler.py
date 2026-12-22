@@ -105,7 +105,7 @@ def test_shapiro_closed_form_matches_the_line_integral(arc):
                        epsabs=0.0, epsrel=1e-13)
     expected = 2.0 * eph.gm("SUN") / C ** 3 * integral
     delay, _, _ = rlt.shapiro_delay_s(model, eph, r_tx, r_rx, t_rx)
-    assert delay == pytest.approx(expected, rel=1e-10)
+    assert delay == pytest.approx(expected, rel=1e-10, abs=0.0)
     assert 1e-9 < delay < 1e-7                      # tens of ns: the Sun term is material for ranging
 
 

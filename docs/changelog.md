@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `docs/source-files.json` records the 20 files that were read for the source links (address, size,
+  SHA-256, part that was read), and `tools/source_files.py` compares local copies with it and lists the
+  links without a second reader ([source metadata](development/source-metadata.md)).
+- Tests: 38 comparisons with `pytest.approx` now state `abs=0.0`. Without it pytest accepts any absolute
+  difference up to 1e-12, which was larger than the stated relative tolerance. In `tests/test_delta_dor.py`
+  one compared value is 7e-13, so any result near zero passed; in `tests/test_srp_k_sensitivity.py` the
+  values are near 3e-12, so an error of 30 % passed. All comparisons hold at the stated tolerance; no
+  library code changes.
 - Fix: `lunar_od.station_time.utc_to_tdb_seconds` and `spice_utc_chain_tdb_seconds` (and through them
   `lunar_od.ccsds_tdm` UTC epochs) now raise `ValueError` for an invalid calendar date, a clock time out of
   range or seconds of the day outside [0, 86401). Before, such a tag rolled over to another day without an
