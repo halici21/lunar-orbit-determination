@@ -6,7 +6,7 @@
 [![Release](https://img.shields.io/github/v/release/halici21/lunar-orbit-determination?include_prereleases&filter=v*&label=release)](https://github.com/halici21/lunar-orbit-determination/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**[Results](#results) · [Desktop](#desktop-workspace) · [Quickstart](docs/tutorials/quickstart.md) · [Documentation](https://halici21.github.io/lunar-orbit-determination/) · [Status and limits](docs/validation/project-status.md) · [Download](https://github.com/halici21/lunar-orbit-determination/releases)**
+**[Results](#results) · [Desktop](#desktop-workspace) · [Quickstart](#quickstart) · [Install](#install) · [Documentation](https://halici21.github.io/lunar-orbit-determination/) · [Status and limits](docs/validation/project-status.md) · [Download](https://github.com/halici21/lunar-orbit-determination/releases)**
 
 Lunar OD finds the orbit of a spacecraft around the Moon from ground-station range and
 Doppler. It is a Python library and a native Windows desktop workspace. It simulates
@@ -113,24 +113,56 @@ the noise. The medians of the three estimators agree to 3 mm.
 
 ## Quickstart
 
+You need Python 3.10 or newer. This installs the library and runs the first example:
+
 ```powershell
-python -m pip install -e .
-python examples/quickstart_od.py
+git clone https://github.com/halici21/lunar-orbit-determination.git
+cd lunar-orbit-determination
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe examples/quickstart_od.py
 ```
 
-This simulates tracking, fits the orbit with two estimators and saves tables, figures,
+The example simulates tracking, fits the orbit with two estimators and saves tables, figures,
 configuration and seed in `outputs/quickstart/`. It needs no kernels or gravity files.
 The [tutorial](docs/tutorials/quickstart.md) shows the expected output.
 
+The import name of the library is `lunar_od`. This propagates a circular orbit around a
+point-mass Moon:
+
+```python
+import numpy as np
+from lunar_od import propagate_state
+
+MU_MOON = 4.9028e12  # m^3/s^2
+radius_m = 1_837_400.0  # 100 km above the mean surface
+speed_mps = np.sqrt(MU_MOON / radius_m)
+
+
+def no_body(t_s):  # a zero mu below switches off the Earth and the Sun
+    return np.array([1.0e9, 0.0, 0.0])
+
+
+states = propagate_state(
+    np.arange(0.0, 7201.0, 60.0),
+    [radius_m, 0.0, 0.0, 0.0, 0.0, speed_mps],
+    MU_MOON, 0.0, 0.0, no_body, no_body,
+)  # shape (121, 6): position in m and velocity in m/s
+```
+
 ## Install
 
-For a published Windows portable build, download the `*-windows-x64-portable.zip` asset from an [application release](https://github.com/halici21/lunar-orbit-determination/releases),
-extract the full archive to a writable directory, and open `LunarOD.cmd`.
-The current build is `v0.1.0-alpha.6`; its desktop has the pages shown above.
+| You want | Do this |
+|---|---|
+| The desktop, without Python | Download `*-windows-x64-portable.zip` from an [application release](https://github.com/halici21/lunar-orbit-determination/releases), extract all of it to a writable folder and open `LunarOD.cmd`. The current build is `v0.1.0-alpha.6` |
+| The desktop, from source | Run `setup_windows.cmd`, then `launch_lunar_od.cmd`. See the [Windows guide (Türkçe)](docs/windows-quickstart.md) |
+| The library | `python -m pip install -e .` in your virtual environment. Add `-r requirements/dev.txt` for development |
 
-The reference environment is Windows x86_64 and Python 3.13.2. Core package
-metadata permits Python 3.10+, but other versions/platforms are not covered by
-the desktop reference qualification.
+The reference environment is Windows x86_64 with Python 3.13.2. CI also checks library imports,
+analytic propagation and the tests without kernels on Windows and Linux with Python 3.10–3.13. That
+check does not cover the desktop or results that need kernels.
+
+For the pinned reference environment:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -138,23 +170,8 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 ```
 
-For library-only use, install with `python -m pip install -e .` in your virtual
-environment; add `-r requirements/dev.txt` for development. The import name is
-`lunar_od`. No `PYTHONPATH` override is needed.
-
-Library-only wheel imports, analytic propagation and kernel-independent
-regressions are checked on Windows and Linux with Python 3.10–3.13.
-This platform matrix is separate from desktop and kernel-backed qualification.
-
-On Windows, `setup_windows.cmd` installs the pinned environment and editable
-package. From the source checkout, use `launch_lunar_od.cmd` to start the desktop app. See the
-[Windows guide (Türkçe)](docs/windows-quickstart.md) for external scientific data setup.
-
-For optional VisPy 3D in the source desktop environment, install VisPy and use **3B · VisPy** in the **Yörünge** tab.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install vispy==0.17.0
-```
+The optional 3D view of the desktop needs VisPy: see the
+[desktop tutorial](docs/tutorials/desktop.md).
 
 ### Scenarios and the desktop
 
