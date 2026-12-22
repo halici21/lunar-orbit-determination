@@ -6,7 +6,9 @@ and a decorator returns the object it was given, so a marked function computes w
 from __future__ import annotations
 
 import ast
+import hashlib
 from pathlib import Path
+import re
 import sys
 
 import pytest
@@ -19,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import export_references as export  # noqa: E402
+import source_files  # noqa: E402
 
 MARKED = {
     "lunar_od.arc_handoff.map_fit": arc_handoff.map_fit,
@@ -125,3 +128,30 @@ def test_one_entry_is_converted_with_its_accents_and_identifiers():
 def test_a_defective_bibliography_is_refused(text: str, message: str):
     with pytest.raises(export.BibliographyError, match=message):
         export.build_store(export.parse_bibtex(text))
+
+
+def test_every_cited_source_has_a_recorded_file_that_was_read():
+    entries = source_files.records()
+    keys = {export.reference_id(str(entry["key"])) for entry in entries}
+    assert {str(entry["key"]) for entry in entries} <= set(_bibliography())
+    assert keys == {reference for _, _, reference, _ in source_files.links()}
+    for entry in entries:
+        assert set(entry) == {"key", "url", "downloaded", "bytes", "sha256", "read"}
+        assert re.fullmatch(r"[0-9a-f]{64}", str(entry["sha256"])) and str(entry["url"]).startswith("https://")
+        assert int(str(entry["bytes"])) > 1000 and entry["read"]     # a 236-byte error page is not a source
+    digests = [entry["sha256"] for entry in entries]
+    assert len(set(digests)) == len(digests)
+
+
+def test_a_changed_or_absent_copy_of_a_source_is_reported(tmp_path: Path):
+    entries: list[dict[str, object]] = [{"sha256": hashlib.sha256(text).hexdigest()} for text in (b"one", b"two")]
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "any-name.pdf").write_bytes(b"one")
+    (tmp_path / "two.pdf").write_bytes(b"two, changed")
+    assert source_files.missing(entries, tmp_path) == entries[1:]
+
+
+def test_the_list_of_links_has_the_reviews_of_the_marked_functions():
+    attached = [(link["reference_id"], link["review"]) for function in MARKED.values()
+                for link in (metadata_of(function) or {})["sources"]]
+    assert sorted((reference, review) for _, _, reference, review in source_files.links()) == sorted(attached)

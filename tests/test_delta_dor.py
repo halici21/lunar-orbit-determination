@@ -110,7 +110,7 @@ def test_station_swap_reverses_sign_exactly(common_event, scenario):
     d_ab = lt_b - lt_a
     d_ba = lt_a - lt_b
     assert d_ab + d_ba == 0.0
-    assert d_ab == pytest.approx(common_event.spacecraft_differential_delay_s, rel=1e-13)
+    assert d_ab == pytest.approx(common_event.spacecraft_differential_delay_s, rel=1e-13, abs=0.0)
 
 
 def test_forward_solver_converges_and_matches_backward_solver_self_consistency():
@@ -130,7 +130,7 @@ def test_forward_solver_converges_and_matches_backward_solver_self_consistency()
     )
     assert forward.converged
     expected_light_time_s = common.station_a_range_m / C_LIGHT_MPS
-    assert forward.light_time_s == pytest.approx(expected_light_time_s, rel=1e-13)
+    assert forward.light_time_s == pytest.approx(expected_light_time_s, rel=1e-13, abs=0.0)
 
 
 def test_forward_solver_rejects_non_positive_light_speed():
@@ -180,7 +180,7 @@ def test_quasar_delay_matches_analytic_dot_product():
     r_a, r_b = np.array([6e6, 2e6, 1e6]), np.array([-3e6, 5.5e6, 3e6])
     d_q = quasar_differential_delay_s(r_a, r_b, quasar)
     d_q_manual = -float(np.dot(r_b - r_a, quasar.unit_vector_j2000)) / C_LIGHT_MPS
-    assert d_q == pytest.approx(d_q_manual, rel=1e-13)
+    assert d_q == pytest.approx(d_q_manual, rel=1e-13, abs=0.0)
 
 
 def test_quasar_delay_zero_for_zero_baseline():
@@ -211,7 +211,7 @@ def test_delta_dor_observable_is_spacecraft_minus_quasar_delay(common_event):
     quasar = QuasarDirection(ra_rad=0.5, dec_rad=0.2)
     d_q = 1.23e-8
     assert delta_dor_observable_s(common_event, d_q) == pytest.approx(
-        common_event.spacecraft_differential_delay_s - d_q, rel=1e-13)
+        common_event.spacecraft_differential_delay_s - d_q, rel=1e-13, abs=0.0)
 
 
 # ======================================================================
@@ -280,4 +280,4 @@ def test_k_sensitivity_scales_linearly_with_injected_s_k(common_event):
             common_event, t_grid, x_aug, station_a_pos(T_OBS), station_b_pos_tb, V_B,
         )
         results.append(sens.d_spacecraft_delay_dk)
-    assert results[1] == pytest.approx(2.0 * results[0], rel=1e-9)
+    assert results[1] == pytest.approx(2.0 * results[0], rel=1e-9, abs=0.0)

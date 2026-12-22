@@ -93,7 +93,7 @@ def test_single_density_matches_scipy_for_a_correlated_covariance():
     nu = np.array([1.5, -2.0, 0.7])
     expected = multivariate_normal(mean=np.zeros(3), cov=s).logpdf(nu)
     # 1e-13 relative: one 3x3 Cholesky against scipy's eigendecomposition, both float64 (~10 eps).
-    assert gaussian_innovation_log_density(nu, s) == pytest.approx(expected, rel=1e-13)
+    assert gaussian_innovation_log_density(nu, s) == pytest.approx(expected, rel=1e-13, abs=0.0)
 
 
 def test_partially_accepted_update_uses_the_marginal_of_the_accepted_components():
@@ -103,7 +103,7 @@ def test_partially_accepted_update_uses_the_marginal_of_the_accepted_components(
     mask = np.array([[True, False, True], [False, False, False]])
     result = innovation_log_likelihood(nu, s, mask)
     marginal = multivariate_normal(mean=np.zeros(2), cov=s0[np.ix_([0, 2], [0, 2])]).logpdf(nu[0, [0, 2]])
-    assert result.log_likelihood == pytest.approx(marginal, rel=1e-13)  # same 2x2 evaluation, ~10 eps
+    assert result.log_likelihood == pytest.approx(marginal, rel=1e-13, abs=0.0)  # same 2x2 evaluation, ~10 eps
     assert result.n_updates_used == 1 and result.n_components_used == 2
     assert np.isnan(result.per_update[1])
 
@@ -166,7 +166,7 @@ def test_ukf_wrapper_flags_data_dependent_covariance_inflation():
     plain = ukf_innovation_log_likelihood(_ukf_result([1.0, 1.0], np.ones((2, 2))))
     assert plain.exact_gaussian
     # each update: -1/2 (2 log 2 pi + 0 + 2)
-    assert plain.log_likelihood == pytest.approx(2 * -0.5 * (2 * np.log(2 * np.pi) + 2.0), rel=1e-15)
+    assert plain.log_likelihood == pytest.approx(2 * -0.5 * (2 * np.log(2 * np.pi) + 2.0), rel=1e-15, abs=0.0)
     assert not ukf_innovation_log_likelihood(_ukf_result([1.0, 1.7], np.ones((2, 2)))).exact_gaussian
     assert not ukf_innovation_log_likelihood(_ukf_result([1.0, 1.0], [[1.0, 1.0], [0.4, 1.0]])).exact_gaussian
 

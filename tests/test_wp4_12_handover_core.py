@@ -49,7 +49,7 @@ def test_scalar_quadratic_model_matches_the_closed_form():
     a, b, sigma = 3.0, 0.2, 0.7
     expected = b * sigma**2 * a * sigma / np.sqrt(1.0 + (a * sigma) ** 2)
     value = core.future_nonlinearity(lambda d: a * d + b * d**2, np.array([[a]]), np.array([[sigma**2]]))
-    assert value == pytest.approx(expected, rel=1e-12)
+    assert value == pytest.approx(expected, rel=1e-12, abs=0.0)
 
 
 def test_index_is_the_shift_of_a_linear_update():

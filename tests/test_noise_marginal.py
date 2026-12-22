@@ -95,7 +95,7 @@ def test_weights_ignore_a_constant_shift_of_the_log_likelihood():
     grid = np.geomspace(1e-3, 1e1, 9)
     ll = -0.5 * (np.log(grid) + 2.0) ** 2
     # integer shift far above exp's range; 1e-10: round-off of 1e5 in float64 (1.5e-11) through exp
-    assert noise_posterior(grid, ll - 1e5).weights == pytest.approx(noise_posterior(grid, ll).weights, rel=1e-10)
+    assert noise_posterior(grid, ll - 1e5).weights == pytest.approx(noise_posterior(grid, ll).weights, rel=1e-10, abs=0.0)
 
 
 @pytest.mark.statistical

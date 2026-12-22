@@ -32,7 +32,7 @@ def test_tutorial_record_states_what_it_holds_and_what_it_does_not():
     nis = summary.nis
     assert (nis.count, nis.dimension, nis.excluded) == (124, 3, 0)
     assert nis.lower < nis.mean < nis.upper and by_label["Ortalama NIS"].status is Status.PASS
-    assert by_label["Gerçeğe göre konum hatası"].value == pytest.approx(25.19340834501516, rel=1e-15)  # float64 copy
+    assert by_label["Gerçeğe göre konum hatası"].value == pytest.approx(25.19340834501516, rel=1e-15, abs=0.0)  # float64 copy
 
 
 def test_lro_record_reproduces_the_study_numbers():
@@ -44,7 +44,7 @@ def test_lro_record_reproduces_the_study_numbers():
     assert by_label["Yakınsama"].value == study["iterations"] == len(summary.records.convergence)
     assert by_label["Yakınsama"].status is Status.PASS  # recorded stop: STATIONARY
     assert by_label["Referansa göre konum farkı"].value == pytest.approx(
-        math.dist(study["x0_minus_reference"][:3], (0, 0, 0)), rel=1e-15)  # float64 norm
+        math.dist(study["x0_minus_reference"][:3], (0, 0, 0)), rel=1e-15, abs=0.0)  # float64 norm
     assert summary.nis is None and by_label["NIS tutarlılığı"].value is None
     assert by_label["Son 3σ konum belirsizliği (RSS)"].value is None  # the study saved no state covariance
     assert [p.station_id for p in summary.records.passes].count("103") >= 1

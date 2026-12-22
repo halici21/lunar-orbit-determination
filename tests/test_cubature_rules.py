@@ -97,11 +97,11 @@ def test_quadratic_map_variance_needs_the_fifth_degree_rule():
         pts, wm, wc = cubature_points([m], [[s]], name)
         mean, cov = unscented_mean_and_covariance(pts ** 2, wm, wc)
         results[name] = (float(mean[0]), float(cov[0, 0]))
-    assert results["cubature5"][0] == pytest.approx(exact_mean, rel=1e-14)  # exact, few-term sums
-    assert results["cubature5"][1] == pytest.approx(exact_var, rel=1e-13)
-    assert results["cubature3"][0] == pytest.approx(exact_mean, rel=1e-14)  # degree 2 suffices for the mean
+    assert results["cubature5"][0] == pytest.approx(exact_mean, rel=1e-14, abs=0.0)  # exact, few-term sums
+    assert results["cubature5"][1] == pytest.approx(exact_var, rel=1e-13, abs=0.0)
+    assert results["cubature3"][0] == pytest.approx(exact_mean, rel=1e-14, abs=0.0)  # degree 2 suffices for the mean
     # the third-degree rule gets E x^4 = 1 instead of 3 in one dimension: variance short by 2 s^4
-    assert results["cubature3"][1] == pytest.approx(exact_var - 2 * s**4, rel=1e-13)
+    assert results["cubature3"][1] == pytest.approx(exact_var - 2 * s**4, rel=1e-13, abs=0.0)
 
 
 def test_default_config_still_gives_the_unscented_layout():

@@ -81,7 +81,7 @@ def test_kernel_matches_a_central_difference_of_the_force():
               R_SUNWARD, SUN_PLUS_X, SRPOptions(k_srp_m2_per_kg=0.01 + dk))
           - srp_acceleration_with_lunar_shadow(
               R_SUNWARD, SUN_PLUS_X, SRPOptions(k_srp_m2_per_kg=0.01 - dk))) / (2 * dk)
-    assert g == pytest.approx(fd, rel=1e-9)
+    assert g == pytest.approx(fd, rel=1e-9, abs=0.0)
 
 
 def test_derivative_is_finite_and_correct_at_zero_coefficient():

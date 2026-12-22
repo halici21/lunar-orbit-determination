@@ -1,0 +1,162 @@
+[
+  {
+    "key": "dlmf",
+    "url": "https://dlmf.nist.gov/8.9",
+    "downloaded": "2026-12-17",
+    "bytes": 33310,
+    "sha256": "3798efa46cb61ad5a9b3307b70f03d47acf8c95b3c970689df72edf26bbfaef7",
+    "read": "eq. 8.9.2"
+  },
+  {
+    "key": "dsn820013trk218",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/document/nav023_odf_2_18_rev3.htm",
+    "downloaded": "2026-12-18",
+    "bytes": 61500,
+    "sha256": "134e11d2af39107d37d237a18ca8ba71ed6748e791464cf71c2b697bb96dcc90",
+    "read": "sec. 2 notes (5), (7), (8); Tables 3-3a/b, 3-4a/b, 3-8"
+  },
+  {
+    "key": "dsn820013trk234",
+    "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/document/tnfsis.txt",
+    "downloaded": "2026-12-17",
+    "bytes": 466522,
+    "sha256": "1cb37d2a3fb5fa94ef733c4719e72c4d62e86476e063aed1859a0b9b7a6f651a",
+    "read": "Tables 3-12, 3-16, 3-23; Appendix A, notes 8, 33, 36"
+  },
+  {
+    "key": "erfa_2_0_1",
+    "url": "https://raw.githubusercontent.com/liberfa/erfa/v2.0.1/src/cal2jd.c",
+    "downloaded": "2026-12-18",
+    "bytes": 5573,
+    "sha256": "95d13243cfa6ed019cd4e1737388d97cc6be3a5e9bd99a35ea9938934d439a0f",
+    "read": "eraCal2jd"
+  },
+  {
+    "key": "erfa_2_0_1",
+    "url": "https://raw.githubusercontent.com/liberfa/erfa/v2.0.1/src/dtdb.c",
+    "downloaded": "2026-12-17",
+    "bytes": 62193,
+    "sha256": "228bd7c7c1c88dda44c29a076f289c968f64d77a2dc389138b03ab5d1d442105",
+    "read": "eraDtdb"
+  },
+  {
+    "key": "erfa_2_0_1",
+    "url": "https://raw.githubusercontent.com/liberfa/erfa/v2.0.1/src/refco.c",
+    "downloaded": "2026-12-17",
+    "bytes": 10470,
+    "sha256": "5178d0b4163af80b9f0cea61e35b7c4ee2219b2e9537129198fa79a98dbafb30",
+    "read": "eraRefco"
+  },
+  {
+    "key": "iers2010tn36",
+    "url": "https://iers-conventions.obspm.fr/content/chapter6/icc6.pdf",
+    "downloaded": "2026-12-17",
+    "bytes": 412891,
+    "sha256": "abb3c0b0b6d2079b19893d6872a9d8e7320516d9a4736acb5eecaa79c4543388",
+    "read": "eq. (6.6)"
+  },
+  {
+    "key": "iers2010tn36",
+    "url": "https://iers-conventions.obspm.fr/content/chapter7/icc7.pdf",
+    "downloaded": "2026-12-17",
+    "bytes": 961950,
+    "sha256": "ffe8ffb13c8bbc3b07ac298f458fcbb564974377b165fb93921a05bb0d55043d",
+    "read": "sec. 7.1.1.1, eqs. (5), (6), (8)-(13), Tables 7.3a and 7.3b"
+  },
+  {
+    "key": "iers2010tn36",
+    "url": "https://iers-conventions.obspm.fr/content/chapter9/icc9.pdf",
+    "downloaded": "2026-12-17",
+    "bytes": 516315,
+    "sha256": "4bd0ef02008f02218af51eb1a293bda9849ca14f40e684a10fa80a6149d01903",
+    "read": "eqs. (9.4), (9.11), (9.21), (9.41), (9.42)"
+  },
+  {
+    "key": "more1978",
+    "url": "https://www.osti.gov/servlets/purl/7256021",
+    "downloaded": "2026-12-17",
+    "bytes": 601403,
+    "sha256": "5d72d5b8befc5d3a29c0b2061e32e208531d17b2e7d07e608c34be6ac19104b9",
+    "read": "report CONF-770636-1 (1977): eqs. (2.4), (3.1), (3.2), algorithm (2.5)"
+  },
+  {
+    "key": "moyer2000descanso2",
+    "url": "https://descanso.jpl.nasa.gov/monograph/series2/Descanso2_all.pdf",
+    "downloaded": "2026-12-17",
+    "bytes": 3137761,
+    "sha256": "23b302fd2b47b6adfadac4c2b01301396ebc54bcefb269cf7126270a3d5d87ce",
+    "read": "eqs. (13-9), (13-33), (13-34), (13-38), (13-50)"
+  },
+  {
+    "key": "naif_time_required_reading",
+    "url": "https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/deltet_c.html",
+    "downloaded": "2026-12-18",
+    "bytes": 8653,
+    "sha256": "4680b8d1fa0c5419b5bcb0edfc99510fc65c3925d377908f10be82fcfbb18bd6",
+    "read": "Particulars"
+  },
+  {
+    "key": "naif_time_required_reading",
+    "url": "https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/time.html",
+    "downloaded": "2026-12-18",
+    "bytes": 122505,
+    "sha256": "025bd684a9997feca2f51a54550a52898e1d7686d500fee0e7b0ff3c9ebc54a1",
+    "read": "Terrestrial Time (TT); The Relationship between TT and TDB, eqs. (1)-(3); Computing UTC from TDB, eqs. (4)-(7)"
+  },
+  {
+    "key": "nist_sp811_2008",
+    "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+    "downloaded": "2026-12-17",
+    "bytes": 115295,
+    "sha256": "0d3876ca9bf88ca8d0e886d34fc11ea296cd9bdae530c0996f493e2b4260667b",
+    "read": "sec. 4.3, Table 5"
+  },
+  {
+    "key": "nist_sp811_2008",
+    "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si",
+    "downloaded": "2026-12-17",
+    "bytes": 107907,
+    "sha256": "cf555e4e5ccc9aaf0d3b54d0cf3988c3ec29256402c8b1a04532f2d158f47495",
+    "read": "sec. 5.1.1, Table 6"
+  },
+  {
+    "key": "orekit_13_1_9",
+    "url": "https://raw.githubusercontent.com/CS-SI/Orekit/13.1.9/src/main/java/org/orekit/models/earth/troposphere/NiellMappingFunctionModel.java",
+    "downloaded": "2026-12-17",
+    "bytes": 11643,
+    "sha256": "946c7dc58b246697551f29b1fa67d9a60f2987d846b0461fcbd06421a1773c39",
+    "read": "coefficients, mappingFactors"
+  },
+  {
+    "key": "orekit_13_1_9",
+    "url": "https://raw.githubusercontent.com/CS-SI/Orekit/13.1.9/src/main/java/org/orekit/models/earth/troposphere/TroposphericModelUtils.java",
+    "downloaded": "2026-12-17",
+    "bytes": 7003,
+    "sha256": "16c0a7b4e50c0da89c03a6c49a1d4193e34336bef1115ff0fc80653d1dfea032",
+    "read": "computeHeightCorrection, mappingFunction"
+  },
+  {
+    "key": "proj_9_5_0",
+    "url": "https://raw.githubusercontent.com/OSGeo/PROJ/9.5.0/data/ITRF2020",
+    "downloaded": "2026-12-17",
+    "bytes": 5711,
+    "sha256": "fb2fd52951adb9b32334757ed412fe5cdb9c8533af28421fa191dba7b4d73dcb",
+    "read": "entry ITRF93"
+  },
+  {
+    "key": "proj_9_5_0",
+    "url": "https://raw.githubusercontent.com/OSGeo/PROJ/9.5.0/docs/source/operations/transformations/helmert.rst",
+    "downloaded": "2026-12-17",
+    "bytes": 14632,
+    "sha256": "48d2a63995abb8609a44a7fe02a18e674183d2a21589aa89b7c942604872cb46",
+    "read": "3D Helmert, position-vector convention"
+  },
+  {
+    "key": "sola_2018",
+    "url": "https://arxiv.org/pdf/1812.01537",
+    "downloaded": "2026-12-17",
+    "bytes": 1576616,
+    "sha256": "93190a60ad5f390006970f684ba8590bf55ce21adc3c1cb675adc55ead17f869",
+    "read": "eq. (145)"
+  }
+]
